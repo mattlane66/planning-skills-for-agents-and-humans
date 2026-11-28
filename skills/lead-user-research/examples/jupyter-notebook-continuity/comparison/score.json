@@ -1,0 +1,140 @@
+{
+  "case_id": "jupyter-notebook-continuity",
+  "design": "RETROSPECTIVE",
+  "lock_sha256": "ac6853816e480e1dd52d2a81882f3bd6f343b03e87ce12e5ccdc0bf92347b897",
+  "arms": {
+    "A": {
+      "method": "Conventional Lead User Research",
+      "charged_opens": 4,
+      "unique_sources": 4,
+      "charged_words": 429
+    },
+    "B": {
+      "method": "Conventional plus generic AI",
+      "charged_opens": 4,
+      "unique_sources": 4,
+      "charged_words": 429
+    },
+    "C": {
+      "method": "Structured behavioral simulation",
+      "charged_opens": 4,
+      "unique_sources": 4,
+      "charged_words": 429
+    },
+    "D": {
+      "method": "Integrated adaptive research system",
+      "charged_opens": 4,
+      "unique_sources": 4,
+      "charged_words": 429
+    }
+  },
+  "adjudication": {
+    "HUMAN": {
+      "reviewers": 0,
+      "arms": {
+        "A": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          }
+        },
+        "B": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          }
+        },
+        "C": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          }
+        },
+        "D": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": null,
+            "disagreements": null
+          }
+        }
+      }
+    },
+    "MODEL": {
+      "reviewers": 2,
+      "arms": {
+        "A": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": 1,
+            "disagreements": 0
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": 2,
+            "disagreements": 0
+          }
+        },
+        "B": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": 1,
+            "disagreements": 0
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": 0,
+            "disagreements": 2
+          }
+        },
+        "C": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": 1,
+            "disagreements": 0
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": 1,
+            "disagreements": 1
+          }
+        },
+        "D": {
+          "nominations": {
+            "submitted": 2,
+            "unanimously_accepted": 1,
+            "disagreements": 0
+          },
+          "refutations": {
+            "submitted": 2,
+            "unanimously_accepted": 0,
+            "disagreements": 2
+          }
+        }
+      }
+    }
+  },
+  "predictions_locked": 0
+}

@@ -1,0 +1,76 @@
+[
+  {
+    "search_id": "Q1",
+    "branch": "Problem-first",
+    "query_or_route": "Public search for Jupyter notebook long runs, refresh, reconnect and lost output, then read issue bodies.",
+    "result_refs": [
+      "SRC1",
+      "SRC5",
+      "SRC7",
+      "SRC13"
+    ],
+    "next_branch": "Follow the actor link from issue #4822 into the older discussion.",
+    "search_type": "GENERAL",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "search_id": "Q2",
+    "branch": "Public referral and workaround search",
+    "query_or_route": "Follow the July 2020 first-person reply into #83, then read linked and neighboring actor-level replies for evidence of use.",
+    "result_refs": [
+      "SRC1",
+      "SRC2",
+      "SRC3",
+      "SRC4",
+      "SRC5",
+      "SRC9"
+    ],
+    "next_branch": "Audit same-actor duplication and seek disconfirming interruption cases.",
+    "search_type": "WEB_NEED_SOLUTION",
+    "evidentiary_role": "DISCOVERY_SIGNAL"
+  },
+  {
+    "search_id": "Q3",
+    "branch": "Contradiction and rival mechanism",
+    "query_or_route": "Search notebook autosave, browser sleep and alternate frontend behavior to distinguish persisted edits from live output.",
+    "result_refs": [
+      "SRC8",
+      "SRC10"
+    ],
+    "next_branch": "Keep document persistence, execution state and UI continuity distinct.",
+    "search_type": "REFUTATION",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "search_id": "Q4",
+    "branch": "Simulated clue followed by targeted real search",
+    "query_or_route": "After drafting the hypothetical server-termination case, search JupyterHub for idle culling during active work and follow the operator link in #6893 to #2244.",
+    "result_refs": [
+      "SRC6",
+      "SRC11"
+    ],
+    "next_branch": "Look for a runner that actually survives a separate interactive-server lifetime.",
+    "search_type": "REFUTATION",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "search_id": "Q5",
+    "branch": "Failed or excluded route",
+    "query_or_route": "Search Jupyter Community Forum for tmux/nohup plus culling and apply the historical cutoff. One query had no results; a scheduler thread found by another was posted in March 2025.",
+    "result_refs": [],
+    "next_branch": "Do not use a later forum hit to infer pre-cutoff behavior. Try engineering accounts of scheduled notebooks.",
+    "search_type": "REFUTATION",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "search_id": "Q6",
+    "branch": "Advanced analog",
+    "query_or_route": "Search for dated notebook scheduling and separate Papermill execution in Netflix engineering publications.",
+    "result_refs": [
+      "SRC12"
+    ],
+    "next_branch": "Keep separate worker and durable output as an analogy; require target-user follow-up.",
+    "search_type": "ENABLER_SCAN",
+    "evidentiary_role": "CONTEXT"
+  }
+]

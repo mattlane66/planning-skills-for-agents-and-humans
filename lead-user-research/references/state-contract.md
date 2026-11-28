@@ -348,6 +348,8 @@ Each hop should record:
 - `advancement_rationale` — why the next node is expected to have more of the target attribute or better information about who does;
 - supporting refs when available.
 
+For new substantive hops, record `hop_type` as `HUMAN_REFERRAL` or `DOCUMENTARY_LINK` when known. Preserve separate causal histories when a contact suggests a different attribute or search population. Earlier studies may omit this field. A hop does not confer independent lineage.
+
 Pyramiding is attribute-specific search. `network_visibility` is contextual search-quality information, not a Lead User qualification criterion. A referral node, technical expert, or highly connected community member may be useful without satisfying LU1 or LU2.
 
 The three Lead User discovery paths are `TARGET_MARKET`, `ADVANCED_ANALOG`, and `ATTRIBUTE_SPECIFIC`. Advanced-analog discovery searches for a more extreme version of the underlying functional problem; attribute-specific discovery may cross domains that share only one important property.

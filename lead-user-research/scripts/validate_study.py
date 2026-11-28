@@ -260,6 +260,8 @@ def main() -> int:
             ]:
                 require_nonempty_string(hop, field, hop_owner, errors)
             require_string_list(hop, "supporting_refs", hop_owner, errors)
+            if "hop_type" in hop and hop["hop_type"] not in ("HUMAN_REFERRAL", "DOCUMENTARY_LINK"):
+                errors.append(f"{hop_owner} has invalid hop_type")
             search_refs_to_check.append((hop.get("supporting_refs", []), "supporting", hop_owner))
 
     change_ids: set[str] = set()

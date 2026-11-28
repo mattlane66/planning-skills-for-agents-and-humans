@@ -71,6 +71,8 @@ A QUALIFIED episode requires valid evidence for both:
 - LU1 — ahead of an important trend;
 - LU2 — unusually high expected benefit.
 
+Assess expected **net** benefit relative to the current practice. Include the effort and cost of adopting or developing a response, advantages that would be lost by switching, and any benefit already captured by a working solution. Effort or investment can support unusual stakes, with the actual tradeoffs still open if the record is incomplete. Check broader transfer with typical target users performing the relevant work before treating an advanced episode as evidence of target-market adoption.
+
 For every QUALIFIED episode also record:
 
 - LU1 rationale — why the evidence establishes advancement;

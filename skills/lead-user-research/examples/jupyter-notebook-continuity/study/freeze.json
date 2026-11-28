@@ -1,0 +1,10 @@
+{
+  "status": "OPEN",
+  "frozen_at": null,
+  "evidence_count": 0,
+  "qualified_lu_count": 0,
+  "independent_lineage_count": 0,
+  "evidence_fingerprint": null,
+  "unresolved_gaps": [],
+  "post_freeze_evidence": []
+}

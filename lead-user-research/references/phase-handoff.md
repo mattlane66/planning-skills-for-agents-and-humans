@@ -24,7 +24,7 @@ Human gate: exact decision required or None
 
 Rules:
 
-- Recommend one next move, not the rest of the pipeline.
+- Recommend one next move. Include the controller’s suggested method or reason for deferral when that affects the next investigation.
 - A Phase D insufficiency result returns to the smallest relevant discovery or
   evidence move with `sufficiency.repair_status = REQUIRED`. Phase B/C marks the
   bounded repair COMPLETED; the controller then returns to Phase D for reassessment

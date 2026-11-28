@@ -1,0 +1,17 @@
+{
+  "protocol_version": "1.7",
+  "fixture_type": "NONE",
+  "mode": "SCOUT",
+  "phase": "H",
+  "study_status": "COMPLETE",
+  "study_execution_level": "DESK_RESEARCH",
+  "study_execution_basis": [],
+  "human_review": "NOT_REVIEWED",
+  "deterministic_validation": "PASSED",
+  "evidence_completion": "COMPLETED",
+  "interpretation_completion": "NOT_STARTED",
+  "interpretive_status": "PROVISIONAL",
+  "model_check": "COMPLETED",
+  "created_at": "2026-11-28T17:39:08.423632+00:00",
+  "updated_at": "2026-11-28T17:39:08.423632+00:00"
+}

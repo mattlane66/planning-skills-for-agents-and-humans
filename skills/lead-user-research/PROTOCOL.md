@@ -229,6 +229,8 @@ At each node ask:
 
 Inspect citations, acknowledgements, maintainers, contributors, forks, dependencies, issue participants, specialist communities, conference references, and direct referrals where available.
 
+Distinguish a human directional referral from a documentary link or a source citation. A documentary trail can suggest a candidate or reveal common lineage. Track the hop type and do not apply empirical human-referral efficiency estimates to documentary traversal. When the searched attribute is poorly visible, try an independent starting point, bounded screening, or an observable proxy. An informed contact may justify changing the attribute or population. Preserve the prior chain and log the new chain's rationale.
+
 A referral node may be highly valuable without itself qualifying as a Lead User.
 
 ## Independent discovery branches

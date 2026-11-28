@@ -1,0 +1,31 @@
+[
+  {
+    "candidate_id": "C1",
+    "candidate_ref": "LU1",
+    "discovery_path": "TARGET_MARKET",
+    "discovery_basis": "Public issue cross-reference led to a first-person workaround report.",
+    "disposition": "FOLLOW_UP"
+  },
+  {
+    "candidate_id": "C2",
+    "candidate_ref": "LU2",
+    "discovery_path": "ATTRIBUTE_SPECIFIC",
+    "target_attribute": "Text output that survives loss of browser visibility",
+    "discovery_basis": "Adjacent public user report gave a workaround and a specific tradeoff.",
+    "disposition": "FOLLOW_UP"
+  },
+  {
+    "candidate_id": "C3",
+    "candidate_ref": "LU3",
+    "discovery_path": "TARGET_MARKET",
+    "discovery_basis": "Server issue reported implementation work and a demonstration.",
+    "disposition": "FOLLOW_UP_ONLY_IF_USER_BENEFIT_EVIDENCE_AVAILABLE"
+  },
+  {
+    "candidate_id": "C4",
+    "candidate_ref": "LU4",
+    "discovery_path": "ADVANCED_ANALOG",
+    "discovery_basis": "Separately searched public engineering report of scheduled notebooks.",
+    "disposition": "QUALIFIED_ANALOG"
+  }
+]

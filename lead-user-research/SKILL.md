@@ -65,7 +65,7 @@ SCOUT | STANDARD | FULL
 
 If Mode is omitted, use **STANDARD**.
 
-For ease of use, a user may begin with only the domain and decision. In that case Phase A may draft the missing brief fields, but it must label those drafts **PROVISIONAL** and surface them explicitly. Never silently treat inferred scope, target market, learning objective, altitude, or hypotheses as user-provided facts.
+For ease of use, a user may begin with what they want to understand and the decision it should improve. In that case Phase A may draft the missing brief fields, but it must label those drafts **PROVISIONAL** and surface them explicitly. Never silently treat inferred scope, target market, learning objective, altitude, or hypotheses as user-provided facts.
 
 Additional optional inputs:
 
@@ -228,6 +228,8 @@ from persisted state:
 ```bash
 python lead-user-research/scripts/next_research_move.py research/lead-user-study
 ```
+
+The controller can recommend a bounded method from a recorded uncertainty, available inputs and remaining budget. See [choosing the next investigation](references/adaptive-research.md). For public retrieval and optional provisional screening, see [social discovery](references/social-discovery.md).
 
 The controller may advance, stop, skip Phase F when no need passes the Concept
 Generation Gate, or route back from Phase D to discovery/evidence. Never advance
