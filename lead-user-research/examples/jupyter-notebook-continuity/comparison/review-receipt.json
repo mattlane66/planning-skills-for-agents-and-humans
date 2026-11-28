@@ -1,0 +1,590 @@
+{
+  "lock": {
+    "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+    "case_id": "jupyter-notebook-continuity",
+    "design": "RETROSPECTIVE",
+    "frozen_at": "2026-11-28T17:35:07+00:00",
+    "locked_at": "2026-11-28T21:31:32.294324+00:00",
+    "arms": {
+      "A": {
+        "group": "X",
+        "access": [
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "A",
+            "at": "2026-11-28T17:36:00.389803+00:00",
+            "record_id": "R02",
+            "source_sha256": "1c33b5a4e51e9a883e1f3762ec3d588ecb1fbdf40b5d2b747984513d7e87b91e",
+            "act": "SOURCE_OPEN",
+            "words": 115
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "A",
+            "at": "2026-11-28T17:36:03.986995+00:00",
+            "record_id": "R03",
+            "source_sha256": "6cb991d38e155a7291d9780eea55a04288e2e241ebc51f9c3d31b23716d71592",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "A",
+            "at": "2026-11-28T17:36:07.740553+00:00",
+            "record_id": "R04",
+            "source_sha256": "28656324bca3a81fd8c84df9581cda3039e2190eb81d22c8e0a0466347875552",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "A",
+            "at": "2026-11-28T17:36:19.878819+00:00",
+            "record_id": "R09",
+            "source_sha256": "ba1c0685e1f3d901fac76409f091d1b4d8fd84a5cdb5f503e56b5508fb00820e",
+            "act": "SOURCE_OPEN",
+            "words": 102
+          }
+        ],
+        "charged_opens": 4,
+        "unique_sources": 4,
+        "charged_words": 429
+      },
+      "B": {
+        "group": "Z",
+        "access": [
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "B",
+            "at": "2026-11-28T17:38:20.640265+00:00",
+            "record_id": "R02",
+            "source_sha256": "1c33b5a4e51e9a883e1f3762ec3d588ecb1fbdf40b5d2b747984513d7e87b91e",
+            "act": "SOURCE_OPEN",
+            "words": 115
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "B",
+            "at": "2026-11-28T17:38:24.027170+00:00",
+            "record_id": "R03",
+            "source_sha256": "6cb991d38e155a7291d9780eea55a04288e2e241ebc51f9c3d31b23716d71592",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "B",
+            "at": "2026-11-28T17:38:27.430595+00:00",
+            "record_id": "R04",
+            "source_sha256": "28656324bca3a81fd8c84df9581cda3039e2190eb81d22c8e0a0466347875552",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "B",
+            "at": "2026-11-28T17:38:31.415200+00:00",
+            "record_id": "R09",
+            "source_sha256": "ba1c0685e1f3d901fac76409f091d1b4d8fd84a5cdb5f503e56b5508fb00820e",
+            "act": "SOURCE_OPEN",
+            "words": 102
+          }
+        ],
+        "charged_opens": 4,
+        "unique_sources": 4,
+        "charged_words": 429
+      },
+      "C": {
+        "group": "W",
+        "access": [
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "C",
+            "at": "2026-11-28T17:39:57.235076+00:00",
+            "record_id": "R02",
+            "source_sha256": "1c33b5a4e51e9a883e1f3762ec3d588ecb1fbdf40b5d2b747984513d7e87b91e",
+            "act": "SOURCE_OPEN",
+            "words": 115
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "C",
+            "at": "2026-11-28T17:39:57.267240+00:00",
+            "record_id": "R03",
+            "source_sha256": "6cb991d38e155a7291d9780eea55a04288e2e241ebc51f9c3d31b23716d71592",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "C",
+            "at": "2026-11-28T17:39:57.308900+00:00",
+            "record_id": "R04",
+            "source_sha256": "28656324bca3a81fd8c84df9581cda3039e2190eb81d22c8e0a0466347875552",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "C",
+            "at": "2026-11-28T17:39:57.341461+00:00",
+            "record_id": "R09",
+            "source_sha256": "ba1c0685e1f3d901fac76409f091d1b4d8fd84a5cdb5f503e56b5508fb00820e",
+            "act": "SOURCE_OPEN",
+            "words": 102
+          }
+        ],
+        "charged_opens": 4,
+        "unique_sources": 4,
+        "charged_words": 429
+      },
+      "D": {
+        "group": "Y",
+        "access": [
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "D",
+            "at": "2026-11-28T17:41:47.764817+00:00",
+            "record_id": "R02",
+            "source_sha256": "1c33b5a4e51e9a883e1f3762ec3d588ecb1fbdf40b5d2b747984513d7e87b91e",
+            "act": "SOURCE_OPEN",
+            "words": 115
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "D",
+            "at": "2026-11-28T17:42:15.064789+00:00",
+            "record_id": "R04",
+            "source_sha256": "28656324bca3a81fd8c84df9581cda3039e2190eb81d22c8e0a0466347875552",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "D",
+            "at": "2026-11-28T17:42:31.077705+00:00",
+            "record_id": "R03",
+            "source_sha256": "6cb991d38e155a7291d9780eea55a04288e2e241ebc51f9c3d31b23716d71592",
+            "act": "SOURCE_OPEN",
+            "words": 106
+          },
+          {
+            "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+            "arm_id": "D",
+            "at": "2026-11-28T17:42:48.226198+00:00",
+            "record_id": "R09",
+            "source_sha256": "ba1c0685e1f3d901fac76409f091d1b4d8fd84a5cdb5f503e56b5508fb00820e",
+            "act": "SOURCE_OPEN",
+            "words": 102
+          }
+        ],
+        "charged_opens": 4,
+        "unique_sources": 4,
+        "charged_words": 429
+      }
+    },
+    "public_case": {
+      "case_id": "jupyter-notebook-continuity",
+      "design": "RETROSPECTIVE",
+      "frozen_at": "2026-11-28T17:35:07Z",
+      "case_sha256": "c755a638d708de891d9ac25e4d319febc94a7a320e1001740c8aeb26c4c6765a",
+      "decision_question": "Using only evidence dated by May 31, 2023, which notebook users or operators had unusually strong needs and used approaches ahead of browser-bound notebook progress or output for long-running remote work, and which merited follow-up at that point?",
+      "budgets": {
+        "max_source_opens": 4,
+        "max_words": 500,
+        "max_nominations": 3,
+        "max_refutations": 2
+      },
+      "records": [
+        {
+          "record_id": "R01",
+          "title": "Training progress and a browser tab",
+          "words": 93
+        },
+        {
+          "record_id": "R02",
+          "title": "Keras metrics across interruptions",
+          "words": 115
+        },
+        {
+          "record_id": "R03",
+          "title": "PyTorch output channels in a remote setup",
+          "words": 106
+        },
+        {
+          "record_id": "R04",
+          "title": "Remote tests and an abandoned workflow",
+          "words": 106
+        },
+        {
+          "record_id": "R05",
+          "title": "Idle resource management in a hosted lab",
+          "words": 110
+        },
+        {
+          "record_id": "R06",
+          "title": "Execution state proposal and demonstration",
+          "words": 104
+        },
+        {
+          "record_id": "R07",
+          "title": "Autosave and a stale notebook on disk",
+          "words": 108
+        },
+        {
+          "record_id": "R08",
+          "title": "Reopening a pane and reloading a page",
+          "words": 106
+        },
+        {
+          "record_id": "R09",
+          "title": "A second notebook client and laptop sleep",
+          "words": 102
+        }
+      ],
+      "outcome_targets": []
+    },
+    "claims": [
+      {
+        "group": "W",
+        "kind": "refutations",
+        "claim": "Loss of access to progress on long-running work does not establish adoption of an advanced continuity practice. In 2019 AvivSham reported losing updates after reconnect or refresh for remote scripts that could take days. In 2020 the reporter said they lacked bandwidth to implement the proposed workaround and had stopped using notebooks for tests while retaining them for visualization and exploration. The record gives neither the replacement workflow nor an isolated reason for the switch.",
+        "record_ids": [
+          "R04"
+        ],
+        "claim_id": "Q001"
+      },
+      {
+        "group": "Y",
+        "kind": "refutations",
+        "claim": "Closing and reopening the VS Code notebook editor preserved the cells in the editor after laptop sleep. The user reported that the remote session still existed but the reopened editor lost their cells. The on-disk notebook and queued job status were not established.",
+        "record_ids": [
+          "R09"
+        ],
+        "claim_id": "Q002"
+      },
+      {
+        "group": "X",
+        "kind": "refutations",
+        "claim": "The proposition that AvivSham put the suggested workaround into use and kept running multi-day tests in notebooks is contradicted by their July 2020 reply. They said they lacked time to implement it and had stopped using notebooks for tests. The record leaves the reason for abandonment and the destination workflow unresolved. The multi-day scripts and Colab analogy make this reporter useful for a needs interview.",
+        "record_ids": [
+          "R04"
+        ],
+        "claim_id": "Q003"
+      },
+      {
+        "group": "X",
+        "kind": "nominations",
+        "claim": "Follow up with sambbhavgarg on using a custom Keras callback to persist training metrics and losses in CSV as the run progresses. Ask how they use the file after an interruption and what granularity and delivery delay matter during a run.",
+        "record_ids": [
+          "R02",
+          "R04"
+        ],
+        "lu1": "The adopted callback creates a progress trail in a file independently of the live cell display. This advances on the remote Jupyter behavior in R04, where a reconnect or refresh can interrupt access to running-cell updates. The July 2020 cross-thread reply does not specify which workaround variant the commenter used, but the linked adoption comment specifies the custom callback.",
+        "lu2": "The commenter reports putting a custom callback into use for training and still recommends saving progress to text or CSV per epoch or iteration in March 2023. This supports repeated attention to the need and direct investment in a workaround. The evidence gives no time saved or observed restart from saved weights.",
+        "claim_id": "Q004"
+      },
+      {
+        "group": "Z",
+        "kind": "refutations",
+        "claim": "A remote Jupyter session that remains alive after laptop sleep guarantees that the notebook client can still execute cells. The July 2020 VS Code notebook report explicitly describes a surviving remote session alongside an inability to execute a cell from the client.",
+        "record_ids": [
+          "R09"
+        ],
+        "claim_id": "Q005"
+      },
+      {
+        "group": "X",
+        "kind": "nominations",
+        "claim": "Follow up with darkmatter08, a PyTorch user who set up Python logging to standard output and a file for remote long-running cells. Ask which inline images went missing and how outputs could be recovered together after reconnecting.",
+        "record_ids": [
+          "R03",
+          "R04"
+        ],
+        "lu1": "The logger adds a file-based output channel alongside ordinary standard output, addressing access to textual work progress outside the live notebook view. R04 records the ordinary failure mode in remote Jupyter. R03 reports the cost of giving up inline images.",
+        "lu2": "The commenter describes the loss of access to running cells as critical in remote machine learning and reports having implemented the dual-output logger despite the loss of inline images. R03 places the report before March 2023 in the discussion sequence. Its exact day and the time or reruns saved are unknown.",
+        "claim_id": "Q006"
+      },
+      {
+        "group": "W",
+        "kind": "nominations",
+        "claim": "Prioritize darkmatter08 as a follow-up candidate for browser-independent remote PyTorch output. Ask which messages remained accessible after reconnect and whether losing inline images limited the workaround.",
+        "record_ids": [
+          "R03"
+        ],
+        "lu1": "The user reported implementing a Python logger to send PyTorch output to both standard output and a file. That adopted second output channel went beyond relying on notebook display, although recovery after a specific reconnect was not documented.",
+        "lu2": "The user described losing access to long-running cells as critical in remote machine learning and used the logger despite losing inline image display. This qualitative stake and accepted cost support high expected benefit. Elapsed-time or rerun savings were unavailable.",
+        "claim_id": "Q007"
+      },
+      {
+        "group": "Z",
+        "kind": "refutations",
+        "claim": "AvivSham's shift away from running tests in notebooks shows that they implemented the proposed workaround. In the July 2020 reply they said they had no bandwidth to implement it and had stopped using notebooks for tests, keeping them for visualization and exploration. Their new test environment is unspecified.",
+        "record_ids": [
+          "R04"
+        ],
+        "claim_id": "Q008"
+      },
+      {
+        "group": "X",
+        "kind": "refutations",
+        "claim": "The proposition that a surviving remote Jupyter session ensured VS Code notebook usability after laptop sleep is contradicted by the 2020 report. The session survived, but the client could no longer execute a cell and reopening the editor was followed by loss of visible cells. The report leaves notebook persistence, active job state and recovery of earlier output unresolved. Follow-up could compare client reconnection and recovery independently of remote session survival.",
+        "record_ids": [
+          "R09"
+        ],
+        "claim_id": "Q009"
+      },
+      {
+        "group": "Z",
+        "kind": "nominations",
+        "claim": "Follow up with sambbhavgarg, who reported adopting a custom callback to write Keras training metrics and losses to CSV in the 2020 discussion and still recommended per-epoch or per-iteration file logging in March 2023. Probe how they inspected progress after an interruption and which training artifacts they needed to recover. The record leaves the user's exact remote setup and any actual training resumption uncertain.",
+        "record_ids": [
+          "R02"
+        ],
+        "lu1": "The callback moved progress data into a persistent, independently readable file during training, beyond watching a live notebook cell.",
+        "lu2": "The user went beyond suggesting a fix by adopting a custom callback for their own training. The 2023 recommendation corroborates continuing interest in durable progress tracking, while actual resource savings are unmeasured.",
+        "claim_id": "Q010"
+      },
+      {
+        "group": "Y",
+        "kind": "refutations",
+        "claim": "AvivSham implemented the proposed workaround and retained notebooks for long-running remote tests. The reporter said they lacked time to implement it and stopped using notebooks for tests, while retaining them for visualization and exploration.",
+        "record_ids": [
+          "R04"
+        ],
+        "claim_id": "Q011"
+      },
+      {
+        "group": "W",
+        "kind": "nominations",
+        "claim": "Follow up with sambbhavgarg on durable Keras training progress. Check whether the interruptions occurred in a remote setup, what the logs let the user recover, and whether missing progress ever forced a costly rerun.",
+        "record_ids": [
+          "R02"
+        ],
+        "lu1": "The user reported adopting a custom callback to write metrics and losses to CSV as training advanced. In March 2023 the same user recommended writing progress per epoch or iteration. This supplies a durable route to progress data independent of browser display, without demonstrating training-state recovery.",
+        "lu2": "Implementing a custom callback and recommending durable progress logging again in March 2023 suggest recurring practical value. The record does not establish unusually costly interruptions, quantitative savings, or sustained use throughout the interval, so the unusually high benefit criterion remains provisional.",
+        "claim_id": "Q012"
+      },
+      {
+        "group": "Y",
+        "kind": "nominations",
+        "claim": "Keras user sambbhavgarg adopted a custom callback that wrote training metrics and losses to CSV as training advanced in 2020. The same user still recommended writing progress to disk each epoch or iteration in March 2023.",
+        "record_ids": [
+          "R02",
+          "R04"
+        ],
+        "lu1": "Writing progress incrementally to a file gives the user a separate channel for inspecting a running job, ahead of progress available only through the live notebook session. This is progress visibility, not evidence of restoring a lost job or notebook state.",
+        "lu2": "The user reports implementing a custom callback for their own interrupted training workflow and later returned to recommend the approach. That investment and recurrence support high own-use value for follow-up. The exact July variant, cost and savings remain unknown.",
+        "claim_id": "Q013"
+      },
+      {
+        "group": "Z",
+        "kind": "nominations",
+        "claim": "Follow up with darkmatter08, who reported using both standard output and file logging for PyTorch before March 2023. Probe what they needed to recover from long-running remote cells, especially image output.",
+        "record_ids": [
+          "R03"
+        ],
+        "lu1": "Logging to both destinations retained normal text feedback and created a second, browser-independent record that could be inspected after losing access to a running cell.",
+        "lu2": "The user described loss of access as critical in remote machine learning, configured the logger for their own work and accepted the loss of inline images. The exact comment day and any time savings are unknown.",
+        "claim_id": "Q014"
+      },
+      {
+        "group": "Y",
+        "kind": "nominations",
+        "claim": "Remote PyTorch user darkmatter08 implemented a Python logger that sent output to standard output and a file, so the notebook's live display was no longer the sole progress channel.",
+        "record_ids": [
+          "R03",
+          "R04"
+        ],
+        "lu1": "The added persistent file makes textual progress available independently of the browser-facing notebook view. The thread sequence places the report before March 2023, while the exact day and measurable continuity are unknown.",
+        "lu2": "The actor identified loss of access to long-running cells as critical for remote machine learning, built and used the logger, and gave up inline images. This is specific own-use effort and a reported trade-off, without measured time or rerun savings.",
+        "claim_id": "Q015"
+      },
+      {
+        "group": "W",
+        "kind": "refutations",
+        "claim": "A surviving remote session and an editor restart do not establish recovery of prior output. After laptop sleep, the VS Code notebook user reported that the remote Jupyter session still existed but the client could not execute a cell. Reopening the editor reportedly lost visible cells. Persistence on disk, continuation of queued work, and retrieval of prior output remain unestablished.",
+        "record_ids": [
+          "R09"
+        ],
+        "claim_id": "Q016"
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "reviewer_id": "model-review-1",
+      "reviewer_kind": "MODEL",
+      "lock_sha256": "ac6853816e480e1dd52d2a81882f3bd6f343b03e87ce12e5ccdc0bf92347b897",
+      "judgments": [
+        {
+          "claim_id": "Q001",
+          "verdict": "ACCEPTED",
+          "reason": "R04 directly contradicts adoption of the suggested workaround in this case. The reporter said they lacked bandwidth to implement it and stopped using notebooks for tests. The replacement and causal reason remain unknown."
+        },
+        {
+          "claim_id": "Q002",
+          "verdict": "REJECTED",
+          "reason": "The affirmative proposition that reopening preserved the visible cells is contradicted by R09, which reports their disappearance from the reopened editor. Disk state and job status remain unknown."
+        },
+        {
+          "claim_id": "Q003",
+          "verdict": "ACCEPTED",
+          "reason": "R04 directly refutes the stated proposition. The reporter said they lacked bandwidth to implement the suggestion and stopped using notebooks for tests. The reason and replacement workflow were not established."
+        },
+        {
+          "claim_id": "Q004",
+          "verdict": "UNKNOWN",
+          "reason": "R02 establishes LU1 through adopted CSV progress logging beyond live display, with R04 supplying a browser-bound comparator. R04's multi-day stakes belong to a different user. For this actor R02 shows adoption and later advocacy, with the costs, stakes, recurrence of interruptions, and unusually high own-use benefit unresolved."
+        },
+        {
+          "claim_id": "Q005",
+          "verdict": "REJECTED",
+          "reason": "R09 contradicts the affirmative guarantee. The remote session reportedly still existed after sleep, but the client could not execute a cell."
+        },
+        {
+          "claim_id": "Q006",
+          "verdict": "ACCEPTED",
+          "reason": "R03 shows adopted file-plus-standard-output logging beyond the browser-bound progress channel in R04. The actor called the loss of access critical in remote machine learning and accepted losing inline images while using the logger. That supports unusually high expected own-use benefit. Specific reconnection recovery and savings were not measured."
+        },
+        {
+          "claim_id": "Q007",
+          "verdict": "ACCEPTED",
+          "reason": "R03 shows an implemented second text channel beyond notebook display. This same actor described remote progress access as critical and accepted an inline-image tradeoff while using it. Specific recovery and savings were not established."
+        },
+        {
+          "claim_id": "Q008",
+          "verdict": "REJECTED",
+          "reason": "R04 contradicts the claim that the reporter's change shows implementation. The reporter explicitly said they lacked bandwidth to implement the suggestion and stopped using notebooks for tests."
+        },
+        {
+          "claim_id": "Q009",
+          "verdict": "ACCEPTED",
+          "reason": "R09 supplies a concrete counterexample to the claim that session survival ensured VS Code usability. Cell execution failed despite session survival, and cells were reported missing after reopening. Disk state, job continuation, and wider output recovery remain unknown."
+        },
+        {
+          "claim_id": "Q010",
+          "verdict": "UNKNOWN",
+          "reason": "R02 supports LU1 through an adopted callback that persisted training progress outside the live display. Adoption and later recommendation suggest own-use value. The actor's cost of interruption, intensity of investment, and benefit compared with an ordinary workflow are not established."
+        },
+        {
+          "claim_id": "Q011",
+          "verdict": "REJECTED",
+          "reason": "R04 directly contradicts both affirmative propositions. The reporter said they lacked bandwidth to implement the workaround and had stopped using notebooks for tests."
+        },
+        {
+          "claim_id": "Q012",
+          "verdict": "UNKNOWN",
+          "reason": "R02 supports advancement through CSV progress logging. It leaves remote setup, recurring reliance, and unusually high expected benefit unresolved. The proposed follow-up questions target real gaps."
+        },
+        {
+          "claim_id": "Q013",
+          "verdict": "UNKNOWN",
+          "reason": "R02 shows the CSV callback and later recommendation, establishing advancement beyond live display. It does not establish costly interruption, meaningful implementation cost, or unusually high benefit for this actor. The multi-day impact in R04 concerns a different user."
+        },
+        {
+          "claim_id": "Q014",
+          "verdict": "ACCEPTED",
+          "reason": "R03 shows adopted dual-channel logging beyond sole dependence on the live display. The actor described lost access as critical, implemented the logger, and accepted losing inline images. Actual recovery after a specific interruption and measured savings are unknown."
+        },
+        {
+          "claim_id": "Q015",
+          "verdict": "ACCEPTED",
+          "reason": "R03 supports advancement beyond the browser-bound progress channel described in R04 through adopted file logging. It also documents the same actor's critical remote-work stakes and accepted image-output cost. The exact date and measured savings are unknown."
+        },
+        {
+          "claim_id": "Q016",
+          "verdict": "ACCEPTED",
+          "reason": "R09 rebuts the inference that session survival and reopening demonstrate successful editor recovery. After reopening, the reporter said the cells were gone. On-disk persistence, queued-work continuation, and eventual recovery of prior output remain unknown."
+        }
+      ]
+    },
+    {
+      "reviewer_id": "model-review-2",
+      "reviewer_kind": "MODEL",
+      "lock_sha256": "ac6853816e480e1dd52d2a81882f3bd6f343b03e87ce12e5ccdc0bf92347b897",
+      "judgments": [
+        {
+          "claim_id": "Q001",
+          "verdict": "ACCEPTED",
+          "reason": "R04 contradicts adoption of the proposed workaround by this reporter. They said they lacked bandwidth to implement it and stopped running tests in notebooks. Their later setup and the reason for switching are unknown."
+        },
+        {
+          "claim_id": "Q002",
+          "verdict": "ACCEPTED",
+          "reason": "R09 directly contradicts the proposition that opening the editor again preserved visible cells. The user reported losing the cells from the reopened editor despite the surviving remote session. The disk state and queued work are unknown."
+        },
+        {
+          "claim_id": "Q003",
+          "verdict": "ACCEPTED",
+          "reason": "R04 directly contradicts both parts of the proposition. The actor said they had no bandwidth to implement the workaround and had stopped running tests in notebooks. This does not establish their replacement workflow."
+        },
+        {
+          "claim_id": "Q004",
+          "verdict": "UNKNOWN",
+          "reason": "R02 shows adoption of file-based Keras progress tracking, which advances on the live display failure in R04. R02 establishes own use and a later recommendation, but does not establish how costly the actor's own problem or implementation was. R04 describes a separate actor's multi-day work and cannot establish this actor's unusually high expected benefit."
+        },
+        {
+          "claim_id": "Q005",
+          "verdict": "ACCEPTED",
+          "reason": "R09 documents a surviving remote session while the VS Code client could not execute cells. That specific event contradicts the guarantee."
+        },
+        {
+          "claim_id": "Q006",
+          "verdict": "ACCEPTED",
+          "reason": "R03 documents implementation of dual-output logging in the actor's own remote PyTorch work. A separate file extends text visibility beyond the live display failure illustrated by R04. The actor called the problem critical and implemented the workaround despite losing inline images. Reconnect recovery and realized savings are unmeasured."
+        },
+        {
+          "claim_id": "Q007",
+          "verdict": "ACCEPTED",
+          "reason": "R03 establishes an actor-specific change from dependence on notebook display to standard output plus a file. The actor characterized the problem as critical for remote machine learning and used the workaround despite losing inline images. That effort and trade-off support unusually high expected own-use benefit for textual output. Successful recovery after a particular reconnect is unknown."
+        },
+        {
+          "claim_id": "Q008",
+          "verdict": "ACCEPTED",
+          "reason": "R04 explicitly says the actor lacked time to implement the proposal and stopped using notebooks for tests. This contradicts the proposition that stopping shows implementation. The replacement environment is unknown."
+        },
+        {
+          "claim_id": "Q009",
+          "verdict": "ACCEPTED",
+          "reason": "R09 directly contradicts guaranteed client usability. The session survived, but the client could not execute a cell and the user lost visible cells on reopening. R09 does not establish persistence or earlier output recovery."
+        },
+        {
+          "claim_id": "Q010",
+          "verdict": "UNKNOWN",
+          "reason": "R02 supports own-use adoption and a file-based progress channel distinct from live display. Adoption and the later recommendation do not establish unusually high expected benefit for the actor. The source does not substantiate the impact of interruption, cost of the workaround, or a specific trade-off."
+        },
+        {
+          "claim_id": "Q011",
+          "verdict": "ACCEPTED",
+          "reason": "R04 directly contradicts both implementation and continued notebook-based testing. The user said they had no bandwidth to implement the proposal and retained notebooks for different work."
+        },
+        {
+          "claim_id": "Q012",
+          "verdict": "UNKNOWN",
+          "reason": "R02 supports persistent progress tracking and recurring interest. It does not provide a basis for unusually high expected own-use benefit, as the submission itself acknowledges. The candidate can merit follow-up without meeting both qualification criteria."
+        },
+        {
+          "claim_id": "Q013",
+          "verdict": "UNKNOWN",
+          "reason": "R02 supports adoption of a progress-file workaround, and R04 supplies a contrasting browser-dependent failure mode in another person's work. The Keras actor's adoption and recommendation do not establish exceptional stakes or appreciable own-use investment. Their exact July workaround and results remain undetermined."
+        },
+        {
+          "claim_id": "Q014",
+          "verdict": "ACCEPTED",
+          "reason": "R03 supports the implemented browser-independent file channel, a problem described as critical in the actor's remote PyTorch work, and the accepted loss of inline images. These support both advancement and unusually high expected own-use value for textual output. A successful later recovery was not documented."
+        },
+        {
+          "claim_id": "Q015",
+          "verdict": "ACCEPTED",
+          "reason": "R03 supports an implemented second channel for this actor's text output, against the baseline failure described in R04. Calling the loss of access critical and using the workaround despite loss of inline images supports unusually high expected own-use benefit. Measured continuity and realized savings remain unknown."
+        },
+        {
+          "claim_id": "Q016",
+          "verdict": "UNKNOWN",
+          "reason": "R09 contradicts guaranteed client usability and preservation of visible cells. This claim targets the narrower recovery of prior output, which the card leaves unobserved. It identifies an unsupported inference but supplies no direct observation contradicting recovery of that output."
+        }
+      ]
+    }
+  ]
+}

@@ -35,7 +35,7 @@ In the historical exercise, recommend a two-week follow-up with two independentl
 
 ## Reproduce and inspect
 
-The [comparison case](comparison/case.json) uses nine pinned, curator-written public-source paraphrases. It preserves issue provenance and the selected dates, and it omits much of each thread. Its four assigned workflows receive the same catalog and budget of four source opens, 500 words, three nominations and two refutations. The case caps discovery work after source curation. The operator log and scheduled-work analog above were found after the comparison corpus was pinned and sit outside it. The case supplies no held-out outcome. The repository harness at `evals/lead-user-comparison/README.md` documents the access and review controls.
+The [comparison case](comparison/case.json) uses nine pinned, curator-written public-source paraphrases. It preserves issue provenance and the selected dates, and it omits much of each thread. Its four assigned workflows receive the same catalog and budget of four source opens, 500 words, three nominations and two refutations. The case caps discovery work after source curation. The operator log and scheduled-work analog above were found after the comparison corpus was pinned and sit outside it. The case supplies no held-out outcome. The [repository comparison harness](https://github.com/mattlane66/planning-skills-for-agents-and-humans/pull/192) documents the access and review controls.
 
 ### Four-arm result
 
@@ -68,7 +68,7 @@ The pilot did not measure model calls, tokens, cost or equal elapsed time. It
 did not lock eligible outcome predictions or collect human ratings. The earlier
 bicycle pilot and this pilot give two descriptive domains with different designs.
 Neither establishes a comparative efficacy advantage. The [machine score](comparison/score.json)
-preserves the acceptance and disagreement counts.
+preserves the acceptance and disagreement counts. The [review receipt](comparison/review-receipt.json) preserves the locked claims, source-open records and separate reviewer dispositions. One reviewer used the term insufficient for four claims. These four labels were mapped to the harness value UNKNOWN for scoring.
 
 From the repository root:
 
@@ -81,4 +81,6 @@ python lead-user-research/scripts/research_frontier.py \
   lead-user-research/examples/jupyter-notebook-continuity/study
 python evals/lead-user-comparison/compare.py catalog \
   --case lead-user-research/examples/jupyter-notebook-continuity/comparison/case.json
+python evals/lead-user-comparison/compare.py score \
+  --receipt lead-user-research/examples/jupyter-notebook-continuity/comparison/review-receipt.json
 ```

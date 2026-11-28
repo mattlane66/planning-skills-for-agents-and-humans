@@ -394,9 +394,10 @@ def parse_args():
             command.add_argument("--lock", type=Path, required=True)
             command.add_argument("--outcomes", type=Path)
     score = subparsers.add_parser("score")
-    score.add_argument("--lock", type=Path, required=True)
-    score.add_argument("--packet", type=Path, required=True)
-    score.add_argument("--reviews", type=Path, required=True)
+    score.add_argument("--lock", type=Path)
+    score.add_argument("--packet", type=Path)
+    score.add_argument("--reviews", type=Path)
+    score.add_argument("--receipt", type=Path, help="Replay saved lock and review inputs in a single file")
     return parser, parser.parse_args()
 
 
@@ -404,7 +405,16 @@ def main():
     parser, args = parse_args()
     try:
         if args.action == "score":
-            result = review_counts(read_json(args.lock), read_json(args.packet), read_json(args.reviews))
+            if args.receipt:
+                require(not any((args.lock, args.packet, args.reviews)), "receipt cannot be combined with separate score inputs")
+                receipt = read_json(args.receipt)
+                lock = receipt["lock"]
+                packet = {"case": lock["public_case"], "lock_sha256": fingerprint(lock),
+                          "claims": [row for row in lock["claims"] if row["kind"] != "predictions"]}
+                result = review_counts(lock, packet, receipt["reviews"])
+            else:
+                require(all((args.lock, args.packet, args.reviews)), "provide a receipt or all three separate score inputs")
+                result = review_counts(read_json(args.lock), read_json(args.packet), read_json(args.reviews))
         else:
             value, records, targets = load_case(args.case)
             if args.action == "catalog":
