@@ -497,3 +497,5 @@ Use [discovery screening](references/discovery-screening.md) when a bounded corp
 For relevant X discovery, use the optional [bounded X search adapter](references/x-discovery.md) or authorized host search; the ordinary method has no dependency on X credentials. Retrieved post references remain discovery signals and do not establish qualification.
 
 For semantic social discovery and thread context, [Grok native X Search](references/grok-x-discovery.md) is an optional additional route. It needs a separately approved xAI account and spend exposure; citations are inspection leads, not evidence. Direct X and host search remain available.
+
+For a justified numerical discovery or interpretation uncertainty, consult [quantitative methods](references/quantitative-methods.md). Use actual source-linked inputs; never equate exploratory scores or clusters with LU qualification. Record analysis provenance and sampled checks.
