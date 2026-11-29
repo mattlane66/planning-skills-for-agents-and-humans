@@ -12,3 +12,19 @@ Run `python lead-user-research/scripts/quantitative_methods.py request.json outp
 For a relevant uncertainty use these in Phase B (network, retrieval and referral comparison) or E (clustering). Do not invoke indiscriminately. In Phase B never treat score or a cluster as evidence. In E compare alternatives and retain contradictory episodes.
 
 Remaining: scalable search/indexing and validated extraction, search optimization with measured uncertainty and independent benchmark, graph robustness/community detection, Ward stability and sensitivity, Fang exact method replication, Paulus authorized instrument and scoring, controlled analogue novelty/applicability and hypothesis-testing experiments. See the cross-repository program ledger. Tests are arithmetic fixtures, not proof of research efficacy.
+
+## Extended methods
+
+The same CLI dispatches these operations. The exact input fields are in quantitative_extensions.py and its tests; retain actual source refs and audit labels in the analysis record. These are explicit adaptations, not reproduction of inaccessible paper-specific models.
+
+| Operation | Procedure |
+|---|---|
+| cluster_sensitivity | Ward cut and adjusted Rand index across two predeclared complete encodings of the same episode IDs |
+| graph_sensitivity | normalized betweenness under each observed edge deletion; bounded graph |
+| screening_audit | precision/recall/F1 on adjudicated originals by stratum, unknown count retained |
+| route_bootstrap | search sessions resampled within route, descriptive yield percentile intervals; independent sessions must be attested |
+| decision_information | finite expected value of sample information less cost, using explicitly supplied state probabilities, likelihoods, utilities in one unit |
+| keyed_scale | generic authorized reverse-keyed facet means and complete-case Cronbach alpha, no Paulus-specific item key or factor model |
+| matched_review | paired novelty/applicability or other separate metrics, exact sign test conditional on independent pairs |
+
+Controller uncertainties SEARCH_ROUTE_EFFICIENCY, SCREENING_ERROR, EPISODE_STRUCTURE, NETWORK_BROKERAGE, SCALE_RELIABILITY opt into quantitative_analysis only with their declared inputs. A recommendation does not execute or validate data. Use the existing analysis_runs.json and source/evidence references, not scores as evidence. Exact reference models and controlled comparisons remain open.

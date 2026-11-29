@@ -136,7 +136,10 @@ def run(request):
     elif op=="semantic_neighbors": result=semantic_neighbors(request["rows"],request["k"])
     elif op=="betweenness": result=betweenness(request["nodes"],request["edges"],request.get("directed",False))
     elif op=="route_yield": result=observed_route_yield(request["rows"])
-    else: raise ValueError("Unknown operation")
+    else:
+        from quantitative_extensions import OPERATIONS
+        if op not in OPERATIONS: raise ValueError("Unknown operation")
+        result=OPERATIONS[op](request)
     return {"operation":op,"evidence_role":"EXPLORATORY_ANALYSIS","grade_promotion":False,"result":result}
 
 
