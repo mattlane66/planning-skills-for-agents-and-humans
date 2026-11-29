@@ -138,8 +138,10 @@ def run(request):
     elif op=="route_yield": result=observed_route_yield(request["rows"])
     else:
         from quantitative_extensions import OPERATIONS
-        if op not in OPERATIONS: raise ValueError("Unknown operation")
-        result=OPERATIONS[op](request)
+        from paper_procedures import OPERATIONS as paper_ops
+        ops={**OPERATIONS,**paper_ops}
+        if op not in ops: raise ValueError("Unknown operation")
+        result=ops[op](request)
     return {"operation":op,"evidence_role":"EXPLORATORY_ANALYSIS","grade_promotion":False,"result":result}
 
 
