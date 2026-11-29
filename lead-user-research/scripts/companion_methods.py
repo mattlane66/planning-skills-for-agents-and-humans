@@ -15,7 +15,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 CONTRACT = "lur-companion-run-v1"
 PINS = {
     "behavioral-simulation": "03095dfcf630c92cba9bfda658f99e3c1cede383",
-    "scaled-interview-data-assistant": "8107dade0e199205b05816ee39a78ba9db156c02",
+    "scaled-interview-data-assistant": "b993ed2344b69695b40c2c96f4a6dcc92e32f2a3",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"

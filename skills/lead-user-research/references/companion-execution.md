@@ -4,7 +4,7 @@ Lead User Research owns the question, real evidence and research decision. Behav
 
 Use clean, trusted clones at these exact commits:
 - [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/03095dfcf630c92cba9bfda658f99e3c1cede383).
-- [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/8107dade0e199205b05816ee39a78ba9db156c02). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
+- [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/b993ed2344b69695b40c2c96f4a6dcc92e32f2a3). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
 
 The adapter uses the current Python executable and only allowlisted local deterministic commands. It does not install dependencies, clone repositories, call providers, send research material to external services or run an LLM. A local subprocess is not a security sandbox; use a trusted offline environment. The exact pin and clean checkout are checked before and after execution. Keep approval and study folders under the human research custodian's control.
 
