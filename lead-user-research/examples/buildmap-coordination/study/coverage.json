@@ -1,0 +1,39 @@
+{
+  "likely_overrepresented": [
+    "Problem reporters, vendor-authored studies and commercially motivated launch posts.",
+    "Advanced engineering users of chosen agent tools."
+  ],
+  "likely_underrepresented": [
+    "Teams with few or no collisions, private enterprise incidents, non-engineering builders and conflicts across repositories."
+  ],
+  "inaccessible_or_private": [
+    "Unshared integration traces, internal budgets and actual decision rights."
+  ],
+  "languages_or_regions_searched": [
+    "English-language public developer venues."
+  ],
+  "corrective_actions": [
+    "Deliberate independent-task and architecture-guardrail comparators.",
+    "Sampled original HN records beyond top ranked hits."
+  ],
+  "fieldwork_referrals": [
+    "Recruit teams with concrete parallel changes and inspect before/after artifacts with permission."
+  ],
+  "branch_independence": {
+    "status": "INSUFFICIENT",
+    "rationale": "GitHub reports, firsthand HN launches and engineering articles supply separate routes. Several launch and report records are the same origin.",
+    "branches": [
+      "GitHub incidents",
+      "HN firsthand workarounds",
+      "engineering analogs",
+      "targeted semantic failure"
+    ],
+    "correlated_or_shared_visibility": [
+      "GitHub and HN both select motivated public technical users.",
+      "Vendor case series share originating teams."
+    ],
+    "next_actions": [
+      "Seek private records and participants outside vendor launches, with permission."
+    ]
+  }
+}

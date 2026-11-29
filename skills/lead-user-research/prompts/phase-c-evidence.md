@@ -71,6 +71,8 @@ A QUALIFIED episode requires valid evidence for both:
 - LU1 — ahead of an important trend;
 - LU2 — unusually high expected benefit.
 
+Assess expected **net** benefit relative to the current practice. Include the effort and cost of adopting or developing a response, advantages that would be lost by switching, and any benefit already captured by a working solution. Effort or investment can support unusual stakes, with the actual tradeoffs still open if the record is incomplete. Check broader transfer with typical target users performing the relevant work before treating an advanced episode as evidence of target-market adoption.
+
 For every QUALIFIED episode also record:
 
 - LU1 rationale — why the evidence establishes advancement;
@@ -213,3 +215,7 @@ Use [adaptive fieldwork](../references/adaptive-fieldwork.md) only for relevant
 observability gaps. Prefer traces when sufficient. If you conduct a permitted
 interview, distinguish spontaneous and probed statements, record the exact
 question context and preserve UNKNOWNs.
+
+## Simulation-assisted research
+
+Turn an unresolved qualification claim into paired probes for LU1 advancement and LU2 benefit, with a possible refuter for each. Use plausibility scenarios to expose confounds such as resources, policy or access. If person-level modeling is eligible, a permissioned proxy can help choose a novel behavioral probe. Record the observed human outcome through normal registration and preserve unknown chronology, intent or qualification until verified. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.

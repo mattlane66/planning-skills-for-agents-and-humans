@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Record equal-budget Lead User comparison runs and blind their adjudication."""
+
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import random
+import re
+import sys
+
+
+ARMS = {
+    "A": "Conventional Lead User Research",
+    "B": "Conventional plus generic AI",
+    "C": "Structured behavioral simulation",
+    "D": "Integrated adaptive research system",
+}
+KINDS = ("nominations", "refutations", "predictions")
+LIMITS = ("max_source_opens", "max_words", "max_nominations", "max_refutations")
+VERDICTS = {"ACCEPTED", "REJECTED", "DUPLICATE", "UNKNOWN"}
+REVIEW_BASES = ("HUMAN", "MODEL")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path, value):
+    with path.open("x", encoding="utf-8") as output:
+        json.dump(value, output, ensure_ascii=False, indent=2)
+        output.write("\n")
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def fingerprint(value):
+    return sha(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def timestamp(value):
+    result = datetime.fromisoformat(value)
+    require(result.utcoffset() == timezone.utc.utcoffset(None), "timestamps must be UTC")
+    return result
+
+
+def valid_id(value):
+    return isinstance(value, str) and bool(re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", value))
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def unique_rows(rows, key):
+    require(isinstance(rows, list), f"{key} rows must be a list")
+    by_key = {}
+    for row in rows:
+        identity = row.get(key) if isinstance(row, dict) else None
+        require(valid_id(identity) and identity not in by_key, f"Invalid or repeated {key}")
+        by_key[identity] = row
+    return by_key
+
+
+def load_case(path):
+    value = read_json(path)
+    require(isinstance(value, dict) and valid_id(value.get("case_id")), "invalid case ID")
+    require(value.get("design") in {"RETROSPECTIVE", "PROSPECTIVE"}, "invalid case design")
+    require(nonempty(value.get("decision_question")), "decision question required")
+    require(timestamp(value["frozen_at"]) <= now(), "corpus freeze must precede access")
+    require("outcomes" not in value, "provide observed outcomes separately after prediction lock")
+    budgets = value.get("budgets", {})
+    for key in LIMITS:
+        amount = budgets.get(key)
+        require(type(amount) is int and amount >= 0, f"invalid budget {key}")
+    records = unique_rows(value.get("records"), "record_id")
+    require(records, "a case must contain at least one frozen record")
+    for record in records.values():
+        require(nonempty(record.get("title")), "record title required")
+        require(type(record.get("words")) is int and record["words"] >= 0, "invalid word count")
+        require(nonempty(record.get("path")), "record path required")
+        require(
+            isinstance(record.get("sha256"), str) and re.fullmatch(r"[a-f0-9]{64}", record["sha256"]),
+            "invalid record SHA-256",
+        )
+    targets = unique_rows(value.get("outcome_targets", []), "outcome_id")
+    for row in targets.values():
+        require(nonempty(row.get("description")), "outcome description required")
+    return value, records, targets
+
+
+def source_text(root, record):
+    path = (root / record["path"]).resolve()
+    require(path.is_relative_to(root), "record path escapes its manifest directory")
+    data = path.read_bytes()
+    require(sha(data) == record["sha256"], f"source checksum mismatch: {path.name}")
+    content = data.decode("utf-8")
+    require(len(content.split()) == record["words"], f"source word count mismatch: {path.name}")
+    return content
+
+
+def public_case(value, records, targets):
+    return {
+        "case_id": value["case_id"],
+        "design": value["design"],
+        "frozen_at": value["frozen_at"],
+        "case_sha256": fingerprint(value),
+        "decision_question": value["decision_question"],
+        "budgets": value["budgets"],
+        "records": [
+            {key: row[key] for key in ("record_id", "title", "words")}
+            for row in records.values()
+        ],
+        "outcome_targets": [
+            {key: row[key] for key in ("outcome_id", "description")}
+            for row in targets.values()
+        ],
+    }
+
+
+@contextmanager
+def guarded_logs(logs):
+    logs.mkdir(parents=True, exist_ok=True)
+    with (logs / ".guard").open("a", encoding="utf-8") as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        require(not (logs / "locked.json").exists(), "source access and submissions are locked")
+        yield
+
+
+def freeze(path, value, records, logs):
+    require(not any(logs.glob("*.jsonl")), "freeze must precede source access")
+    for row in records.values():
+        source_text(path.resolve().parent, row)
+    receipt = {"case_sha256": fingerprint(value), "recorded_at": now().isoformat()}
+    save_json(logs / "freeze.json", receipt)
+    return receipt
+
+
+def freeze_time(value, logs):
+    receipt_file = logs / "freeze.json"
+    declared = timestamp(value["frozen_at"])
+    if not receipt_file.exists():
+        require(value["design"] != "PROSPECTIVE", "freeze command required before prospective access or lock")
+        return declared
+    receipt = read_json(receipt_file)
+    recorded = timestamp(receipt["recorded_at"])
+    require(receipt["case_sha256"] == fingerprint(value) and declared <= recorded <= now(),
+            "freeze receipt disagrees with the frozen case")
+    return recorded
+
+
+def read_access(log_file, value, records, arm, frozen_at):
+    events = [json.loads(line) for line in log_file if line.strip()]
+    words_read = 0
+    previous = frozen_at
+    case_sha = fingerprint(value)
+    opened = set()
+    for event in events:
+        record = records.get(event.get("record_id"))
+        require(record, "access log contains a record outside the frozen corpus")
+        when = timestamp(event["at"])
+        require(previous <= when <= now(), "access log has an invalid or nonchronological time")
+        previous = when
+        require(
+            event.get("case_sha256") == case_sha and event.get("arm_id") == arm
+            and event.get("source_sha256") == record["sha256"]
+            and event.get("words") == record["words"],
+            "access log disagrees with the frozen corpus or arm",
+        )
+        expected_act = "SOURCE_REOPEN" if event["record_id"] in opened else "SOURCE_OPEN"
+        require(event.get("act") == expected_act, "access log has an invalid source action")
+        opened.add(event["record_id"])
+        words_read += record["words"]
+    require(len(events) <= value["budgets"]["max_source_opens"], "source-open budget exceeded")
+    require(words_read <= value["budgets"]["max_words"], "source-word budget exceeded")
+    return events, words_read
+
+
+def open_record(path, value, records, logs, arm, record_id):
+    require(record_id in records, "record is outside the frozen corpus")
+    frozen_at = freeze_time(value, logs)
+    with (logs / f"{arm}.jsonl").open("a+", encoding="utf-8") as log_file:
+        log_file.seek(0)
+        events, words = read_access(log_file, value, records, arm, frozen_at)
+        require(len(events) < value["budgets"]["max_source_opens"], "source-open budget exhausted")
+        row = records[record_id]
+        require(words + row["words"] <= value["budgets"]["max_words"], "source-word budget exhausted")
+        body = source_text(path.resolve().parent, row)
+        previously_opened = any(event["record_id"] == record_id for event in events)
+        log_file.write(json.dumps({
+            "case_sha256": fingerprint(value),
+            "arm_id": arm,
+            "at": now().isoformat(),
+            "record_id": record_id,
+            "source_sha256": row["sha256"],
+            "act": "SOURCE_REOPEN" if previously_opened else "SOURCE_OPEN",
+            "words": row["words"],
+        }) + "\n")
+        log_file.flush()
+    return body
+
+
+def lock_case(path, value, records, targets, logs, submissions, output, seed):
+    frozen_at = freeze_time(value, logs)
+    for row in records.values():
+        source_text(path.resolve().parent, row)
+    by_arm = unique_rows(submissions, "arm_id")
+    require(set(by_arm) == set(ARMS), "submit exactly one run for each arm A–D")
+    locked_arms = {}
+    packet_rows = []
+    rng = random.Random(seed) if seed is not None else random.SystemRandom()
+    blind_groups = list("WXYZ")
+    rng.shuffle(blind_groups)
+    for arm, group in zip(ARMS, blind_groups, strict=True):
+        row = by_arm[arm]
+        require(set(row) <= {"arm_id", *KINDS}, f"{arm} has unexpected submission fields")
+        access = logs / f"{arm}.jsonl"
+        events, words = [], 0
+        if access.is_file():
+            with access.open(encoding="utf-8") as log_file:
+                events, words = read_access(log_file, value, records, arm, frozen_at)
+        opened = {event["record_id"] for event in events}
+        locked_arms[arm] = {
+            "group": group, "access": events, "charged_opens": len(events),
+            "unique_sources": len(opened), "charged_words": words,
+        }
+        predicted_targets = set()
+        for kind in KINDS:
+            claims = row.get(kind, [])
+            require(isinstance(claims, list), f"{arm} requires a {kind} list")
+            if kind != "predictions":
+                require(len(claims) <= value["budgets"][f"max_{kind}"], f"{arm} {kind} budget exceeded")
+            for claim in claims:
+                require(isinstance(claim, dict) and nonempty(claim.get("claim")), f"empty {kind} claim")
+                item = {"group": group, "kind": kind, "claim": claim["claim"]}
+                if kind == "predictions":
+                    target = claim.get("outcome_id")
+                    require(valid_id(target) and target in targets, "prediction needs a frozen outcome target")
+                    require(target not in predicted_targets, "each arm can submit one prediction per outcome target")
+                    predicted_targets.add(target)
+                    item["outcome_id"] = target
+                else:
+                    refs = claim.get("record_ids")
+                    require(
+                        isinstance(refs, list) and refs and all(valid_id(ref) and ref in opened for ref in refs),
+                        f"{arm} {kind} must cite only sources it opened",
+                    )
+                    require(len(refs) == len(set(refs)), "repeated citation in a claim")
+                    item["record_ids"] = refs
+                    if kind == "nominations":
+                        require(all(nonempty(claim.get(key)) for key in ("lu1", "lu2")), "both LU criteria required")
+                        item.update(lu1=claim["lu1"], lu2=claim["lu2"])
+                packet_rows.append(item)
+    rng.shuffle(packet_rows)
+    for index, item in enumerate(packet_rows, 1):
+        item["claim_id"] = f"Q{index:03d}"
+    value_lock = {
+        "case_sha256": fingerprint(value),
+        "case_id": value["case_id"],
+        "design": value["design"],
+        "frozen_at": frozen_at.isoformat(),
+        "locked_at": now().isoformat(),
+        "arms": locked_arms,
+        "public_case": public_case(value, records, targets),
+        "claims": packet_rows,
+    }
+    packet = {
+        "case": value_lock["public_case"],
+        "lock_sha256": fingerprint(value_lock),
+        "claims": [row for row in packet_rows if row["kind"] != "predictions"],
+    }
+    output.mkdir(parents=True)
+    save_json(output / "private-lock.json", value_lock)
+    save_json(output / "review.json", packet)
+    save_json(logs / "locked.json", {"lock_sha256": packet["lock_sha256"]})
+
+
+def reveal(value, targets, lock, outcomes_path):
+    require(lock.get("case_sha256") == fingerprint(value), "lock belongs to a different corpus version")
+    locked_at = timestamp(lock["locked_at"])
+    require(timestamp(value["frozen_at"]) <= timestamp(lock["frozen_at"]) <= locked_at <= now(),
+            "invalid lock time")
+    outcomes = unique_rows(read_json(outcomes_path) if outcomes_path else [], "outcome_id")
+    require(set(outcomes) <= set(targets), "outcome was not declared before prediction lock")
+    verified = []
+    for key, row in outcomes.items():
+        require(row.get("evidence_basis") == "OBSERVED", "outcomes require observed evidence")
+        require(nonempty(row.get("citation")), "outcome requires an inspectable citation")
+        observed_at = timestamp(row["observed_at"])
+        require(observed_at <= now(), "future outcomes cannot be recorded as observed")
+        if value["design"] == "PROSPECTIVE":
+            require(observed_at > locked_at, "prospective outcome must follow prediction lock")
+        content = source_text(outcomes_path.resolve().parent, row)
+        verified.append({
+            "outcome_id": key, "observed_at": row["observed_at"], "citation": row["citation"],
+            "sha256": row["sha256"], "evidence_basis": "OBSERVED", "record_text": content,
+        })
+    return {
+        "case_id": value["case_id"],
+        "design": value["design"],
+        "lock_sha256": fingerprint(lock),
+        "predictions": [row for row in lock["claims"] if row["kind"] == "predictions"],
+        "observed_outcomes": verified,
+        "pending_outcome_ids": sorted(set(targets) - outcomes.keys()),
+    }
+
+
+def review_counts(lock, packet, reviews):
+    require(packet.get("lock_sha256") == fingerprint(lock), "review packet does not match private lock")
+    scoreable = {row["claim_id"]: row for row in lock["claims"] if row["kind"] != "predictions"}
+    require(packet["claims"] == list(scoreable.values()), "blinded packet differs from locked claims")
+    require(packet["case"] == lock["public_case"], "review packet has a different frozen corpus")
+    assessors = unique_rows(reviews, "reviewer_id")
+    accepted_by = {basis: [] for basis in REVIEW_BASES}
+    for reviewer in assessors.values():
+        basis = reviewer.get("reviewer_kind")
+        require(basis in REVIEW_BASES, "reviewer_kind must be HUMAN or MODEL")
+        require(reviewer.get("lock_sha256") == fingerprint(lock), "review belongs to a different lock")
+        judgments = unique_rows(reviewer.get("judgments"), "claim_id")
+        require(judgments.keys() == scoreable.keys(), "review must cover every blinded claim exactly once")
+        for identity, judgment in judgments.items():
+            verdict = judgment.get("verdict")
+            require(verdict in VERDICTS and nonempty(judgment.get("reason")), "invalid review verdict or reason")
+            duplicate = judgment.get("duplicate_of")
+            if verdict == "DUPLICATE":
+                other = scoreable.get(duplicate, {})
+                claim = scoreable[identity]
+                require(
+                    claim["kind"] == other.get("kind") == "nominations"
+                    and duplicate != identity and claim["group"] == other["group"]
+                    and judgments[duplicate].get("verdict") == "ACCEPTED",
+                    "duplicate must identify an accepted nomination in the same blind group",
+                )
+            else:
+                require(duplicate is None, "duplicate_of is only valid for DUPLICATE")
+        accepted_by[basis].append(judgments)
+    results = {}
+    for basis, ratings in accepted_by.items():
+        counts = {}
+        for arm, run in lock["arms"].items():
+            counts[arm] = {}
+            for kind in ("nominations", "refutations"):
+                relevant = [row for row in scoreable.values() if row["group"] == run["group"] and row["kind"] == kind]
+                verdicts = [set(each[row["claim_id"]]["verdict"] for each in ratings) for row in relevant]
+                counts[arm][kind] = {
+                    "submitted": len(relevant),
+                    "unanimously_accepted": sum(status == {"ACCEPTED"} for status in verdicts) if len(ratings) >= 2 else None,
+                    "disagreements": sum(len(status) > 1 for status in verdicts) if len(ratings) >= 2 else None,
+                }
+        results[basis] = {"reviewers": len(ratings), "arms": counts}
+    return {
+        "case_id": lock["case_id"], "design": lock["design"], "lock_sha256": fingerprint(lock),
+        "arms": {
+            arm: {"method": ARMS[arm], **{key: run[key] for key in ("charged_opens", "unique_sources", "charged_words")}}
+            for arm, run in lock["arms"].items()
+        },
+        "adjudication": results,
+        "predictions_locked": sum(row["kind"] == "predictions" for row in lock["claims"]),
+    }
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="action", required=True)
+    for action in ("catalog", "freeze", "open", "lock", "reveal"):
+        command = subparsers.add_parser(action)
+        command.add_argument("--case", type=Path, required=True)
+        if action in {"freeze", "open", "lock"}:
+            command.add_argument("--logs", type=Path, required=True)
+        if action == "open":
+            command.add_argument("--arm", choices=ARMS, required=True)
+            command.add_argument("--record", required=True)
+        if action == "lock":
+            command.add_argument("--submissions", type=Path, required=True)
+            command.add_argument("--out", type=Path, required=True)
+            command.add_argument("--seed", type=int)
+        if action == "reveal":
+            command.add_argument("--lock", type=Path, required=True)
+            command.add_argument("--outcomes", type=Path)
+    score = subparsers.add_parser("score")
+    score.add_argument("--lock", type=Path)
+    score.add_argument("--packet", type=Path)
+    score.add_argument("--reviews", type=Path)
+    score.add_argument("--receipt", type=Path, help="Replay saved lock and review inputs in a single file")
+    return parser, parser.parse_args()
+
+
+def main():
+    parser, args = parse_args()
+    try:
+        if args.action == "score":
+            if args.receipt:
+                require(not any((args.lock, args.packet, args.reviews)), "receipt cannot be combined with separate score inputs")
+                receipt = read_json(args.receipt)
+                lock = receipt["lock"]
+                packet = {"case": lock["public_case"], "lock_sha256": fingerprint(lock),
+                          "claims": [row for row in lock["claims"] if row["kind"] != "predictions"]}
+                result = review_counts(lock, packet, receipt["reviews"])
+            else:
+                require(all((args.lock, args.packet, args.reviews)), "provide a receipt or all three separate score inputs")
+                result = review_counts(read_json(args.lock), read_json(args.packet), read_json(args.reviews))
+        else:
+            value, records, targets = load_case(args.case)
+            if args.action == "catalog":
+                result = public_case(value, records, targets)
+            elif args.action == "freeze":
+                with guarded_logs(args.logs):
+                    result = freeze(args.case, value, records, args.logs)
+            elif args.action == "open":
+                with guarded_logs(args.logs):
+                    body = open_record(args.case, value, records, args.logs, args.arm, args.record)
+                sys.stdout.write(body)
+                return
+            elif args.action == "lock":
+                with guarded_logs(args.logs):
+                    lock_case(args.case, value, records, targets, args.logs, read_json(args.submissions), args.out, args.seed)
+                return
+            else:
+                result = reveal(value, targets, read_json(args.lock), args.outcomes)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

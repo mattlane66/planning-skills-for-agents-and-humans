@@ -120,6 +120,11 @@ Update:
 - hypotheses.json;
 - change_log.json.
 
+The last two files participate in the evidence fingerprint. If either changes,
+record the changes with `scripts/record_post_freeze_evidence.py` before validating.
+For interpretation-only updates, describe the disposition and bookkeeping and
+state that the source evidence is unchanged. Keep the original freeze.
+
 After the entire frozen corpus has been interpreted, set
 `manifest.interpretation_completion = COMPLETED`. This marker is required even when
 the supported result is explicitly negative and `findings.json`, `needs.json`, and
@@ -140,3 +145,7 @@ Compare the divergent observable predictions of the leading and rival hypotheses
 Write general M as a condition and hypothesized behavior. Keep the observed situation/action, stated outcome, inferred need and principle distinct. Link evidence-backed supporting episodes, counterexamples, ambiguous or unassessed episodes, rival mechanisms and an observation that could distinguish them. Co-occurrence alone leaves a proposed explanation.
 
 For transfer, contrast the source episode and target situation on cost, expertise, time, ongoing upkeep, infrastructure, risk, regulation or workflow where material. Mark load-bearing conditions and UNKNOWNs and name the next observation that could overturn the transfer. If any load-bearing gap is unresolved, close the concept gate and gather real evidence. A plausibility stress test after supported evidence may suggest a failure condition or empirical test only.
+
+## Simulation-assisted research
+
+Pair rival needs or propagation mechanisms with different observable implications. For conditional diffusion specify who can learn from whom, which constraints could change, how receipt and adoption differ, and where spread could stall. Retain scenario trajectories separately from findings. New empirical evidence follows the post-freeze change contract. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.

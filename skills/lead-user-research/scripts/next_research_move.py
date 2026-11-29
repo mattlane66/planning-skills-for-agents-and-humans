@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from research_method import select_method
+
 
 from research_refinements import pivotal_claim_blockers
 
@@ -67,6 +69,22 @@ def result(
 
 
 def recommend(root: Path) -> dict[str, Any]:
+    gate = recommend_phase(root)
+    gate["research_method"] = None
+    if gate["state"] == "READY":
+        try:
+            gate["research_method"] = select_method(
+                gate, load_json(root, "research_focus.json", None), load_json(root, "trends.json", []),
+            )
+        except ValueError as exc:
+            gate["research_method"] = {
+                "status": "INVALID_FOCUS", "method": None,
+                "reason": str(exc), "action": "Repair or remove the optional research focus before using it.",
+            }
+    return gate
+
+
+def recommend_phase(root: Path) -> dict[str, Any]:
     manifest = load_json(root, "manifest.json", {})
     if not isinstance(manifest, dict):
         raise ValueError("manifest.json must contain an object")
@@ -387,6 +405,9 @@ def render_text(value: dict[str, Any]) -> str:
         *[f"- {item}" for item in blockers],
         f"Human gate: {value['human_gate']}",
     ]
+    if method := value["research_method"]:
+        lines.extend((f"Research method: {method['method'] or 'None'} ({method['status']})", method["action"], method["reason"]))
+        lines.extend(f"- {name}: {reason}" for name, reason in method.get("deferred", {}).items())
     return "\n".join(lines)
 
 

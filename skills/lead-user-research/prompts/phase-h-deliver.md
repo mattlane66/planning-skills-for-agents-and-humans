@@ -76,6 +76,14 @@ Report which optional discovery, qualification and concept-evaluation techniques
 
 When pair-first discovery or reframing materially affected the decision, report the initial and revised formulations, evidence, approval status, viability limits and superseded decisions in existing brief sections. Preserve observed vs hypothesized pairings and distinguish conceptual inspiration from empirical validation.
 
+## Simulation reporting check
+
+Where a simulation affected the recommendation, confirm the Decision Brief and
+derived views show the provisional simulation context and pending real test from
+`decision_outcome.json`. Confirm separate run ref, assumptions and validation status. Keep
+scenario outputs and model-assisted estimates distinct from observed claims, counts
+and source drill-down. Retain the unresolved test where validation is unavailable.
+
 ## Capability honesty
 
 If PDF generation, HTML generation, interactive validation, browser testing, or another delivery capability is unavailable:

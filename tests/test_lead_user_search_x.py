@@ -1,5 +1,8 @@
 import datetime as dt
 import importlib.util
+import json
+import os
+import sys
 import pathlib
 import unittest
 import urllib.error
@@ -7,7 +10,9 @@ import urllib.error
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("search_x", ROOT / "lead-user-research/scripts/search_x.py")
 x = importlib.util.module_from_spec(spec)
+sys.path.insert(0, str(pathlib.Path(spec.origin).parent))
 spec.loader.exec_module(x)
+import provider_http
 NOW = dt.datetime(2026, 11, 26, tzinfo=dt.timezone.utc)
 
 
@@ -30,6 +35,23 @@ def page(ids, token=None, errors=None):
 
 
 class XTests(unittest.TestCase):
+    @unittest.skipUnless(
+        os.getenv("LUR_LIVE_OFFICIAL_X") == "1"
+        and all(os.getenv(key) for key in ("X_BEARER_TOKEN", "LUR_APPROVED_OFFICIAL_X_PLAN", "LUR_APPROVED_OFFICIAL_X_DIGEST")),
+        "requires authorized official X API credentials and exact approved plan",
+    )
+    def test_live_authenticated_official_x(self):
+        plan_path = pathlib.Path(os.environ["LUR_APPROVED_OFFICIAL_X_PLAN"])
+        approved_config = json.loads(plan_path.read_text(encoding="utf-8"))
+        receipt = x.run(
+            approved_config,
+            os.environ["LUR_APPROVED_OFFICIAL_X_DIGEST"],
+            lambda endpoint, params: x.fetch_page(endpoint, params, os.environ["X_BEARER_TOKEN"]),
+        )
+        self.assertGreater(receipt["reported_post_reads"], 0)
+        self.assertTrue(receipt["results"])
+        self.assertTrue(all(row["inspection_status"] == "NOT_INSPECTED" for row in receipt["results"]))
+
     def test_preview_binding_and_caps(self):
         c = config()
         p = x.plan(c)
@@ -117,7 +139,7 @@ class XTests(unittest.TestCase):
         self.assertEqual(out["max_reads_reserved"], 20)
         self.assertEqual(out["stop_reason"], "CAP_REACHED")
         with self.assertRaises(urllib.error.HTTPError):
-            x.NoRedirect().redirect_request(type("Req", (), {"full_url": x.BASE})(), None, 302, "", {}, "https://evil.example")
+            provider_http.NoRedirect().redirect_request(type("Req", (), {"full_url": x.BASE})(), None, 302, "", {}, "https://evil.example")
 
     def test_invalid_page_withheld_and_no_fake_success(self):
         c = config()

@@ -1,0 +1,61 @@
+{
+  "domain": "Continuity of long-running remote Jupyter notebook work",
+  "target_market": "Researchers and developers running long remote Jupyter notebooks, plus operators who manage their compute lifecycle.",
+  "what_to_understand": "Which episodes show a need for seeing or recovering run state across disconnection, where does each adaptation stop helping, and which cases justify follow-up?",
+  "decision": "On the public record through May 31, 2023, did notebook execution continuity merit bounded follow-up research?",
+  "innovation_altitude": "Workflow",
+  "brief_field_status": {
+    "domain": "PROVISIONAL",
+    "target_market": "PROVISIONAL",
+    "what_to_understand": "PROVISIONAL",
+    "decision": "PROVISIONAL",
+    "innovation_altitude": "PROVISIONAL"
+  },
+  "starting_hypotheses": [
+    "A live process can become invisible to the client without stopping.",
+    "A process started in another terminal on the same hosted server is sufficient to avoid lost overnight run continuity.",
+    "Durable text progress alone serves the complete run-continuity need for long remote notebooks."
+  ],
+  "discovery_seeds": [
+    "Public Jupyter issue reports on reloading and reconnecting."
+  ],
+  "candidate_profile_hypotheses": [
+    "Remote ML users running long jobs",
+    "JupyterHub operators balancing availability and capacity",
+    "Engineering teams with separate notebook execution infrastructure"
+  ],
+  "search_constraints": [
+    "Public evidence dated on or before 2023-05-31.",
+    "Dated primary records and traceable paraphrases.",
+    "No access to private usage or operator data."
+  ],
+  "scope": {
+    "in": [
+      "Long-running remote notebook execution and the progress/output users can recover",
+      "Client, kernel, and server interruption boundaries",
+      "Analogous scheduled notebook execution"
+    ],
+    "out": [
+      "Current release and support status",
+      "Population adoption or prevalence estimates",
+      "Selecting a design or implementation"
+    ]
+  },
+  "assumptions": [
+    "The target and May 2023 historical cutoff were selected for this example.",
+    "Browser-bound live output is the comparison baseline in the dated reports."
+  ],
+  "consequential_unknowns": [
+    "How widely the need extended beyond public issue reporters",
+    "The cost of interrupted runs and the benefit after accounting for workaround setup",
+    "Whether a separate runner helped interactive notebook users under their actual constraints"
+  ],
+  "disconfirming_evidence": [
+    "A remote workload preserves useful progress across interruption at acceptable setup and resource cost with ordinary notebook reconnect."
+  ],
+  "questions_not_answered": [
+    "Current prevalence",
+    "Realized time or cost savings",
+    "Later upstream adoption or market outcomes"
+  ]
+}

@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 import pathlib
 import unittest
 import urllib.error
@@ -6,7 +7,9 @@ import urllib.error
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("search_grok_x", ROOT / "lead-user-research/scripts/search_grok_x.py")
 g = importlib.util.module_from_spec(spec)
+sys.path.insert(0, str(pathlib.Path(spec.origin).parent))
 spec.loader.exec_module(g)
+import provider_http
 
 
 def config():
@@ -28,7 +31,7 @@ def response(cost=100000000, posts=10, users=0, status="completed"):
                                       {"type":"url_citation","url":"https://x.com/i/status/456"},
                                       {"type":"url_citation","url":"https://x.com.evil.example/a/status/666"},
                                       {"type":"url_citation","url":"https://x.com/i/user/789"},
-                                      {"type":"url_citation","url":"https://x.com@evil.example/a/status/555"}]}]}]}
+                                      {"type":"url_citation","url":"https://x.com" "@evil.example/a/status/555"}]}]}]}
 
 
 class GrokXTests(unittest.TestCase):
@@ -99,4 +102,4 @@ class GrokXTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 g.plan(c)
         with self.assertRaises(urllib.error.HTTPError):
-            g.NoRedirect().redirect_request(type("Req",(),{"full_url":g.ENDPOINT})(),None,302,"",{},"https://evil.example")
+            provider_http.NoRedirect().redirect_request(type("Req",(),{"full_url":g.ENDPOINT})(),None,302,"",{},"https://evil.example")

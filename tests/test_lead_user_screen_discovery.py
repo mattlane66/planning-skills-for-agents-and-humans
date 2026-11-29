@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 import pathlib
 import unittest
 from unittest.mock import patch
@@ -6,7 +7,9 @@ from unittest.mock import patch
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("screen_discovery", ROOT / "lead-user-research/scripts/screen_discovery.py")
 s = importlib.util.module_from_spec(spec)
+sys.path.insert(0, str(pathlib.Path(spec.origin).parent))
 spec.loader.exec_module(s)
+import provider_http
 
 
 def corpus(n=12):
@@ -99,4 +102,4 @@ class ScreeningTests(unittest.TestCase):
     def test_no_redirect(self):
         import urllib.error
         with self.assertRaises(urllib.error.HTTPError):
-            s.NoRedirect().redirect_request(type("Req", (), {"full_url": s.ENDPOINT})(), None, 302, "", {}, "https://evil.example")
+            provider_http.NoRedirect().redirect_request(type("Req", (), {"full_url": s.ENDPOINT})(), None, 302, "", {}, "https://evil.example")

@@ -9,10 +9,10 @@ import json
 import os
 import re
 import urllib.error
-import urllib.parse
-import urllib.request
 from decimal import Decimal
 from pathlib import Path
+
+from provider_http import fetch_json
 
 BASE = "https://api.x.com/2/tweets/search/"
 CONTRACT = "lur-x-search-v1"
@@ -75,22 +75,10 @@ def plan(config):
             "price_limit": "Estimate only; verify current console rates and configure account spend limits."}
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise urllib.error.HTTPError(req.full_url, code, "Redirect refused", headers, fp)
-
-
 def fetch_page(endpoint, params, token):
     if endpoint not in (BASE + "recent", BASE + "all"):
         raise ValueError("Unapproved endpoint")
-    req = urllib.request.Request(endpoint + "?" + urllib.parse.urlencode(params),
-                                 headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
-                                 method="GET")
-    with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as resp:
-        raw = resp.read(MAX_BYTES + 1)
-    if len(raw) > MAX_BYTES:
-        raise ValueError("Response too large")
-    return json.loads(raw)
+    return fetch_json(endpoint, params=params, token=token, max_bytes=MAX_BYTES)
 
 
 def parse_page(payload, size):

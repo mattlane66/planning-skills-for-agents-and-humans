@@ -213,3 +213,15 @@ may end the effort or redirect it. If permission or cost is unknown, say UNKNOWN
 Timebox critique → retrieve → revise. For each round keep the objection, needed
 evidence, actual action, observation or UNKNOWN, revision and decision effect.
 Stop at diminishing decision value, the timebox or an existing scope boundary.
+
+## Simulation-assisted research
+
+Identify any material scenario, prediction or model-assisted statistical estimate by separate run ref, assumptions, scope and validation status. Report observed human counts, real covariate units and model draws distinctly. Use independently inspected evidence for decisive claims and route exploratory outputs to real tests. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+In file-backed mode, place an outward-safe item headed “Simulation context
+(provisional)” in `decision_outcome.json.critical_uncertainties`, with the
+companion run ref, result type, scope, remaining assumptions and validation status.
+Use `recommended_next_evidence` for the pending human test. The Decision Brief
+renderer reads both fields. Keep the separate run and any private details in the
+worksheet. Do not add companion IDs to decisive evidence refs or edit generated
+Markdown to compensate for missing state.

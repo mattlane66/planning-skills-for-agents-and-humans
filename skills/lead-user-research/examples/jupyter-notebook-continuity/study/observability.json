@@ -1,0 +1,30 @@
+[
+  {
+    "observability_id": "O1",
+    "question": "Can a successful run continue without updated client output?",
+    "decision_critical": true,
+    "status": "TRACE_OBSERVABLE",
+    "evidence_refs": [
+      "E1",
+      "E7"
+    ],
+    "resolution": "RESOLVED_BY_TRACES",
+    "fieldwork_referral": "",
+    "acceptance_rationale": "Public reports show the distinction in their setups; causal generalization is outside scope."
+  },
+  {
+    "observability_id": "O2",
+    "question": "What do target users recover, and what is the net benefit after setup and compute cost?",
+    "decision_critical": true,
+    "status": "PARTIALLY_OBSERVABLE",
+    "evidence_refs": [
+      "E2",
+      "E4",
+      "E5",
+      "E12"
+    ],
+    "resolution": "FIELDWORK_REFERRAL",
+    "fieldwork_referral": "Reconstruct actual disconnect and cull events with independently recruited researchers and operators. Compare their original and adapted workflows.",
+    "acceptance_rationale": ""
+  }
+]

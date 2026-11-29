@@ -1,0 +1,21 @@
+[
+  {
+    "trend_id": "T1",
+    "statement": "Long-running remote computation puts notebook execution and visible progress on different lifecycles.",
+    "direction": "From an interactive browser-bound run to unattended or remotely hosted runs whose progress must remain inspectable after interruption.",
+    "importance": "Losing progress can force reconstruction, waiting or choosing a separate workflow; compute may have an independent lifetime limit.",
+    "observable_indicators": [
+      "A computation spans a browser shutdown, refresh, sleep or long period without a client.",
+      "Users export run progress or move work to a separate runner."
+    ],
+    "status": "INFERRED",
+    "evidence_refs": [
+      "E1",
+      "E4",
+      "E5",
+      "E7",
+      "E12",
+      "E13"
+    ]
+  }
+]

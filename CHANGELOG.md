@@ -13,6 +13,10 @@
 - Include the reviewed interactive Lead User Research walkthrough at `site/lead-user-research/index.html`; publish it with the trusted Pages workflow.
 - Document the evidence basis and preregistration protocol. Fixture checks cover
   the artifacts and gates. Prospective effectiveness remains open.
+- Route discovery and fieldwork by the next unresolved decision. Add bounded public
+  social retrieval, exact approval for optional paid X and Jev requests, and an
+  evidence-linked interactive frontier. The BuildMap example records public
+  retrieval, counterexamples and open authenticated and empirical checks.
 
 ## v1.7.1 — CodeQL generated-bundle false-positive remediation — 2026-10-21
 

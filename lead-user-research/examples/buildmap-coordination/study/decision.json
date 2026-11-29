@@ -1,0 +1,35 @@
+{
+  "domain": "Coordination of parallel AI-assisted coding on shared repositories",
+  "target_market": "Developers and small software teams running two or more agents against a repository",
+  "what_to_understand": "Where does parallel AI coding create consequential coordination costs after worktree isolation, issue ownership and CI are already available?",
+  "decision": "Should BuildMap test shared task intent and dependency coordination, and for which workflow first?",
+  "innovation_altitude": "workflow",
+  "brief_field_status": {
+    "domain": "USER_SUPPLIED",
+    "target_market": "PROVISIONAL",
+    "what_to_understand": "USER_SUPPLIED",
+    "decision": "USER_SUPPLIED",
+    "innovation_altitude": "PROVISIONAL"
+  },
+  "starting_hypotheses": [],
+  "discovery_seeds": [],
+  "candidate_profile_hypotheses": [],
+  "search_constraints": [],
+  "scope": {
+    "in": [],
+    "out": []
+  },
+  "assumptions": [
+    "Target market and two-week test boundary are provisional research assumptions.",
+    "A qualified episode indicates the source’s own workflow. It does not establish demand for BuildMap."
+  ],
+  "consequential_unknowns": [
+    "Incremental value versus CI, task division and adjacent tooling.",
+    "Costs and frequency outside public technical communities."
+  ],
+  "disconfirming_evidence": [],
+  "questions_not_answered": [
+    "Cross-organization willingness to coordinate.",
+    "Whether AI adoption increases net coordination load over time."
+  ]
+}

@@ -1,0 +1,108 @@
+# Lead User comparison harness
+
+The harness compares evidence discovery under one shared corpus and explicit source budgets. One run contains four arms.
+
+| Arm | Method |
+|---|---|
+| A | Conventional Lead User Research |
+| B | Conventional Lead User Research with an unstructured AI brainstorming pass |
+| C | Structured behavioral simulation to suggest search routes and counterexamples |
+| D | Integrated adaptive research system with a persisted approach, frontier, evidence checks, and decisions about the next research move |
+
+Every arm must use observed source evidence to qualify a Lead User episode. Generated narratives and simulations can suggest searches. Their output cannot support LU1 or LU2. The operator defines and records each arm's prompt, settings, access restrictions and time or reasoning budget before running it. The CLI measures source access and claim counts.
+
+## Run a comparison
+
+Run with Python 3.11 or later on a POSIX system.
+
+Prepare `case.json` beside the frozen source snapshots. A source can be a public document or a curator-written card. Document permissions, selection, dates, source dependence, and any transformations or omissions in the corpus notes. Use UTC ISO timestamps. Compute SHA-256 over the exact UTF-8 file bytes and count whitespace-separated words. In a retrospective case, record the historical evidence cutoff in the decision question and selection rules. The `frozen_at` field records the experiment's corpus freeze, which may follow the historical cutoff.
+
+```json
+{
+  "case_id": "example",
+  "design": "PROSPECTIVE",
+  "frozen_at": "2026-11-28T00:00:00Z",
+  "decision_question": "Which operators used an advanced workaround worth its own-use cost?",
+  "budgets": {
+    "max_source_opens": 4,
+    "max_words": 500,
+    "max_nominations": 3,
+    "max_refutations": 2
+  },
+  "records": [],
+  "outcome_targets": [
+    {"outcome_id": "O1", "description": "A separate deployment corroborates the behavior within 60 days of lock."}
+  ]
+}
+```
+
+Populate at least one record with `record_id`, `title`, relative `path`, `sha256`, and `words`. Use `RETROSPECTIVE` for historical comparisons. `outcome_targets` is optional. Any target description should define an observable outcome, source eligibility and time horizon before the arms run. Keep all eventual outcome records outside the arm workspace.
+
+From the repository root:
+
+```bash
+python evals/lead-user-comparison/compare.py freeze --case /path/to/case.json --logs /path/to/access
+python evals/lead-user-comparison/compare.py catalog --case /path/to/case.json
+python evals/lead-user-comparison/compare.py open --case /path/to/case.json --logs /path/to/access --arm A --record R01
+python evals/lead-user-comparison/compare.py lock --case /path/to/case.json --logs /path/to/access --submissions /path/to/submissions.json --out /path/to/new-lock-directory
+```
+
+The freeze command checks every snapshot and creates a receipt for the manifest. It is required before a prospective run. For a historical replay without a receipt, the reader binds access logs to the declared frozen manifest. Give each researcher only the catalog and budgeted source responses. Keep file access, live search, other arms' work, outcome files and lock internals outside the arm's view. A proxy can run the reader for isolated sessions. Each delivered open and reopen charges the full record word count and one open. Logs distinguish the two actions. The operator should preserve the original freeze receipt, logs and packet hash independently. A shared filesystem or an operator with edit access can bypass these controls.
+
+The submissions file is one JSON array with one object per arm. Omit a claim list or leave it empty when there is no submission. Give explicit evidence for both LU criteria in every nomination. Refutations name a specific claim contradicted by the evidence. An arm may submit one prediction per declared outcome target.
+
+```json
+[
+  {
+    "arm_id": "A",
+    "nominations": [
+      {"claim": "An actor and a bounded documented episode.", "lu1": "Advancement relative to the contemporary baseline.", "lu2": "Unusually strong own-use benefit or investment.", "record_ids": ["R01"]}
+    ],
+    "refutations": [],
+    "predictions": [{"claim": "A separate deployment will report the same workaround within 60 days.", "outcome_id": "O1"}]
+  },
+  {"arm_id": "B"},
+  {"arm_id": "C"},
+  {"arm_id": "D"}
+]
+```
+
+Locking checks all source hashes, rejects citations to unopened records, binds nominations and predictions, and ends further access through that log directory. Send only `review.json` and the same frozen corpus to each reviewer. It uses shuffled W–Z groups and anonymous claim IDs. Keep `private-lock.json`, the arm-to-group mapping, and any random seed private until reviews are recorded. Ask participants to avoid naming their method in claims. The harness removes structured arm labels. Wording or prior exposure can still reveal the method.
+
+## Record review and observed follow-up
+
+Use at least two independently working reviewers per review type before reporting a unanimous count. Give them the same scope, qualification and rejection rubric. Reviewers must check both advancement and unusually strong own-use benefit, distinguish sources with shared origins, preserve counterexamples, and use `UNKNOWN` when the documents cannot adjudicate a claim. They may label a repeated nomination `DUPLICATE` and give the accepted nomination's claim ID as `duplicate_of`. A missing supporting fact does not establish a refutation.
+
+Write one review object per reviewer in a JSON array. Each object has a unique `reviewer_id`, `reviewer_kind` (`HUMAN` or `MODEL`), the packet's `lock_sha256`, and a `judgments` array containing one `claim_id`, `verdict`, and reason per blinded claim. Verdicts are `ACCEPTED`, `REJECTED`, `DUPLICATE`, and `UNKNOWN`. Score keeps human and model adjudications separate. A verdict records the reviewer's assessment of the available documents.
+
+```bash
+python evals/lead-user-comparison/compare.py score --lock /path/to/lock/private-lock.json --packet /path/to/lock/review.json --reviews /path/to/reviews.json
+python evals/lead-user-comparison/compare.py reveal --case /path/to/case.json --lock /path/to/lock/private-lock.json
+```
+
+An outcome target stays pending until its observation arrives. Add `--outcomes /path/to/outcomes.json` to reveal approved snapshots of actual observations. Supply an array with one object per observed target. Each object contains the frozen `outcome_id`, `evidence_basis: "OBSERVED"`, UTC `observed_at`, inspectable `citation`, and the local snapshot's `path`, `sha256`, and `words`. Prospective observations must follow the prediction lock. Use the time of the underlying observation or public evidence, and preserve source dates separately when those differ. Verify permission, observation timing, source credibility, and eligibility before recording a result. The schema and hashes check local integrity and timestamp ordering. The outcome packet pairs predictions and observations for separate adjudication after the lock. It makes no statistical inference about predictive accuracy or causality.
+
+Report charged opens, words, unique records, nominated episodes, accepted episodes, refutations, disagreements, and coverage gaps. A single convenience corpus and one run per arm produce a descriptive comparison. Repeat across domains and independent runs with actual human adjudication to assess generalization. State differences in time, compute, source visibility and researcher expertise that the access budget does not capture.
+
+```bash
+python -m unittest discover -s tests -p 'test_lead_user_comparison.py'
+```
+
+## Social screening comparison
+
+Run `python evals/lead-user-comparison/screening.py paired-screening.json` after
+both screeners judged the same frozen, independently reviewed records. Use
+`adjudication_basis` of `HUMAN`, `MODEL` or `SYNTHETIC_FIXTURE`. Each `cases`
+row has `record_id`, `cohort`, predefined `rare`, and `eligible: YES | NO | UNKNOWN`.
+The `systems` object has `JEV` and `CONVENTIONAL_LLM` lists with the same
+`record_id` values and `decision: ESCALATE | DISCARD | ABSTAIN`. Capture
+`latency_ms` and provider-confirmed `cost_usd` where measured.
+
+Freeze cohort, rare strata, eligibility criteria and resource limits before
+scoring. Use the same source text and visibility constraints. Have independent
+humans adjudicate source-linked relevance with both positives and negatives.
+Precision excludes unknown truth labels and reports them separately. An abstention
+does not count as finding a relevant record. Discovery yield here is screened
+relevant records per input record. Qualification requires original inspection.
+The tool rejects mismatched cohorts, returns missing costs as unknown and keeps
+the label basis explicit. Fixture tests establish arithmetic only.

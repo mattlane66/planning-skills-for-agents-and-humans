@@ -11,8 +11,9 @@ import os
 import random
 import re
 import urllib.error
-import urllib.request
 from pathlib import Path
+
+from provider_http import fetch_json
 
 ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 CONTRACT = "lur-discovery-screen-v1"
@@ -78,20 +79,8 @@ def plan(data, model, max_calls):
             "planned_calls": len(requests), "total_items": len(items)}
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise urllib.error.HTTPError(req.full_url, code, "Redirect refused", headers, fp)
-
-
 def call_jev(payload, api_key):
-    request = urllib.request.Request(ENDPOINT, data=json.dumps(payload, ensure_ascii=False).encode(),
-        headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"}, method="POST")
-    opener = urllib.request.build_opener(NoRedirect())
-    with opener.open(request, timeout=30) as response:
-        raw = response.read(MAX_RESPONSE + 1)
-    if len(raw) > MAX_RESPONSE:
-        raise ValueError("Oversized response")
-    return json.loads(raw)
+    return fetch_json(ENDPOINT, body=payload, token=api_key, max_bytes=MAX_RESPONSE)
 
 
 def parse_response(response, model):

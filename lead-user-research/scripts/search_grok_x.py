@@ -10,9 +10,10 @@ import os
 import re
 import urllib.error
 import urllib.parse
-import urllib.request
 from decimal import Decimal
 from pathlib import Path
+
+from provider_http import fetch_json
 
 ENDPOINT = "https://api.x.ai/v1/responses"
 CONTRACT = "lur-grok-x-v1"
@@ -78,27 +79,25 @@ def plan(config):
 
 
 def payload(config, q):
-    return {"model": config["model"], "store": False,
-            "input": [{"role": "system", "content": INSTRUCTIONS},
-                      {"role": "user", "content": json.dumps({"lane": q["lane"], "query": q["query"]}, ensure_ascii=False)}],
-            "tools": [{"type": "x_search", "from_date": config["from_date"], "to_date": config["to_date"],
+    return native_payload(config["model"], {"lane": q["lane"], "query": q["query"]},
+                          config["from_date"], config["to_date"], config["max_turns"], config["max_output_tokens"])
+
+
+def native_payload(model, query, from_date, to_date, max_turns, max_output_tokens, *, profiles=False):
+    instructions = INSTRUCTIONS
+    if profiles:
+        instructions = instructions.replace("Search for posts, not user profiles.",
+                                            "Use user search only for public accounts relevant to the supplied query.")
+    return {"model": model, "store": False,
+            "input": [{"role": "system", "content": instructions},
+                      {"role": "user", "content": json.dumps(query, ensure_ascii=False)}],
+            "tools": [{"type": "x_search", "from_date": from_date, "to_date": to_date,
                        "enable_image_understanding": False, "enable_video_understanding": False}],
-            "max_turns": config["max_turns"], "max_output_tokens": config["max_output_tokens"]}
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise urllib.error.HTTPError(req.full_url, code, "Redirect refused", headers, fp)
+            "max_turns": max_turns, "max_output_tokens": max_output_tokens}
 
 
 def send_request(body, key):
-    req = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
-    with urllib.request.build_opener(NoRedirect()).open(req, timeout=120) as response:
-        raw = response.read(MAX_BYTES + 1)
-    if len(raw) > MAX_BYTES:
-        raise ValueError("Response exceeds size limit")
-    return json.loads(raw)
+    return fetch_json(ENDPOINT, body=body, token=key, timeout=120, max_bytes=MAX_BYTES)
 
 
 def post_id(url):
@@ -118,7 +117,7 @@ def nonnegative_int(value):
     return value if type(value) is int and value >= 0 else None
 
 
-def parse_response(response):
+def parse_response(response, *, profiles=False):
     if not isinstance(response, dict) or not isinstance(response.get("output"), list):
         raise ValueError("Unexpected response")
     usage = response.get("usage")
@@ -128,7 +127,9 @@ def parse_response(response):
     counts = {k: nonnegative_int(details.get(k)) for k in ("x_search_calls", "x_posts_fetched", "x_users_fetched")}
     cost = nonnegative_int(usage.get("cost_in_usd_ticks"))
     ids = set()
+    links = set()
     calls = set()
+    candidate_urls = [url for url in response.get("citations", []) if isinstance(url, str)] if isinstance(response.get("citations"), list) else []
     # Do not parse generated prose/markdown links as provider citation metadata.
     for item in response["output"]:
         if not isinstance(item, dict):
@@ -149,19 +150,22 @@ def parse_response(response):
                 continue
             for annotation in annotations:
                 if isinstance(annotation, dict) and annotation.get("type") == "url_citation":
-                    pid = post_id(annotation.get("url"))
-                    if pid:
-                        ids.add(pid)
+                    candidate_urls.append(annotation.get("url"))
     # No trust in prose or a syntactically valid URL alone. Require native usage.
     ran_search = counts["x_search_calls"] is not None and counts["x_search_calls"] > 0
     fetched_posts = counts["x_posts_fetched"] is not None and counts["x_posts_fetched"] > 0
-    if not ran_search or not fetched_posts:
-        ids.clear()
+    if ran_search and fetched_posts:
+        ids.update(pid for url in candidate_urls if (pid := post_id(url)))
+        links.update("https://x.com/i/web/status/" + pid for pid in ids)
+    if profiles and ran_search and (counts["x_users_fetched"] or 0) > 0:
+        from social_research import normalize_primary_url
+        links.update(normalized for url in candidate_urls if (normalized := normalize_primary_url(url))
+                     and re.fullmatch(r"https://x\.com/[A-Za-z0-9_]{1,15}", normalized))
     status = response.get("status")
     status = status if status in ("completed", "incomplete", "failed", "cancelled") else "UNKNOWN"
     model = response.get("model")
     model = model if isinstance(model, str) and re.fullmatch(r"[a-zA-Z0-9.-]{1,80}", model) else None
-    return {"post_ids": sorted(ids), "counts": counts, "cost_in_usd_ticks": cost,
+    return {"post_ids": sorted(ids), "citation_urls": sorted(links), "counts": counts, "cost_in_usd_ticks": cost,
             "tool_types": sorted(calls), "response_status": status, "returned_model": model,
             "input_tokens": nonnegative_int(usage.get("input_tokens")),
             "output_tokens": nonnegative_int(usage.get("output_tokens"))}
@@ -186,6 +190,7 @@ def run(config, approval, send):
         try:
             result = parse_response(send(payload(config, q)))
             ids = result.pop("post_ids")
+            result.pop("citation_urls")
             row.update(result)
             for pid in ids:
                 lead = rows.setdefault(pid, {"post_id": pid, "source_ref": "https://x.com/i/web/status/" + pid,

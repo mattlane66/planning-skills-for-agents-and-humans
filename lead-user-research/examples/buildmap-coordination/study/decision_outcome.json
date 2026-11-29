@@ -1,0 +1,80 @@
+{
+  "status": "INVESTIGATE",
+  "recommendation": "Test a small shared intent and dependency check on paired, genuinely concurrent changes. Keep individual worktree management outside the first test.",
+  "why": [
+    "Existing worktree tools already handle many independent jobs.",
+    "A reported clean merge still broke an assumption another isolated task depended on.",
+    "Foremerge implements an adjacent approach. Compare it alongside ordinary worktrees plus CI before investing."
+  ],
+  "decisive_finding_refs": [
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "decisive_lu_refs": [
+    "LU2",
+    "LU3",
+    "LU4"
+  ],
+  "critical_uncertainties": [
+    "Incremental benefit versus existing guardrails and Foremerge.",
+    "Frequency, prevented rework and willingness to adopt in small teams."
+  ],
+  "action_now": [
+    {
+      "action_id": "A1",
+      "action": "Observe paired real changes and compare intervention with existing tools.",
+      "owner": "Product researcher plus participating engineering leads",
+      "timebox": "Two weeks",
+      "deliverable": "Six source-linked paired work episodes from at least three teams, with pre-merge alerts and outcomes.",
+      "evidence_to_collect": [
+        "Intent, dependency and reviewer notes before editing",
+        "Existing CI and worktree coverage",
+        "Alert timing, prevented rework, false alerts, and adoption effort",
+        "Comparator alert timestamp and precision recorded before showing proposed alerts"
+      ],
+      "success_condition": "At least two teams uncover an actionable dependency before implementation that the existing workflow missed at the same cutoff. Predefine acceptable review time and false-alert rates with participating teams.",
+      "stop_condition": "Existing workflows catch consequential overlaps at comparable effort, or the proposed step mainly generates false alerts.",
+      "decision_at_end": "Decide whether to run a paid pilot or stop. No selection authority follows from this desk study.",
+      "test_design": {
+        "crux": "Pre-edit declaration catches a consequential dependency earlier than the comparison workflow.",
+        "observation": "Observe the same work pair using timestamped intent, interface and review artifacts.",
+        "refuter": "Existing worktrees, CI and owners catch all comparable consequential overlaps before work is repeated.",
+        "qualitative_priority": "High. It directly changes the first BuildMap wedge.",
+        "cost": "Two weeks. Actual onboarding effort and spend unknown.",
+        "permission": "Team approval for non-public records. No records requested yet.",
+        "feasibility": "Requires frequent genuinely concurrent work and willing engineering leads.",
+        "hypothesis_refs": [
+          "H1",
+          "H2"
+        ],
+        "observability_refs": [
+          "O1"
+        ],
+        "if_positive": "Try a narrow intent-check pilot in that workflow.",
+        "if_negative": "Stop the intent wedge for those teams.",
+        "if_ambiguous": "Review original records and separate independent and coupled task pairs before expanding."
+      }
+    }
+  ],
+  "change_conditions": [
+    "Choose a different wedge if most high-cost incidents concern checkout lifecycle or if existing tools cover the same intent flow."
+  ],
+  "what_evidence_supports": [
+    "A narrow comparative fieldwork test for shared behavior that crosses task boundaries."
+  ],
+  "what_evidence_does_not_support": [
+    "Population prevalence, causal product effect, enterprise demand, or customer willingness to pay."
+  ],
+  "contradictions": [
+    "Ordinary separated work is reported to go well.",
+    "Same-file overlap frequently merged cleanly within one limited vendor retrospective.",
+    "Mechanically enforced boundaries can reduce review burden without another product."
+  ],
+  "recommended_next_evidence": [
+    "Compare with a strong existing-workflow baseline and the directly adjacent implementation."
+  ],
+  "priority_human_review": [
+    "Audit the three bounded qualification judgments and choose participating teams with independent deployment histories."
+  ]
+}

@@ -430,9 +430,42 @@ async function main() {
       'AI Workspace has document-level overflow on phone');
     await client.call('Emulation.clearDeviceMetricsOverride');
 
+    const frontierPath = path.resolve(siteDirectory, '..', 'lead-user-research', 'examples',
+      'buildmap-coordination', 'frontier.html');
+    await client.call('Page.navigate', { url: pathToFileURL(frontierPath).href });
+    await waitFor(() => evaluate('document.querySelector("#summary")?.textContent.includes("INVESTIGATE")'),
+      'BuildMap study decision');
+    assert.match(await evaluate('document.querySelector("#summary").textContent'), /Interpretation provisional/);
+    assert.match(await evaluate('document.querySelector("#summary").textContent'), /Human review not reviewed/);
+    assert.match(await evaluate('document.querySelector("#summary").textContent'), /Discovery branch independence insufficient/);
+    const allRecords = await evaluate('document.querySelectorAll("#list li").length');
+    const matchedRecords = await evaluate(`(() => {
+      const field = document.querySelector("#search");
+      field.value = "clean merge";
+      field.dispatchEvent(new Event("input"));
+      return document.querySelectorAll("#list li").length;
+    })()`);
+    assert.ok(matchedRecords > 0 && matchedRecords < allRecords);
+    await evaluate('document.querySelector("#summary a").click(); true');
+    await waitFor(() => evaluate(`document.querySelector('#record a[href^="#study-1-e"]') !== null`),
+      'finding linked to empirical evidence');
+    assert.equal(await evaluate('document.activeElement.id'), 'focus');
+    await evaluate(`document.querySelector('#record a[href^="#study-1-e"]').click(); true`);
+    await waitFor(() => evaluate(`document.querySelector('#record a[href^="#study-1-src"]') !== null`),
+      'evidence linked to a registered source');
+    await evaluate(`document.querySelector('#record a[href^="#study-1-src"]').click(); true`);
+    await waitFor(() => evaluate(`document.querySelector('#record a[href^="https://"]') !== null`),
+      'link to original public evidence');
+    await client.call('Emulation.setDeviceMetricsOverride', {
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+    });
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),
+      'BuildMap frontier has document-level overflow on phone');
+    await client.call('Emulation.clearDeviceMetricsOverride');
+
     assert.deepEqual(runtimeErrors, [], `Real browser reported runtime errors:\n${runtimeErrors.join('\n')}`);
     console.log(`PASS real-browser smoke: ${chrome.version}`);
-    console.log(`PASS ${requiresDirectFile ? 'direct file:// open, ' : ''}portal + Planning Publisher + grocery ontology + Board AI workspace/export/import/mobile interactions`);
+    console.log(`PASS ${requiresDirectFile ? 'direct file:// open, ' : ''}portal, Planning Publisher, grocery ontology, Board AI workspace, and BuildMap frontier`);
   } finally {
     client?.close();
     if (processHandle.exitCode === null && processHandle.signalCode === null) {

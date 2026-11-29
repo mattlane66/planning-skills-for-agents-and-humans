@@ -102,3 +102,7 @@ After writing and validating this phase, follow
 `scripts/next_research_move.py`; do not advance from invocation history alone.
 
 For a consequential H##, name the relevant null or closest rival and the prediction that differs. For example, the apparent new need may be an old need made visible by better logs. Record what would distinguish that account from an actual change in behavior, and where it is observable. If no meaningful contrast applies, record why. Preserve revisions in the hypothesis and change ledgers.
+
+## Simulation-assisted research
+
+Declare the specific uncertainty before choosing a simulation mode. Name the empirical observation that could resolve it and the research effort available. An L0 scenario can refine search hypotheses. Keep scope facts tied to actual sources. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.

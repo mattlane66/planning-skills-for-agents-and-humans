@@ -141,7 +141,7 @@ That sibling methodology owns business-level cruxes and fatal gates, bottom-up T
 
 The handoff is bidirectional. If Market Opportunity Underwriting identifies a load-bearing uncertainty about future-facing needs, advanced users, emerging workarounds, or transferability, it may invoke Lead User Research as the evidence method for that crux. Neither methodology is a mandatory predecessor of the other, and neither automatically promotes evidence into accepted product-planning truth.
 
-## Behavioral Simulation handoff
+## Simulation-assisted research
 
 When supported evidence leaves a consequential uncertainty about behavior under a changed condition, begin with an [offline comparison](references/counterfactuals.md). Use the [pinned Behavioral Simulation adapter](references/simulation-handoff.md) only with a current human-reviewed scenario, minimized grounding and explicit processing permission for the packet.
 
@@ -153,6 +153,13 @@ Appropriate uses include:
 - routing the highest-value next empirical test.
 
 Simulation outputs remain model-derived evidence. They cannot establish LU1, LU2, observed behavior, need importance, propagation, prevalence, or fieldwork completion. Even a held-out validated or calibrated simulation does not retroactively become a human observation.
+
+Use the [simulation operating methods](references/simulation-methods.md) when a named
+decision-critical question can benefit from a scenario, proxy or bounded prediction.
+Choose one eligible mode per companion run. Use the resulting search hypotheses in
+normal discovery, use conditional simulations to design observations or tests, and
+retain any numerical estimates with their separate provenance and validation status.
+The section below on the evidence boundary governs everything returned from a run.
 
 ## Hypothesis falsification ledger
 
@@ -243,6 +250,8 @@ At each node ask:
 
 Inspect citations, acknowledgements, maintainers, contributors, forks, dependencies, issue participants, specialist communities, conference references, and direct referrals where available.
 
+Distinguish a human directional referral from a documentary link or a source citation. A documentary trail can suggest a candidate or reveal common lineage. Track the hop type and do not apply empirical human-referral efficiency estimates to documentary traversal. When the searched attribute is poorly visible, try an independent starting point, bounded screening, or an observable proxy. An informed contact may justify changing the attribute or population. Preserve the prior chain and log the new chain's rationale.
+
 A referral node may be highly valuable without itself qualifying as a Lead User.
 
 ## Independent discovery branches
@@ -320,10 +329,22 @@ Behavioral Simulation may consume namespaced Lead User findings as grounding and
 
 The handoff does not change evidence type. A SIMULATED_ESTIMATE, even when held-out validated or calibrated, is still model-derived evidence. It cannot establish or retroactively strengthen LU1/LU2, observed behavior, need importance, motivation, propagation, or prevalence. If simulation conflicts with decisive human evidence, preserve the conflict and investigate it; do not silently replace the observation with the model.
 
+Keep simulated scenarios and model predictions in the companion run, linked by a
+run reference in the [worksheet](references/simulation-discovery-worksheet.md).
+A model-assisted statistical estimate combines predictions with human labels under
+a declared sampling design. Keep that estimate in its own analysis; only the
+independently collected human measurements are empirical records. Neither the
+generated outputs nor the corrected estimate populate evidence, real candidate
+records, episode chronology, lineage, trend support, empirical propagation, LU1/LU2,
+or freeze sufficiency. Retain conflicting human observations and use the conflict
+to target refutation. Inspect real leads independently and apply the post-freeze
+change contract to any new evidence found after freeze.
 
 Repository assurance may use an explicitly labeled SYNTHETIC_REFERENCE fixture to
-exercise validators and renderers. Its output must say that it is non-empirical, and
-blind/runtime evaluation must reject that fixture mode.
+exercise validators and renderers. Its output must say that it is non-empirical.
+A blind evaluation with a trusted fictional corpus uses the same label and must
+construct its own study. The scorer rejects the checked-in completed reference
+result. Live research forbids synthetic evidence for qualification.
 
 When available, behavioral traces such as commits, issue histories, version histories, support interactions, workflow logs, telemetry, and event logs may provide stronger evidence than retrospective preference statements. Treat event-log reconstruction as process evidence, not as automatic proof of motive or causality.
 

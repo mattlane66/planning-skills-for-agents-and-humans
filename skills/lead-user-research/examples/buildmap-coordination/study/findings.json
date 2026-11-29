@@ -1,0 +1,58 @@
+[
+  {
+    "finding_id": "F1",
+    "claim": "Clear task boundaries, worktree isolation and ordinary workflow aids can be sufficient for separable work.",
+    "epistemic_label": "INFERRED",
+    "confidence_rationale": "Two first-person workflow descriptions and one team practice constrain scope.",
+    "evidence_refs": [
+      "E4",
+      "E13",
+      "E12"
+    ],
+    "lu_refs": [
+      "LU5",
+      "LU10",
+      "LU11"
+    ],
+    "contradictions": []
+  },
+  {
+    "finding_id": "F2",
+    "claim": "Ownership and semantic dependency costs can remain after basic isolation, with different mechanisms and remedies.",
+    "epistemic_label": "INFERRED",
+    "confidence_rationale": "Shared-checkout and shared-branch reports show isolation failures. Only the clean-merge case and its related vendor retrospective directly address cross-branch semantic dependency.",
+    "evidence_refs": [
+      "E6",
+      "E7",
+      "E8",
+      "E10",
+      "E11"
+    ],
+    "lu_refs": [
+      "LU3",
+      "LU7",
+      "LU8",
+      "LU9"
+    ],
+    "contradictions": []
+  },
+  {
+    "finding_id": "F3",
+    "claim": "The initial testable opportunity is narrower than agent coordination in general.",
+    "epistemic_label": "INFERRED",
+    "confidence_rationale": "Multiple tools already address isolated worktree setup and recovery. There is a concrete pre-merge intent coordination competitor.",
+    "evidence_refs": [
+      "E1",
+      "E2",
+      "E3",
+      "E10",
+      "E11"
+    ],
+    "lu_refs": [
+      "LU1",
+      "LU2",
+      "LU3"
+    ],
+    "contradictions": []
+  }
+]

@@ -1,0 +1,130 @@
+"""Decision-bound method routing inside the existing Lead User phase gates."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Method:
+    phases: str
+    tool: str | None
+    resource: str | None
+    prerequisite: str | None
+    action: str
+    owner: str = "lead-user-research"
+
+
+METHODS = {
+    "TREND": Method("B", "retrieval", "source_opens", None,
+                    "Find an independent dated indicator and a comparison for advancement."),
+    "QUALIFICATION": Method("C", None, None, None,
+                            "Inspect timing relative to the trend and the user’s own effort, stakes or observed benefit separately."),
+    "PYRAMID": Method("B", "retrieval", "source_opens", "visible_attribute",
+                      "Follow a bounded, attribute-specific referral chain. Change entry points when the trail shares a clique or origin."),
+    "ANALOG": Method("BC", "retrieval", "source_opens", "functional_problem",
+                     "Search a setting where the same functional problem is more extreme. Record the constraint that may prevent transfer."),
+    "NEED_SOLUTION": Method("BC", "retrieval", "source_opens", None,
+                            "Search for the problem and an attempted response, including rejection and abandonment. Inspect the original source."),
+    "NETWORK": Method("BCE", None, None, "dated_relations",
+                      "Distinguish independent branches, copied approaches, documented referrals and gaps in visibility."),
+    "MECHANISM": Method("CE", None, None, "observed_sequence",
+                        "Compare observed triggers, actions and consequences with a counterexample and a rival explanation."),
+    "PLAUSIBILITY_SPACE": Method("BCEFG", "simulation", "model_calls", "empirical_follow_up",
+                                "Generate overlooked contexts and contrasting search probes. Keep all scenarios provisional.", "behavioral-simulation"),
+    "INDIVIDUAL_PROXY": Method("CEFG", "simulation", "model_calls", "permissioned_profile",
+                              "Specify an unseen, observable response to a changed condition and the real follow-up that could disconfirm it.", "behavioral-simulation"),
+    "POPULATION_PREDICTION": Method("G", "simulation", "model_calls", "independent_sampling_frame",
+                                   "Define the target population, outcome and sampling design in a separate study. Validate on independent human outcomes.", "behavioral-simulation"),
+    "MULTI_AGENT_DYNAMICS": Method("BEFG", "simulation", "model_calls", "network_and_event_design",
+                                  "Compare conditional transmission, independent reinvention and non-use under specified exposure, time and action rules.", "behavioral-simulation"),
+    "SSR": Method("FG", "ordinal_measurement", "model_calls", "eligible_ordinal_run",
+                  "Fix the construct and anchors before measuring generated responses. Preserve the transform version and anchor sensitivity.", "scaled-interview-data-assistant"),
+    "RECTIFICATION": Method("G", "rectification", None, "eligible_rectification_design",
+                            "Check paired human outcomes, disjoint samples, target and design. Compare with an equally resourced human-only estimate.", "behavioral-simulation"),
+    "FIDELITY": Method("EG", "fidelity", None, "independent_holdout",
+                       "Compare matched outcomes and baselines for error, spread and conditional distortions. Use a separate held-out set for calibration.", "behavioral-simulation"),
+}
+
+TOOLS = {method.tool for method in METHODS.values() if method.tool}
+REQUIREMENTS = {method.prerequisite for method in METHODS.values() if method.prerequisite}
+RESOURCES = {method.resource for method in METHODS.values() if method.resource}
+
+QUESTIONS = {
+    "TREND_ADVANCEMENT": ("TREND",),
+    "OWN_USE_BENEFIT": ("QUALIFICATION",),
+    "FIND_AHEAD_ON_ATTRIBUTE": ("PYRAMID", "ANALOG", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
+    "FIND_EXTREME_COMPARISON": ("ANALOG", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
+    "MISSED_WORKAROUND": ("NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
+    "SEARCH_EXHAUSTED": ("PLAUSIBILITY_SPACE",),
+    "SHARED_ORIGIN": ("NETWORK", "PYRAMID"),
+    "RIVAL_MECHANISMS": ("MECHANISM", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
+    "UNSEEN_INDIVIDUAL_RESPONSE": ("INDIVIDUAL_PROXY", "PLAUSIBILITY_SPACE"),
+    "CONDITIONAL_PROPAGATION": ("NETWORK", "MULTI_AGENT_DYNAMICS", "PLAUSIBILITY_SPACE"),
+    "POPULATION_OUTCOME": ("POPULATION_PREDICTION",),
+    "GENERATED_ORDINAL_RESPONSE": ("SSR",),
+    "CORRECT_POPULATION_ESTIMATE": ("RECTIFICATION",),
+    "HOLDOUT_OR_CALIBRATION": ("FIDELITY",),
+    "INTERVENTION_COUNTERFACTUAL": ("PLAUSIBILITY_SPACE",),
+}
+
+
+def select_method(gate: dict, focus: dict | None, trends: list) -> dict | None:
+    """Return one inspectable recommendation, with no authority to advance state."""
+    phase = gate["next_phase"]
+    if gate["state"] != "READY" or not phase:
+        return None
+    if focus is None:
+        default = {"B": "NEED_SOLUTION" if trends else "TREND", "C": "QUALIFICATION"}.get(phase)
+        if default is None:
+            return None
+        spec = METHODS[default]
+        return {
+            "status": "GUIDANCE", "method": default, "owner": spec.owner,
+            "action": spec.action, "reason": "Use the basic move for the next research phase.",
+        }
+
+    if not isinstance(focus, dict) or set(focus) - {"uncertainty", "decision_if_resolved", "tools", "inputs", "remaining"}:
+        raise ValueError("research_focus.json accepts uncertainty, decision_if_resolved, tools, inputs and remaining")
+    question = focus.get("uncertainty")
+    if not isinstance(question, str) or question not in QUESTIONS:
+        raise ValueError("research_focus.json has an unknown uncertainty")
+    update = focus.get("decision_if_resolved")
+    if not isinstance(update, str) or not update.strip():
+        raise ValueError("research_focus.json requires decision_if_resolved")
+    tools = checked_list(focus.get("tools", []), TOOLS, "tools")
+    inputs = checked_list(focus.get("inputs", []), REQUIREMENTS, "inputs")
+    remaining = focus.get("remaining", {})
+    if not isinstance(remaining, dict) or any(
+        name not in RESOURCES or type(value) is not int or value < 0 for name, value in remaining.items()
+    ):
+        raise ValueError("research_focus.json remaining limits must be nonnegative integers for known resources")
+
+    deferred = {}
+    for name in QUESTIONS[question]:
+        spec = METHODS[name]
+        if phase not in spec.phases:
+            deferred[name] = f"The current phase is {phase}. This method applies in {', '.join(spec.phases)}."
+        elif spec.tool and spec.tool not in tools:
+            deferred[name] = f"Required tool is unavailable or undeclared: {spec.tool}."
+        elif spec.resource and remaining.get(spec.resource, 0) == 0:
+            deferred[name] = f"No remaining allocation was recorded for {spec.resource}."
+        elif spec.prerequisite and spec.prerequisite not in inputs:
+            deferred[name] = f"Required input is missing: {spec.prerequisite}."
+        else:
+            return {
+                "status": "RECOMMENDED", "method": name, "owner": spec.owner,
+                "reason": "The declared inputs and budget allow this method within the current phase.",
+                "action": spec.action, "decision_if_resolved": update, "deferred": deferred,
+            }
+    return {
+        "status": "DEFERRED", "method": None, "owner": None, "deferred": deferred,
+        "reason": "No method fits the current phase, available inputs and remaining allocation.",
+        "action": "Continue with the current phase and record the unresolved gap.", "decision_if_resolved": update,
+    }
+
+
+def checked_list(value: object, allowed: set[str], name: str) -> set[str]:
+    if not isinstance(value, list) or any(not isinstance(item, str) or item not in allowed for item in value):
+        raise ValueError(f"research_focus.json {name} must be a list of known values")
+    return set(value)

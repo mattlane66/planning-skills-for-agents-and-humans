@@ -1,0 +1,210 @@
+[
+  {
+    "lu_id": "LU1",
+    "user_entity": "sambbhavgarg",
+    "public_label": "Keras training user",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Check training progress when the launching notebook page is gone.",
+    "context": "Long-running Keras model training discussed in a public Jupyter thread.",
+    "lu1_evidence": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "advancement_indicator": "An adopted callback writes external progress artifacts.",
+    "lu1_rationale": "It shifts visibility beyond the browser-bound baseline reported within the thread.",
+    "lu2_evidence": [
+      "E2",
+      "E3",
+      "E6"
+    ],
+    "benefit_signal": "The actor reported adopting a workaround and later advocated ongoing output writes.",
+    "lu2_rationale": "The evidence establishes adoption and effort, but frequency, run stakes, and material benefit for this actor remain unclear.",
+    "baseline": "Live text progress in the notebook.",
+    "alternatives": [
+      "Browser-only progress",
+      "Saved model weights"
+    ],
+    "user_response": "Reported using a CSV callback.",
+    "desired_progress": "Monitor model progress from persisted output.",
+    "observed_result": "Reported adoption. Savings and actual recovery from a lost browser session are unmeasured.",
+    "qualification_caveats": [
+      "The same actor links the two issue threads.",
+      "Model weights and metrics are distinct artifacts."
+    ],
+    "unknowns": [
+      "The same actor links the two issue threads.",
+      "Model weights and metrics are distinct artifacts."
+    ]
+  },
+  {
+    "lu_id": "LU2",
+    "user_entity": "darkmatter08",
+    "public_label": "Remote PyTorch user",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "See progress for a long remote run after losing access to notebook output.",
+    "context": "Remote machine-learning work using PyTorch.",
+    "lu1_evidence": [
+      "E1",
+      "E4"
+    ],
+    "advancement_indicator": "A dual-output logger persists text outside the live notebook.",
+    "lu1_rationale": "It goes beyond dependence on the browser for text progress in the cited workflow.",
+    "lu2_evidence": [
+      "E4"
+    ],
+    "benefit_signal": "The user called the interruption critical for long remote runs and accepted loss of inline images.",
+    "lu2_rationale": "This is a strong expected benefit and tradeoff signal, but magnitude, recurrence, and actual output recovery are unconfirmed.",
+    "baseline": "Notebook output visible only in an attached client.",
+    "alternatives": [
+      "Inline progress",
+      "External text output"
+    ],
+    "user_response": "Set up output to a file as well as standard output.",
+    "desired_progress": "Inspect progress after interruption without restarting work just to recover visibility.",
+    "observed_result": "Self-reported workaround use and a loss of inline image display.",
+    "qualification_caveats": [
+      "Partial text visibility, without evidence of complete recovery.",
+      "Exact posting day unavailable.",
+      "Same public thread as the Keras user."
+    ],
+    "unknowns": [
+      "Partial text visibility, without evidence of complete recovery.",
+      "Exact posting day unavailable.",
+      "Same public thread as the Keras user."
+    ],
+    "trace": {
+      "status": "PARTIAL",
+      "trace_basis": "FRAGMENTARY_EVIDENCE",
+      "initiating_condition": "Long ML executions on remote infrastructure can outlive the attached browser.",
+      "prior_approach": "Use the notebook for in-line output.",
+      "switch_or_change_trigger": "Loss of access to long-running output described as critical.",
+      "expected_improvement": "Read text output from a file when the browser view is unavailable.",
+      "actual_outcome": "Reported workaround use and loss of inline images.",
+      "evidence_refs": [
+        "E4"
+      ],
+      "sequence": [
+        {
+          "step_id": "S1",
+          "action": "Run ML work remotely.",
+          "context": "Long-running cells.",
+          "result": "The user reported the output visibility problem.",
+          "evidence_refs": [
+            "E4"
+          ]
+        },
+        {
+          "step_id": "S2",
+          "action": "Log text to standard output and a file.",
+          "context": "The user configured a text-output workaround.",
+          "result": "The user reported losing inline image display.",
+          "evidence_refs": [
+            "E4"
+          ]
+        }
+      ],
+      "fit_points": [
+        {
+          "fit_point_id": "FP1",
+          "step_ref": "S2",
+          "observed_behavior": "Public first-person report describes an additional output channel.",
+          "compensating_behavior": "External text file supplements the notebook output.",
+          "stated_purpose": "Work around lost access to notebook progress during remote computation.",
+          "inferred_purpose": "Avoid relying solely on the browser for text progress.",
+          "unknowns": [
+            "Whether it prevented a rerun or restored the information needed after a real interruption."
+          ],
+          "evidence_refs": [
+            "E4"
+          ]
+        }
+      ],
+      "unknowns": [
+        "Duration of adoption and recovery behavior after an actual interruption."
+      ]
+    }
+  },
+  {
+    "lu_id": "LU3",
+    "user_entity": "skukhtichev",
+    "public_label": "Notebook execution-state contributor",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Restore runtime identity, status and output after a reload.",
+    "context": "Historical bug reproduction, 2023 prototype demonstration and upstream discussion.",
+    "lu1_evidence": [
+      "E8",
+      "E15"
+    ],
+    "advancement_indicator": "Work moved runtime state and message mapping toward the server.",
+    "lu1_rationale": "The demonstrated implementation effort goes beyond the older frontend-controlled behavior it targeted.",
+    "lu2_evidence": [
+      "E8"
+    ],
+    "benefit_signal": "Prototype engineering and public demo.",
+    "lu2_rationale": "Engineering investment is real. The source does not show the author or an adopting user had unusually high workflow benefit.",
+    "baseline": "Reload can create a new browser session and lose cell-to-message associations.",
+    "alternatives": [
+      "Wait for idle before reconnecting in a different failure mode",
+      "Browser-side state"
+    ],
+    "user_response": "Presented and discussed a server-side proposal.",
+    "desired_progress": "Recover inspectable execution after the page reloads.",
+    "observed_result": "A demo was acknowledged. Routine use and adoption are unknown.",
+    "qualification_caveats": [
+      "Same author as the 2017 report.",
+      "A 2017 workaround for reconnecting while busy does not establish recovery after reloading."
+    ],
+    "unknowns": [
+      "Same author as the 2017 report.",
+      "A 2017 workaround for reconnecting while busy does not establish recovery after reloading."
+    ]
+  },
+  {
+    "lu_id": "LU4",
+    "user_entity": "scheduled-execution-team",
+    "public_label": "Scheduled notebook platform team",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "QUALIFIED",
+    "need_statement": "Run notebooks without an interactive client and leave an output record for debugging and reuse.",
+    "context": "Advanced analog in scheduled production data workflows.",
+    "lu1_evidence": [
+      "E13"
+    ],
+    "advancement_indicator": "A separately executed notebook writes durable, isolated output artifacts.",
+    "lu1_rationale": "The team built a workflow ahead of browser-bound progress and kept the notebook as a reusable input and output format.",
+    "lu2_evidence": [
+      "E13",
+      "E14"
+    ],
+    "benefit_signal": "Reported platform engineering investment, durable output use for debugging, and an ongoing migration involving 10,000 scheduled jobs.",
+    "lu2_rationale": "For the analog team, the scope of work and explicit engineering investment support unusually high expected operational benefit.",
+    "baseline": "Interactive notebooks and pre-existing scheduled workflows.",
+    "alternatives": [
+      "Interactive server runtime",
+      "Traditional scheduled production workflows"
+    ],
+    "user_response": "Used Papermill, separate storage and job orchestration.",
+    "desired_progress": "Run scheduled notebooks reproducibly and make their output inspectable.",
+    "observed_result": "Team reported the system in use and migration underway, with no quantitative comparison for interruption recovery.",
+    "qualification_caveats": [
+      "Qualified for the advanced analog episode. Transfer to interactive notebook sessions is unresolved.",
+      "Team-authored source. The projected future volume is excluded."
+    ],
+    "unknowns": [
+      "Qualified for the advanced analog episode. Transfer to interactive notebook sessions is unresolved.",
+      "Team-authored source. The projected future volume is excluded."
+    ]
+  }
+]
