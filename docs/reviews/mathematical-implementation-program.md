@@ -48,3 +48,17 @@ The following is a verified software checkpoint, not a claim of empirical reprod
 | Integration | Lead User controller opts into quantitative tools with declared prerequisites; canonical and packaged files mirrored; companion CLIs and guides | Full shared receipt/schema and frontier integration; consolidate sibling drafts; rebuild generated portal and presentation; run prospective BuildMap and interview studies, use authorized actual outcomes. |
 
 **Release blockers:** the generated standalone portal cannot be rebuilt in the network-isolated local container; GitHub workflow confirms a generated-file diff. All three reviews are intentionally unmerged. Do not treat arithmetic fixtures as observed research. Do not fabricate unavailable author data, reference results or model predictions. The source-coverage and source-audit ledgers retain exact access limitations; future work must document each closure with the source version, executable symbol and actual verification result.
+
+## Cross-repository execution checkpoint — 2026-11-29
+
+Lead User Research PR #195 now includes the pinned local companion runner, explicit method-to-operation controller routes, exact-packet approval and source/evidence digest binding, no-promotion outputs, and safe status projection into the frontier and brief. SIDA PR #26 exposes the canonical interview pipeline, checkpoint and reviewed mechanism operations as well as ordinal benchmarks; Behavioral Simulation PR #4 supplies its existing mathematical execution CLI.
+
+| Component | Pinned/tested revision | Verified result |
+|---|---|---|
+| Lead User Research | `545fbddd8b09a3bdac1afff243dfafff3430457d` | [Repo health](https://github.com/mattlane66/planning-skills-for-agents-and-humans/actions/runs/46293985430): 375 tests and 8 board tests passed; pinned integration 8 tests passed; browser and release-install checks passed. Only generated portal mismatch remained at this checkpoint. |
+| Behavioral Simulation | `03095dfcf630c92cba9bfda658f99e3c1cede383` | 61 tests and Python matrix green; actual pinned synthetic diffusion execution passed in Lead User CI. |
+| Scaled Interview | `b993ed2344b69695b40c2c96f4a6dcc92e32f2a3` | [CI](https://github.com/mattlane66/scaled-interview-data-assistant/actions/runs/46293949226): 108 passed; container, Python matrix and privacy guard green. Actual pinned synthetic interview pipeline and checkpoint validation passed in Lead User CI. |
+
+The initial local bridge test was followed by a full source-to-checkpoint synthetic replay. Missing checkouts, stale study evidence, changed inputs and result tampering remain explicit non-current statuses. Real research payloads and approval receipts are excluded from Git. The integration does not call providers, generate interviews or verify the scientific validity of model estimates. No human approval is inferred from test fixtures.
+
+Remaining empirical and release work: original source datasets and model artifacts where unavailable; independent prospective holdouts and matched-budget real research comparisons; separate authorized provider execution; exact source-specific implementations where identified as adaptations; consolidation/review of all stacked draft branches and any separate presentation/release. These cannot be honestly closed by software tests. Keep all existing evidence and human decision gates.

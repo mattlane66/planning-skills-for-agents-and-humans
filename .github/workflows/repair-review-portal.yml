@@ -1,0 +1,42 @@
+name: Repair tracked portal for review branch (temporary)
+on:
+  pull_request:
+    types: [synchronize]
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.repository == 'mattlane66/planning-skills-for-agents-and-humans' && github.event.pull_request.number == 195 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'lead-user-quantitative-methods'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "20.19.0"
+      - name: Rebuild and test portal
+        working-directory: site
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check
+      - name: Commit only the generated portal to the same review branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git ls-remote origin refs/heads/lead-user-quantitative-methods | cut -f1)" = "$EXPECTED_HEAD"
+          if git diff --quiet -- site/index.html; then exit 0; fi
+          test "$(git diff --name-only)" = "site/index.html"
+          git add -- site/index.html
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(site): synchronize generated review portal"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lead-user-quantitative-methods
