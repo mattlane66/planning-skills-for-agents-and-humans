@@ -56,6 +56,7 @@ def main() -> int:
     parser.add_argument("--discovery-seed", action="append", default=[], help="Optional source, person, community, repository, file, or other discovery seed; may be supplied more than once")
     parser.add_argument("--candidate-profile", action="append", default=[], help="Optional user or situation profile to investigate as a discovery hypothesis; may be supplied more than once")
     parser.add_argument("--search-constraint", action="append", default=[], help="Optional hard discovery boundary; may be supplied more than once")
+    parser.add_argument("--need-solution-mode", choices=["OPEN", "FOCUSED"], default=None)
     parser.add_argument("--workspace", default="research/lead-user-study")
     args = parser.parse_args()
     if not args.domain and not args.understand:
@@ -100,6 +101,7 @@ def main() -> int:
     write_json(
         root / "decision.json",
         {
+            **({"need_solution_mode": args.need_solution_mode} if args.need_solution_mode else {}),
             "domain": args.domain,
             "target_market": args.target_market,
             "what_to_understand": args.understand,

@@ -225,3 +225,5 @@ Use `recommended_next_evidence` for the pending human test. The Decision Brief
 renderer reads both fields. Keep the separate run and any private details in the
 worksheet. Do not add companion IDs to decisive evidence refs or edit generated
 Markdown to compensate for missing state.
+
+For candidate need–solution pairs, compare both need formulation and mechanism against the current arrangement and meaningful alternatives; test net benefit, costs, operating conditions and externalities. Record the real observation that could overturn the pairing. Do not treat simulated responses or popularity as adoption or commercial viability.
