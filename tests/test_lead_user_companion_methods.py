@@ -91,3 +91,40 @@ class ActualCompanionTests(CompanionTests):
         data = json.loads((self.root / "companion-runs/CR11/result.json").read_text())
         self.assertEqual(data["result"]["routes"][0]["readiness"], "NEED_SOURCE")
         self.assertEqual([x["status"] for x in inspect(self.root)], ["CURRENT", "CURRENT"])
+
+    def test_actual_synthetic_interview_pipeline_and_checkpoint(self):
+        # The upstream checked-in synthetic case is explicit assurance data, not a human study.
+        clone = Path(os.environ["LUR_SIDA_CHECKOUT"])
+        case = clone / "examples/synthetic-study"
+        names = ("sources", "interviews", "episodes", "segments", "evidence_bank",
+                 "codebook", "evidence_mappings", "links")
+        paths = {row["source"]: Path(row["source"]).name for row in
+                 json.loads((case / "sources.json").read_text())}
+        def rewrite(value):
+            if isinstance(value, str):
+                return paths.get(value, value)
+            if isinstance(value, list):
+                return [rewrite(v) for v in value]
+            if isinstance(value, dict):
+                return {k: rewrite(v) for k, v in value.items()}
+            return value
+        bundle = {name: rewrite(json.loads((case / f"{name}.json").read_text()))
+                  for name in names}
+        bundle["source_files"] = {name: (case / path).read_text() for path, name in paths.items()}
+        manifest = self.root / "manifest.json"
+        manifest.write_text(json.dumps({"phase": "C", "study_id": "a" * 32,
+                                       "fixture_type": "SYNTHETIC_REFERENCE"}))
+        req = {"operation": "interview_pipeline", "input": {
+            "bundle": bundle, "clusters": "none", "include_checkpoint": True}}
+        self.allow(req, "CR20")
+        receipt = execute(self.root, "CR20", req, [], "SYNTHETIC_SCENARIO", clone)
+        self.assertEqual(receipt["status"], "EXECUTED")
+        result = json.loads((self.root / "companion-runs/CR20/result.json").read_text())["result"]
+        self.assertTrue(result["valid"])
+        self.assertIn("checkpoint_json", result)
+        req = {"operation": "checkpoint_summary", "input": {},
+               "checkpoint_json": result["checkpoint_json"]}
+        self.allow(req, "CR21")
+        self.assertEqual(execute(self.root, "CR21", req, [], "SYNTHETIC_SCENARIO", clone)["status"],
+                         "EXECUTED")
+        self.assertEqual([x["status"] for x in inspect(self.root)], ["CURRENT", "CURRENT"])

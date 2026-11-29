@@ -4,7 +4,7 @@ Lead User Research owns the question, real evidence and research decision. Behav
 
 Use clean, trusted clones at these exact commits:
 - [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/03095dfcf630c92cba9bfda658f99e3c1cede383).
-- [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/919e6fd382afbebce7bde426e2389f8b81cef694). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
+- [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/8107dade0e199205b05816ee39a78ba9db156c02). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
 
 The adapter uses the current Python executable and only allowlisted local deterministic commands. It does not install dependencies, clone repositories, call providers, send research material to external services or run an LLM. A local subprocess is not a security sandbox; use a trusted offline environment. The exact pin and clean checkout are checked before and after execution. Keep approval and study folders under the human research custodian's control.
 
@@ -12,7 +12,7 @@ The adapter uses the current Python executable and only allowlisted local determ
 
 | Uncertainty | Companion execution |
 |---|---|
-| Unclear past decision or missing evidence | SIDA interview_route, checkpoint_summary. Then perform SIDA's actual transcript reconstruction and coding workflow using permissioned sources, not invented transcripts. |
+| Unclear past decision or missing evidence | SIDA interview_route, checkpoint_summary. When source-linked coded registries are ready, execute interview_pipeline; use SIDA's actual reconstruction and coding procedure for missing registries, not invented transcripts. |
 | Conditional mechanism | SIDA draft_mechanism, inspect_mechanism, compile_mechanism; existing human review gate and checkpoint validation apply. |
 | Counterfactual | SIDA counterfactual_brief or existing reviewed simulation_handoff. No provider-backed run without separate approval. |
 | Propagation, interaction or independent reinvention | Behavioral Simulation branch_diffusion or memory_retrieval, explicitly conditional synthetic scenario. |
@@ -40,3 +40,5 @@ python lead-user-research/scripts/companion_methods.py STUDY inspect
 Each unique run preserves the request, result and receipt locally; do not commit real research payloads. Missing runtime is UNAVAILABLE; execution or provenance failure is QUARANTINED. Changed evidence makes prior results STALE. Current means the local hashes and approval agree, not that the data or research result is correct. The brief/frontier show only status and allowlisted identifiers; raw input and output remain local. Companion results never enter sources/evidence, qualify a lead user, pass a transfer gate or accept a decision. For a useful result, record a provisional implication and next empirical observation using existing H/N/P or counterfactual workflows, and independently inspect real human outcomes. Keep substantive interpretation separate from the mechanical receipt.
 
 The existing simulation handoff remains the gate for provider-assisted counterfactuals and L3/L4 claims. This bridge does not weaken its freeze/review requirements. Phase E/F/G companion execution requires a current freeze in non-fixture studies. A failed or unavailable companion never prevents the ordinary human-evidence method from proceeding.
+
+For CODED_INTERVIEW_SYNTHESIS the controller exposes the canonical interview_pipeline operation. Supply SIDA's validated source bundle (including permissioned inline source texts), clusters and explicit include_checkpoint under input. An invalid pipeline result is quarantined. Extract a valid local checkpoint only after review; use it for the subsequent checkpoint_summary or reviewed mechanism workflow, not as automatic LU qualification. The cross-repository CI fixture runs the pinned upstream synthetic study through the actual pipeline and then validates its checkpoint.

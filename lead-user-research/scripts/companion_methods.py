@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -16,7 +15,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 CONTRACT = "lur-companion-run-v1"
 PINS = {
     "behavioral-simulation": "03095dfcf630c92cba9bfda658f99e3c1cede383",
-    "scaled-interview-data-assistant": "919e6fd382afbebce7bde426e2389f8b81cef694",
+    "scaled-interview-data-assistant": "8107dade0e199205b05816ee39a78ba9db156c02",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"
@@ -43,6 +42,7 @@ OPERATIONS = {
     "grouped_error_bootstrap": (BS, "EG"),
     "isotonic_error_calibration": (BS, "EG"),
     "interview_route": (SIDA, "BCE"),
+    "interview_pipeline": (SIDA, "CE"),
     "checkpoint_summary": (SIDA, "BCE"),
     "draft_mechanism": (SIDA, "CE"),
     "inspect_mechanism": (SIDA, "CE"),
@@ -97,7 +97,7 @@ def envelope(root, run_id, request, refs, basis):
     owner, phases = OPERATIONS[request["operation"]]
     manifest = load(root / "manifest.json")
     phase = manifest.get("phase")
-    if phase not in phases:
+    if not isinstance(phase, str) or phase not in phases:
         raise ValueError("Operation is not appropriate to the current research phase")
     if basis not in ("HUMAN_DERIVED", "MODEL_DERIVED", "SYNTHETIC_SCENARIO"):
         raise ValueError("Declare the input basis")
@@ -201,7 +201,9 @@ def execute(root, run_id, request, refs, basis, checkout):
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 value = load(output_path)
                 if (not isinstance(value, dict) or value.get("operation") != packet["operation"]
-                        or value.get("grade_promotion") is not False):
+                        or value.get("grade_promotion") is not False
+                        or (packet["operation"] == "interview_pipeline"
+                            and value.get("result", {}).get("valid") is not True)):
                     raise ValueError("Unexpected companion result contract")
                 if not checkout_ok(checkout, packet["owner"]):
                     raise ValueError("Checkout changed during execution")

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from companion_methods import OPERATIONS, PINS
+
 
 @dataclass(frozen=True)
 class Method:
@@ -45,6 +47,9 @@ METHODS = {
     "INTERVIEW_ROUTE": Method("BCE", "interview_analysis", None, None,
                               "Use the companion interview router to identify the next source-bound episode or contrast.",
                               "scaled-interview-data-assistant"),
+    "INTERVIEW_PIPELINE": Method("CE", "interview_analysis", None, "permissioned_coded_interviews",
+                                 "Run the canonical source-bound interview pipeline; verify source locators, not merely code counts.",
+                                 "scaled-interview-data-assistant"),
     "INTERVIEW_MECHANISM": Method("CE", "interview_analysis", None, "permissioned_checkpoint",
                                   "Use the companion mechanism inventory and reviewed map; do not infer missing evidence.",
                                   "scaled-interview-data-assistant"),
@@ -76,6 +81,7 @@ QUESTIONS = {
     "TREND_ADVANCEMENT": ("TREND",),
     "INTERVIEW_EVIDENCE_GAP": ("INTERVIEW_ROUTE", "NEED_SOLUTION"),
     "CROSS_EPISODE_MECHANISM": ("INTERVIEW_MECHANISM", "MECHANISM"),
+    "CODED_INTERVIEW_SYNTHESIS": ("INTERVIEW_PIPELINE", "INTERVIEW_ROUTE"),
     "SEARCH_ROUTE_EFFICIENCY": ("QUANTITATIVE_SEARCH", "PYRAMID", "NEED_SOLUTION"),
     "SCREENING_ERROR": ("QUANTITATIVE_SCREENING", "NEED_SOLUTION"),
     "EPISODE_STRUCTURE": ("QUANTITATIVE_CLUSTERING",),
@@ -99,6 +105,33 @@ QUESTIONS = {
     "HOLDOUT_OR_CALIBRATION": ("FIDELITY",),
     "INTERVENTION_COUNTERFACTUAL": ("PLAUSIBILITY_SPACE",),
 }
+
+
+COMPANION_OPERATIONS = {
+    "INTERVIEW_ROUTE": ("interview_route", "checkpoint_summary"),
+    "INTERVIEW_PIPELINE": ("interview_pipeline",),
+    "INTERVIEW_MECHANISM": ("draft_mechanism", "inspect_mechanism", "compile_mechanism"),
+    "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
+    "SSR": ("ssr_benchmark", "compare_elicitation", "cross_concept_prediction"),
+    "RECTIFICATION": ("ppi_interval", "ppi_allocation", "fixed_frame_replay"),
+    "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
+                 "association_distortion", "dimensional_distortion", "coefficient_distortion",
+                 "intervention_effect", "subgroup_error", "empirical_sampling_baseline",
+                 "measurement_artifacts", "brier_reliability", "risk_coverage",
+                 "grouped_error_bootstrap", "isotonic_error_calibration"),
+}
+
+
+def execution_route(name, phase):
+    operations = [op for op in COMPANION_OPERATIONS.get(name, ()) if phase in OPERATIONS[op][1]]
+    if not operations:
+        return {}
+    owner = METHODS[name].owner
+    return {"companion_execution": {
+        "script": "lead-user-research/scripts/companion_methods.py",
+        "owner": owner, "commit": PINS[owner], "operations": operations,
+        "authorization": "EXACT_LOCAL_PACKET_REQUIRED", "status": "NOT_EXECUTED",
+    }}
 
 
 def select_method(gate: dict, focus: dict | None, trends: list) -> dict | None:
@@ -148,6 +181,7 @@ def select_method(gate: dict, focus: dict | None, trends: list) -> dict | None:
                 "status": "RECOMMENDED", "method": name, "owner": spec.owner,
                 "reason": "The declared inputs and budget allow this method within the current phase.",
                 "action": spec.action, "decision_if_resolved": update, "deferred": deferred,
+                **execution_route(name, phase),
             }
     return {
         "status": "DEFERRED", "method": None, "owner": None, "deferred": deferred,
