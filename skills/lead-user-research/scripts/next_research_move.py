@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from need_solution import validate_need_solution
 from research_method import select_method
 
 
@@ -187,6 +188,16 @@ def recommend_phase(root: Path) -> dict[str, Any]:
             blockers=["Phase C has not been marked COMPLETED"]
             + [f"Phase C has not yet recorded {item}" for item in missing_evidence],
         )
+
+    if decision.get("need_solution_mode") == "OPEN":
+        pair_errors = validate_need_solution(
+            decision, load_json(root, "coverage.json", {}), search_log, evidence,
+            require_coverage=True,
+        )
+        if pair_errors:
+            return result(current_phase=current_phase, state="READY", next_phase="B",
+                          reason="Repair open need–solution discovery coverage or provenance.",
+                          blockers=pair_errors)
 
     if manifest.get("mode") == "SCOUT":
         outcome = load_json(root, "decision_outcome.json", {})

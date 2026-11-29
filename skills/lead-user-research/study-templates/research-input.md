@@ -24,6 +24,9 @@ Optional hypotheses:
 Mode:
 SCOUT | STANDARD | FULL
 
+Need–solution discovery mode:
+OPEN for opportunity discovery without a fixed problem; FOCUSED for a genuinely bounded problem
+
 Optional discovery seeds:
 [sources, links, repositories, communities, files, people, experts]
 

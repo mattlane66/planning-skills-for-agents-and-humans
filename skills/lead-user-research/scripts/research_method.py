@@ -26,6 +26,12 @@ METHODS = {
                      "Search a setting where the same functional problem is more extreme. Record the constraint that may prevent transfer."),
     "NEED_SOLUTION": Method("BC", "retrieval", "source_opens", None,
                             "Search for the problem and an attempted response, including rejection and abandonment. Inspect the original source."),
+    "SOLUTION_LED": Method("B", "retrieval", "source_opens", None,
+                           "Inspect an enabling capability or unusual practice; seek previously unrecognized human uses, actual baselines and counterexamples."),
+    "PAIR_LED": Method("B", "retrieval", "source_opens", None,
+                       "Browse successful or abandoned arrangements without a prescribed problem; trace adoption and test transfer."),
+    "POSITIVE_DEVIANCE": Method("BC", "retrieval", "source_opens", None,
+                                "Find unusually good observed outcomes under comparable constraints; inspect rival causes and costs."),
     "NETWORK": Method("BCE", None, None, "dated_relations",
                       "Distinguish independent branches, copied approaches, documented referrals and gaps in visibility."),
     "MECHANISM": Method("CE", None, None, "observed_sequence",
@@ -52,6 +58,9 @@ RESOURCES = {method.resource for method in METHODS.values() if method.resource}
 
 QUESTIONS = {
     "TREND_ADVANCEMENT": ("TREND",),
+    "UNRECOGNIZED_NEED": ("SOLUTION_LED", "PAIR_LED", "PLAUSIBILITY_SPACE"),
+    "NOVEL_PAIR": ("PAIR_LED", "SOLUTION_LED", "PLAUSIBILITY_SPACE"),
+    "UNUSUALLY_GOOD_OUTCOME": ("POSITIVE_DEVIANCE", "PAIR_LED", "MECHANISM"),
     "OWN_USE_BENEFIT": ("QUALIFICATION",),
     "FIND_AHEAD_ON_ATTRIBUTE": ("PYRAMID", "ANALOG", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
     "FIND_EXTREME_COMPARISON": ("ANALOG", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),

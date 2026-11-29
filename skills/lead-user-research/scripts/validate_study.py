@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from counterfactuals import inspect as inspect_counterfactuals
+from need_solution import validate_need_solution
 from research_refinements import (
     claim_can_support_decision, pivotal_claim_blockers, validate_analog, validate_claim_audit,
     validate_conditional_mechanism, validate_generation, validate_hypothesis_contrast,
@@ -1282,6 +1283,10 @@ def main() -> int:
                     validate_support(dimension.get("supporting_refs"), f"sufficient {label}")
         for ref in pivotal_claim_blockers(evidence):
             errors.append(f"Sufficient evidence requires repair of pivotal claim {ref}")
+    errors.extend(validate_need_solution(
+        decision, coverage, search_log, evidence,
+        require_coverage=isinstance(sufficiency, dict) and sufficiency.get("status") == "SUFFICIENT",
+    ))
     validate_sufficiency_state(sufficiency, all_structured_refs, pyramid_ids, errors)
     validate_freeze_state(
             root, freeze, sufficiency, episodes, evidence, independent_lineage_count,

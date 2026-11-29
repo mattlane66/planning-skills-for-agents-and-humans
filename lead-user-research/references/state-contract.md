@@ -760,3 +760,37 @@ The Evidence Freeze, ownership and evaluation of the human research stay indepen
   `hypothesis_refs`, `observability_refs`, `if_positive`, `if_negative`,
   and `if_ambiguous`. Reuse the existing action fields for owner, timebox,
   deliverable and stop condition. State UNKNOWN for unknown logistics.
+
+## Structured open-opportunity extension
+
+decision.json.need_solution_mode: OPEN | FOCUSED (absent in legacy studies). In OPEN, coverage.json.need_solution_routes must assess all three directions before sufficiency/freeze or a SCOUT decision. Each direction has status SEARCHED | DEFERRED, nonempty rationale and search_refs (matching Q IDs for SEARCHED; empty for DEFERRED).
+
+A Q row can carry pair_discovery:
+
+```json
+{
+  "direction": "SOLUTION_LED",
+  "clue": "A newly available capability",
+  "result_or_limitation": "What was actually found or not found",
+  "pairs": [{
+    "kind": "HYPOTHESIS",
+    "need": "A possibly valuable new activity",
+    "solution": "Candidate capability or arrangement",
+    "context": "Who and under what conditions",
+    "baseline": "Actual alternative or UNKNOWN",
+    "incremental_benefit": "UNKNOWN",
+    "cost_and_effort": "UNKNOWN",
+    "transfer_constraints": "UNKNOWN",
+    "externalities": "UNKNOWN",
+    "rival_explanation": "A plausible competing explanation",
+    "next_empirical_test": "A concrete observation to seek",
+    "alternative_formulations": ["Alternative purpose or explicit limitation"],
+    "evidence_refs": [],
+    "prior_problem": "UNKNOWN",
+    "origin_refs": [],
+    "viability": "UNKNOWN"
+  }]
+}
+```
+
+Directions: NEED_LED | SOLUTION_LED | PAIR_LED. Use DISCOVERY_SIGNAL or CONTEXT for Q evidentiary role. Empty pairs are valid negative results. OBSERVED requires actual human E refs, not solely NONHUMAN_CONTEXT or generated material. FORMULATED / NOT_FORMULATED requires human origin refs and an observed pairing. Viability: UNKNOWN | PLAUSIBLE | CONTRADICTED | OBSERVED_CONTEXT_ONLY; the last requires OBSERVED and never implies target-market viability. Record uncertainty as UNKNOWN, not invented facts. The pair IDs projected by the frontier are Q-local indices, not promotable research IDs. Reuse E/H/N/P and change records for downstream judgments. Existing decision, coverage and search registries already participate in the evidence fingerprint.

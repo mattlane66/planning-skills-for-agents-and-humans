@@ -42,6 +42,9 @@ unavailable for an optional external method.
 
 | Current uncertainty | Eligible routes in order |
 |---|---|
+| `UNRECOGNIZED_NEED` | Capability-led search, pair-led search, empirical follow-up probes |
+| `NOVEL_PAIR` | Pair-led search, capability-led search, empirical follow-up probes |
+| `UNUSUALLY_GOOD_OUTCOME` | Positive-deviance inspection, pair-led search, observed mechanism comparison |
 | `TREND_ADVANCEMENT` | Dated trend indicators and a contemporaneous comparison |
 | `OWN_USE_BENEFIT` | Direct LU1/LU2 inspection, including expected net benefit and counterevidence |
 | `FIND_AHEAD_ON_ATTRIBUTE` | Pyramiding on a visible attribute, advanced analog, need–solution search, plausibility probes |

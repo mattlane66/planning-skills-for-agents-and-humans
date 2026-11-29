@@ -265,6 +265,21 @@ def collect(state: dict, privacy: OutwardText) -> tuple[dict, dict[str, set[str]
                     support = string_values(hop.get("supporting_refs"))
                     add(hop_ref, "Pyramid hop", hop, ("hop_type", "referral_rationale", "advancement_rationale"),
                         {"pyramid": [ref], "supporting_refs": support}, set(support))
+            if spec.kind == "Search route" and isinstance(row.get("pair_discovery"), dict):
+                discovery = row["pair_discovery"]
+                nodes[ref]["fields"].update(privacy.fields(discovery, ("direction", "result_or_limitation")))
+                for index, pair in enumerate(records(discovery.get("pairs")), 1):
+                    pair_ref = f"{ref}:pair-{index}"
+                    support = string_values(pair.get("evidence_refs"))
+                    origins = string_values(pair.get("origin_refs"))
+                    add(pair_ref, "Candidate need–solution pairing", pair,
+                        ("kind", "need", "solution", "context", "baseline", "viability",
+                         "incremental_benefit", "cost_and_effort", "transfer_constraints",
+                         "externalities", "rival_explanation", "prior_problem",
+                         "alternative_formulations", "next_empirical_test"),
+                        {"search": [ref], "evidence_refs": support, "origin_refs": origins},
+                        set(support + origins))
+                    nodes[ref]["refs"].setdefault("candidate_pairs", []).append(pair_ref)
             if spec.kind == "Source":
                 citation = privacy.citation(row)
                 if citation:

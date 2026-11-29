@@ -149,3 +149,5 @@ For transfer, contrast the source episode and target situation on cost, expertis
 ## Simulation-assisted research
 
 Pair rival needs or propagation mechanisms with different observable implications. For conditional diffusion specify who can learn from whom, which constraints could change, how receipt and adoption differ, and where spread could stall. Retain scenario trajectories separately from findings. New empirical evidence follows the post-freeze change contract. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+Compare candidate need–solution pairings against actual baselines and alternative formulations, including purpose-level and substitute-activity alternatives. Keep observed context-specific outcomes distinct from transfer hypotheses and the novelty of a proposed application. Use existing H/F/N/P records and evidence refs for consequential conclusions; no search row can promote a pairing. Preserve contradicted and unknown cases.

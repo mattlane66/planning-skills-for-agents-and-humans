@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from need_solution import validate_need_solution
 from research_refinements import pivotal_claim_blockers
 from study_fingerprint import evidence_fingerprint
 
@@ -74,6 +75,13 @@ def main() -> int:
         parser.error("manifest.evidence_completion must be COMPLETED before Evidence Freeze")
     if sufficiency.get("status") != "SUFFICIENT":
         parser.error("sufficiency.status must be SUFFICIENT before Evidence Freeze")
+
+    pair_errors = validate_need_solution(
+        load_object(root, "decision.json"), load_object(root, "coverage.json"),
+        load_list(root, "search_log.json"), evidence, require_coverage=True,
+    )
+    if pair_errors:
+        parser.error("repair need–solution discovery before Evidence Freeze: " + "; ".join(pair_errors))
 
     blockers = pivotal_claim_blockers(evidence)
     if blockers:

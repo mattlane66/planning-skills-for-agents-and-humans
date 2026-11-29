@@ -488,6 +488,16 @@ def render(root: Path) -> str:
                         ]
 
     lines += ["## Discovery coverage", ""]
+    routes = coverage.get("need_solution_routes")
+    if isinstance(routes, dict):
+        lines += ["### Need–solution discovery routes", "",
+                  "Route completion is not validation of a pairing or demand.", ""]
+        for direction in ("NEED_LED", "SOLUTION_LED", "PAIR_LED"):
+            route = routes.get(direction)
+            if isinstance(route, dict):
+                lines.append(f"- {direction}: {outward(route.get('status', 'UNKNOWN'))} "
+                             f"({public_join(route.get('search_refs', []))}).")
+        lines.append("")
     lines += ["### Likely overrepresented", "", public_bullets(coverage.get("likely_overrepresented", [])), ""]
     lines += ["### Likely underrepresented", "", public_bullets(coverage.get("likely_underrepresented", [])), ""]
     lines += ["### Inaccessible / private areas", "", public_bullets(coverage.get("inaccessible_or_private", [])), ""]

@@ -106,3 +106,5 @@ For a consequential H##, name the relevant null or closest rival and the predict
 ## Simulation-assisted research
 
 Declare the specific uncertainty before choosing a simulation mode. Name the empirical observation that could resolve it and the research effort available. An L0 scenario can refine search hypotheses. Keep scope facts tied to actual sources. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+For new open opportunity studies set decision.need_solution_mode = OPEN; select FOCUSED only for an explicitly bounded investigation. Do not turn a hypothesis into a hard boundary. Read references/need-solution-discovery.md.
