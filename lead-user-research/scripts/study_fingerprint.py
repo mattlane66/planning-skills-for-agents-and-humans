@@ -19,6 +19,7 @@ STATE_FILES = (
     "counterfactuals.json",
     "simulation.json",
     "simulation-reviews.json",
+    "companion-reviews.json",
     "trends.json",
     "candidates.json",
     "sources.json",
@@ -68,7 +69,7 @@ def _normalized_state(root: Path, filenames: tuple[str, ...]) -> dict[str, Any]:
         if not path.exists():
             continue
         raw = path.read_bytes()
-        if filename in ("counterfactuals.json", "simulation.json", "simulation-reviews.json"):
+        if filename in ("counterfactuals.json", "simulation.json", "simulation-reviews.json", "companion-reviews.json"):
             # Optional sidecar bytes can be quarantined even when they are malformed JSON.
             state[filename] = {"bytes_sha256": hashlib.sha256(raw).hexdigest()}
             continue
@@ -106,7 +107,19 @@ def shaping_basis_digest(frame: dict, criteria: list[dict]) -> str:
 
 
 def study_fingerprint(root: Path) -> str:
-    return canonical_digest(_normalized_state(root, STATE_FILES))
+    state = _normalized_state(root, STATE_FILES)
+    folder = root / "companion-runs"
+    if folder.is_dir() and not folder.is_symlink():
+        records = {}
+        for run in sorted(folder.iterdir()):
+            if run.is_dir() and not run.is_symlink():
+                for name in ("request.json", "result.json", "receipt.json"):
+                    file = run / name
+                    if file.is_file() and not file.is_symlink():
+                        records[f"{run.name}/{name}"] = hashlib.sha256(file.read_bytes()).hexdigest()
+        if records:
+            state["companion-runs"] = records
+    return canonical_digest(state)
 
 
 def evidence_fingerprint(root: Path) -> str:

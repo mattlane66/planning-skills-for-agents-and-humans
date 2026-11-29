@@ -89,3 +89,5 @@ sensitivity. A synthetic stated-intent distribution is not switching, purchase,
 adoption or qualification evidence. The [SIDA extension](https://github.com/mattlane66/scaled-interview-data-assistant/blob/38b85c697526123491ab01363b1a3f03313e15e2/prompt/simulation-extension.md)
 is a reference. There is no embedded agent bank, SSR implementation or simulation
 engine here.
+
+For local deterministic companion analysis, including SIDA interview and mechanism operations and Behavioral Simulation evaluation, use [companion execution](companion-execution.md). This does not replace the reviewed provider-assisted handoff above.

@@ -678,3 +678,5 @@ predictor, paired human labels, disjoint real covariates and appropriate
 uncertainty. Check relevant bias, spread, joint structure, subgroup effects and
 behavior; calibration requires held-out observed errors. See the [operating
 methods](references/simulation-methods.md) when available.
+
+When file tools and trusted pinned companion runtimes are available, use references/companion-execution.md and scripts/companion_methods.py to execute SIDA interview/mechanism/SSR operations and Behavioral Simulation diagnostics, calibration or conditional dynamics. Require exact local input approval and bind results to the study evidence fingerprint. Do not copy model outputs into human evidence or advance a gate based on a companion receipt. If unavailable, record the missing method and proceed with the ordinary evidence workflow.

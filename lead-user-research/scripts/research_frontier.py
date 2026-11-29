@@ -13,6 +13,7 @@ import re
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from companion_methods import inspect as inspect_companions
 from report_safety import identity_pattern, markdown_escape, safe_outward_url
 from study_fingerprint import STATE_FILES
 from validation_schema import ID_PATTERNS, REGISTRY_CONTAINERS
@@ -121,6 +122,7 @@ def read_state(workspace: Path) -> dict[str, Any]:
         if not isinstance(data, expected):
             raise ValueError(f"{filename} must contain a JSON {expected.__name__}")
         state[path.stem] = data
+    state["companion_runs"] = inspect_companions(workspace)
     return state
 
 
@@ -309,6 +311,13 @@ def collect(state: dict, privacy: OutwardText) -> tuple[dict, dict[str, set[str]
                     add(trace_ref, kind, detail, fields, refs, {target for group in refs.values() for target in group})
                     nodes[ref]["refs"].setdefault(trace_list, []).append(trace_ref)
                     dependencies[ref].update(refs["evidence_refs"])
+    for row in records(state.get("companion_runs")):
+        ref = row.get("run_id")
+        if not isinstance(ref, str) or ref == "UNKNOWN" or ref in nodes:
+            continue
+        support = string_values(row.get("source_refs"))
+        add(ref, "Local companion analysis (not human evidence)", row,
+            ("status", "operation", "owner", "commit"), {"source_refs": support}, set())
     return nodes, dependencies, generated
 
 

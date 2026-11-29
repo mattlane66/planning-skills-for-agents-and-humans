@@ -17,6 +17,7 @@ from report_safety import (
     redact_sensitive_text,
     safe_outward_url,
 )
+from companion_methods import inspect as inspect_companions
 from counterfactuals import inspect as inspect_counterfactuals
 from simulation_handoff import inspect as inspect_simulation
 from study_fingerprint import study_fingerprint
@@ -228,6 +229,14 @@ def optional_analysis_lines(root: Path, hypotheses: list, needs: list, principle
                                f'Refuter: {escape(row["refuter"])}. '
                                f'Next test: {escape(row["smallest_test"])}.')
                 sections.append(prefix)
+        sections.append("")
+    companion_rows = inspect_companions(root)
+    if companion_rows:
+        sections += ["## Companion method execution", "",
+                     "Local analytical receipts only; no human evidence or decision authority.", ""]
+        for row in companion_rows:
+            sections.append(f'- {safe_token(row["run_id"])} — {safe_token(row["status"])}; '
+                            f'{safe_token(row.get("operation", "UNKNOWN"))}.')
         sections.append("")
     return sections + simulation_lines(root)
 

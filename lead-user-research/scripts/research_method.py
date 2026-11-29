@@ -42,6 +42,12 @@ METHODS = {
                                    "Compute observed-network brokerage and edge deletion sensitivity; inspect provenance."),
     "KEYED_MEASUREMENT": Method("C", "quantitative_analysis", None, "authorized_real_scale_responses",
                                 "Use authorized scoring keys and real responses; do not infer lead-userness from a score."),
+    "INTERVIEW_ROUTE": Method("BCE", "interview_analysis", None, None,
+                              "Use the companion interview router to identify the next source-bound episode or contrast.",
+                              "scaled-interview-data-assistant"),
+    "INTERVIEW_MECHANISM": Method("CE", "interview_analysis", None, "permissioned_checkpoint",
+                                  "Use the companion mechanism inventory and reviewed map; do not infer missing evidence.",
+                                  "scaled-interview-data-assistant"),
     "NETWORK": Method("BCE", None, None, "dated_relations",
                       "Distinguish independent branches, copied approaches, documented referrals and gaps in visibility."),
     "MECHANISM": Method("CE", None, None, "observed_sequence",
@@ -68,6 +74,8 @@ RESOURCES = {method.resource for method in METHODS.values() if method.resource}
 
 QUESTIONS = {
     "TREND_ADVANCEMENT": ("TREND",),
+    "INTERVIEW_EVIDENCE_GAP": ("INTERVIEW_ROUTE", "NEED_SOLUTION"),
+    "CROSS_EPISODE_MECHANISM": ("INTERVIEW_MECHANISM", "MECHANISM"),
     "SEARCH_ROUTE_EFFICIENCY": ("QUANTITATIVE_SEARCH", "PYRAMID", "NEED_SOLUTION"),
     "SCREENING_ERROR": ("QUANTITATIVE_SCREENING", "NEED_SOLUTION"),
     "EPISODE_STRUCTURE": ("QUANTITATIVE_CLUSTERING",),
