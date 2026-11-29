@@ -20,3 +20,31 @@ Base: planning PR #194; Behavioral Simulation PR #3; Scaled Interview PR #25 (wh
 | Integration | All | Three repos | Bind inputs to source/config digests; preserve human vs model provenance and approvals; expose numeric receipts and gaps in frontier; update controller, portable and packaged variants, tests, demo and presentation; run actual matched-resource BuildMap and interview studies. |
 
 Use existing simulation-source-coverage.md and simulation-source-audit.md as primary artifact ledgers; retain all open replication barriers and exact source IDs. Close this table only with code/test links, observed test results and empirical access status. This commit starts L1, not completion of the program.
+
+## Implementation checkpoint — 2026-11-29
+
+The following is a verified software checkpoint, not a claim of empirical reproduction. All branches remain draft and unmerged.
+
+| Owner | Review branch and tested commit | Verification |
+|---|---|---|
+| Lead User Research | [PR #195](https://github.com/mattlane66/planning-skills-for-agents-and-humans/pull/195), `53ff46a527e52101b6ef599e771927a186ad4718` | [Repo health](https://github.com/mattlane66/planning-skills-for-agents-and-humans/actions/runs/46292449277): 367-test suite and 8 additional tests passed; generated standalone documentation portal is stale, so overall workflow fails. CodeQL, browser and install smoke passed. |
+| Behavioral Simulation | [PR #4](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/pull/4), `03095dfcf630c92cba9bfda658f99e3c1cede383` | [Repo health](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/actions/runs/46292601745): 61 tests passed, Python 3.10–3.13 matrix green. |
+| Scaled Interview | [PR #26](https://github.com/mattlane66/scaled-interview-data-assistant/pull/26), `c516e8acd2b12527e92b3d4066d40db4c6e24fca` | [CI](https://github.com/mattlane66/scaled-interview-data-assistant/actions/runs/46292295618): 104 tests passed, Python and container jobs green. |
+
+| Slice | Implemented and callable now | Remaining / evidence boundary |
+|---|---|---|
+| L1–L2 | Ward cut, adjusted Rand sensitivity, graph betweenness/edge deletion, observed yield and session bootstrap, finite EVSI, paper-located referral chain Monte Carlo replay | Original 18 referral datasets, held-out adaptive policy comparison, large-corpus indexing and community detection. |
+| L3 | Cosine neighbors, two-stage domain-term/first-person innovation filter, common-benchmark index ratios, stratified screening audit | Descartes exact tokenizer/word-space model, Fang/Luo and recent classifier training/evaluation, original corpus and prospective adjudication; none of the scores is qualification. |
+| L4 | Authorized generic keyed scale, alpha, standardized reflective AVE/composite reliability | Paulus full/short item administration, fitted reflective/formative hierarchy, exact PLS weights, construct and predictive validation. Generic diagnostics are not a validated composite. |
+| L5 | Matched independent novelty/applicability sign-test comparison; decision information | Exact source experiments, causal design and independent adjudication, claim-level attribution/entailment and ablations. Existing protocol safeguards remain. |
+| S1–2 | Permission-filtered elapsed-hour memory scoring, seeded synchronous diffusion branches and explicit exposure/independent-adoption/abandonment events | Original Social Simulacra text generation and Smallville environment, reflection/planning, provider-backed execution and source ablations. Simulated parameters are not measured. |
+| S3 | Retest accuracy, Glass delta, spread, ordered W1, joint TVD, Spearman/covariate distortion, eigenvalue share with declared shrinkage, intervention-effect comparisons | Exact source item coding, regularization, missingness and effect conventions; restricted source records and full empirical reproduction. |
+| S4 | Study macro normalized error, subgroup max–min gap, empirical same-size W1 resampling | Full SocSci210 source reconstruction and exact evaluator/training reproduction. |
+| S5 | Existing risk, provenance and validation controls | Conceptual report: no standalone equation or benchmark to implement. |
+| S6 | Existing SSR transform and anchor sensitivity; matched cohort split-half, distribution and concept comparisons; paired concept-bootstrap contrasts, frozen concept-held-out ridge baseline | Exact LightGBM/nested split paper replay, original proprietary stimuli and ratings, independent holdout; ridge is an explicit adaptation. |
+| S7 | Scalar fixed/pilot PPI with conditional normal CI; fixed-weight cost allocation; common-split retrospective known-frame benchmark | Exact source Table 2, same-label adaptive PPI++, general M-estimators and valid complex sampling inference. Do not reuse i.i.d. intervals for fixed frames. |
+| S8 | Distribution/heaping, within-draw vs between-person variance, controlled coefficient distortion/sign reversal | Run original Dataverse code/data and full prompt/model ablations. |
+| S9 | Brier decomposition, tie-safe risk–coverage, group bootstrap, disjoint-group isotonic calibration and frozen-score baselines | Proprietary Simile confidence model not available; independent calibration and real intervention follow-up still needed. |
+| Integration | Lead User controller opts into quantitative tools with declared prerequisites; canonical and packaged files mirrored; companion CLIs and guides | Full shared receipt/schema and frontier integration; consolidate sibling drafts; rebuild generated portal and presentation; run prospective BuildMap and interview studies, use authorized actual outcomes. |
+
+**Release blockers:** the generated standalone portal cannot be rebuilt in the network-isolated local container; GitHub workflow confirms a generated-file diff. All three reviews are intentionally unmerged. Do not treat arithmetic fixtures as observed research. Do not fabricate unavailable author data, reference results or model predictions. The source-coverage and source-audit ledgers retain exact access limitations; future work must document each closure with the source version, executable symbol and actual verification result.
