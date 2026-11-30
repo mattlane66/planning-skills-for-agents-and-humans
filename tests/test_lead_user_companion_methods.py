@@ -270,3 +270,38 @@ class ActualCompanionTests(CompanionTests):
         output = json.loads((self.root / "companion-runs/CR28/result.json").read_text())
         self.assertAlmostEqual(output["result"]["dependence"]["dependence_tvd"], .5)
         self.assertFalse(output["grade_promotion"])
+
+    def test_pinned_social_fork_and_logistic_rectification(self):
+        import math
+        from research_method import execution_route
+        self.assertIn("social_thread_fork",
+                      execution_route("SOCIAL_THREAD_FORK", "G")["companion_execution"]["operations"])
+        self.assertIn("ppi_logistic_regression",
+                      execution_route("RECTIFICATION", "G")["companion_execution"]["operations"])
+        (self.root / "manifest.json").write_text(json.dumps({
+            "phase": "G", "study_id": "a" * 32, "fixture_type": "SYNTHETIC_REFERENCE",
+        }))
+        clone = Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        branch = {"operation": "social_thread_fork",
+                  "thread": [{"id": "root", "parent_id": None, "speaker": "base", "text": "frame"}],
+                  "reply_to_id": "root", "variants": [{"kind": "WHAT_IF_PERSONA", "id": "v",
+                                                      "reply_persona": "variant"}]}
+        design = {**dict.fromkeys(("same_target_distribution", "independent_iid_samples",
+                                  "real_covariate_frame", "real_human_labels",
+                                  "frozen_independent_predictor", "tuning_rule_predeclared"), True),
+                  **dict.fromkeys(("population", "estimand", "model_version", "provenance"), "fixture")}
+        logit = {"operation": "ppi_logistic_regression", "features": ["intercept"], "weight": .5,
+                 "design": design,
+                 "labeled": [{"unit_id": str(i), "x": [1], "human_outcome": y, "prediction": p}
+                             for i, (y, p) in enumerate([(0,.2),(1,.4),(1,.6),(0,.8)])],
+                 "unlabeled": [{"unit_id": "u1", "x": [1], "prediction": .6},
+                               {"unit_id": "u2", "x": [1], "prediction": .8}]}
+        for run, request in (("CR29", branch), ("CR30", logit)):
+            self.allow(request, run)
+            receipt = execute(self.root, run, request, [], "SYNTHETIC_SCENARIO", clone)
+            self.assertEqual(receipt["status"], "EXECUTED")
+        a = json.loads((self.root / "companion-runs/CR29/result.json").read_text())
+        self.assertEqual(a["result"]["alternatives"][0]["parent_id"], "root")
+        b = json.loads((self.root / "companion-runs/CR30/result.json").read_text())
+        self.assertAlmostEqual(b["result"]["coefficients"][0], math.log(1.5))
+        self.assertFalse(a["grade_promotion"] or b["grade_promotion"])

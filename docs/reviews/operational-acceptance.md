@@ -1,6 +1,6 @@
 # Lead User Research operational acceptance
 
-Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `1713922c6292367f21b71d7780957361fff63939` and Scaled Interview PR #26 at `0d00ab18683d4264f404aeac2301f685aa26d969`.
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `59458ebd5563f12160d79c84b79960063bf95cbf` and Scaled Interview PR #26 at `0d00ab18683d4264f404aeac2301f685aa26d969`.
 
 ## Run the public investigation
 

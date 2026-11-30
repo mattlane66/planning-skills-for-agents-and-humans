@@ -15,7 +15,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "1713922c6292367f21b71d7780957361fff63939",
+    "behavioral-simulation": "59458ebd5563f12160d79c84b79960063bf95cbf",
     "scaled-interview-data-assistant": "0d00ab18683d4264f404aeac2301f685aa26d969",
 }
 BS = "behavioral-simulation"
@@ -29,6 +29,7 @@ PREVIOUS_PINS = {
 # Each operation has one owner and a declared research phase. Numerical operations
 # never perform provider requests, invoke a model or promote a study decision.
 OPERATIONS = {
+    "social_thread_fork": (BS, "EG"),
     "branch_diffusion": (BS, "BEG"),
     "memory_retrieval": (BS, "BCEG"),
     "item_distortion": (BS, "EG"),
@@ -42,6 +43,7 @@ OPERATIONS = {
     "measurement_artifacts": (BS, "EG"),
     "ppi_allocation": (BS, "FG"),
     "ppi_interval": (BS, "G"),
+    "ppi_logistic_regression": (BS, "G"),
     "ppi_linear_regression": (BS, "G"),
     "fixed_frame_replay": (BS, "G"),
     "fixed_frame_design": (BS, "G"),

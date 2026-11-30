@@ -9,11 +9,11 @@
   "verified_base_and_companion_revisions": {
     "lead-user-research": {
       "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
-      "sha": "c735c35bd840cc674206124bca11ad977856e6dd"
+      "sha": "2a6a0765b63af95c3fe8ed0a067fbbdfb174c103"
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
-      "sha": "1713922c6292367f21b71d7780957361fff63939"
+      "sha": "59458ebd5563f12160d79c84b79960063bf95cbf"
     },
     "scaled-interview-data-assistant": {
       "repository": "https://github.com/mattlane66/scaled-interview-data-assistant",
@@ -22,9 +22,9 @@
   },
   "disposition_counts": {
     "EXACT": 5,
-    "ADAPTED": 19,
-    "PARTIAL": 15,
-    "MISSING": 10,
+    "ADAPTED": 20,
+    "PARTIAL": 16,
+    "MISSING": 9,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -1305,27 +1305,32 @@
       "id": "S1-02",
       "source_id": "SOCIAL",
       "name": "WhatIf and Multiverse fork consistency",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "§4, pp. 6–8",
       "expression_and_variables": "Fork on an intervention with immutable shared parent history; separate character and whole-world regenerations.",
       "inputs": "Existing directed reply tree and declared intervention.",
       "outputs": "Candidate continuations with source/event links.",
       "assumptions": "Condition on identical prior context when comparing forks.",
       "stability_and_boundaries": "Handle cycles, missing parents, invalid replacements and sample caps.",
-      "implementation": [],
-      "publication_reference_local_difference": "No additional checked difference recorded.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/agent_primitives.py::social_thread_fork"
+        }
+      ],
+      "publication_reference_local_difference": "Local provider-neutral plan adopts the ancestor subpath and next persona/intervention; generation and whole-world replay are separate.",
+      "independent_numerical_verification": "Independent known root-to-selected path, invalid ancestor, preserved siblings and context nonmutation. tests/test_source_conventions.py.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": "PLAUSIBILITY_SPACE protocol",
-        "actual_execution": "No execution established."
+        "route": "SOCIAL_THREAD_FORK / social_thread_fork in E and G",
+        "actual_execution": "Exact-pinned synthetic branch plan."
       },
       "unresolved": {
-        "work": "Implement immutable, referenced prefix and validate branch replay on synthetic history.",
-        "external_dependency": null,
+        "work": "Execute WhatIf/Multiverse using frozen prompt, provider and candidate trajectories; compare branch quality under controlled independent judging.",
+        "external_dependency": "Source model and exact prompt/configuration, eligible provider authorization and independent raters",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "SOURCE_AND_ORACLE"
     },
     {
       "id": "S1-03",
@@ -2130,7 +2135,7 @@
     {
       "id": "S7-03",
       "source_id": "PPI",
-      "name": "Nonquadratic M-estimators and one-step inference",
+      "name": "Additional loss families and non-clipped one-step inference",
       "disposition": "MISSING",
       "source_locator": "v2 Algorithm 2, §6.2 Eq. (8), Newton one-step, Examples 3.2–3.4",
       "expression_and_variables": "θ_os=θ_0−H_rect(θ_0)^−1 ∇L_rect(θ_0); nonlinear losses require correct family gradient and Hessian.",
@@ -2147,7 +2152,7 @@
         "actual_execution": "No execution established."
       },
       "unresolved": {
-        "work": "Implement stable logistic/general convex path and independent score/Hessian and coverage checks. Decide which additional loss families have a documented research use.",
+        "work": "Implement the declared applicable remaining loss families and one-step path with independent derivative, moment and coverage checks.",
         "external_dependency": null,
         "accessible_implementation_or_verification_remains": true
       },
@@ -2470,6 +2475,37 @@
         "accessible_implementation_or_verification_remains": false
       },
       "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S7-07",
+      "source_id": "PPI",
+      "name": "Binary logistic PPI++",
+      "disposition": "ADAPTED",
+      "source_locator": "PPI++ v2 Eq. (5), Algorithm 1 p. 6, §6.2 Eq. (8); ψ(s)=log(1+exp(s))",
+      "expression_and_variables": "Fit the rectified logistic objective; evaluate a pooled empirical GLM Hessian H and the gradient covariance sandwich H⁻¹[λ² Cov_pool(g_f)/N + Cov_n(g−λg_f)/n]H⁻¹.",
+      "inputs": "Binary human y and frozen prediction probabilities in [0,1], shared features, i.i.d. disjoint samples, weight in [0,1] or clipped trace plug-in; NumPy and SciPy.",
+      "outputs": "Logistic coefficients, marginal asymptotic intervals, covariance and power metadata.",
+      "assumptions": "Common independent sampling target, identified design and finite interior optimum.",
+      "stability_and_boundaries": "Log-sum-exp loss, stable sigmoid/curvature and explicit sufficient-statistic feasibility. Reject separated/unbounded cases, nonfinite inputs, missing rows and singular designs.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_logistic.py::ppi_logistic_regression"
+        }
+      ],
+      "publication_reference_local_difference": "Uses source Algorithm 1 pooled Hessian for covariance and labeled Hessian for Eq. (8) tuning. Clipped trace is a named option. Numerical feasibility tolerance and bounded solver are local.",
+      "independent_numerical_verification": "Closed-form intercept logit and pairwise moment covariance, two independent indicator logits, infeasible optimum and negative clipped weight. tests/test_source_conventions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "RECTIFICATION / ppi_logistic_regression in G",
+        "actual_execution": "Exact-pinned synthetic bridge fixture."
+      },
+      "unresolved": {
+        "work": "Validate interval coverage prospectively and reconcile further nonlinear and one-step paths.",
+        "external_dependency": "Comparable independently observed population",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
     }
   ],
   "operational_requirements": [

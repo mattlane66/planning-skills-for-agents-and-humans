@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "1713922c6292367f21b71d7780957361fff63939",
+    "behavioral-simulation": "59458ebd5563f12160d79c84b79960063bf95cbf",
     "scaled-interview-data-assistant": "0d00ab18683d4264f404aeac2301f685aa26d969"
   },
   "capabilities": [
@@ -3482,6 +3482,121 @@
       ],
       "limitation": "Quadratic PPI++ uses published empirical-loss minimization and Algorithm 2; no clustered/unequal/adaptive inference.",
       "empirical_validation": "Synthetic hand-derived controls only.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "SOCIAL_THREAD_FORK",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "E",
+          "G"
+        ],
+        "uncertainties": [
+          "INTERVENTION_COUNTERFACTUAL"
+        ],
+        "tool": "simulation",
+        "prerequisite": "thread_fork_context",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Structural plan from explicit thread context.",
+      "empirical_validation": "No generated outcomes or human behavior assessed on this path.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "social_thread_fork",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": "behavioral-simulation/scripts/agent_primitives.py::social_thread_fork",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SOCIAL_THREAD_FORK"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Chronological tree, selected utterance, next/repeat persona and ordered alternatives.",
+        "Pinned checkout, approval and current freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Provider-neutral utterance-level structural plan, without original prompt/model replay.",
+      "empirical_validation": "Analytical ancestor path fixture and pinned companion receipt.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_logistic_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_logistic.py::ppi_logistic_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Binary human labels, bounded proxy probabilities, complete features, disjoint i.i.d. samples",
+        "Frozen predictor, model design, exact approval, current freeze and NumPy/SciPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_source_conventions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Logistic Algorithm 1 with pooled Hessian. Source one-step, additional loss families and dependent designs remain open.",
+      "empirical_validation": "Analytical intercept, two-indicator, infeasible and anti-correlation fixtures and pinned companion receipt.",
       "integration_status": "executable_requires_approved_packet"
     }
   ]
