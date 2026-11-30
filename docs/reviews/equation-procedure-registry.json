@@ -9,7 +9,7 @@
   "verified_base_and_companion_revisions": {
     "lead-user-research": {
       "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
-      "sha": "2a6a0765b63af95c3fe8ed0a067fbbdfb174c103"
+      "sha": "b144a8bdf6d15f28d9ea8b131baeff392c0d16b5"
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
@@ -22,7 +22,7 @@
   },
   "disposition_counts": {
     "EXACT": 5,
-    "ADAPTED": 20,
+    "ADAPTED": 21,
     "PARTIAL": 16,
     "MISSING": 9,
     "CONCEPTUAL": 15,
@@ -2301,9 +2301,9 @@
     {
       "id": "S8-02",
       "source_id": "BISBEE",
-      "name": "Prompt, heaping, repeat-draw variability and 2016 survey distortions",
+      "name": "Prompt, heaping, repeat-draw variance and subgroup summaries",
       "disposition": "PARTIAL",
-      "source_locator": "Main Figs. 1–3; SI §§1–4, 6–10",
+      "source_locator": "Main Figs. 1–2 and SI §§1–4, 6–10",
       "expression_and_variables": "In-party/out-party gap; reported scatter and controlled regressions; numeric heaping and within-draw vs between-person variance.",
       "inputs": "Original survey and model output/configuration in matched frames, task-specific artifacts.",
       "outputs": "Distribution, relationships and behavioral artifacts.",
@@ -2327,8 +2327,8 @@
         "actual_execution": "Generic fixture"
       },
       "unresolved": {
-        "work": "Run original paired RDS regressions and figure series; retain author coding and uncertainty.",
-        "external_dependency": null,
+        "work": "Recover original detailed-June prepared RDS and reproduce Figures 1–2 and remaining prompt/heaping sensitivity outputs.",
+        "external_dependency": "ORIGINAL_DETAILED_JUNE_PREPARED_RDS",
         "accessible_implementation_or_verification_remains": true
       },
       "review": "SOURCE_AND_ORACLE"
@@ -2506,6 +2506,41 @@
         "accessible_implementation_or_verification_remains": false
       },
       "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S8-05",
+      "source_id": "BISBEE",
+      "name": "Original Figure 3 respondent-clustered interaction regressions",
+      "disposition": "ADAPTED",
+      "source_locator": "Political Analysis pp. 408–409, Eq. (1) and Figure 3; Dataverse code/MS_Figure3.R",
+      "expression_and_variables": "y=Xβ+D(Xλ)+ε; D indicates synthetic result, X carries source covariates and fixed factor levels. Compute clustered sandwich with S_g=X_gᵀe_g and CR1 scale (N−1)/(N−K)·G/(G−1).",
+      "inputs": "Original combined ANES and model RDS, respondents, target groups, two waves, source records and factor order.",
+      "outputs": "Source-arm point estimates, interaction differences, cluster SEs, p-values and aggregate sign reversal count.",
+      "assumptions": "One-way respondent clustering and common source factor levels; separate fits by target and wave.",
+      "stability_and_boundaries": "Report rank deficiency, invalid factor levels and nonfinite metrics. Year and target strata fixed.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "evals/bisbee_figure3.py::fit_cell"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "evals/bisbee_figure3.py::reproduce"
+        }
+      ],
+      "publication_reference_local_difference": "Source uses fixest and plot_cme. Local reconstructs source coding and clustered OLS with explicitly named CR1. Plot points and R/fixest output remain unverified.",
+      "independent_numerical_verification": "22 stacked OLS fits compared to separate per-arm QR solutions; maximum absolute interaction discrepancy 1.40e-12. Second replay matched the stored aggregate results byte-for-byte.",
+      "original_data_reproduction": "82,830 original RDS rows; 22 regressions and 440 contrasts. 129 point estimates changed sign and 176 interaction p-values were below .05 with the declared CR1 correction.",
+      "controller": {
+        "route": "Standalone original-data reproduction",
+        "actual_execution": "Original prepared RDS evaluated. Aggregate result at Behavioral Simulation commit 28563446."
+      },
+      "unresolved": {
+        "work": "Compare point-by-point to original R/fixest and plot_cme output; reconcile any clustered SE or recoding differences.",
+        "external_dependency": "ORIGINAL_R_OUTPUT_OR_MATCHED_REFERENCE_ENVIRONMENT",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
     }
   ],
   "operational_requirements": [
@@ -2610,5 +2645,11 @@
       "external_dependency": "Separate reviewer, admissible holdout and explicit release approval",
       "next_accessible": true
     }
-  ]
+  ],
+  "standalone_reproduction_revisions": {
+    "behavioral-simulation": {
+      "sha": "28563446db5864a791a26363e30926c223bb717f",
+      "scope": "Bisbee original prepared-data reconstruction. Runtime pin unchanged because this adds only standalone evaluation code, aggregate results and documentation."
+    }
+  }
 }
