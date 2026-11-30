@@ -6,8 +6,8 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "38596c2360638ac669a83dab62c4aaf2e836561b",
-    "scaled-interview-data-assistant": "93ef4566f3e56edd1593abd0fff0394e71390861"
+    "behavioral-simulation": "1136431e0ab2701f398a213509fa1a06a23ab16e",
+    "scaled-interview-data-assistant": "b191f9d4280060ac35d50dffdf76e6ca24e11434"
   },
   "capabilities": [
     {
@@ -84,7 +84,7 @@
       "validation_tests": [
         "tests/test_lead_user_method_controller.py"
       ],
-      "limitation": "Inspect timing relative to the trend and the user\u2019s own effort, stakes or observed benefit separately.",
+      "limitation": "Inspect timing relative to the trend and the user’s own effort, stakes or observed benefit separately.",
       "empirical_validation": "Prospective route utility not independently established.",
       "integration_status": "controller_recommendation",
       "executable_operations": []
@@ -3338,6 +3338,151 @@
       "limitation": "Original stimulus- and participant-level matching data unavailable.",
       "empirical_validation": "Open.",
       "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "pyramiding_policy_comparison",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2015.11.002",
+      "implementation": "lead-user-research/scripts/source_search.py::pyramiding_policy_comparison",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Closed historical roster, known targets, contact budget, fixed cutoff and optional frozen rank scores."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_policy_oracle.py"
+      ],
+      "limitation": "Exact arithmetic for the declared local rules, not a reconstruction of Stockstrom's search optimizer or useful live target detection.",
+      "empirical_validation": "1,920 exhaustive three-node policy comparisons. Original referral networks open.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "item_total_selection",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/source_search.py::item_total_selection",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Authorized, complete pre-keyed real responses and expert-retained item sets."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_policy_oracle.py"
+      ],
+      "limitation": "Paulus §4.2 item-to-total diagnostic. No fitted reflective/formative hierarchy.",
+      "empirical_validation": "Analytical controls only; original respondents on request.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "socsci210_reference_baselines",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "behavioral-simulation/scripts/evaluation_extensions.py::socsci210_reference_baselines",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Human response arrays grouped by study, condition and outcome; explicit seed.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Within-cell resampling and continuous uniform reference. Original evaluator and model outputs remain open.",
+      "empirical_validation": "Executed on 482,568 public responses from the 40 designated studies.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_linear_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_linear.py::ppi_linear_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Complete named feature arrays, disjoint i.i.d. samples, paired human labels, frozen predictor and design attestations; NumPy.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_source_conventions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Quadratic PPI++ uses published empirical-loss minimization and Algorithm 2; no clustered/unequal/adaptive inference.",
+      "empirical_validation": "Synthetic hand-derived controls only.",
+      "integration_status": "executable_requires_approved_packet"
     }
   ]
 }

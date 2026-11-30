@@ -1,6 +1,6 @@
 # Lead User Research operational acceptance
 
-Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `38596c2360638ac669a83dab62c4aaf2e836561b` and Scaled Interview PR #26 at `93ef4566f3e56edd1593abd0fff0394e71390861`.
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `1136431e0ab2701f398a213509fa1a06a23ab16e` and Scaled Interview PR #26 at `b191f9d4280060ac35d50dffdf76e6ca24e11434`.
 
 ## Run the public investigation
 
@@ -16,6 +16,16 @@ python lead-user-research/scripts/run_research.py --workspace study export
 Use OPEN for need–solution discovery. The public investigation runs bounded GitHub and Hacker News discovery, ranks and groups leads with the existing screening logic, then retrieves supported original records and discussions. Its private plan and per-operation receipts live under `study/public-investigation/`. They preserve the exact bounded search, operation status, duration, provider results, and output digests. Resume an interrupted run with the same plan and limits using `--resume`. The controller exposes a candidate method order and deferrals. Approved local companion receipts include elapsed time and zero provider calls.
 
 A successful lookup still requires an original-source judgment. The public command leaves canonical sources, episodes, evidence grades, approvals and decisions untouched. It stops at source review, unavailable originals, or another controller requirement. Use the phase workflows and `followup` to pursue remaining decision-critical questions. The ranking and staged receipts do not make this an unattended evidence-synthesis system.
+
+## Source-specific operations
+
+The Phase B local quantitative CLI can compare declared referral policies on a
+closed historical roster. The Phase C CLI can screen pre-keyed items using
+corrected item-to-total correlation. Both require agent dispatch. The pinned
+companion route additionally offers quadratic PPI++ and SocSci210 reference
+comparators. It binds the request to the exact local approval and evidence
+basis. Smallville offers an explicit released-code retrieval convention
+through its existing memory operation.
 
 ## Acceptance boundaries
 

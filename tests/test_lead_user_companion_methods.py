@@ -208,3 +208,36 @@ class ActualCompanionTests(CompanionTests):
         self.assertFalse(out["grade_promotion"])
         self.assertAlmostEqual(out["result"]["estimate"], 4.)
         self.assertIsNone(out["result"]["interval"])
+
+    def test_pinned_source_reference_comparators_and_quadratic_rectifier(self):
+        from research_method import execution_route
+        self.assertIn("socsci210_reference_baselines",
+                      execution_route("FIDELITY", "G")["companion_execution"]["operations"])
+        self.assertIn("ppi_linear_regression",
+                      execution_route("RECTIFICATION", "G")["companion_execution"]["operations"])
+        (self.root / "manifest.json").write_text(json.dumps({
+            "phase": "G", "study_id": "a" * 32, "fixture_type": "SYNTHETIC_REFERENCE",
+        }))
+        clone = Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        baselines = {"operation": "socsci210_reference_baselines", "seed": 12,
+                     "cells": [{"study_id": "s", "condition_id": "c", "outcome_id": "o",
+                                "responses": [4, 8]}]}
+        design = {**dict.fromkeys(("same_target_distribution", "independent_iid_samples",
+                                  "real_covariate_frame", "real_human_labels",
+                                  "frozen_independent_predictor", "tuning_rule_predeclared"), True),
+                  **dict.fromkeys(("population", "estimand", "model_version", "provenance"), "fixture")}
+        quad = {"operation": "ppi_linear_regression", "features": ["x"], "weight": .5,
+                "design": design,
+                "labeled": [{"unit_id": str(i), "x": [x], "human_outcome": y, "prediction": p}
+                            for i, (x, y, p) in enumerate([(1, 3, 1), (2, 2, 2), (3, 4, 5)])],
+                "unlabeled": [{"unit_id": "u1", "x": [1], "prediction": 4},
+                              {"unit_id": "u2", "x": [4], "prediction": 9}]}
+        for run, request in (("CR26", baselines), ("CR27", quad)):
+            self.allow(request, run)
+            receipt = execute(self.root, run, request, [], "SYNTHETIC_SCENARIO", clone)
+            self.assertEqual(receipt["status"], "EXECUTED")
+        a = json.loads((self.root / "companion-runs/CR26/result.json").read_text())
+        self.assertEqual(a["result"]["uniform_distribution_distance"], .25)
+        b = json.loads((self.root / "companion-runs/CR27/result.json").read_text())
+        self.assertAlmostEqual(b["result"]["coefficients"][0], 156 / 79)
+        self.assertFalse(a["grade_promotion"] or b["grade_promotion"])
