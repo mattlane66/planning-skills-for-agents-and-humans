@@ -56,3 +56,7 @@ python3 lead-user-research/scripts/validate_study.py "$study"
 python3 lead-user-research/scripts/render_decision_brief.py "$study"
 python3 lead-user-research/scripts/research_frontier.py "$study" --format html
 ```
+
+### Expanded public-source pilot (draft, 2026-11-30)
+
+The [expanded OPEN/FOCUSED review](https://github.com/mattlane66/planning-skills-for-agents-and-humans/blob/lead-user-quantitative-methods/docs/reviews/buildmap-expanded-2026-11-30.md) and [interactive frontier](https://github.com/mattlane66/planning-skills-for-agents-and-humans/blob/lead-user-quantitative-methods/docs/reviews/buildmap-frontier-2026-11-30.html) are separate from this frozen example. They retain 286 distinct public issue leads, heuristic title codes, lexical and network analyses, reviewed source notes and a separately labeled synthetic sensitivity run. Do not treat them as new approved evidence in this study or as confirmed lead users.
