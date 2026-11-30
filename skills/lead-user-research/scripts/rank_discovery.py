@@ -10,7 +10,7 @@ import re
 from screen_discovery import QUESTIONS, queue
 import search_grok_x
 import search_x
-from social_research import normalize_primary_url
+from social_research import normalize_primary_url, screen_source_kind
 
 
 def terms(text):
@@ -76,10 +76,8 @@ def post_links(receipt):
 def inspection_queue(state, budget, audit_count, seed, *, context="", excerpts=None, extra_links=()):
     """Reuse the inspection lane and audit policy for Jev and local signals."""
     similarities = ExcerptIndex(excerpts).similarities(context) if excerpts else {}
-    route_info = {route["route_id"]: route for route in state["routes"]}
     rows = []
     for lead in state["leads"]:
-        paths = [route_info[route["route_id"]] for route in lead["routes"]]
         screening = lead["screening"]
         signals = set(screening["signals"])
         jev = lead["jev"]
@@ -95,10 +93,9 @@ def inspection_queue(state, budget, audit_count, seed, *, context="", excerpts=N
             scores = {key: 0.0 for key in QUESTIONS}
             scores.update(
                 relevance=similarities.get(url, 0.0),
-                unusual_constraint=float(any(route["path"] == "ATTRIBUTE_SPECIFIC" for route in paths)),
+                unusual_constraint=float("CONSTRAINT" in signals),
                 workaround=float("WORKAROUND" in signals),
                 contradiction=float("ABANDONMENT" in signals),
-                analog=float(any(route["path"] == "ADVANCED_ANALOG" for route in paths)),
                 referral=float(bool(lead["thread_urls"])),
             )
             method = "LOCAL_CUES"
@@ -108,6 +105,9 @@ def inspection_queue(state, budget, audit_count, seed, *, context="", excerpts=N
         rows.append({
             "source_ref": url,
             "original_ref": original,
+            "event_ref": lead.get("event_ref"),
+            "source_kind": lead.get("source_kind") or screen_source_kind(url, signals),
+            "platform": lead["platform"],
             "status": "SCORED" if scores else "NOT_SCREENED",
             "scores": scores,
             "method": method,
@@ -118,6 +118,7 @@ def inspection_queue(state, budget, audit_count, seed, *, context="", excerpts=N
             rows.append({
                 "source_ref": url,
                 "original_ref": url,
+                "platform": "X",
                 "status": "NOT_SCREENED",
                 "scores": {},
                 "method": "X_CITATION_ONLY",

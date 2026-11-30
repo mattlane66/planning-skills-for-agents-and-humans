@@ -1,3 +1,6 @@
+from argparse import Namespace
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
@@ -5,12 +8,14 @@ import math
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 from rank_discovery import ExcerptIndex, inspection_queue, post_links
 from search_grok_x import digest, plan
-from run_research import brief_routes
+from run_research import brief_routes, followup
+from evidence_followup import followup_actions
 from social_research import QueryRoute, SearchHit, run_discovery
 
 
@@ -93,6 +98,60 @@ class ResearchSessionTests(unittest.TestCase):
         self.assertEqual(len(queue), 1)
         self.assertEqual(queue[0]["original_ref"], "https://example.com/public-record")
         self.assertFalse(result["leads"][0]["outward_citation_allowed"])
+
+    def test_decision_critical_gap_reopens_public_record_and_discussion(self):
+        issue = "https://github.com/team/app/issues/3"
+        private = "https://github.com/private/app/issues/5"
+        evidence = [{"evidence_id": "E1", "source_id": "SRC1"},
+                    {"evidence_id": "E2", "source_id": "SRC2"}]
+        sources = [{"source_id": "SRC1", "url": issue, "outward_citation_allowed": True},
+                   {"source_id": "SRC2", "url": private, "outward_citation_allowed": False}]
+        questions = [{
+            "observability_id": "O1", "decision_critical": True, "resolution": "OPEN",
+            "status": "PARTIALLY_OBSERVABLE", "question": "Were scoped approvals in place?",
+            "evidence_refs": ["E1", "E2"], "next_observation": {
+                "route": "INTERVIEW", "observation": "Ask for the approval rule on one incident.",
+                "permission": "Ask the operator first.",
+            },
+        }, {
+            "observability_id": "O2", "decision_critical": True, "resolution": "FIELDWORK_REFERRAL",
+            "status": "NOT_OBSERVABLE", "question": "What private decision was made?",
+            "evidence_refs": ["E2"],
+        }]
+        moves = followup_actions(questions, evidence, sources)
+        self.assertEqual(moves[0]["public_originals"], [{"url": issue, "source_id": "SRC1"}])
+        self.assertEqual(moves[0]["smallest_observation"]["permission"], "Ask the operator first.")
+        self.assertEqual(moves[1]["next_action"], "PLAN_PERMISSIONED_OBSERVATION")
+
+        def respond(url, **kwargs):
+            requests.append(url)
+            if url.endswith("/comments"):
+                return [{"html_url": issue + "#issuecomment-1", "body": "I enabled scoped approvals."}]
+            return {"html_url": issue, "title": "Shared rule", "body": "I found another constraint."}
+
+        requests = []
+        with TemporaryDirectory() as temp, patch("run_research.recommend", return_value={
+            "evidence_followups": moves,
+        }), patch("social_providers.request_json", side_effect=respond):
+            root = Path(temp)
+            args = Namespace(workspace=root, question="O1", related_url=[], allow_public_search=False, resume=False)
+            with redirect_stdout(StringIO()) as preview:
+                followup(args)
+            self.assertEqual(json.loads(preview.getvalue())["lookup_status"], "PREVIEW")
+            self.assertEqual(requests, [])
+            args.allow_public_search = True
+            with redirect_stdout(StringIO()) as output:
+                followup(args)
+            report = json.loads(output.getvalue())
+            self.assertEqual(report["evidence_role"], "DISCOVERY_SIGNAL")
+            self.assertEqual(requests, ["https://api.github.com/repos/team/app/issues/3",
+                                        "https://api.github.com/repos/team/app/issues/3/comments"])
+            self.assertTrue((root / report["checkpoint"]).exists())
+            self.assertFalse((root / "evidence.json").exists())
+            args.question = "O2"
+            args.related_url = [issue]
+            with self.assertRaises(ValueError):
+                followup(args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,126 @@
+{
+  "cases": {
+    "buildmap-focused": {
+      "budget": 10,
+      "systems": {
+        "previous": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 2.0,
+          "known_distinct_decision_changing_episodes": 2,
+          "known_distinct_reported_episodes": 6,
+          "known_rare_episodes_in_audit": [],
+          "known_rare_episodes_missed_in_review_union": [
+            "https://news.ycombinator.com/item?id=48413888"
+          ],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        },
+        "revised": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 3.0,
+          "known_distinct_decision_changing_episodes": 3,
+          "known_distinct_reported_episodes": 5,
+          "known_rare_episodes_in_audit": [],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        }
+      }
+    },
+    "buildmap-open": {
+      "budget": 10,
+      "systems": {
+        "previous": {
+          "catalog_originals": 7,
+          "known_decision_changing_per_ten_opens": 1.0,
+          "known_distinct_decision_changing_episodes": 1,
+          "known_distinct_reported_episodes": 2,
+          "known_rare_episodes_in_audit": [
+            "https://github.com/emerald-pham/funsidething/issues/2368"
+          ],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        },
+        "revised": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 1.0,
+          "known_distinct_decision_changing_episodes": 1,
+          "known_distinct_reported_episodes": 6,
+          "known_rare_episodes_in_audit": [
+            "https://github.com/emerald-pham/funsidething/issues/2368"
+          ],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        }
+      }
+    },
+    "field-focused": {
+      "budget": 10,
+      "systems": {
+        "previous": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 4.0,
+          "known_distinct_decision_changing_episodes": 4,
+          "known_distinct_reported_episodes": 7,
+          "known_rare_episodes_in_audit": [
+            "https://github.com/inaturalist/iNaturalistAndroid/issues/314"
+          ],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        },
+        "revised": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 4.0,
+          "known_distinct_decision_changing_episodes": 4,
+          "known_distinct_reported_episodes": 7,
+          "known_rare_episodes_in_audit": [
+            "https://github.com/inaturalist/iNaturalistAndroid/issues/314"
+          ],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        }
+      }
+    },
+    "field-open": {
+      "budget": 10,
+      "systems": {
+        "previous": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 2.0,
+          "known_distinct_decision_changing_episodes": 2,
+          "known_distinct_reported_episodes": 3,
+          "known_rare_episodes_in_audit": [],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        },
+        "revised": {
+          "catalog_originals": 0,
+          "known_decision_changing_per_ten_opens": 2.0,
+          "known_distinct_decision_changing_episodes": 2,
+          "known_distinct_reported_episodes": 3,
+          "known_rare_episodes_in_audit": [],
+          "known_rare_episodes_missed_in_review_union": [],
+          "originals_selected": 10,
+          "two_agreeing_human_reviews": 0,
+          "unknown_decision_value": 0
+        }
+      }
+    }
+  },
+  "limits": "Rates count known episodes only. The reviewed union cannot estimate corpus recall.",
+  "reviewers_by_kind": {
+    "MODEL": 1
+  }
+}

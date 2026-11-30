@@ -61,7 +61,9 @@ class PublicProvider:
     thread_hosts: set[str]
 
     def accepts(self, query):
-        if not query.startswith("thread:"):
+        if query.startswith("record:") and self.name not in {"github", "hacker-news"}:
+            return False
+        if not query.startswith(("thread:", "record:")):
             return True
         target = normalize_primary_url(query[7:].strip())
         return bool(target and urlsplit(target).hostname in self.thread_hosts)
@@ -206,7 +208,8 @@ class GitHub(PublicProvider):
     thread_hosts = {"github.com"}
 
     def search(self, query, limit):
-        target = thread_target(query)
+        record = query.startswith("record:")
+        target = thread_target("thread:" + query[7:] if record else query)
         # Public-only search must not inherit a credential that can see private repositories.
         headers = {"X-GitHub-Api-Version": "2022-11-28", "Accept": "application/vnd.github+json"}
         if target:
@@ -216,7 +219,11 @@ class GitHub(PublicProvider):
                 raise ProviderFailure("EXPECTED_GITHUB_ISSUE")
             owner, repo, issue = match.groups()
             parent = f"https://github.com{parsed.path.rstrip('/')}"
-            payload = request_json(f"https://api.github.com/repos/{owner}/{repo}/issues/{issue}/comments",
+            endpoint = f"https://api.github.com/repos/{owner}/{repo}/issues/{issue}"
+            if record:
+                payload = request_json(endpoint, headers=headers)
+                return [self.hit(payload)] if isinstance(payload, dict) else []
+            payload = request_json(endpoint + "/comments",
                                    params={"per_page": min(limit, 100)}, headers=headers)
             return [self.hit(row, parent) for row in source_dicts(payload)]
         payload = request_json("https://api.github.com/search/issues",
@@ -227,7 +234,8 @@ class GitHub(PublicProvider):
     def hit(value, thread=None):
         text = "\n".join(filter(None, (bounded(value.get("title")), bounded(value.get("body")))))
         return SearchHit(value.get("html_url", ""), "GitHub", bounded(text), published_at=value.get("created_at"),
-                         thread_url=thread, retrieval_kind="issue_comment" if thread else "issue_search")
+                         thread_url=thread, retrieval_kind="issue_comment" if thread else "issue_search",
+                         title=bounded(value.get("title")))
 
 
 class Reddit(PublicProvider):
@@ -347,13 +355,21 @@ class HackerNews(PublicProvider):
     thread_hosts = {"news.ycombinator.com"}
 
     def search(self, query, limit):
-        target = thread_target(query)
+        record = query.startswith("record:")
+        target = thread_target("thread:" + query[7:] if record else query)
         if target:
             parsed = urlsplit(target)
             story = parse_qs(parsed.query).get("id", [""])[0]
             if (parsed.scheme != "https" or parsed.netloc != "news.ycombinator.com"
                     or parsed.path != "/item" or not re.fullmatch(r"[1-9][0-9]{0,12}", story)):
                 raise ProviderFailure("EXPECTED_HACKER_NEWS_ITEM")
+            if record:
+                row = request_json(f"https://hacker-news.firebaseio.com/v0/item/{story}.json")
+                if not isinstance(row, dict) or str(row.get("id")) != story or row.get("dead") or row.get("deleted"):
+                    return []
+                return [SearchHit(target, "Hacker_News", bounded(row.get("text") or row.get("title")),
+                                  original_url=row.get("url") if not row.get("text") else None,
+                                  published_at=timestamp(row.get("time")), title=bounded(row.get("title")))]
             payload = request_json("https://hn.algolia.com/api/v1/search", params={
                 "tags": f"comment,story_{story}", "hitsPerPage": min(limit, 100),
             })
@@ -362,12 +378,23 @@ class HackerNews(PublicProvider):
                 "query": query, "tags": "(story,comment)", "hitsPerPage": min(limit, 100),
             })
         rows = source_dicts(payload.get("hits")) if isinstance(payload, dict) else []
-        return [
-            SearchHit(f"https://news.ycombinator.com/item?id={row['objectID']}", "Hacker_News",
-                      bounded(row.get("comment_text") or row.get("story_text") or row.get("title")),
-                      published_at=row.get("created_at"), thread_url=target, retrieval_kind="algolia_item")
-            for row in rows if isinstance(row.get("objectID"), str) and row["objectID"].isdigit()
-        ]
+        results = []
+        for row in rows:
+            item_id = row.get("objectID")
+            if not isinstance(item_id, str) or not item_id.isdigit():
+                continue
+            title = bounded(row.get("title"))
+            body = bounded(row.get("comment_text") or row.get("story_text"))
+            story_id = str(row.get("story_id", ""))
+            story = (f"https://news.ycombinator.com/item?id={story_id}"
+                     if story_id.isdigit() and story_id != item_id else target)
+            results.append(SearchHit(
+                f"https://news.ycombinator.com/item?id={item_id}", "Hacker_News", body or title,
+                original_url=row.get("url") if not body else None,
+                published_at=row.get("created_at"), thread_url=story, retrieval_kind="algolia_item", title=title,
+            ))
+        return results
+
 
 
 class Jev:

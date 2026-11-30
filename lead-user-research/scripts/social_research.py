@@ -18,7 +18,7 @@ from typing import Any, Protocol
 from urllib.parse import parse_qs, unquote, urlsplit, urlunsplit
 from unicodedata import category
 
-from screen_discovery import QUESTIONS as JEV_QUESTIONS
+from screen_discovery import QUESTIONS as JEV_QUESTIONS, source_buckets
 
 
 PATHS = {"TARGET_MARKET", "ADVANCED_ANALOG", "ATTRIBUTE_SPECIFIC"}
@@ -83,6 +83,7 @@ class SearchHit:
     retrieval_kind: str | None = None
     thread_url: str | None = None
     public: bool = True
+    title: str = ""
 
 
 @dataclass(frozen=True)
@@ -280,6 +281,7 @@ def _screen_snippet(snippet: str) -> dict[str, Any]:
         "WORKAROUND": r"\b(?:built|wrote|adapted|workaround|switched|patched|created|ended up|started using)\b",
         "ABANDONMENT": r"\b(?:abandoned|gave up|stopped using|went back|rolled back|reverted|dropped)\b",
         "OUTCOME": r"\b(?:saved|reduced|took|faster|slower|less time|more time|worked|failed)\b",
+        "CONSTRAINT": r"\b(?:only works? (?:if|when)|hard limit|fixed ceiling|cannot (?:connect|access|share|isolate)|no connectivity)\b",
     }
     for signal, pattern in cue_patterns.items():
         if re.search(pattern, snippet, re.IGNORECASE):
@@ -295,6 +297,37 @@ def _screen_snippet(snippet: str) -> dict[str, Any]:
     else:
         label = "UNASSESSED"
     return {"label": label, "signals": signals, "method": "SNIPPET_CUES", "provisional": True}
+
+
+def screen_source_kind(url, signals, *, title="", snippet=""):
+    """Classify an inspection candidate using bounded public routing clues."""
+    _, catalog = source_buckets(url)
+    if catalog:
+        return "PROPOSAL"
+    if re.search(r"(?i)\b(?:has yet to run|not yet executed|no agents have been run)\b", snippet):
+        return "PROPOSAL"
+    signals = set(signals)
+    if "FIRST_PERSON" in signals and signals & {"PROBLEM", "OUTCOME", "ABANDONMENT"}:
+        return "EPISODE_CANDIDATE"
+    if (title.casefold().startswith(("show hn:", "introducing "))
+            or re.match(r"(?i)^\s*(?:\[?feature request\]?|proposal:|RFC:)", title)):
+        return "PROPOSAL"
+    return "UNRESOLVED"
+
+
+def catalog_subject(url, preview, redactions):
+    """Match explicit single-project links for catalog entries and launch posts."""
+    project, _ = source_buckets(url)
+    linked = set()
+    for match in INLINE_URL.finditer(preview):
+        candidate = normalize_primary_url(match[0].rstrip(").,]"), redactions)
+        if not candidate:
+            continue
+        other, _ = source_buckets(candidate)
+        parsed = urlsplit(candidate)
+        if other and other != project and len(parsed.path.strip("/").split("/")) == 2:
+            linked.add(other.removesuffix(".git"))
+    return "catalog-subject:" + _identity(next(iter(linked))) if len(linked) == 1 else None
 
 
 def _usage(raw: object) -> dict[str, int]:
@@ -385,6 +418,20 @@ def _register_hit(
         leads[url] = lead
     elif lead["screening"]["label"] == "UNASSESSED" and snippet:
         lead["screening"] = _screen_snippet(snippet)
+    # Persist only routing labels and hashed lineage, never the source text or title.
+    title = sanitize_text(hit.title[:600], redactions) if isinstance(hit.title, str) else ""
+    kind = screen_source_kind(url, lead["screening"]["signals"], title=title, snippet=snippet)
+    if kind != "UNRESOLVED" and lead.get("source_kind") != "EPISODE_CANDIDATE":
+        lead["source_kind"] = kind
+    if kind == "EPISODE_CANDIDATE":
+        lead.pop("event_ref", None)
+    if kind == "PROPOSAL" and isinstance(hit.snippet, str):
+        family = catalog_subject(url, hit.snippet[:3500], redactions)
+        if family and "event_ref" not in lead:
+            lead["event_ref"] = family
+        elif family and lead["event_ref"] != family:
+            # Conflicting subject links are too ambiguous to collapse.
+            lead["event_ref"] = None
     if route_meta not in lead["routes"]:
         lead["routes"].append(route_meta)
     if derived:
@@ -557,7 +604,7 @@ def _validate_state(state: Any) -> None:
                 or row["lead_id"] in lead_ids):
             raise ValueError("invalid social discovery lead identity")
         lead_ids.add(row["lead_id"])
-        if (set(row) != {"lead_id", "primary_url", "platform", "lineage", "original_urls", "thread_urls",
+        if (set(row) - {"source_kind", "event_ref"} != {"lead_id", "primary_url", "platform", "lineage", "original_urls", "thread_urls",
                          "routes", "published_at", "screening", "jev", "content_trust", "evidentiary_role",
                          "outward_citation_allowed", "primary_inspection_required"}
                 or row["platform"] != _safe_token(row["platform"], ())
@@ -566,6 +613,12 @@ def _validate_state(state: Any) -> None:
                 or row["outward_citation_allowed"] is not False or row["primary_inspection_required"] is not True
                 or (row["published_at"] is not None and row["published_at"] != _date(row["published_at"]))):
             raise ValueError("invalid social discovery lead state")
+        if row.get("source_kind", "UNRESOLVED") not in {"UNRESOLVED", "PROPOSAL", "EPISODE_CANDIDATE"}:
+            raise ValueError("invalid discovery source kind")
+        family = row.get("event_ref")
+        if family is not None and (not isinstance(family, str)
+                                   or not re.fullmatch(r"catalog-subject:[a-f0-9]{64}", family)):
+            raise ValueError("invalid discovery event reference")
         for key in ("original_urls", "thread_urls"):
             if not isinstance(row[key], list) or any(
                 not normalize_primary_url(link) or link != normalize_primary_url(link) for link in row[key]

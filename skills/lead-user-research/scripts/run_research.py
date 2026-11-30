@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from companion_methods import envelope, execute, load
+from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
 from rank_discovery import inspection_queue, post_links
@@ -143,6 +144,43 @@ def discover(args):
     print(json.dumps(discovery_summary(args, state), indent=2))
 
 
+def followup(args):
+    actions = recommend(args.workspace)["evidence_followups"]
+    action = next((row for row in actions if row["observability_id"] == args.question), None)
+    if action is None:
+        raise ValueError("No unresolved decision-critical question with that ID")
+    originals = [row["url"] for row in action["public_originals"]]
+    linked_originals = []
+    for url in args.related_url:
+        linked = supported_original(url)
+        if not linked:
+            raise ValueError("Use an exact public GitHub issue, pull request, or Hacker News item")
+        linked_originals.append(linked)
+    originals = list(dict.fromkeys(linked_originals + originals))[:3]
+    output = {"followup": action, "planned_originals": originals, "lookup_status": "PREVIEW"}
+    if args.allow_public_search:
+        if action["next_action"] != "INSPECT_ORIGINAL_DISCUSSIONS" and (
+            action["resolution"] != "OPEN" or action["observability"] == "NOT_OBSERVABLE"
+            or not args.related_url
+        ):
+            raise ValueError("This question is routed to permissioned observation")
+        secrets = [os.environ.get(name, "").strip() for name in CREDENTIALS]
+        if not originals or any(normalize_primary_url(url, secrets) != url for url in originals):
+            raise ValueError("Public follow-up requires credential-free original links")
+        routes = [QueryRoute(f"{route}:{url}", rationale="Inspect the recorded public source for the unresolved fact.")
+                  for url in originals for route in ("record", "thread")]
+        key = canonical_digest({"question": action, "originals": originals}).rsplit(":", 1)[-1][:12]
+        path = args.workspace / f"followup-{args.question}-{key}.json"
+        state = run_discovery(routes, [GitHub(), HackerNews()], max_calls=len(routes),
+                              max_results=len(originals) * 8, per_call=4,
+                              checkpoint=path, resume=args.resume, redactions=secrets)
+        output.update(lookup_status=state["stop_reason"], checkpoint=path.name,
+                      evidence_role=state["evidentiary_role"],
+                      leads=[{"url": lead["primary_url"], "original_urls": lead["original_urls"],
+                              "thread_urls": lead["thread_urls"]} for lead in state["leads"]])
+    print(json.dumps(output, indent=2))
+
+
 def export(root):
     outputs = root / "outputs"
     names = ("research-frontier.html", "decision-brief.md")
@@ -203,6 +241,11 @@ def main():
         command.add_argument("--audit-count", type=int, default=2)
         command.add_argument("--seed", type=int, default=0)
     commands.add_parser("status")
+    probe = commands.add_parser("followup", help="Preview or inspect public originals for an unresolved observability question.")
+    probe.add_argument("--question", required=True, help="Decision-critical observability ID, for example O1.")
+    probe.add_argument("--related-url", action="append", default=[], help="Explicit public original linked from the reviewed discussion.")
+    probe.add_argument("--allow-public-search", action="store_true", help="Read the planned public records and comments.")
+    probe.add_argument("--resume", action="store_true")
     commands.add_parser("export")
     tool = commands.add_parser("companion")
     tool.add_argument("--request", required=True, type=Path)
@@ -224,6 +267,9 @@ def main():
                      else {"routes": [], "attempts": [], "leads": [],
                            "stop_reason": "X_RECEIPT_ONLY", "evidentiary_role": "DISCOVERY_SIGNAL"})
             print(json.dumps(discovery_summary(args, state), indent=2))
+            return 0
+        elif args.command == "followup":
+            followup(args)
             return 0
         elif args.command == "export":
             export(args.workspace)

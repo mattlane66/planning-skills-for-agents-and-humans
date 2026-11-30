@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from evidence_followup import followup_actions
 from need_solution import validate_need_solution
 from research_method import select_method
 
@@ -72,6 +73,11 @@ def result(
 def recommend(root: Path) -> dict[str, Any]:
     gate = recommend_phase(root)
     gate["research_method"] = None
+    gate["evidence_followups"] = followup_actions(
+        load_json(root, "observability.json", []),
+        load_json(root, "evidence.json", []),
+        load_json(root, "sources.json", []),
+    )
     if gate["state"] == "READY":
         try:
             gate["research_method"] = select_method(
