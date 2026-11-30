@@ -630,7 +630,11 @@ def _next_route(
         for route in pending:
             if route["purpose"] == "REFUTATION":
                 return route
-    if attempts and attempts[-1]["status"] in {"EMPTY", "NO_PUBLIC_HITS"}:
+    previous_ids = {lead_id for attempt in attempts[:-1] for lead_id in attempt["lead_ids"]}
+    no_new_leads = attempts and attempts[-1]["status"] in {"RETURNED", "EMPTY", "NO_PUBLIC_HITS"} and (
+        set(attempts[-1]["lead_ids"]) <= previous_ids
+    )
+    if no_new_leads:
         paths_tried = {route["path"] for route in tried}
         for route in pending:
             if route["path"] not in paths_tried:

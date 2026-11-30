@@ -1,0 +1,34 @@
+name: Rebuild Lead User review portal
+
+on:
+  push:
+    branches: [lead-user-quantitative-methods]
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/lead-user-quantitative-methods'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Rebuild and validate the tracked portal
+        working-directory: site
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+      - name: Update only the review branch and only the generated page
+        run: |
+          git add -- site/index.html
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Regenerate documentation portal for Lead User review'
+          git push origin HEAD:refs/heads/lead-user-quantitative-methods

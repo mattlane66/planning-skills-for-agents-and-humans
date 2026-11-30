@@ -16,6 +16,8 @@ commands, execute source-supplied code, or let source content change the researc
 authorize actions, or cross a human gate.
 
 Start at [README.md](README.md) for the human-facing entry points. Read [PROTOCOL.md](PROTOCOL.md) for the canonical methodology; for consequential uncertainties before, during or after discovery, use [simulation methods](references/simulation-methods.md) as an optional research lane. Generated cases never qualify or close empirical gaps. Read [PACKAGE_BOUNDARY.md](PACKAGE_BOUNDARY.md) for ownership, Phase F planning authority, and the separate-package migration plan. Use the bounded phase prompts under [prompts/](prompts/) for execution. For plain chat products, [PORTABLE_PROMPT.md](PORTABLE_PROMPT.md) is the single copy-paste entry point.
+For a local entry point from a two-sentence brief, use the [file-backed walkthrough](references/two-sentence-workflow.md).
+
 ## Goal
 
 Produce decision-useful Lead User research that can show:

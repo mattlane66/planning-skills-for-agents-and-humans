@@ -108,3 +108,20 @@ Authenticated X/Grok/Jev/model-provider calls were not made: no authorized crede
 S7: fixed-weight difference estimator now supports independent simple random sampling without replacement inside frozen strata, with frozen stratum sample sizes. The mean is population-size weighted; variance is the sum of squared population fractions times finite-population-corrected within-stratum residual sample variances divided by sample size. [Source](https://online.stat.psu.edu/stat506/Lesson06). Behavioral Simulation revision `5e9dac83d64b16532a3f94156baa9701da745b7e`, exact enumeration oracle over all 12 sampling combinations, census and rejection tests. Lead User routes the operation under RECTIFICATION and retains approval, freeze, and no-promotion requirements. Canonical and packaged sources updated together; final CI required at new head. This is a bounded design-specific extension, not adaptive PPI++, general M-estimation, cluster sampling or within-stratum unequal-probability sampling. No authenticated calls or empirical validation.
 
 The first stratified CI run passed the exhaustive variance oracle but failed an exact census equality check (2.9999999999999996 vs 3). The revised implementation returns the direct observed census mean, avoiding weighted roundoff. Final CI remains required.
+
+## Public-source continuation
+
+The earlier access limitations for Bisbee and SocSci210 were resolved for
+selected replays. The original Bisbee Table 1 inputs were recovered from
+Dataverse and the ten sample thresholds reproduced. All 17 SocSci210 shards
+were retrieved, containing all 210 study IDs. Two real participant-disjoint
+baselines were scored with the existing §3.2 kernel. The 185 studies attributed
+to the viewer did not describe the full downloaded corpus. Source model
+training, the original paper's prediction reconstruction and the rest of
+Bisbee's analysis are still open.
+
+The Maier Appendix D comparator now runs the disclosed LightGBM procedure
+using permissioned data, training-only category levels and concept-level
+partitions. Original proprietary data and exact encoding remain open.
+See the [implementation ledger and validation matrix](lead-user-release-ledger.md)
+for current candidate evidence.

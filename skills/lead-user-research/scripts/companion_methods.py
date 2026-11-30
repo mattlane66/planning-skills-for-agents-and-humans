@@ -14,8 +14,8 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "5e9dac83d64b16532a3f94156baa9701da745b7e",
-    "scaled-interview-data-assistant": "5891e6e528eb3eb3449db4aa234cbc01fbaf37b3",
+    "behavioral-simulation": "38596c2360638ac669a83dab62c4aaf2e836561b",
+    "scaled-interview-data-assistant": "93ef4566f3e56edd1593abd0fff0394e71390861",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"
@@ -54,6 +54,7 @@ OPERATIONS = {
     "ssr_benchmark": (SIDA, "FG"),
     "compare_elicitation": (SIDA, "FG"),
     "cross_concept_prediction": (SIDA, "G"),
+    "maier_lightgbm": (SIDA, "G"),
 }
 RUN_ID = re.compile(r"CR[0-9]{1,8}\Z")
 REF = re.compile(r"(?:SRC|E|LU)[0-9]+\Z")

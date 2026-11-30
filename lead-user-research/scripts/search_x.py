@@ -130,7 +130,7 @@ def run(config, approval, send, now=None):
                 break
             params = {"query": q["query"], "start_time": config["start_time"],
                       "end_time": config["end_time"], "sort_order": q["sort_order"],
-                      "max_results": size}
+                      "max_results": size, "tweet.fields": "withheld"}
             if st["token"] is not None:
                 params["next_token"] = st["token"]
             # Reserve maximum possible reads before each request, including failures.

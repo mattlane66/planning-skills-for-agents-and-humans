@@ -112,7 +112,7 @@ COMPANION_OPERATIONS = {
     "INTERVIEW_PIPELINE": ("interview_pipeline",),
     "INTERVIEW_MECHANISM": ("draft_mechanism", "inspect_mechanism", "compile_mechanism"),
     "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
-    "SSR": ("ssr_benchmark", "compare_elicitation", "cross_concept_prediction"),
+    "SSR": ("ssr_benchmark", "compare_elicitation", "cross_concept_prediction", "maier_lightgbm"),
     "RECTIFICATION": ("ppi_interval", "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
     "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
