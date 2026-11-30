@@ -8,7 +8,8 @@ import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from rank_discovery import ExcerptIndex, inspection_queue
+from rank_discovery import ExcerptIndex, inspection_queue, post_links
+from search_grok_x import digest, plan
 from social_research import QueryRoute, SearchHit, run_discovery
 
 
@@ -55,6 +56,27 @@ class ResearchSessionTests(unittest.TestCase):
             expect = sum(a * b for a, b in zip(vec, query)) / (math.hypot(*vec) * math.hypot(*query))
             self.assertAlmostEqual(index.similarities("lift repair absent")[key], expect)
         self.assertNotIn("C", index.similarities("lift repair"))
+
+    def test_native_receipt_requires_completed_native_search(self):
+        config = {"model": "grok-4.7", "from_date": "2026-11-01", "to_date": "2026-11-25",
+                  "max_requests": 2, "max_turns": 1, "max_output_tokens": 512,
+                  "stop_after_usd": "1.00",
+                  "queries": [{"id": f"Q{i}", "lane": "need", "query": f"test query {i}"}
+                              for i in (1, 2)]}
+        manifest = plan(config)
+        receipt = {**manifest, "approval_digest": digest(manifest),
+                   "evidentiary_role": "DISCOVERY_SIGNAL",
+                   "queries": [{"id": "Q1", "status": "CITATIONS_RETURNED",
+                                "counts": {"x_search_calls": 1}},
+                               {"id": "Q2", "status": "NO_NATIVE_SEARCH",
+                                "counts": {"x_search_calls": 0}}],
+                   "results": [{"post_id": str(i), "source_ref": f"https://x.com/i/web/status/{i}",
+                                "inspection_status": "NOT_INSPECTED",
+                                "evidentiary_role": "DISCOVERY_SIGNAL", "matches": [f"Q{i}"]}
+                               for i in (1, 2)]}
+        self.assertEqual(list(post_links(receipt)), ["https://x.com/i/web/status/1"])
+        with self.assertRaises(ValueError):
+            list(post_links(dict(receipt, approval_digest="different")))
 
     def test_duplicate_retreats_to_an_untried_path(self):
         provider = TrialProvider()

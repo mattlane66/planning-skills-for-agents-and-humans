@@ -22,13 +22,31 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run check
-      - name: Update only the review branch and only the generated page
+      - name: Update the evidence link in the existing guided presentation
         run: |
-          git add -- site/index.html
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          path = Path("site/lead-user-research/index.html")
+          text = path.read_text(encoding="utf-8")
+          old = "is exploratory; it is not a validated demand forecast."
+          new = (
+              'examined public examples of coordination. The '
+              '<a href="evidence-map.html">cross-domain evidence map</a> '
+              'opens original accounts and proposed experiments for BuildMap, '
+              'offline field observations and interrupted 3D printing. '
+              'The pilots are exploratory desk research.'
+          )
+          if text.count(old) != 1:
+              raise SystemExit("The presentation review section has changed")
+          path.write_text(text.replace(old, new), encoding="utf-8")
+          PYTHON
+      - name: Update only the tracked review presentation and generated portal
+        run: |
+          git add -- site/index.html site/lead-user-research/index.html
           if git diff --cached --quiet; then
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Regenerate documentation portal for Lead User review'
+          git commit -m 'Synchronize Lead User presentation and portal'
           git push origin HEAD:refs/heads/lead-user-quantitative-methods
