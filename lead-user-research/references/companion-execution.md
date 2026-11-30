@@ -3,7 +3,7 @@
 Lead User Research owns the question, real evidence and research decision. Behavioral Simulation and Scaled Interview Data Assistant (SIDA) own their respective algorithms and contracts. This local bridge complements the existing reviewed counterfactual handoff; it is not a new provider integration.
 
 Use clean, trusted clones at these exact commits:
-- [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/c6badee9a071830ce19f957a677864f99395ff22).
+- [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/5e9dac83d64b16532a3f94156baa9701da745b7e).
 - [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/5891e6e528eb3eb3449db4aa234cbc01fbaf37b3). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
 
 The adapter uses the current Python executable and only allowlisted local deterministic commands. It does not install dependencies, clone repositories, call providers, send research material to external services or run an LLM. A local subprocess is not a security sandbox; use a trusted offline environment. The exact pin and clean checkout are checked before and after execution. Keep approval and study folders under the human research custodian's control.
