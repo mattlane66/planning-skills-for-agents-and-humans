@@ -128,3 +128,22 @@ class ActualCompanionTests(CompanionTests):
         self.assertEqual(execute(self.root, "CR21", req, [], "SYNTHETIC_SCENARIO", clone)["status"],
                          "EXECUTED")
         self.assertEqual([x["status"] for x in inspect(self.root)], ["CURRENT", "CURRENT"])
+
+    def test_actual_fixed_frame_design(self):
+        manifest = self.root / "manifest.json"
+        manifest.write_text(json.dumps({"phase":"G","study_id":"a"*32,
+                                       "fixture_type":"SYNTHETIC_REFERENCE"}))
+        req={"operation":"fixed_frame_design",
+             "design":dict.fromkeys(("complete_frame_attested","srs_without_replacement_attested",
+                         "weight_frozen_before_sampling","predictions_frozen_before_sampling"), True),
+             "frame":[{"unit_id":str(i),"prediction":i} for i in range(5)],
+             "labels":[{"unit_id":"0","human_outcome":2},{"unit_id":"2","human_outcome":4}],
+             "weight":1}
+        self.allow(req,"CR22")
+        receipt=execute(self.root,"CR22",req,[],"SYNTHETIC_SCENARIO",
+                        Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertEqual(receipt["status"],"EXECUTED")
+        out=json.loads((self.root/"companion-runs/CR22/result.json").read_text())
+        self.assertFalse(out["grade_promotion"])
+        self.assertAlmostEqual(out["result"]["estimate"],4.)
+        self.assertIsNone(out["result"]["interval"])
