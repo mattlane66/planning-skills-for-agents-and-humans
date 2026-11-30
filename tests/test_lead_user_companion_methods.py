@@ -185,3 +185,26 @@ class ActualCompanionTests(CompanionTests):
         self.assertFalse(out["grade_promotion"])
         self.assertAlmostEqual(out["result"]["individual_accuracy"],0.)
         self.assertAlmostEqual(out["result"]["distribution_distance"],0.)
+
+    def test_actual_stratified_frame_design(self):
+        from research_method import execution_route
+        self.assertIn("stratified_frame_design", execution_route("RECTIFICATION", "G")["companion_execution"]["operations"])
+        manifest = self.root / "manifest.json"
+        manifest.write_text(json.dumps({"phase":"G","study_id":"a"*32,
+                                       "fixture_type":"SYNTHETIC_REFERENCE"}))
+        req = {"operation":"stratified_frame_design",
+               "frame":[{"unit_id":str(i),"stratum_id":"a" if i < 3 else "b",
+                         "prediction":i} for i in range(5)],
+               "labels":[{"unit_id":str(i),"human_outcome":i+2} for i in (0,2,3,4)],
+               "sample_sizes":{"a":2,"b":2}, "weight":1,
+               "design":dict.fromkeys(("complete_frame_attested","strata_frozen_before_sampling",
+                   "sample_sizes_frozen_before_sampling","independent_stratum_srswor_attested",
+                   "weight_frozen_before_sampling","predictions_frozen_before_sampling"), True)}
+        self.allow(req, "CR25")
+        receipt = execute(self.root, "CR25", req, [], "SYNTHETIC_SCENARIO",
+                          Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertEqual(receipt["status"], "EXECUTED")
+        out = json.loads((self.root/"companion-runs/CR25/result.json").read_text())
+        self.assertFalse(out["grade_promotion"])
+        self.assertAlmostEqual(out["result"]["estimate"], 4.)
+        self.assertIsNone(out["result"]["interval"])

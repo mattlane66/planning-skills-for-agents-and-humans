@@ -113,7 +113,7 @@ COMPANION_OPERATIONS = {
     "INTERVIEW_MECHANISM": ("draft_mechanism", "inspect_mechanism", "compile_mechanism"),
     "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
     "SSR": ("ssr_benchmark", "compare_elicitation", "cross_concept_prediction"),
-    "RECTIFICATION": ("ppi_interval", "ppi_allocation", "fixed_frame_replay", "fixed_frame_design"),
+    "RECTIFICATION": ("ppi_interval", "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
     "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
                  "intervention_effect", "subgroup_error", "socsci210_evaluate", "empirical_sampling_baseline",
