@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lead-user-research/scripts"))
-from companion_methods import approved, envelope, execute, inspect, write
+from companion_methods import BS, PINS, PREVIOUS_PINS, approved, envelope, execute, inspect, write
 from study_fingerprint import canonical_digest, study_fingerprint
 
 
@@ -61,6 +61,15 @@ class CompanionTests(unittest.TestCase):
         output.write_text(original)
         write(self.root / "decision.json", {"changed": True})
         self.assertEqual(inspect(self.root)[0]["status"], "STALE")
+
+    def test_approved_previous_pin_remains_inspectable_as_stale(self):
+        previous = next(iter(PREVIOUS_PINS[BS]))
+        with patch.dict(PINS, {BS: previous}):
+            self.allow(self.request, "CR7")
+            execute(self.root, "CR7", self.request, [], "SYNTHETIC_SCENARIO",
+                    self.root / "missing")
+        [record] = inspect(self.root)
+        self.assertEqual((record["status"], record["commit"]), ("STALE", previous))
 
     def test_phase_and_source_limits(self):
         with self.assertRaises(ValueError):

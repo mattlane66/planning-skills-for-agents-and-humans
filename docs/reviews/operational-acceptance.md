@@ -1,6 +1,6 @@
 # Lead User Research operational acceptance
 
-Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `1136431e0ab2701f398a213509fa1a06a23ab16e` and Scaled Interview PR #26 at `b191f9d4280060ac35d50dffdf76e6ca24e11434`.
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `1136431e0ab2701f398a213509fa1a06a23ab16e` and Scaled Interview PR #26 at `0d00ab18683d4264f404aeac2301f685aa26d969`.
 
 ## Run the public investigation
 
@@ -26,6 +26,8 @@ companion route additionally offers quadratic PPI++ and SocSci210 reference
 comparators. It binds the request to the exact local approval and evidence
 basis. Smallville offers an explicit released-code retrieval convention
 through its existing memory operation.
+
+See the [completion ledger](research-completion-ledger.md) for recent integration and outstanding work.
 
 ## Acceptance boundaries
 

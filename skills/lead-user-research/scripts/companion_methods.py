@@ -16,10 +16,16 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 CONTRACT = "lur-companion-run-v1"
 PINS = {
     "behavioral-simulation": "1136431e0ab2701f398a213509fa1a06a23ab16e",
-    "scaled-interview-data-assistant": "b191f9d4280060ac35d50dffdf76e6ca24e11434",
+    "scaled-interview-data-assistant": "0d00ab18683d4264f404aeac2301f685aa26d969",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"
+# Old approved receipts remain inspectable after updating an executable pin.
+# These revisions are accepted only by the reader and can never be executed.
+PREVIOUS_PINS = {
+    BS: {"38596c2360638ac669a83dab62c4aaf2e836561b"},
+    SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434"},
+}
 # Each operation has one owner and a declared research phase. Numerical operations
 # never perform provider requests, invoke a model or promote a study decision.
 OPERATIONS = {
@@ -251,7 +257,8 @@ def inspect(root):
             operation = packet["operation"]
             owner = OPERATIONS[operation][0]
             if (packet["contract"] != CONTRACT or packet["run_id"] != run.name
-                    or packet["owner"] != owner or packet["commit"] != PINS[owner]
+                    or packet["owner"] != owner
+                    or packet["commit"] not in (PREVIOUS_PINS[owner] | {PINS[owner]})
                     or packet.get("scope") != "LOCAL_ONLY"
                     or record.get("grade_promotion") is not False
                     or record.get("decision_authority") != "HUMAN"
@@ -259,10 +266,10 @@ def inspect(root):
                     or canonical_digest(packet) != record["packet_digest"]
                     or canonical_digest(load(run / "request.json")) != packet["request_digest"]):
                 raise ValueError("Receipt mismatch")
-            summary.update(operation=operation, owner=owner, commit=PINS[owner])
+            summary.update(operation=operation, owner=owner, commit=packet["commit"])
             if not approved(root, packet):
                 raise ValueError("Missing exact approval")
-            if packet["evidence_fingerprint"] != evidence_fingerprint(root):
+            if packet["commit"] != PINS[owner] or packet["evidence_fingerprint"] != evidence_fingerprint(root):
                 status = "STALE"
             elif not set(packet["source_refs"]) <= actual_refs(root):
                 raise ValueError("Missing source references")
