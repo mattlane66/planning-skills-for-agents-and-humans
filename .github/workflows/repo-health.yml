@@ -205,7 +205,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --quiet https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans.git "$RUNNER_TEMP/behavioral"
-          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach e9528a6283dd843df62cf63dd4aa8ef1375fb352
+          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach 5055b95b582af93b2482949810703951ff45d343
           git clone --quiet https://github.com/mattlane66/scaled-interview-data-assistant.git "$RUNNER_TEMP/sida"
           git -C "$RUNNER_TEMP/sida" checkout --quiet --detach 5891e6e528eb3eb3449db4aa234cbc01fbaf37b3
           python -m pip install "$RUNNER_TEMP/sida"

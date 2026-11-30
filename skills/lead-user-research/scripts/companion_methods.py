@@ -14,7 +14,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "e9528a6283dd843df62cf63dd4aa8ef1375fb352",
+    "behavioral-simulation": "5055b95b582af93b2482949810703951ff45d343",
     "scaled-interview-data-assistant": "5891e6e528eb3eb3449db4aa234cbc01fbaf37b3",
 }
 BS = "behavioral-simulation"
@@ -29,6 +29,7 @@ OPERATIONS = {
     "joint_distortion": (BS, "EG"),
     "intervention_effect": (BS, "G"),
     "subgroup_error": (BS, "EG"),
+    "socsci210_evaluate": (BS, "EG"),
     "empirical_sampling_baseline": (BS, "EG"),
     "measurement_artifacts": (BS, "EG"),
     "ppi_allocation": (BS, "FG"),

@@ -147,3 +147,41 @@ class ActualCompanionTests(CompanionTests):
         self.assertFalse(out["grade_promotion"])
         self.assertAlmostEqual(out["result"]["estimate"],4.)
         self.assertIsNone(out["result"]["interval"])
+
+    def test_actual_source_specific_metrics(self):
+        from research_method import execution_route
+        self.assertIn("socsci210_evaluate", execution_route("FIDELITY", "G")["companion_execution"]["operations"])
+        manifest = self.root / "manifest.json"
+        manifest.write_text(json.dumps({"phase":"G","study_id":"a"*32,
+                                       "fixture_type":"SYNTHETIC_REFERENCE"}))
+        clone = Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        design = dict.fromkeys(("same_target_distribution", "independent_iid_samples",
+                                "real_covariate_frame", "real_human_labels",
+                                "frozen_independent_predictor", "tuning_rule_predeclared"), True)
+        design.update(population="fixture", estimand="mean", model_version="fixture",
+                      provenance="synthetic arithmetic only")
+        req = {"operation":"ppi_interval", "tuning_mode":"SAME_LABEL_PPI_PLUS_PLUS",
+               "design":design,
+               "labeled":[{"unit_id":"h1","prediction":0,"human_outcome":0},
+                          {"unit_id":"h2","prediction":1,"human_outcome":10}],
+               "unlabeled":[{"unit_id":"u1","prediction":0},{"unit_id":"u2","prediction":1}]}
+        self.allow(req, "CR23")
+        self.assertEqual(execute(self.root,"CR23",req,[],"SYNTHETIC_SCENARIO",clone)["status"],"EXECUTED")
+        out = json.loads((self.root/"companion-runs/CR23/result.json").read_text())
+        self.assertFalse(out["grade_promotion"])
+        self.assertAlmostEqual(out["result"]["weight"],5.)
+        self.assertAlmostEqual(out["result"]["rectified_mean"],5.)
+        req = {"operation":"socsci210_evaluate",
+               "design":{"holdout_predictions_attested":True, "dataset_revision":"fixture",
+                         "model_revision":"fixture", "split_id":"fixture",
+                         "provenance":"synthetic arithmetic only"},
+               "rows":[{"unit_id":"a","study_id":"s","condition_id":"c","outcome_id":"o",
+                        "human_outcome":0,"prediction":2},
+                       {"unit_id":"b","study_id":"s","condition_id":"c","outcome_id":"o",
+                        "human_outcome":2,"prediction":0}]}
+        self.allow(req, "CR24")
+        self.assertEqual(execute(self.root,"CR24",req,[],"SYNTHETIC_SCENARIO",clone)["status"],"EXECUTED")
+        out = json.loads((self.root/"companion-runs/CR24/result.json").read_text())
+        self.assertFalse(out["grade_promotion"])
+        self.assertAlmostEqual(out["result"]["individual_accuracy"],0.)
+        self.assertAlmostEqual(out["result"]["distribution_distance"],0.)

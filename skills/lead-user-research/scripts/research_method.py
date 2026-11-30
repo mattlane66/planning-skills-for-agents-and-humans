@@ -116,7 +116,7 @@ COMPANION_OPERATIONS = {
     "RECTIFICATION": ("ppi_interval", "ppi_allocation", "fixed_frame_replay", "fixed_frame_design"),
     "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
-                 "intervention_effect", "subgroup_error", "empirical_sampling_baseline",
+                 "intervention_effect", "subgroup_error", "socsci210_evaluate", "empirical_sampling_baseline",
                  "measurement_artifacts", "brier_reliability", "risk_coverage",
                  "grouped_error_bootstrap", "isotonic_error_calibration"),
 }
