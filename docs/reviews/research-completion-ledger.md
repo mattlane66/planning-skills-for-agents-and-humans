@@ -1,6 +1,6 @@
 # Cross-repository research completion ledger
 
-As of 2026-11-30. This ledger tracks operational acceptance and mathematical fidelity together. The detailed inventories are the [capability registry](research-capabilities.json), [mathematical implementation program](mathematical-implementation-program.md), and [simulation source coverage](../../lead-user-research/references/simulation-source-coverage.md). Read historical status entries at their recorded revisions.
+As of 2026-11-30. This ledger tracks operational acceptance and mathematical fidelity together. The detailed inventories are the [capability registry](research-capabilities.json), [mathematical implementation program](mathematical-implementation-program.md), and [simulation source coverage](../../lead-user-research/references/simulation-source-coverage.md). Read historical status entries at their recorded revisions. The [equation and procedure registry](equation-procedure-registry.json) is the machine-readable record of individual dispositions. The [mathematical audit](cross-repository-mathematical-audit.md) records independent numerical comparisons and open acceptance gaps.
 
 ## Operational acceptance
 

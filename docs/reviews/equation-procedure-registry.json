@@ -1,0 +1,2578 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-30",
+  "status": "OPEN_INCOMPLETE",
+  "scope": "Known adopted procedures and operational acceptance across the three review candidates. Some original empirical analyses and source-specific procedures remain to be inventoried individually.",
+  "companion_capability_registry": "research-capabilities.json",
+  "master_ledger": "research-completion-ledger.md",
+  "independent_audit_checkpoint": "cross-repository-mathematical-audit.md",
+  "verified_base_and_companion_revisions": {
+    "lead-user-research": {
+      "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
+      "sha": "c735c35bd840cc674206124bca11ad977856e6dd"
+    },
+    "behavioral-simulation": {
+      "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
+      "sha": "1713922c6292367f21b71d7780957361fff63939"
+    },
+    "scaled-interview-data-assistant": {
+      "repository": "https://github.com/mattlane66/scaled-interview-data-assistant",
+      "sha": "0d00ab18683d4264f404aeac2301f685aa26d969"
+    }
+  },
+  "disposition_counts": {
+    "EXACT": 5,
+    "ADAPTED": 19,
+    "PARTIAL": 15,
+    "MISSING": 10,
+    "CONCEPTUAL": 15,
+    "BLOCKED": 8,
+    "OUT_OF_SCOPE": 1
+  },
+  "sources": {
+    "WARD": {
+      "title": "Ward, Hierarchical Grouping to Optimize an Objective Function",
+      "version": "JASA 58 (1963)",
+      "url": "https://doi.org/10.1080/01621459.1963.10500845",
+      "access": "Public Fig. 1 numerical example previously transcribed.",
+      "original_artifacts": []
+    },
+    "BRANDES": {
+      "title": "Brandes, A Faster Algorithm for Betweenness Centrality",
+      "version": "JMSo 25(2), 2001",
+      "url": "https://doi.org/10.1080/0022250X.2001.9990249",
+      "access": "Unweighted recurrence and shortest-path oracle checked.",
+      "original_artifacts": []
+    },
+    "KRATZER": {
+      "title": "Kratzer et al., The Social Network Position of Lead Users",
+      "version": "JPIM 33(2), 2016, pp. 201–216",
+      "url": "https://doi.org/10.1111/jpim.12291",
+      "access": "Publisher-format manuscript available. Original relationship matrices not recovered.",
+      "original_artifacts": []
+    },
+    "PYR": {
+      "title": "von Hippel, Franke and Prügl, Pyramiding: Efficient Search for Rare Subjects",
+      "version": "WP 4719-08 and RP 2009 pp. 1397–1406",
+      "url": "https://dspace.mit.edu/entities/publication/418974c9-c2a3-429b-a873-b9bb8e2de294",
+      "access": "Public manuscript. Original referral rows not recovered.",
+      "original_artifacts": []
+    },
+    "STOCK": {
+      "title": "Stockstrom et al., Identifying Valuable Users as Informants for Innovation Processes",
+      "version": "RP 45(2), 2016 pp. 507–516",
+      "url": "https://doi.org/10.1016/j.respol.2015.11.002",
+      "access": "Institutional abstracts verified. Exact optimization details and 942-person data not obtained.",
+      "original_artifacts": [
+        "https://pure.au.dk/portal/en/publications/identifying-valuable-users-as-informants-for-innovation-processes/"
+      ]
+    },
+    "DESC": {
+      "title": "von Hippel and Kaulartz, Next-generation consumer innovation search",
+      "version": "RP 2021 VoR 104056",
+      "url": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
+      "access": "Full text and appendix. No proprietary executable or source crawl.",
+      "original_artifacts": []
+    },
+    "FANG": {
+      "title": "Fang et al., A machine learning and clustering-based methodology for the identification of lead users and their needs",
+      "version": "ESWA 2024 art. 123381; SSRN 4308299 preprint",
+      "url": "https://doi.org/10.1016/j.eswa.2024.123381",
+      "access": "Final abstract and institutional keywords. SSRN preprint was indexed but full-text open failed.",
+      "original_artifacts": [
+        "https://ssrn.com/abstract=4308299"
+      ]
+    },
+    "LUO": {
+      "title": "Luo, Liu and Cui, Identifying Lead Users on Social Media to Foster Digital Innovation",
+      "version": "ICIS short paper 2025",
+      "url": "https://aisel.aisnet.org/icis2025/diginnoventren/diginnoventren/10/",
+      "access": "Abstract verified. Source download failed.",
+      "original_artifacts": []
+    },
+    "HUANG": {
+      "title": "Huang, Qin and Wang, Mining novel customer needs for product design",
+      "version": "IJPR 2026 online",
+      "url": "https://doi.org/10.1080/00207543.2026.2625971",
+      "access": "Vote expressions exposed by publisher. Original data, labels and execution artifacts unverified.",
+      "original_artifacts": []
+    },
+    "PAULUS": {
+      "title": "Paulus, Jordanow and Heidenreich, Measuring Lead Userness",
+      "version": "Creativity and Innovation Management 2025 issue 4 VoR",
+      "url": "https://publikationen.sulb.uni-saarland.de/handle/20.500.11880/40817",
+      "access": "Full publisher-format main text. Respondent data on request. Exact fitted project and supplement files not recovered.",
+      "original_artifacts": [
+        "https://doi.org/10.1111/caim.70006"
+      ]
+    },
+    "SOCIAL": {
+      "title": "Park et al., Social Simulacra",
+      "version": "UIST 2022, arXiv:2208.04024v1",
+      "url": "https://arxiv.org/pdf/2208.04024v1",
+      "access": "Paper and public pregenerated threads. Backend and evaluation rows not established.",
+      "original_artifacts": [
+        "https://hci.stanford.edu/publications/paper.php?id=467"
+      ]
+    },
+    "AGENTS": {
+      "title": "Park et al., Generative Agents",
+      "version": "UIST 2023 / arXiv:2304.03442v2",
+      "url": "https://arxiv.org/pdf/2304.03442v2",
+      "access": "Paper, appendices, released code and archived three-agent trace.",
+      "original_artifacts": [
+        "https://github.com/joonspk-research/generative_agents/tree/fe05a71d3e4ed7d10bf68aa4eda6dd995ec070f4"
+      ]
+    },
+    "RICH": {
+      "title": "Park et al., AI Simulations Grounded in Rich Self-Reports Increase Accuracy and Reduce Distortion",
+      "version": "arXiv:2411.10109v4",
+      "url": "https://arxiv.org/pdf/2411.10109v4",
+      "access": "Paper, SI, OSF public aggregates and scripts. Participant inputs restricted or unreleased.",
+      "original_artifacts": [
+        "https://osf.io/t6g7k/files/osfstorage",
+        "https://osf.io/gk45t/",
+        "https://github.com/joonspk-research/generative_agent/tree/96854071ef4c2d79c93144c973c7820722d52bab"
+      ]
+    },
+    "SOCSCI": {
+      "title": "Kolluri et al., Finetuning LLMs for Human Behavior Prediction in Social Science Experiments",
+      "version": "EMNLP 2025 proceedings, arXiv:2509.05830v1/v2",
+      "url": "https://aclanthology.org/2025.emnlp-main.1530.pdf",
+      "access": "Proceedings, appendices, 17 public shards, model cards, split manifests. Exact evaluator and predictions were not reproduced.",
+      "original_artifacts": [
+        "https://huggingface.co/datasets/socratesft/SocSci210/tree/048481111a4425ed83dc0eacf15f8431f252b21a",
+        "https://github.com/akaashkolluri/socrates/tree/8c9aef227ab1a5b315e797c811a122a12d8bb88a"
+      ]
+    },
+    "FOUNDATION": {
+      "title": "Bommasani et al., On the Opportunities and Risks of Foundation Models",
+      "version": "arXiv:2108.07258v3",
+      "url": "https://arxiv.org/pdf/2108.07258v3",
+      "access": "Public report. Selected methodological sections inspected previously.",
+      "original_artifacts": []
+    },
+    "SSR": {
+      "title": "Maier et al., LLMs Reproduce Human Purchase Intent via Semantic Similarity Elicitation of Likert Ratings",
+      "version": "arXiv:2510.08338v3",
+      "url": "https://arxiv.org/html/2510.08338v3",
+      "access": "Full paper, appendices and pinned reference library. Proprietary benchmark inputs unavailable.",
+      "original_artifacts": [
+        "https://github.com/pymc-labs/semantic-similarity-rating/tree/86dcd2597c7824e4fd6546b884c5500c43a4b022"
+      ]
+    },
+    "PPI": {
+      "title": "Angelopoulos, Duchi and Zrnic, PPI++",
+      "version": "arXiv:2311.01453v2",
+      "url": "https://arxiv.org/html/2311.01453v2",
+      "access": "Paper and pinned reference library.",
+      "original_artifacts": [
+        "https://github.com/aangelopoulos/ppi_py/tree/3d1f0c668444907b39bd045cb9dd38e479ce7dd6"
+      ]
+    },
+    "KRST": {
+      "title": "Krsteski et al., Valid Survey Simulations with LLMs",
+      "version": "ACL 2026 and arXiv:2510.11408v2",
+      "url": "https://aclanthology.org/2026.acl-long.498.pdf",
+      "access": "Paper, appendices, code and deposits; original headline configuration missing.",
+      "original_artifacts": [
+        "https://github.com/skrsteski/survey-simulations/tree/d0926093b57b373760679c4b6d7ef01d4447c387"
+      ]
+    },
+    "BISBEE": {
+      "title": "Bisbee et al., Synthetic Replacements for Human Survey Data?",
+      "version": "Political Analysis 2024, Dataverse v1",
+      "url": "https://doi.org/10.1017/pan.2024.5",
+      "access": "Article, 98-page supplement and selected archive code and original rows.",
+      "original_artifacts": [
+        "https://doi.org/10.7910/DVN/VPN481",
+        "https://static.cambridge.org/content/id/urn%3Acambridge.org%3Aid%3Aarticle%3AS1047198724000056/resource/name/S1047198724000056sup001.pdf"
+      ]
+    },
+    "SIMILE": {
+      "title": "Simile, Building confidence and Building the What-If Machine",
+      "version": "Public 2026 reports",
+      "url": "https://www.simile.com/blog/confidence",
+      "access": "Public methods only. Individual predictions, confidence models and matched labels unavailable.",
+      "original_artifacts": [
+        "https://www.simile.com/blog/what-if-machine"
+      ]
+    },
+    "LOCAL": {
+      "title": "Lead User, Behavioral Simulation and Scaled Interview operational program",
+      "version": "2026-11-30 review candidates",
+      "url": null,
+      "access": "Exact repository trees and versioned candidate records.",
+      "original_artifacts": []
+    },
+    "LU86": {
+      "title": "von Hippel, Lead Users: A Source of Novel Product Concepts",
+      "version": "Management Science 1986",
+      "url": "https://doi.org/10.1287/mnsc.32.7.791",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "LU3M": {
+      "title": "Lilien et al., Performance Assessment of the Lead User Idea-Generation Process",
+      "version": "Management Science 2002",
+      "url": "https://doi.org/10.1287/mnsc.48.8.1042.171",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "PAIRS": {
+      "title": "von Hippel and von Krogh, Identifying Viable Need–Solution Pairs",
+      "version": "Organization Science 2016",
+      "url": "https://doi.org/10.1287/orsc.2015.1023",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "ANALOG": {
+      "title": "Franke, Poetz and Schreier, Integrating Problem Solvers From Analogous Markets",
+      "version": "Management Science 2014",
+      "url": "https://doi.org/10.1287/mnsc.2013.1805",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "CAMUFFO": {
+      "title": "Camuffo et al., A scientific approach to entrepreneurial decision-making",
+      "version": "SMJ 2024",
+      "url": "https://doi.org/10.1002/smj.3580",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "BAO": {
+      "title": "Bao et al., Contemporary AI lacks the imagination to diverge or negate in science",
+      "version": "arXiv:2606.08251v3",
+      "url": "https://arxiv.org/html/2606.08251v3",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "ASAI": {
+      "title": "Asai et al., Synthesizing scientific literature with retrieval-augmented language models",
+      "version": "Nature 2026",
+      "url": "https://doi.org/10.1038/s41586-025-10072-4",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "GOTTWEIS": {
+      "title": "Gottweis et al., Accelerating scientific discovery with Co-Scientist",
+      "version": "Nature 2026",
+      "url": "https://doi.org/10.1038/s41586-026-10644-y",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "ANALOGAI": {
+      "title": "Human analogical guidance amplifies LLM performance through cross-domain knowledge activation",
+      "version": "Nature Communications 2026",
+      "url": "https://doi.org/10.1038/s41467-026-70873-7",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "DIVERSITY": {
+      "title": "Terwiesch et al., Artificial intelligence and its impact on creativity and diversity",
+      "version": "2026 article",
+      "url": "https://doi.org/10.1177/10591478261474243",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "FIELD": {
+      "title": "Experimental Comparison of AI-Enabled Semi-Structured Interviews and Fixed Surveys",
+      "version": "POQ 2026",
+      "url": "https://doi.org/10.1093/poq/nfag063",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "OPTIMIZER": {
+      "title": "Large language models as uncertainty-calibrated optimizers for experimental discovery",
+      "version": "Nature Machine Intelligence 2026",
+      "url": "https://doi.org/10.1038/s42256-026-01283-z",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "DIFFUSION": {
+      "title": "Schweisfurth and Dharmawan, Does lead userness foster idea implementation and diffusion?",
+      "version": "Research Policy 2019",
+      "url": "https://doi.org/10.1016/j.respol.2018.08.018",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    },
+    "RELATION": {
+      "title": "De Jong et al., Industrial product development with lead users as a source of Schumpeterian opportunity",
+      "version": "JPIM 2024",
+      "url": "https://doi.org/10.1111/jpim.12739",
+      "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
+      "original_artifacts": []
+    }
+  },
+  "procedures": [
+    {
+      "id": "L1-01",
+      "source_id": "WARD",
+      "name": "Within-cluster SSE increase and greedy merge",
+      "disposition": "EXACT",
+      "source_locator": "pp. 237–240, Figure 1 and objective prose",
+      "expression_and_variables": "Δ(A,B)=n_A n_B/(n_A+n_B)||μ_A−μ_B||²; n is cluster size, μ centroid.",
+      "inputs": "Complete numeric feature rows.",
+      "outputs": "Merge series with Δ and √(2Δ) height.",
+      "assumptions": "Euclidean metric and fixed coding.",
+      "stability_and_boundaries": "Finite rows, explicit ties, bounded 500 cases.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_methods.py::ward"
+        }
+      ],
+      "publication_reference_local_difference": "SciPy-compatible height and tie order are local.",
+      "independent_numerical_verification": "Direct within-cluster SSE and hand-transcribed Fig. 1; tests/test_lead_user_reference_oracles.py.",
+      "original_data_reproduction": "Source Fig. 1 matched.",
+      "controller": {
+        "route": "QUANTITATIVE_CLUSTERING / phase E",
+        "actual_execution": "Arithmetic fixtures."
+      },
+      "unresolved": {
+        "work": "Independently code episodes and test sensitivity.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L1-02",
+      "source_id": "WARD",
+      "name": "Ward cut and adjusted Rand coding sensitivity",
+      "disposition": "ADAPTED",
+      "source_locator": "Ward objective plus local Hubert–Arabie ARI",
+      "expression_and_variables": "ARI=(index−E[index])/(max_index−E[index]); index counts row pairs jointly clustered.",
+      "inputs": "Two complete codings for identical IDs, fixed k.",
+      "outputs": "Cluster cuts and ARI.",
+      "assumptions": "Shared ID frame and metric.",
+      "stability_and_boundaries": "Identical degenerate partitions have explicit rule.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::cluster_sensitivity"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "tests/test_lead_user_quantitative_extensions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "QUANTITATIVE_CLUSTERING / phase E",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Obtain independent codebooks and test across k.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L1-03",
+      "source_id": "BRANDES",
+      "name": "Unweighted shortest-path betweenness",
+      "disposition": "EXACT",
+      "source_locator": "Unweighted algorithm and equations in Brandes 2001",
+      "expression_and_variables": "C_B(v)=Σ σ_st(v)/σ_st; δ_s(v)=Σ_{w:v∈P_s(w)}(σ_sv/σ_sw)(1+δ_s(w)).",
+      "inputs": "Node and edge lists, directed flag.",
+      "outputs": "Raw and normalized betweenness.",
+      "assumptions": "Unweighted complete declared graph.",
+      "stability_and_boundaries": "Disconnected paths contribute zero; undirected /2; degenerate n handled.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_methods.py::betweenness"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "Independent shortest-path enumeration; tests/test_lead_user_reference_oracles.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "QUANTITATIVE_NETWORK",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L1-04",
+      "source_id": "KRATZER",
+      "name": "Study-specific network and lead-user association",
+      "disposition": "PARTIAL",
+      "source_locator": "Studies 1–3, pp. 201–216",
+      "expression_and_variables": "Brokerage and regression of centrality/lead-userness within disclosed networks. Local deletion changes one observed edge at a time.",
+      "inputs": "Graph of observed relations and paired respondent measures.",
+      "outputs": "Graph sensitivity and source association parameters.",
+      "assumptions": "Explicit graph boundary and relationship meaning.",
+      "stability_and_boundaries": "Missing edges, incomplete population, dependence and covariates matter.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::graph_sensitivity"
+        }
+      ],
+      "publication_reference_local_difference": "Source regression and data are outside the local graph diagnostic.",
+      "independent_numerical_verification": "Independent path oracle covers core only.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "QUANTITATIVE_NETWORK",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Audit exact study estimands and obtain source matrices.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L2-01",
+      "source_id": "PYR",
+      "name": "Historical referral replay with confirmation",
+      "disposition": "ADAPTED",
+      "source_locator": "Working paper §§4.4–4.5; journal pp. 1397–1406",
+      "expression_and_variables": "Follow unvisited referrals then restart; E[Tseq]=(N+1)/(K+1) for K targets among N.",
+      "inputs": "Observed single-referral roster, historic target IDs, seed and draw count.",
+      "outputs": "Unique-contact and confirmation costs, parallel and random baselines.",
+      "assumptions": "Retrospective known targets and uniform restarts.",
+      "stability_and_boundaries": "Cycle/null ends chain; confirmation is reported separately.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paper_procedures.py::pyramiding_replay"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "tests/test_lead_user_paper_procedures.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "QUANTITATIVE_SEARCH",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Replay 18 original research cells and validate observability.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L2-02",
+      "source_id": "STOCK",
+      "name": "Ranked starts and chain-cut policy comparison",
+      "disposition": "ADAPTED",
+      "source_locator": "pp. 507–516, optimized-start and early-abandonment analyses; exact policy settings unverified",
+      "expression_and_variables": "P(S)=mean_s[I_hit+I_nohit P(S′)]; C(S)=mean_s[c(s)+I_nohit C(S′)]; S is unseen roster and c is spent unique contacts.",
+      "inputs": "Closed roster ≤14, retrospective targets, unit-contact budget, fixed cutoff and optional frozen scores.",
+      "outputs": "Rational hit probability and expected contact count for five policies.",
+      "assumptions": "No lookup of target status during live deployment; forecast ranking frozen before candidate contact.",
+      "stability_and_boundaries": "Cycles, self/referral gaps, score ties and budget stops explicitly handled.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/source_search.py::pyramiding_policy_comparison"
+        }
+      ],
+      "publication_reference_local_difference": "New comparator evaluates declared policies. Original optimizer and source data remain open.",
+      "independent_numerical_verification": "Independent enumeration of all order permutations for 64 graphs × 2 target choices × 3 budgets × 5 policies; tests/test_lead_user_policy_oracle.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "QUANTITATIVE_SEARCH phase B / local CLI",
+        "actual_execution": "1,920 policy comparisons."
+      },
+      "unresolved": {
+        "work": "Recover original optimizer details and 942-person matrices; validate matched-budget policies prospectively.",
+        "external_dependency": "FULL_TEXT_AND_ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L2-03",
+      "source_id": "LOCAL",
+      "name": "Search-session yield and decision information",
+      "disposition": "ADAPTED",
+      "source_locator": "Local quantitative methods",
+      "expression_and_variables": "Yield=successes/Σ cost; EVSI=Σ_y max_a Σ_s p(s)p(y|s)u(a,s)−max_a Σ_s p(s)u(a,s)−cost.",
+      "inputs": "Independent coded sessions and measured cost; supplied planned probabilities and utilities.",
+      "outputs": "Observed route yield, bootstrap interval, or conditional value of information.",
+      "assumptions": "Independent sessions and common cost/utility unit.",
+      "stability_and_boundaries": "Positive costs, valid simplex and honest uncertainty.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_methods.py::observed_route_yield"
+        },
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::route_bootstrap"
+        },
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::decision_information"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "tests/test_lead_user_quantitative_extensions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "QUANTITATIVE_SEARCH",
+        "actual_execution": "Fixture and bounded public route records."
+      },
+      "unresolved": {
+        "work": "Measure human/compute spend and obtain blinded labels.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L3-01",
+      "source_id": "DESC",
+      "name": "Descartes taxonomy and semantic-network word space",
+      "disposition": "BLOCKED",
+      "source_locator": "Table 3 Steps 1–2a, §5.1 and Appendix",
+      "expression_and_variables": "Original distributional concept expansion and contextual semantic network. Exact vectors and weights undisclosed.",
+      "inputs": "Original crawl, domain taxonomy, trained Descartes model and tokenizer.",
+      "outputs": "Innovation-cue candidate corpus.",
+      "assumptions": "Domain taxonomy and matched collection protocol.",
+      "stability_and_boundaries": "Source 234,017 crawl posts, 6,065 retained at 2a; counts do not estimate recall.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_methods.py::semantic_neighbors"
+        },
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/rank_discovery.py"
+        }
+      ],
+      "publication_reference_local_difference": "TF-IDF and cosine are generic alternatives. No Descartes kernel replay.",
+      "independent_numerical_verification": "Direct vector cosine oracle covers substitute only.",
+      "original_data_reproduction": "Reported counts corroborated, original rows and model not replayed.",
+      "controller": {
+        "route": "Phase B ranking only",
+        "actual_execution": "Adaptation ran."
+      },
+      "unresolved": {
+        "work": "Obtain Descartes implementation, exact taxonomy/crawl and thresholds.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L3-02",
+      "source_id": "DESC",
+      "name": "First-person innovation filtering",
+      "disposition": "ADAPTED",
+      "source_locator": "Table 3 Step 2b and Appendix",
+      "expression_and_variables": "Local hit iff innovation term and first-person term lie within declared intervening-token gap same sentence.",
+      "inputs": "Text, concepts, first-person terms and gap.",
+      "outputs": "Candidate IDs.",
+      "assumptions": "Domain language and supplied expansion.",
+      "stability_and_boundaries": "Negation, quotation, unknown authorship and paraphrase require audit.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paper_procedures.py::innovation_filter"
+        }
+      ],
+      "publication_reference_local_difference": "Regex heuristic, no original semantic pattern/word-space tokenizer.",
+      "independent_numerical_verification": "tests/test_lead_user_paper_procedures.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Phase B CLI",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Find paper syntax artifacts or independently validate routing on local source materials.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L3-03",
+      "source_id": "DESC",
+      "name": "Indexed interest and post volume",
+      "disposition": "ADAPTED",
+      "source_locator": "§5.5 and Appendix",
+      "expression_and_variables": "index_ratio=relative_query_index / common_denominator; separately tabulate mention volume.",
+      "inputs": "Common geography, terms, dated normalized indices and posts.",
+      "outputs": "Separate ratios and counts.",
+      "assumptions": "Comparable time/geography and query definition.",
+      "stability_and_boundaries": "Zero denominator yields unknown; cannot infer demand.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paper_procedures.py::indexed_interest"
+        }
+      ],
+      "publication_reference_local_difference": "Historical quarter/device/term handling must be matched separately.",
+      "independent_numerical_verification": "tests/test_lead_user_paper_procedures.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Phase B CLI",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Recover historical source query series.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L3-04",
+      "source_id": "FANG",
+      "name": "Network-feature construction and supervised candidate classifier",
+      "disposition": "BLOCKED",
+      "source_locator": "Abstract, three-phase process; published equations unlocated",
+      "expression_and_variables": "Exact process and equations unavailable from abstract.",
+      "inputs": "Attributed corpus, feature definitions and labels.",
+      "outputs": "Lead-user candidates or need clusters.",
+      "assumptions": "Independent entity/time splits, adjudication.",
+      "stability_and_boundaries": "Imbalance, duplicate entities, periods and calibration.",
+      "implementation": [],
+      "publication_reference_local_difference": "No source-matched operation. Existing lexical ranking and generic Ward are separate.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Recover feature construction, training criteria, split and expert labels.",
+        "external_dependency": "FULL_TEXT",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L3-05",
+      "source_id": "FANG",
+      "name": "Need clustering and trend construction",
+      "disposition": "BLOCKED",
+      "source_locator": "Abstract and keywords, methods unverified",
+      "expression_and_variables": "Exact process and equations unavailable from abstract.",
+      "inputs": "Attributed corpus, feature definitions and labels.",
+      "outputs": "Lead-user candidates or need clusters.",
+      "assumptions": "Independent entity/time splits, adjudication.",
+      "stability_and_boundaries": "Imbalance, duplicate entities, periods and calibration.",
+      "implementation": [],
+      "publication_reference_local_difference": "No source-matched operation. Existing lexical ranking and generic Ward are separate.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Recover distance/objective, corpus construction, cluster method and judge criteria.",
+        "external_dependency": "FULL_TEXT",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L3-06",
+      "source_id": "LUO",
+      "name": "Semantic and behavioral feature fusion",
+      "disposition": "BLOCKED",
+      "source_locator": "ICIS abstract; methods download failed",
+      "expression_and_variables": "Exact process and equations unavailable from abstract.",
+      "inputs": "Attributed corpus, feature definitions and labels.",
+      "outputs": "Lead-user candidates or need clusters.",
+      "assumptions": "Independent entity/time splits, adjudication.",
+      "stability_and_boundaries": "Imbalance, duplicate entities, periods and calibration.",
+      "implementation": [],
+      "publication_reference_local_difference": "No source-matched operation. Existing lexical ranking and generic Ward are separate.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Recover complete feature definitions, fusion/prompt settings, labels and evaluate temporal/entity holdout.",
+        "external_dependency": "FULL_TEXT",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L3-07",
+      "source_id": "HUANG",
+      "name": "Augmentation and ensemble aggregation",
+      "disposition": "MISSING",
+      "source_locator": "Publisher Methods vote expressions",
+      "expression_and_variables": "Flat: majority over 6 binary outputs f_ij(r). Hierarchical: majority within each prompt, then across prompts.",
+      "inputs": "Six model/prompt outputs and held-out labels.",
+      "outputs": "Aggregated binary triage.",
+      "assumptions": "Augmentation on training folds only.",
+      "stability_and_boundaries": "Even votes need source tie policy.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement verified vote variants and tie policy on controls; acquire original training and labels for paper benchmark.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L4-01",
+      "source_id": "PAULUS",
+      "name": "Corrected item-to-total and item selection",
+      "disposition": "ADAPTED",
+      "source_locator": "§4.2 pp. 949–950, §5.5 p. 953, Table A3",
+      "expression_and_variables": "r_j=corr(X_j,Σ_{k≠j}X_k), threshold >.4; choose five, then strongest single item per facet.",
+      "inputs": "Complete authorized pre-keyed real responses and expert-retained item pool.",
+      "outputs": "Corrected r, full and short proposed IDs.",
+      "assumptions": "Facet-local scoring and declared response context.",
+      "stability_and_boundaries": "Incomplete row rejects; constant r undefined; ties by ID.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/source_search.py::item_total_selection"
+        }
+      ],
+      "publication_reference_local_difference": "Authors' screening uses real expert and respondent stages. Local missingness/tie rules explicit.",
+      "independent_numerical_verification": "Analytical orthogonality, negative and constant controls and missingness; tests/test_lead_user_policy_oracle.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / phase C CLI",
+        "actual_execution": "Analytical fixtures."
+      },
+      "unresolved": {
+        "work": "Check supplement Table A3 and recompute selection on authors' respondent data.",
+        "external_dependency": "AUTHOR_REQUEST",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L4-02",
+      "source_id": "PAULUS",
+      "name": "Reflective measurement and CFA",
+      "disposition": "PARTIAL",
+      "source_locator": "§4.3 pp. 950–951; §5.4 and Tables A5/A6/A9",
+      "expression_and_variables": "AVE=mean(λ_j²); composite reliability=(Σλ_j)²/((Σλ_j)²+Σ(1−λ_j²)). λ is standardized loading.",
+      "inputs": "Fitted loadings or real keyed rows; source construct model.",
+      "outputs": "Generic AVE, reliability and keyed facet diagnostics.",
+      "assumptions": "Reflective indicators with uncorrelated standardized errors.",
+      "stability_and_boundaries": "Constant/degenerate items, signs and missingness; formative levels excluded.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paper_procedures.py::reflective_measurement"
+        },
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::keyed_scale"
+        }
+      ],
+      "publication_reference_local_difference": "Basic CB-SEM SmartPLS fit and source EFA are absent.",
+      "independent_numerical_verification": "Analytical arithmetic in tests/test_lead_user_paper_procedures.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Fit disclosed six-factor CFA; verify fit-index, scale treatment and complete-case conventions on real data.",
+        "external_dependency": "AUTHOR_REQUEST",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L4-03",
+      "source_id": "PAULUS",
+      "name": "Mixed formative hierarchy and nomological bootstrap",
+      "disposition": "MISSING",
+      "source_locator": "§§5.3–5.5 pp. 951–954, Fig. 1, Tables A6–A12; §6 and Table 2",
+      "expression_and_variables": "Reflective facets → formative AoT/HBE → formative lead-userness; VIF_j=1/(1−R²_j); path-weighted PLS and 5,000 bootstrap replications.",
+      "inputs": "Full/short authorized item sets plus model/weights, complete responses and bootstrap conventions.",
+      "outputs": "Outer loadings/weights, path uncertainty, VIF and outcome R².",
+      "assumptions": "Distinct full and six-indicator short structures.",
+      "stability_and_boundaries": "Rank deficiency, formative collinearity, score signs and indicator reuse.",
+      "implementation": [],
+      "publication_reference_local_difference": "Published weights .53 and .47 are fitted results, not universal scoring keys.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement and check the disclosed hierarchy on controls. Refit using original respondent data and SmartPLS project settings.",
+        "external_dependency": "AUTHOR_REQUEST",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-LU86",
+      "source_id": "LU86",
+      "name": "Prioritize observed advanced timing and high benefit.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "§3",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-LU3M",
+      "source_id": "LU3M",
+      "name": "Context for why follow-up and comparison matter. Protected historical projections do not score new cases.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "3M natural experiment",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-PAIRS",
+      "source_id": "PAIRS",
+      "name": "Explore practices and paired needs without freezing the problem prematurely.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "pp. 207–221",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-ANALOG",
+      "source_id": "ANALOG",
+      "name": "Separate novelty and applicability before adjudicating transfer.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "pp. 1063–1081",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-CAMUFFO",
+      "source_id": "CAMUFFO",
+      "name": "Use falsifiable hypotheses and observed stop or pivot decisions.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Four-experiment replication",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-BAO",
+      "source_id": "BAO",
+      "name": "Form explicit null, competitor and discrimination questions.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Methods and SI A.4–A.6",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-ASAI",
+      "source_id": "ASAI",
+      "name": "Inspect exact claim and source spans and independently score support.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Citation evaluation in Methods",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-GOTTWEIS",
+      "source_id": "GOTTWEIS",
+      "name": "Use iteration, critique and source follow-up as reasoning prompts.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Architecture and Discussion",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-ANALOGAI",
+      "source_id": "ANALOGAI",
+      "name": "Map functional relations and mismatches.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Indexed record, full methods not verified",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-DIVERSITY",
+      "source_id": "DIVERSITY",
+      "name": "Look for duplicates and genuine variation.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Idea generation comparison",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-FIELD",
+      "source_id": "FIELD",
+      "name": "Tag exact context and prompts and preserve a common comparator.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Methods, mode experiment",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-OPTIMIZER",
+      "source_id": "OPTIMIZER",
+      "name": "Choose discriminating observations without importing unverified calibration.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Indexed record, full methods not verified",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-DIFFUSION",
+      "source_id": "DIFFUSION",
+      "name": "Require observed lineage for implementation and diffusion.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Source shop-floor field comparison",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-RELATION",
+      "source_id": "RELATION",
+      "name": "Avoid assuming established customers exhaust opportunities.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "Source association study",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "CONTEXT-FOUNDATION",
+      "source_id": "FOUNDATION",
+      "name": "Pin the model as part of the measurement instrument. Verify inherited errors, provenance and subgroup effects.",
+      "disposition": "CONCEPTUAL",
+      "source_locator": "§§1, 4.3–4.4, 4.6–4.9, 5.1–5.2, 5.6",
+      "expression_and_variables": "No equation used for this local workflow role.",
+      "inputs": "Source concepts and design judgments.",
+      "outputs": "Traceable research guidance.",
+      "assumptions": "No statistical effect transferred across domains.",
+      "stability_and_boundaries": "This disposition covers the incorporated role, not every analysis in the paper.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study protocol",
+        "actual_execution": "Guidance only."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L5-01",
+      "source_id": "ANALOG",
+      "name": "Paired novelty and applicability assessment",
+      "disposition": "ADAPTED",
+      "source_locator": "pp. 1063–1081 and local paired binary sign test",
+      "expression_and_variables": "Quantify sign of within-pair differences; conditional exact binomial p-value under fair signs.",
+      "inputs": "Independently rated pairs.",
+      "outputs": "Endpoint-specific summaries, ties and p-values.",
+      "assumptions": "Independence of paired units and blind rating.",
+      "stability_and_boundaries": "Handle ties and multiple endpoints/report independent comparisons.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::matched_review"
+        }
+      ],
+      "publication_reference_local_difference": "Local paired diagnostic, not replication of author’s experiments.",
+      "independent_numerical_verification": "tests/test_lead_user_quantitative_extensions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Local quantitative CLI",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Obtain and compare independent raters under matched design.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L5-02",
+      "source_id": "ASAI",
+      "name": "Claim-level entailment and citation coverage",
+      "disposition": "PARTIAL",
+      "source_locator": "Citation evaluation in Methods, ScholarQABench",
+      "expression_and_variables": "Coverage=units with support / total claim units; assess correctness per source–claim pair.",
+      "inputs": "Exact claim units, source spans and independent entailment labels.",
+      "outputs": "Coverage and correctness separately.",
+      "assumptions": "Citation existence is a structural check. Truth requires evidence review.",
+      "stability_and_boundaries": "Dependent claims require grouped uncertainty.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/validate_study.py"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "Local lineage checks, no semantic oracle.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "Study validator and episode review",
+        "actual_execution": "Structural validation."
+      },
+      "unresolved": {
+        "work": "Implement adjudicated entailment receipts, sample false positives/negatives and compare judge agreement.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S1-01",
+      "source_id": "SOCIAL",
+      "name": "Source conditional generation and thread continuation",
+      "disposition": "MISSING",
+      "source_locator": "arXiv v1 §§3–4, pp. 4–8",
+      "expression_and_variables": "Fresh reply persona with p=.5; ancestor-conditioned replies and per-thread Gaussian continuation centered .65.",
+      "inputs": "Goals, rules, personas, provider and history.",
+      "outputs": "Thread tree and explicit author lineage.",
+      "assumptions": "Provider/model vintage and prompts matter.",
+      "stability_and_boundaries": "Gaussian SD, tail treatment and exact reply-cap indexing unverified.",
+      "implementation": [],
+      "publication_reference_local_difference": "Diffusion state transitions implement a different model.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "Examples inspectable, exact generation and author seeds not recovered.",
+      "controller": {
+        "route": "PLAUSIBILITY_SPACE protocol",
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement disclosed control structure and frozen conventions; original replay requires backend/configuration and provider.",
+        "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S1-02",
+      "source_id": "SOCIAL",
+      "name": "WhatIf and Multiverse fork consistency",
+      "disposition": "MISSING",
+      "source_locator": "§4, pp. 6–8",
+      "expression_and_variables": "Fork on an intervention with immutable shared parent history; separate character and whole-world regenerations.",
+      "inputs": "Existing directed reply tree and declared intervention.",
+      "outputs": "Candidate continuations with source/event links.",
+      "assumptions": "Condition on identical prior context when comparing forks.",
+      "stability_and_boundaries": "Handle cycles, missing parents, invalid replacements and sample caps.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "PLAUSIBILITY_SPACE protocol",
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement immutable, referenced prefix and validate branch replay on synthetic history.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S1-03",
+      "source_id": "SOCIAL",
+      "name": "Human misidentification and designer workflow",
+      "disposition": "BLOCKED",
+      "source_locator": "§§5–6 and Table 1, pp. 8–12",
+      "expression_and_variables": "Misidentification rate equals errors/assigned comparisons, with evaluator assignment/independence.",
+      "inputs": "Blinded pair manifest, assignment, judgments and interventions.",
+      "outputs": "Arm comparisons and uncertainty.",
+      "assumptions": "Participant as unit, matched source conditions.",
+      "stability_and_boundaries": "Table and prose disagree on no-persona rate and significance bracket.",
+      "implementation": [],
+      "publication_reference_local_difference": "Table reports 34% and one star for the full-vs-no-persona contrast; prose reports 33% and p<.01.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Retrieve original judge rows and assignment manifest or run prospective independent blinded evaluation.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S2-01",
+      "source_id": "AGENTS",
+      "name": "Paper elapsed-time memory score",
+      "disposition": "ADAPTED",
+      "source_locator": "§4.1 pp. 8–9, unnumbered weighted score",
+      "expression_and_variables": "Score=Σ α_j minmax(x_j); recency=.995^(elapsed hours), relevance=cosine, importance=rater score, α_j=1.",
+      "inputs": "Permitted memories, supplied cosines and scores, clock and top-k.",
+      "outputs": "Ranked memory candidates.",
+      "assumptions": "Same clock, explicit permission and vectors.",
+      "stability_and_boundaries": "Local constant components zero, rank ties by ID, fixed k not a token budget.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/agent_primitives.py::memory_retrieval"
+        }
+      ],
+      "publication_reference_local_difference": "Author code uses ascending rank decay .99 and .5/2/3 multipliers.",
+      "independent_numerical_verification": "Hand-derived temporal reversal, tests/test_source_conventions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "MULTI_AGENT_DYNAMICS / memory_retrieval",
+        "actual_execution": "Arithmetic fixtures."
+      },
+      "unresolved": {
+        "work": "Replay assigned model ratings, embedding and token-budget stages.",
+        "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S2-02",
+      "source_id": "AGENTS",
+      "name": "Smallville released-code memory scoring",
+      "disposition": "ADAPTED",
+      "source_locator": "Pinned retrieve.py::extract_recency,new_retrieve; scratch.py",
+      "expression_and_variables": "r_i=.99^i for ascending access rank i; S=.5·norm(r)+2·norm(importance)+3·norm(relevance), constant norm=.5.",
+      "inputs": "Permitted event/thought rows in original order for ties, embedding key, access timestamp, importance and cosine.",
+      "outputs": "Ranked scores and top k.",
+      "assumptions": "Caller supplies exact original event/thought order.",
+      "stability_and_boundaries": "Idle-key filter and stable ties; local permission filter.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/agent_primitives.py::memory_retrieval"
+        }
+      ],
+      "publication_reference_local_difference": "Rank order preserved even where it reverses the paper’s age ordering. No stateful memory updates.",
+      "independent_numerical_verification": "90 author-function comparisons with max difference 8.88e-16; tests/test_source_conventions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "MULTI_AGENT_DYNAMICS / memory_retrieval",
+        "actual_execution": "Independent reference and analytical controls."
+      },
+      "unresolved": {
+        "work": "Integrate stateful focus, timestamps and model stage on controlled traces.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S2-03",
+      "source_id": "AGENTS",
+      "name": "Perception and reflection",
+      "disposition": "MISSING",
+      "source_locator": "§§4.1–4.2, Appendix A and perceive.py/reflect.py",
+      "expression_and_variables": "Score-budget trigger 150; three focal questions and up to five insights citing supporting memories.",
+      "inputs": "Stateful environment events and prior thoughts.",
+      "outputs": "Derived reflections with provenance and state transition.",
+      "assumptions": "Frozen initial conditions and explicit permission.",
+      "stability_and_boundaries": "Dangling/cyclic references and reset timing.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "Archived three-person movement trace inspected previously; no full 25-agent replay.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement deterministic thresholds and citation validity; source generation settings and model access remain separate.",
+        "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S2-04",
+      "source_id": "AGENTS",
+      "name": "Planning, reaction, environment and pathfinding",
+      "disposition": "MISSING",
+      "source_locator": "§§4.3–5, Apps. A–B; reverie.py, plan.py, execute.py",
+      "expression_and_variables": "Plan decomposition, chat/wait updates and tile pathfinding with sequential shared state.",
+      "inputs": "Sandbox maps, schedule, personas, clock and provider.",
+      "outputs": "Per-tick dialogue, movement and updated schedules.",
+      "assumptions": "Frozen initial conditions and explicit permission.",
+      "stability_and_boundaries": "Unreachable targets, simultaneous events and conservation of duration.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "Archived three-person movement trace inspected previously; no full 25-agent replay.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Replay public structural components and validate scope; original 25-person complete trace not recovered.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S2-05",
+      "source_id": "AGENTS",
+      "name": "Ablations, believability and emergence",
+      "disposition": "BLOCKED",
+      "source_locator": "§§6–7, Appendix B",
+      "expression_and_variables": "TrueSkill and Kruskal–Wallis/Dunn/Holm on ratings; observed recall and attendance measured separately.",
+      "inputs": "Locked histories, baselines, rankings and dialogues.",
+      "outputs": "Architecture comparison, uncertainty and event verification.",
+      "assumptions": "Frozen initial conditions and explicit permission.",
+      "stability_and_boundaries": "Repeated rater dependency, source mismatch and negative recall.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "Archived three-person movement trace inspected previously; no full 25-agent replay.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Recover full histories and judges. Design paired uncertainty for an independent re-evaluation.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S2-06",
+      "source_id": "LOCAL",
+      "name": "Conditional diffusion scenarios",
+      "disposition": "ADAPTED",
+      "source_locator": "Local seeded state-transition design",
+      "expression_and_variables": "P(adopt|k)=1−(1−q)(1−p)^k for spontaneous q and per-exposure p; abandonment r.",
+      "inputs": "Directed graph, initial state, seed and branch probabilities.",
+      "outputs": "Ordered adoption/abandonment events.",
+      "assumptions": "Synchronous Boolean states and imposed probabilities.",
+      "stability_and_boundaries": "Common random numbers; no empirically fit transitions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/agent_primitives.py::branch_diffusion"
+        }
+      ],
+      "publication_reference_local_difference": "A conditional scenario adaptation, distinct from Social Simulacra/Smallville.",
+      "independent_numerical_verification": "Analytical limiting cases and seeded tests/test_evaluation_extensions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "MULTI_AGENT_DYNAMICS",
+        "actual_execution": "Pinned fixture and prior 2,400 synthetic scenario runs."
+      },
+      "unresolved": {
+        "work": "Validate event mechanisms against observed longitudinal data if used predictively.",
+        "external_dependency": "NEW_OBSERVED_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-01",
+      "source_id": "RICH",
+      "name": "Raw agreement and human-retest ratio",
+      "disposition": "PARTIAL",
+      "source_locator": "Fig. 2 and SI §§9–10",
+      "expression_and_variables": "a_i=matches_i/m_i; mean_i(a_i/retest_i).",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "Missingness, null denominators and original exclusion conventions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::retest_accuracy"
+        }
+      ],
+      "publication_reference_local_difference": "Local summary alternatives do not reconstitute the complete paper-reported estimator.",
+      "independent_numerical_verification": "Aggregate arithmetic or generic control cases only. See simulation-source-audit.md for prior references.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Local fixtures; public report arithmetic separately."
+      },
+      "unresolved": {
+        "work": "Source clipping, item masks and equal eligibility.",
+        "external_dependency": "RESTRICTED_PARTICIPANT_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-02",
+      "source_id": "RICH",
+      "name": "Mean distortion, variance compression and ordinal W1",
+      "disposition": "PARTIAL",
+      "source_locator": "Table 1 and SI §§9.5–9.19",
+      "expression_and_variables": "Glass Δ=(μ_M−μ_H)/σ_H; SD ratio; W1=∫|F_M−F_H|.",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "Missingness, null denominators and original exclusion conventions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::item_distortion"
+        }
+      ],
+      "publication_reference_local_difference": "Local summary alternatives do not reconstitute the complete paper-reported estimator.",
+      "independent_numerical_verification": "Aggregate arithmetic or generic control cases only. See simulation-source-audit.md for prior references.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Local fixtures; public report arithmetic separately."
+      },
+      "unresolved": {
+        "work": "Source ordinal recodes, grouped aggregation and paired intervals.",
+        "external_dependency": "RESTRICTED_PARTICIPANT_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-03",
+      "source_id": "RICH",
+      "name": "Response, ideology and subgroup association",
+      "disposition": "PARTIAL",
+      "source_locator": "Table 1 and SI correlation/ideology analyses",
+      "expression_and_variables": "Spearman correlations via midranks, absolute distortion ratios and subgroup dispersion.",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "Missingness, null denominators and original exclusion conventions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/mathematical_evaluation.py::association_distortion"
+        }
+      ],
+      "publication_reference_local_difference": "Local summary alternatives do not reconstitute the complete paper-reported estimator.",
+      "independent_numerical_verification": "Aggregate arithmetic or generic control cases only. See simulation-source-audit.md for prior references.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Local fixtures; public report arithmetic separately."
+      },
+      "unresolved": {
+        "work": "Original ideology coding, undefined conventions, within-participant uncertainty.",
+        "external_dependency": "RESTRICTED_PARTICIPANT_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-04",
+      "source_id": "RICH",
+      "name": "Dimensional collapse",
+      "disposition": "PARTIAL",
+      "source_locator": "Table 1 and SI dimensionality",
+      "expression_and_variables": "λ_max(R_regularized)/trace(R_regularized).",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "Missingness, null denominators and original exclusion conventions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::dimensional_distortion"
+        }
+      ],
+      "publication_reference_local_difference": "Local summary alternatives do not reconstitute the complete paper-reported estimator.",
+      "independent_numerical_verification": "Aggregate arithmetic or generic control cases only. See simulation-source-audit.md for prior references.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Local fixtures; public report arithmetic separately."
+      },
+      "unresolved": {
+        "work": "Match source regularization/ordinal example and missingness.",
+        "external_dependency": "RESTRICTED_PARTICIPANT_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-05",
+      "source_id": "RICH",
+      "name": "Intervention and hyper-rationality",
+      "disposition": "PARTIAL",
+      "source_locator": "Table 1 and SI experiments",
+      "expression_and_variables": "Standardized effects including Cohen d/h, near-zero ratio handling and one-sided excess of payoff-maximizing choices.",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "Missingness, null denominators and original exclusion conventions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::intervention_effect"
+        }
+      ],
+      "publication_reference_local_difference": "Local summary alternatives do not reconstitute the complete paper-reported estimator.",
+      "independent_numerical_verification": "Aggregate arithmetic or generic control cases only. See simulation-source-audit.md for prior references.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Local fixtures; public report arithmetic separately."
+      },
+      "unresolved": {
+        "work": "Exact paired effects and source game payoff mapping/excess operation.",
+        "external_dependency": "RESTRICTED_PARTICIPANT_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-06",
+      "source_id": "RICH",
+      "name": "Joint categorical distortion and IPF",
+      "disposition": "PARTIAL",
+      "source_locator": "SI joint tables and OSF joint_tables.py",
+      "expression_and_variables": "TVD=½Σ|P−Q|; initialize model PMF on human support plus 10⁻⁹ per cell; alternate row and column scaling to human marginals for 200 passes; compute dependence TVD.",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "At least 30 modeled rows on human category support; report excluded categories and reject residual >10⁻⁸.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::joint_distortion"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::park_v4_joint_dependence"
+        }
+      ],
+      "publication_reference_local_difference": "Local routine audits one paired item table and explicitly reports nonconvergence. The author pipeline pools eligible item pairs and includes its own panel/missingness rules.",
+      "independent_numerical_verification": "100 dense tables against the pinned author's ipf function, maximum absolute difference 4.17e-16; two analytic 2×2 cases and off-support rejection in tests/test_source_conventions.py.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY / joint_distortion with PARK_V4_IPF_SMOOTHED_200",
+        "actual_execution": "Author-function parity and synthetic cases."
+      },
+      "unresolved": {
+        "work": "Reconstruct author item eligibility and pair-average on original observed participants.",
+        "external_dependency": "RESTRICTED_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-07",
+      "source_id": "RICH",
+      "name": "Attenuation, subgroup uncertainty and preregistration",
+      "disposition": "PARTIAL",
+      "source_locator": "SI §§9.3–9.19, 10.2, OSF gk45t",
+      "expression_and_variables": "r/√(rel_x rel_y), human-only sensitivity and cluster-aware intervals.",
+      "inputs": "Matched item-level human/model outputs and respondent IDs.",
+      "outputs": "Metric and eligible-unit report.",
+      "assumptions": "Instrument, comparator, unit and design recorded.",
+      "stability_and_boundaries": "Missingness, null denominators and original exclusion conventions.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/mathematical_evaluation.py::grouped_error_bootstrap"
+        }
+      ],
+      "publication_reference_local_difference": "Local summary alternatives do not reconstitute the complete paper-reported estimator.",
+      "independent_numerical_verification": "Aggregate arithmetic or generic control cases only. See simulation-source-audit.md for prior references.",
+      "original_data_reproduction": "Public aggregates support selected arithmetic, not participant-level replay.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Local fixtures; public report arithmetic separately."
+      },
+      "unresolved": {
+        "work": "Source eligible sets, clustered models, paired repeated outcomes and reliability benchmarks.",
+        "external_dependency": "RESTRICTED_PARTICIPANT_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S3-08",
+      "source_id": "RICH",
+      "name": "Source interviews, masking and model reconstruction",
+      "disposition": "BLOCKED",
+      "source_locator": "Main Methods, SI §§1–8 and 9.20–9.22, preregistration",
+      "expression_and_variables": "Grounding ladders, time-controlled probes, held-out item masks and model/configuration ablations.",
+      "inputs": "Interviews, release-specific prompts, coding, models and observed data.",
+      "outputs": "Source-like model outputs.",
+      "assumptions": "Permissioned person-level records and matched configuration.",
+      "stability_and_boundaries": "No reconstruction from public aggregates.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "INDIVIDUAL_PROXY protocol",
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Obtain controlled academic access. Raw transcripts, free text and some model artifacts are unreleased.",
+        "external_dependency": "RESTRICTED_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S4-01",
+      "source_id": "SOCSCI",
+      "name": "Individual normalized accuracy and distribution W1",
+      "disposition": "ADAPTED",
+      "source_locator": "Proceedings §3.2 pp. 30099–30100; arXiv v1 §3.2",
+      "expression_and_variables": "Acc=1−mean_study(mean_rows(|p−y|/(rmax−rmin))); dist=mean_study(mean_cells(W1(normalized empirical distributions))). p is prediction, y observed.",
+      "inputs": "Paired predictions and observations labeled by study, condition, outcome.",
+      "outputs": "Individual and distribution metrics, detailed cells and study means.",
+      "assumptions": "Same study/cell strata and declared holdout.",
+      "stability_and_boundaries": "Zero ground-truth range rejects; out-of-range predictions flagged without clipping.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::socsci210_evaluate"
+        }
+      ],
+      "publication_reference_local_difference": "Exact checked arithmetic on nonconstant cells; empirical bounds, omission and out-of-range policy explicitly local.",
+      "independent_numerical_verification": "Independent CDF integral oracle, tests/test_socsci210_evaluation.py.",
+      "original_data_reproduction": "238,914 participant-held-out public outcomes evaluated for two local non-LLM baselines; original model predictions unavailable.",
+      "controller": {
+        "route": "FIDELITY / socsci210_evaluate",
+        "actual_execution": "Public-data evaluation and exact-pinned fixture."
+      },
+      "unresolved": {
+        "work": "Recover exact evaluator’s parsing, tie and clipping convention and frozen model predictions.",
+        "external_dependency": "ORIGINAL_PREDICTIONS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S4-02",
+      "source_id": "SOCSCI",
+      "name": "Continuous uniform baseline and Empirical Best",
+      "disposition": "ADAPTED",
+      "source_locator": "§5.2 pp. 30101–30102",
+      "expression_and_variables": "Uniform W1=∫₀¹|Q_emp(u)−u|du. E|U−y|=(y²+(1−y)²)/2 for U~U(0,1). Empirical benchmark resamples N observed values with replacement 100 times.",
+      "inputs": "Observed study/condition/outcome cells, seed.",
+      "outputs": "Reference accuracy, distances and studied cell coverage.",
+      "assumptions": "Declared normalization per cell, study macro aggregation.",
+      "stability_and_boundaries": "Constant cell omits with explicit counter on public replay; local kernel rejects.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::socsci210_reference_baselines"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "evals/socsci210_public_baseline.py::evaluate"
+        }
+      ],
+      "publication_reference_local_difference": "Analytical continuous uniform expectation and seeded within-cell resampling; exact source draw schedule and repeated-person resampling unverified.",
+      "independent_numerical_verification": "Analytical uniform integral, binomial-resampling expectation and equal-study aggregation; tests/test_socsci210_evaluation.py.",
+      "original_data_reproduction": "482,568 public responses, 801 cells/40 studies; 74 responses in two constant cells omitted. Uniform accuracy .610361/W1 .196399, bootstrap W1 .013162.",
+      "controller": {
+        "route": "FIDELITY / socsci210_reference_baselines",
+        "actual_execution": "Public-data reference calculation and synthetic pinned fixture."
+      },
+      "unresolved": {
+        "work": "Check exact source empirical benchmark aggregation and seed; verify comparator on other split types.",
+        "external_dependency": "ORIGINAL_EVALUATOR",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S4-03",
+      "source_id": "SOCSCI",
+      "name": "Data reconstruction and held-out selection",
+      "disposition": "PARTIAL",
+      "source_locator": "§§3, 5.3–5.6, Apps. A, D–F",
+      "expression_and_variables": "Separate study, condition, outcome, and participant generalization; track sample-unit overlap in each.",
+      "inputs": "TESS/OSF items and revision-specific mapping files.",
+      "outputs": "Reconstructed prompts, observed responses, split manifests.",
+      "assumptions": "Analyze each estimand at its intended unit.",
+      "stability_and_boundaries": "Do not confuse task holdout with person holdout. Audit value mapping, instructions and source analytic eligibility.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "evals/socsci210_public_baseline.py::evaluate"
+        }
+      ],
+      "publication_reference_local_difference": "Local participant hashing and public released mappings do not reconstruct the original evaluation parser.",
+      "independent_numerical_verification": "Exact observed shard row/study counts and disjoint study mapping. Previously checked Gross646 original row joins.",
+      "original_data_reproduction": "All 17 shards, 2,901,390 public rows, 210 studies. Earlier Gross646 check: 2,953 rows, one study only.",
+      "controller": {
+        "route": "Standalone public replay",
+        "actual_execution": "Replayed public benefit of distinct metrics."
+      },
+      "unresolved": {
+        "work": "Sample more original study joins, reconcile exact participant splits, parser and response validity.",
+        "external_dependency": "SOME_SOURCE_ARTIFACTS_OPEN",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S4-04",
+      "source_id": "SOCSCI",
+      "name": "SFT, reasoning-SFT and DPO modeling",
+      "disposition": "MISSING",
+      "source_locator": "Proceedings §4 Eq. (1) and contrastive objective, Apps. D–F; §5 model evaluation",
+      "expression_and_variables": "SFT ℓ=−log p_θ(r|q); DPO logistic loss on differences of chosen/rejected log ratios to reference.",
+      "inputs": "Reconstructed prompt/answer rows, original training/validation folds, reasoning trajectories or preference pairs and GPU resources.",
+      "outputs": "Trained/frozen model and source prediction table.",
+      "assumptions": "Model, templates and decoding pinned; no test leakage.",
+      "stability_and_boundaries": "Audit stochastic normalization, output parsing and subgroup sample size.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Replay published checkpoints on documented splits, recover exact source evaluator or log differences; redo training only with original data/setup and compute.",
+        "external_dependency": "GPU_EXACT_CONFIGURATION_AND_PREDICTIONS",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S6-01",
+      "source_id": "SSR",
+      "name": "Cosine, minimum shift and PMF normalization",
+      "disposition": "ADAPTED",
+      "source_locator": "§§3–4 and Appendix A.4.3 Eqs. 7–9",
+      "expression_and_variables": "s_i=(v·a_i)/(||v||||a_i||); w_i=s_i−min(s)+ε·I_i=first_argmin; q_i=w_i/Σw. v response, a_i anchors.",
+      "inputs": "Nonzero matched five-anchor embeddings, ε and positive T, response-text hash.",
+      "outputs": "Ordinal PMF per anchor set.",
+      "assumptions": "Source construct, anchors and embedding revision frozen.",
+      "stability_and_boundaries": "Reject zero vectors or zero-mass sets. Stable norms; tied minima first; paper mode also rejects all-equal anchors at ε>0.",
+      "implementation": [
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr.py::distribution"
+        },
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr.py::cosine"
+        }
+      ],
+      "publication_reference_local_difference": "Paper uses raw cosine units. Author library affine maps to [0,1]. Legacy uniform ε retained as a versioned branch.",
+      "independent_numerical_verification": "600 same-input upstream comparisons with ε converted between cosine units, max error 1.11e-15; tests/test_ssr_reference_oracles.py covers scale and temperature.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "SIDA simulation CLI and package",
+        "actual_execution": "Arithmetic and pinned author-function cases."
+      },
+      "unresolved": {
+        "work": "Replay paper survey inputs, anchors and model prompts on identically generated responses.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S6-02",
+      "source_id": "SSR",
+      "name": "Temperature order and multi-anchor averaging",
+      "disposition": "ADAPTED",
+      "source_locator": "Appendix A.4.3; pinned compute.py and response_rater.py::get_response_pmfs",
+      "expression_and_variables": "T_T(q)_i=q_i^(1/T)/Σ q_j^(1/T); paper mean_a T_T(q_a); library T_T(mean_a q_a).",
+      "inputs": "Per-anchor PMFs or five anchors per set, T and named convention.",
+      "outputs": "Per-response and aggregate PMFs, sensitivity.",
+      "assumptions": "Temperature applies to scores, not LLM sampling. Per anchor normalize before set averaging.",
+      "stability_and_boundaries": "At T=0, library returns first argmax of a nonuniform PMF, or leaves a uniform PMF uniform.",
+      "implementation": [
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr.py::measure"
+        },
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr.py::_temperature_normalize"
+        }
+      ],
+      "publication_reference_local_difference": "Explicit MAIER_V3_SINGLE_MINIMUM, MAIER_REFERENCE_POST_MEAN and existing legacy mode. Core T=1, ε=0 removes order difference on nondegenerate sets.",
+      "independent_numerical_verification": "Analytical two-anchor-set PMFs at T=.5 yield (.4,.6) paper and (.2,.8) post-mean; test_simulation.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "SIDA simulation CLI. Lead User routes SSR benchmarks, not raw measurement.",
+        "actual_execution": "Arithmetic tests on both named cases."
+      },
+      "unresolved": {
+        "work": "Original multi-anchor data inaccessible; complete rest of author parameter-grid/reference test corpus.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S6-03",
+      "source_id": "SSR",
+      "name": "Ordinal distribution agreement and split-half attainment",
+      "disposition": "ADAPTED",
+      "source_locator": "Appendix A.3 Eqs. 3–6",
+      "expression_and_variables": "KSsim=1−max_i |F_H−F_S|; cosine on normalized PMFs; attainment=mean_draw Pearson(mean ratings H1,S)/mean_draw Pearson(H1,H2).",
+      "inputs": "Matched independent respondent cohorts and synthetic profiles across concepts.",
+      "outputs": "KS, cosine, raw correlations, attainment and undefined draws.",
+      "assumptions": "Per-concept half size option, 2,000 source draws, no tuning on held-out concepts.",
+      "stability_and_boundaries": "Odd counts drop one per draw locally; short/constant cohorts and zero denominator disclosed.",
+      "implementation": [
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr_benchmark.py::benchmark"
+        },
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/evaluation.py::ks_similarity"
+        }
+      ],
+      "publication_reference_local_difference": "Local expected PMFs and explicit odd-count rule. Source cohorts not acquired.",
+      "independent_numerical_verification": "Analytical PMF/correlation oracle, tests/test_ssr_reference_oracles.py and test_ssr_benchmark.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "SSR / ssr_benchmark",
+        "actual_execution": "Existing synthetic controls."
+      },
+      "unresolved": {
+        "work": "Reproduce 57-survey benchmark from original rows and matched stimuli.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S6-04",
+      "source_id": "SSR",
+      "name": "Direct vs two-stage vs semantic elicitation",
+      "disposition": "PARTIAL",
+      "source_locator": "§§3–4.4, Apps. A.4–B and E",
+      "expression_and_variables": "Compare held-out concept-level metrics, pairwise per-concept differences and bootstrap intervals.",
+      "inputs": "Aligned direct, two-stage and SSR responses; held-out human cohort; separate wording/model conditions.",
+      "outputs": "Relative modality performance and within-construct sensitivity.",
+      "assumptions": "Concept is independent assessment unit, all conditions matched.",
+      "stability_and_boundaries": "Exact demographic/stimulus/version differences recorded.",
+      "implementation": [
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr_comparison.py::compare_elicitation"
+        },
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/ssr_comparison.py::cross_concept_prediction"
+        }
+      ],
+      "publication_reference_local_difference": "Local ridge baseline and comparison pipeline are declared adaptations.",
+      "independent_numerical_verification": "tests/test_ssr_comparison.py; original data unavailable.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "SSR / compare_elicitation and cross_concept_prediction",
+        "actual_execution": "Synthetic matched fixtures."
+      },
+      "unresolved": {
+        "work": "Replay exact elicitation, image/text, anchors and construct ablations.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S6-05",
+      "source_id": "SSR",
+      "name": "Appendix D LightGBM comparator",
+      "disposition": "ADAPTED",
+      "source_locator": "Appendix D, 28 train/29 test concepts over 300 repeats",
+      "expression_and_variables": "Concept-disjoint split and supervised 5-way classification under the source feature design; matched respondent subsets and benchmark aggregation.",
+      "inputs": "Concept IDs, demographics, encoded responses, declared split/seed and LightGBM.",
+      "outputs": "Per-held-out split predictions and benchmark metrics.",
+      "assumptions": "Group by concept, determine category levels on training only.",
+      "stability_and_boundaries": "Sparse classes, unknown category values and cross-fold leakage explicit.",
+      "implementation": [
+        {
+          "repository": "scaled-interview-data-assistant",
+          "file_and_symbol": "simulation/maier_lightgbm.py::run"
+        }
+      ],
+      "publication_reference_local_difference": "Local coding and splits are explicit adaptations of source specification. Actual proprietary records, feature encodings and split draw lists unavailable.",
+      "independent_numerical_verification": "Actual LightGBM 4.6.0 exercised on controls; tests/test_maier_lightgbm.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "SSR / maier_lightgbm",
+        "actual_execution": "Control data only."
+      },
+      "unresolved": {
+        "work": "Obtain original response rows and exact feature/splits; replay source Appendix D.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S7-01",
+      "source_id": "PPI",
+      "name": "Same-label scalar mean PPI++ and covariance",
+      "disposition": "EXACT",
+      "source_locator": "v2 Equation (5), Algorithm 2 p. 8, Example 6.1 p. 12",
+      "expression_and_variables": "θ̂=ȳ+λ(ū−p̄); λ=Cov_n(y,p)/((1+n/N)Var_pooled(p,u)); V̂=λ²Var_pooled/N+Var_n(y−λp)/n.",
+      "inputs": "Independent real labeled-predicted pairs and disjoint unlabeled predictors from same population.",
+      "outputs": "Mean, weight, variances and asymptotic marginal CI.",
+      "assumptions": "Frozen predictor and i.i.d. common target. Plug-in estimation supports λ outside [0,1] for scalar means.",
+      "stability_and_boundaries": "Zero proxy variance→human-only; null variance→no interval; empirical covariance divisor m.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/mathematical_evaluation.py::ppi_plus_plus_mean"
+        }
+      ],
+      "publication_reference_local_difference": "Uses paper’s pooled empirical proxy covariance; library and Krsteski wrappers use different sample moment conventions.",
+      "independent_numerical_verification": "Pairwise-difference moment oracle, negative/>1 tuning and constant cases; tests/test_ppi_plus_plus.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "RECTIFICATION / ppi_interval SAME_LABEL_PPI_PLUS_PLUS",
+        "actual_execution": "Exact-pinned arithmetic fixture."
+      },
+      "unresolved": {
+        "work": "Test coverage on source and independent known-population holdouts.",
+        "external_dependency": "NEW_OBSERVED_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S7-02",
+      "source_id": "PPI",
+      "name": "Quadratic-loss M-estimator with sandwich covariance",
+      "disposition": "ADAPTED",
+      "source_locator": "v2 Eq. (5), Algorithm 2 p. 8, §6.2 Eq. (8) p. 11",
+      "expression_and_variables": "Minimize L_n(θ)+λ(L̂_N^f−L̂_n^f); solve H_rect θ=b_rect; Cov=H_l^−1(λ²Cov_pool(g_f)/N+Cov_n(g−λg_f)/n)H_l^−1. Trace plug-in at classical fit, optionally clipped.",
+      "inputs": "Complete feature arrays, explicit intercept if needed, disjoint i.i.d. samples, frozen predictions, fixed λ or predeclared clipped tuning; NumPy.",
+      "outputs": "Regression coefficients, covariance, marginal intervals and tuning metadata.",
+      "assumptions": "Full-rank labeled and rectified designs, model-dependent asymptotic conditions.",
+      "stability_and_boundaries": "Reject poorly conditioned Hessians; finite-only inputs, stable tail quantile; no result for zero-variance interval.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_linear.py::ppi_linear_regression"
+        }
+      ],
+      "publication_reference_local_difference": "Published loss minimizer and labeled Hessian; author ppi_ols adds separate OLS fits and estimates sandwich with its own moment convention. Clipped trace option explicitly named.",
+      "independent_numerical_verification": "Hand-derived rational coefficient 156/79 and independent pairwise-difference sandwich; intercept equivalence, missingness and singularity tests/test_source_conventions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "RECTIFICATION / ppi_linear_regression",
+        "actual_execution": "Exact pinned synthetic request recorded by Lead User."
+      },
+      "unresolved": {
+        "work": "Check multivariate and alternative-weight reference cases on an observed same-design target.",
+        "external_dependency": "NEW_OBSERVED_DATA",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S7-03",
+      "source_id": "PPI",
+      "name": "Nonquadratic M-estimators and one-step inference",
+      "disposition": "MISSING",
+      "source_locator": "v2 Algorithm 2, §6.2 Eq. (8), Newton one-step, Examples 3.2–3.4",
+      "expression_and_variables": "θ_os=θ_0−H_rect(θ_0)^−1 ∇L_rect(θ_0); nonlinear losses require correct family gradient and Hessian.",
+      "inputs": "Validated result family, common distribution, frozen predictions, support-preserving outcome coding.",
+      "outputs": "GLM coefficients and asymptotic variance.",
+      "assumptions": "Family-specific identification and optimizer/tuning conditions.",
+      "stability_and_boundaries": "Separation, large logits, zeros, nonconvexity and derivative tolerance.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement stable logistic/general convex path and independent score/Hessian and coverage checks. Decide which additional loss families have a documented research use.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S7-04",
+      "source_id": "LOCAL",
+      "name": "Fixed and independently stratified finite-frame difference estimator",
+      "disposition": "EXACT",
+      "source_locator": "One-stage SRSWOR and independent within-stratum SRSWOR design identities",
+      "expression_and_variables": "θ̂=λ p̄_pop+mean_s(y−λp); V̂=Σ_h (N_h/N)^2(1−n_h/N_h)s²_{res,h}/n_h.",
+      "inputs": "Known fixed frame and partitions, randomly sampled observed labels, frozen λ and predictor.",
+      "outputs": "Design estimate, unbiased estimated design variance for eligible strata.",
+      "assumptions": "Independent within-stratum samples and fixed weights/sizes.",
+      "stability_and_boundaries": "Census within stratum contributes zero; singleton noncensus variance undefined; no inappropriate i.i.d. interval.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::fixed_frame_design"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::stratified_frame_design"
+        }
+      ],
+      "publication_reference_local_difference": "Finite-frame design is a separate estimator, not adaptive same-label PPI++.",
+      "independent_numerical_verification": "Exact enumeration across all subsets and independent stratum combinations; tests/test_fixed_frame_design.py and tests/test_stratified_frame_design.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "RECTIFICATION / fixed and stratified frame design",
+        "actual_execution": "Exact-pinned synthetic fixtures."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S7-05",
+      "source_id": "LOCAL",
+      "name": "Unequal, clustered or adaptive sampling and cost allocation",
+      "disposition": "PARTIAL",
+      "source_locator": "Design-specific scope; no generic transfer of i.i.d. PPI++",
+      "expression_and_variables": "Fixed independent pilot planning variance λ²σ_p²/N+σ_res²/n; design-specific weighted/clustered variance depends on inclusion law.",
+      "inputs": "Frozen costs and variance moments or a declared probability sampling law.",
+      "outputs": "Bounded budget allocation; no generic adaptive design CI.",
+      "assumptions": "Use actual design and finite variance; separate predictor fitting and sampling.",
+      "stability_and_boundaries": "Interaction of unequal inclusion, clusters, overlapping units and data-dependent stopping.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::ppi_allocation"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::fixed_frame_replay"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "Known-frame and fixed-weight arithmetic fixtures; exact complex design test absent.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "RECTIFICATION",
+        "actual_execution": "Supported local designs exercised."
+      },
+      "unresolved": {
+        "work": "Implement applicable probability-design estimators and check on independently enumerable populations.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S7-06",
+      "source_id": "KRST",
+      "name": "Rectified survey bias, ESS, and training/correction allocation",
+      "disposition": "PARTIAL",
+      "source_locator": "§5 Table 2, §5.2/Fig. 2, Apps. A–B; code src/synrec/metrics.py",
+      "expression_and_variables": "Repeated splits report actual coverage, variance ratio/ESS, mean absolute relative error and paired subgroup comparisons.",
+      "inputs": "Shared respondent frame, source prediction rows, frozen splits and original configuration.",
+      "outputs": "Task-level bias, uncertainty, coverage/ESS and allocation curves.",
+      "assumptions": "Preserve fixed-frame vs i.i.d. distinction and common support.",
+      "stability_and_boundaries": "Reversed ordinal coding, invalid answers, repeated resampling and mean near zero.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::fixed_frame_replay"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/mathematical_evaluation.py::ppi_interval"
+        }
+      ],
+      "publication_reference_local_difference": "Paper main equations scale both prediction terms. App. B.1 scales only rectifier; use main equations. Code uses a fixed-frame complement, advancing RNG separately, with output coding divergent from prose.",
+      "independent_numerical_verification": "Earlier executable replay matched three archived outputs; paper headline did not match.",
+      "original_data_reproduction": "Prior deposited replay Domain-FT ATP Q1 relative error 4.69%, paper 1.73%; release ESS gain 3.15%, paper 1.32%.",
+      "controller": {
+        "route": "RECTIFICATION diagnostic",
+        "actual_execution": "Archived comparison and local arithmetic."
+      },
+      "unresolved": {
+        "work": "Recover original Table 2 run manifest, score other appendix tasks, ablate training vs correction and verify missing input utility/recipes.",
+        "external_dependency": "ORIGINAL_CONFIGURATION",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S8-01",
+      "source_id": "BISBEE",
+      "name": "Original Table 1 paired gap and power",
+      "disposition": "EXACT",
+      "source_locator": "Main Table 1, Dataverse MS_Table1.R",
+      "expression_and_variables": "Weighted ANES 2012 in-minus-out gap; power(n)=Pr(T_df,noncentrality>t_df,.975), δ=√n |μ−baseline|/s, df=n−1, R strict=FALSE.",
+      "inputs": "Original 2012 raw fields and paired ANES/model profile RDS.",
+      "outputs": "Two series of five minimum sample sizes.",
+      "assumptions": "Paired party-specific outcomes and original model gap SD.",
+      "stability_and_boundaries": "Positive weights and eligible survey responses, nonzero mean gap and positive SD.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "evals/bisbee_table1.py::minimum_sample"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "evals/bisbee_table1.py::reproduce"
+        }
+      ],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": "Independent SciPy root/noncentral-t calculation against original R convention and published values.",
+      "original_data_reproduction": "Ten published integer thresholds reproduced from original Dataverse data and rerun byte-for-byte against committed result.",
+      "controller": {
+        "route": "Standalone reproduction CLI",
+        "actual_execution": "Original-data numerical replay."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S8-02",
+      "source_id": "BISBEE",
+      "name": "Prompt, heaping, repeat-draw variability and 2016 survey distortions",
+      "disposition": "PARTIAL",
+      "source_locator": "Main Figs. 1–3; SI §§1–4, 6–10",
+      "expression_and_variables": "In-party/out-party gap; reported scatter and controlled regressions; numeric heaping and within-draw vs between-person variance.",
+      "inputs": "Original survey and model output/configuration in matched frames, task-specific artifacts.",
+      "outputs": "Distribution, relationships and behavioral artifacts.",
+      "assumptions": "Input variants and human sampling frame preserved.",
+      "stability_and_boundaries": "Missing cells, weighting and alternative prompt/model settings recorded.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/evaluation_extensions.py::measurement_artifacts"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::coefficient_distortion"
+        }
+      ],
+      "publication_reference_local_difference": "SI prose and reference code can differ. The existing source audit records normalized topic weights and embedding/row differences.",
+      "independent_numerical_verification": "Generic numeric diagnostic test only.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Generic fixture"
+      },
+      "unresolved": {
+        "work": "Run original paired RDS regressions and figure series; retain author coding and uncertainty.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S8-03",
+      "source_id": "BISBEE",
+      "name": "Rationale topic mixtures, embeddings and Bradley–Terry",
+      "disposition": "MISSING",
+      "source_locator": "SI §5, Eqs. and Figs. 9–13, Table 2",
+      "expression_and_variables": "Topic score mean Σ(theta×score)/Σtheta; pair preference p_ij=logistic(β_i−β_j).",
+      "inputs": "Original survey and model output/configuration in matched frames, task-specific artifacts.",
+      "outputs": "Distribution, relationships and behavioral artifacts.",
+      "assumptions": "Input variants and human sampling frame preserved.",
+      "stability_and_boundaries": "Missing cells, weighting and alternative prompt/model settings recorded.",
+      "implementation": [],
+      "publication_reference_local_difference": "SI prose and reference code can differ. The existing source audit records normalized topic weights and embedding/row differences.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Recover archived outputs; audit implementation with normalized topic denominator, embedding and pair-count discrepancy.",
+        "external_dependency": "ORIGINAL_DATA",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S8-04",
+      "source_id": "BISBEE",
+      "name": "Model/country transfer, F1 and temporal contamination",
+      "disposition": "MISSING",
+      "source_locator": "SI §§11–14",
+      "expression_and_variables": "Support-weighted F1=Σ_k n_k F1_k/N; repeat by outcome, subgroup and model settings.",
+      "inputs": "Original survey and model output/configuration in matched frames, task-specific artifacts.",
+      "outputs": "Distribution, relationships and behavioral artifacts.",
+      "assumptions": "Input variants and human sampling frame preserved.",
+      "stability_and_boundaries": "Missing cells, weighting and alternative prompt/model settings recorded.",
+      "implementation": [],
+      "publication_reference_local_difference": "SI prose and reference code can differ. The existing source audit records normalized topic weights and embedding/row differences.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Replay original model/corpus comparison and independent temporal holdout.",
+        "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S9-01",
+      "source_id": "SIMILE",
+      "name": "Calibration, forecast decomposition and risk–coverage",
+      "disposition": "ADAPTED",
+      "source_locator": "Public Building confidence, metrics and grouped evaluation",
+      "expression_and_variables": "TVD=½Σ|P−Q|; Brier=mean(p−y)^2; risk at coverage is mean observed loss in retained group; isotonic fit via PAV.",
+      "inputs": "Frozen score and held-out losses with disjoint calibration/evaluation groups.",
+      "outputs": "Calibration summary and abstention curve.",
+      "assumptions": "Groups held independently; follow real outcome assessment.",
+      "stability_and_boundaries": "Ties retained together; resolution and calibration distinct; sample-size and subgroup limits.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/mathematical_evaluation.py::brier_reliability"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/mathematical_evaluation.py::risk_coverage"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::isotonic_error_calibration"
+        }
+      ],
+      "publication_reference_local_difference": "Local calibration diagnostics, no reproduction of proprietary predictor or thresholds.",
+      "independent_numerical_verification": "Hand-calculated controls in tests/test_calibration_extensions.py.",
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": "FIDELITY",
+        "actual_execution": "Fixture."
+      },
+      "unresolved": {
+        "work": "Run a prospective independent outcome and drift study; original predictor unavailable.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S9-02",
+      "source_id": "SIMILE",
+      "name": "Original conditional simulator and separate error predictor",
+      "disposition": "BLOCKED",
+      "source_locator": "Public What-If Machine and Building confidence",
+      "expression_and_variables": "Predict P(action|population,situation,action set), then predict out-of-sample error.",
+      "inputs": "Private behavior labels, prompts, features, weights and model data.",
+      "outputs": "Original conditional action and uncertainty predictions.",
+      "assumptions": "Observed interventions and temporal validation.",
+      "stability_and_boundaries": "Must preserve labels, tuning decisions and population stability.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Access original model/data or run independently specified benchmark.",
+        "external_dependency": "PROPRIETARY_ARTIFACTS",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "S5-OUT",
+      "source_id": "FOUNDATION",
+      "name": "Training new foundation architectures and vertical task systems",
+      "disposition": "OUT_OF_SCOPE",
+      "source_locator": "Report application §§3 and architecture §§4.1–4.2",
+      "expression_and_variables": "No architecture training objective imported.",
+      "inputs": "Independent base-model training and vertical tasks.",
+      "outputs": "No local integration.",
+      "assumptions": "Current repositories implement research workflows and evaluation.",
+      "stability_and_boundaries": "Specialized models are distinct projects.",
+      "implementation": [],
+      "publication_reference_local_difference": "No additional checked difference recorded.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "No original-data reproduction confirmed for this row.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": null,
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    }
+  ],
+  "operational_requirements": [
+    {
+      "id": "O1",
+      "status": "PARTIAL",
+      "requirement": "Two-sentence brief through end-to-end research with adaptive refutation",
+      "evidence": [
+        "run_research.py start, investigate, followup, companion and export",
+        "tests/test_lead_user_public_investigation.py; tests/test_lead_user_run_research.py"
+      ],
+      "remaining": "Broaden source-selection for unfamiliar domains. Implement a source-bound observation and contradiction loop with reviewable decisions and verified stop criteria.",
+      "external_dependency": null,
+      "next_accessible": true
+    },
+    {
+      "id": "O2",
+      "status": "PARTIAL",
+      "requirement": "Every original source and procedure mapped to evidence",
+      "evidence": [
+        "research-capabilities.json",
+        "equation-procedure-registry.json"
+      ],
+      "remaining": "Continue source and supplement review, especially inaccessible paper methods and individual source experiments grouped in this registry.",
+      "external_dependency": "Authors' full text, code artifacts and original data for blocked rows",
+      "next_accessible": true
+    },
+    {
+      "id": "O3",
+      "status": "PARTIAL",
+      "requirement": "Execution receipts, review and downstream decision trace",
+      "evidence": [
+        "Public browse stage receipts; exact-packet approval and result receipts for pinned companions"
+      ],
+      "remaining": "Persist comparable receipts for manual local math and independent coder outcomes, including refused, skipped and failed alternatives.",
+      "external_dependency": null,
+      "next_accessible": true
+    },
+    {
+      "id": "O4",
+      "status": "PARTIAL",
+      "requirement": "Executable mathematical correctness and benchmark fidelity",
+      "evidence": [
+        "See per-procedure independent oracle and original-data fields; both companion checkouts exercised"
+      ],
+      "remaining": "Close applicable accessible procedure gaps and reviewers' disagreements. Complete more original-data and source-code replays.",
+      "external_dependency": "Per-procedure availability and permissions",
+      "next_accessible": true
+    },
+    {
+      "id": "O5",
+      "status": "PARTIAL",
+      "requirement": "Live public and authenticated provider acceptance",
+      "evidence": [
+        "Bounded public GitHub/Hacker News search and original opens exercised"
+      ],
+      "remaining": "Run high-volume public retrieval when justified. Exercise native/official X and Jev under real authorization and hard account limits. Measure performance and rejection behavior.",
+      "external_dependency": "Provider authorization/credentials and spend limits; separate from public work",
+      "next_accessible": true
+    },
+    {
+      "id": "O6",
+      "status": "PARTIAL",
+      "requirement": "Pass exact pinned software and packaged acceptance",
+      "evidence": [
+        "Package mirrors checked, exact-pinned local bridge tests from both repositories, GitHub workflow evidence"
+      ],
+      "remaining": "Complete per-operation receipt and source check across all clients and operations; run remaining optional dependency paths.",
+      "external_dependency": "Distinct client registrations and authorized provider accounts for client/provider-specific runs",
+      "next_accessible": true
+    },
+    {
+      "id": "O7",
+      "status": "PARTIAL",
+      "requirement": "Matched, natural, independently scored OPEN versus FOCUSED acceptance",
+      "evidence": [
+        "Frozen queue comparison and bounded public BuildMap arms; prior public cross-domain study"
+      ],
+      "remaining": "Prespecify independent judges, exact matched analyst/compute cost, separate development and prospective holdout, and compare false negatives, valid evidence, decision utility and stopping quality.",
+      "external_dependency": "Independent raters, permissioned follow-up and observed outcomes",
+      "next_accessible": true
+    },
+    {
+      "id": "O8",
+      "status": "PARTIAL",
+      "requirement": "Evidence frontier and BuildMap decision proof",
+      "evidence": [
+        "Evidence-linked frontier export and public decision study"
+      ],
+      "remaining": "Trace product-intent divergence after apparently clean merges via observed team evidence. Check adoption and willingness to pay prospectively.",
+      "external_dependency": "Observed BuildMap partner team work and outcome data",
+      "next_accessible": false
+    },
+    {
+      "id": "O9",
+      "status": "PARTIAL",
+      "requirement": "Fresh independent mathematical and empirical release audit",
+      "evidence": [
+        "Independent algorithms, exact commits and source comparisons recorded in audit; separate author/reviewer independence unavailable"
+      ],
+      "remaining": "Have an independent reviewer adjudicate complete source, lab and release evidence; resolve open procedure rows and separately validate real research effectiveness.",
+      "external_dependency": "Separate reviewer, admissible holdout and explicit release approval",
+      "next_accessible": true
+    }
+  ]
+}

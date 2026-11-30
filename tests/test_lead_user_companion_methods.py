@@ -250,3 +250,23 @@ class ActualCompanionTests(CompanionTests):
         b = json.loads((self.root / "companion-runs/CR27/result.json").read_text())
         self.assertAlmostEqual(b["result"]["coefficients"][0], 156 / 79)
         self.assertFalse(a["grade_promotion"] or b["grade_promotion"])
+
+    def test_pinned_park_joint_dependence(self):
+        (self.root / "manifest.json").write_text(json.dumps({
+            "phase": "E", "study_id": "a" * 32, "fixture_type": "SYNTHETIC_REFERENCE",
+        }))
+        human = [(a, b) for a in ("0", "1") for b in ("0", "1") for _ in range(10)]
+        model = [("0", "0")] * 20 + [("1", "1")] * 20
+        request = {
+            "operation": "joint_distortion",
+            "dependence_mode": "PARK_V4_IPF_SMOOTHED_200",
+            "rows": [{"unit_id": str(i), "human": list(a), "model": list(b)}
+                     for i, (a, b) in enumerate(zip(human, model, strict=True))],
+        }
+        self.allow(request, "CR28")
+        receipt = execute(self.root, "CR28", request, [], "SYNTHETIC_SCENARIO",
+                          Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertEqual(receipt["status"], "EXECUTED")
+        output = json.loads((self.root / "companion-runs/CR28/result.json").read_text())
+        self.assertAlmostEqual(output["result"]["dependence"]["dependence_tvd"], .5)
+        self.assertFalse(output["grade_promotion"])
