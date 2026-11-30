@@ -22,7 +22,10 @@ from social_research import QueryRoute, load_checkpoint, normalize_primary_url, 
 from study_fingerprint import canonical_digest
 
 HERE = Path(__file__).resolve().parent
-STOP_WORDS = set("about after are can could does from how into likely might should that the their then these they this those want were what when whether which will with would you".split())
+STOP_WORDS = set(
+    "about after are can could does from how into likely might often should that the their then "
+    "these they this those want were what when whether which while will with without would you".split()
+)
 
 
 def call_script(name, *args):
@@ -38,7 +41,7 @@ def brief_routes(situation, investigation):
     ))
     if not words:
         raise ValueError("Supply a subject with at least one searchable term")
-    topic = " ".join(words[:5])
+    topic = " ".join(words[:8])
     return [
         QueryRoute(topic, rationale="Start with terms from the described situation."),
         QueryRoute(f"{topic} workaround", rationale="Find reported workarounds and changes in use."),

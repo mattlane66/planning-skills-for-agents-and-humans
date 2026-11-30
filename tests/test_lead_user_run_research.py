@@ -10,6 +10,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 from rank_discovery import ExcerptIndex, inspection_queue, post_links
 from search_grok_x import digest, plan
+from run_research import brief_routes
 from social_research import QueryRoute, SearchHit, run_discovery
 
 
@@ -43,6 +44,10 @@ class ResearchSessionTests(unittest.TestCase):
             self.assertIn("bicycle", preview)
             self.assertFalse((root / "public-discovery.json").exists())
             self.assertEqual(json.loads((root / "evidence.json").read_text()), [])
+
+    def test_brief_terms_keep_the_constraint_at_the_end(self):
+        routes = brief_routes("Field staff often work without mobile data.", "OPEN")
+        self.assertIn("mobile data", routes[0].query)
 
     def test_sparse_index_matches_direct_cosine(self):
         index = ExcerptIndex({"A": "lift repair repair", "B": "lift bicycle", "C": ""})
