@@ -1,0 +1,191 @@
+"""Execute the public portion of a study without promoting retrieved leads."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import tempfile
+from time import monotonic
+
+from companion_methods import load
+from evidence_followup import supported_original
+from next_research_move import recommend
+from social_research import (
+    MAX_CALLS, MAX_HITS, MAX_PER_CALL, QueryRoute, _bounded, _checkpoint_lock, _route_record,
+    load_checkpoint, normalize_primary_url, run_discovery,
+)
+from study_fingerprint import canonical_digest
+
+
+def original_routes(queue, secrets, leads=()):
+    """Resolve only supported exact records. External URLs stay in the queue."""
+    parents = {lead["primary_url"]: lead["thread_urls"] for lead in leads}
+    targets = {}
+    for row in queue:
+        for ref in [row["original_ref"], *row["source_refs"]]:
+            url = supported_original(ref)
+            if not url or normalize_primary_url(url, secrets) != url:
+                continue
+            parent = url.split("#", 1)[0]
+            if url.startswith("https://news.ycombinator.com/"):
+                linked_threads = [thread for thread in parents.get(url, ())
+                                  if thread.startswith("https://news.ycombinator.com/")
+                                  and supported_original(thread) == normalize_primary_url(thread, secrets) == thread]
+                if len(linked_threads) == 1:
+                    parent = linked_threads[0]
+            targets.setdefault(f"record:{url}", row["lane"])
+            targets.setdefault(f"thread:{parent}", row["lane"])
+            break
+    return [QueryRoute(query, rationale=f"Follow the {lane} inspection lane.")
+            for query, lane in targets.items()]
+
+def investigation_plan(args, routes, providers, secrets):
+    _bounded(args.max_calls, "max_calls", MAX_CALLS)
+    _bounded(args.max_results, "max_results", MAX_HITS)
+    _bounded(args.per_call, "per_call", MAX_PER_CALL)
+    _bounded(args.inspection_budget, "inspection_budget", MAX_CALLS // 2)
+    _bounded(args.audit_count, "audit_count", args.inspection_budget - 1, 0)
+    return {
+        "queries": [_route_record(route, number, secrets) for number, route in enumerate(routes, 1)],
+        "providers": [provider.name for provider in providers],
+        "search_caps": {"calls": args.max_calls, "results": args.max_results, "per_call": args.per_call},
+        "inspection_caps": {"originals": args.inspection_budget, "audit": args.audit_count,
+                            "calls": 2 * args.inspection_budget, "results_per_call": 4},
+        "seed": args.seed,
+    }
+
+
+def execute_public(args, routes, providers, secrets, screening):
+    """Run discovery, rank it, fetch bounded originals, and return the next gate."""
+    plan = investigation_plan(args, routes, providers, secrets)
+    run = args.workspace / "public-investigation"
+    if run.is_symlink():
+        raise ValueError("Public investigation must be inside the study")
+    run.mkdir(mode=0o700, exist_ok=True)
+    if run.is_symlink() or not run.is_dir() or (os.name == "posix" and run.stat().st_mode & 0o077):
+        raise ValueError("Public investigation requires a private directory")
+    with _checkpoint_lock(run / "investigation"):
+        return public_steps(args, run, routes, providers, secrets, screening, plan)
+
+
+def public_steps(args, run, routes, providers, secrets, screening, plan):
+    # Use the start of the ledger as a durable plan lock. Never re-run a
+    # completed stage merely because the process exited before returning JSON.
+    ledger = run / "plan.json"
+    identity = canonical_digest(plan)
+    if ledger.exists() or ledger.is_symlink():
+        if not args.resume or load(ledger) != {"plan_sha256": identity, "plan": plan}:
+            raise ValueError("Resume with the original public investigation plan and limits")
+    elif args.resume:
+        raise ValueError("There is no public investigation to resume")
+    else:
+        # A staged receipt is durable before any outgoing request.
+        write_receipt(ledger, {"plan_sha256": identity, "plan": plan})
+    gate = recommend(args.workspace)
+    method = gate.get("research_method") or {}
+    stages = []
+
+    def retrieve(name, query_routes, caps, rationale, *, all_providers=False):
+        path = run / f"{name}.json"
+        receipt = run / f"{name}-receipt.json"
+        if receipt.exists() or receipt.is_symlink():
+            saved = load(receipt)
+            state = load_checkpoint(path)
+            if saved["output_digest"] != canonical_digest(state):
+                raise ValueError("Public investigation output differs from its receipt")
+            stages.append(saved)
+            return state
+        before = datetime.now(timezone.utc).isoformat()
+        timer = monotonic()
+        state = run_discovery(
+            query_routes, providers, checkpoint=path,
+            resume=path.exists() or path.is_symlink(), redactions=secrets,
+            all_providers=all_providers, max_calls=caps["calls"],
+            max_results=caps["results"], per_call=caps["per_call"],
+        )
+        attempts = state["attempts"]
+        status = "NO_PROVIDER_ATTEMPT"
+        if any(row["status"] in {"RETURNED", "EMPTY", "NO_PUBLIC_HITS"} for row in attempts):
+            status = "EXECUTED"
+        elif attempts:
+            status = "ATTEMPTED_WITHOUT_COMPLETION"
+        saved = {
+            "method": name, "selection_reason": rationale,
+            "operation_status": status, "started_at": before,
+            "elapsed_seconds": round(monotonic() - timer, 6),
+            "timing_scope": "CURRENT_PROCESS_ONLY",
+            "token_usage": None, "paid_provider_calls": 0,
+            "inputs": {"queries": state["routes"], "providers": state["providers"], "caps": caps},
+            "output_ref": path.name, "output_digest": canonical_digest(state),
+            "output_status": state["stop_reason"], "evidentiary_role": "DISCOVERY_SIGNAL",
+            "provider_statuses": [row["status"] for row in attempts],
+            "provider_attempts": len(attempts), "returned_records": sum(row["result_count"] for row in attempts),
+            "record_refs": [row["primary_url"] for row in state["leads"]],
+        }
+        write_receipt(receipt, saved)
+        stages.append(saved)
+        return state
+
+    if (method.get("status") in {"DEFERRED", "INVALID_FOCUS"}
+            or (method.get("status") == "RECOMMENDED" and method.get("tool") != "retrieval")):
+        return {"stop_reason": "CONTROLLER_REQUIRES_OTHER_WORK", "next_move": gate, "operations": stages}
+
+    search = retrieve(
+        "discovery", routes, plan["search_caps"],
+        "Use the approved public search plan to find candidate records and refutation leads.",
+        all_providers=True,
+    )
+    screening_started = monotonic()
+    queue = screening(args, search)["inspection_queue"]
+    originals = [route for route in original_routes(queue, secrets, search["leads"])
+                 if any(provider.accepts(route.query) for provider in providers)]
+    stages.append({
+        "method": "local-screening", "operation_status": "EXECUTED",
+        "selection_reason": "Rank provisional public signals, collapse shared origins and reserve rare-case audits.",
+        "inputs": {"discovery_digest": canonical_digest(search), "caps": plan["inspection_caps"], "seed": args.seed},
+        "output": queue, "evidentiary_role": "DISCOVERY_SIGNAL",
+        "elapsed_seconds": round(monotonic() - screening_started, 6),
+        "decision_effect": "Ranked records for inspection.",
+    })
+    fetched = None
+    if originals:
+        fetched = retrieve(
+            "original-retrieval", originals,
+            {"calls": len(originals), "results": len(originals) * 4, "per_call": 4},
+            "Use the ranked, deduplicated queue and reserved audit slots to fetch exact public records and comments.",
+        )
+    if fetched and fetched["leads"]:
+        stop = "REVIEW_ORIGINALS"
+    elif originals:
+        stop = "ORIGINALS_UNAVAILABLE"
+    else:
+        stop = "NO_SUPPORTED_ORIGINALS"
+        stages.append({"method": "original-retrieval", "operation_status": "SKIPPED",
+                       "selection_reason": "No queued original is supported by a configured public adapter."})
+    result = {
+        "plan_sha256": identity, "considered_controller_method": method,
+        "operations": stages, "inspection_queue": queue,
+        "stop_reason": stop,
+        "decision_effect": "None recorded. Review original accounts before coding evidence or changing the decision.",
+        "next_move": recommend(args.workspace),
+    }
+    write_receipt(run / "summary.json", result)
+    return result
+
+
+def write_receipt(path: Path, value):
+    """Atomically commit a private receipt, including on interruption."""
+    if path.is_symlink():
+        raise ValueError("Investigation receipts must be regular files")
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as target:
+            json.dump(value, target, indent=2, ensure_ascii=True, allow_nan=False)
+            target.write("\n")
+            target.flush()
+            os.fsync(target.fileno())
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)

@@ -1,0 +1,25 @@
+# Lead User Research operational acceptance
+
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `38596c2360638ac669a83dab62c4aaf2e836561b` and Scaled Interview PR #26 at `93ef4566f3e56edd1593abd0fff0394e71390861`.
+
+## Run the public investigation
+
+```bash
+python lead-user-research/scripts/run_research.py --workspace study start \
+  --situation "People and agents change the same software systems concurrently." \
+  --decision "Where does coordination still fail?" --investigation FOCUSED
+python lead-user-research/scripts/run_research.py --workspace study investigate --preview
+python lead-user-research/scripts/run_research.py --workspace study investigate --allow-public-search
+python lead-user-research/scripts/run_research.py --workspace study export
+```
+
+Use OPEN for need–solution discovery. The public investigation runs bounded GitHub and Hacker News discovery, ranks and groups leads with the existing screening logic, then retrieves supported original records and discussions. Its private plan and per-operation receipts live under `study/public-investigation/`. They preserve the exact bounded search, operation status, duration, provider results, and output digests. Resume an interrupted run with the same plan and limits using `--resume`. The controller exposes a candidate method order and deferrals. Approved local companion receipts include elapsed time and zero provider calls.
+
+A successful lookup still requires an original-source judgment. The public command leaves canonical sources, episodes, evidence grades, approvals and decisions untouched. It stops at source review, unavailable originals, or another controller requirement. Use the phase workflows and `followup` to pursue remaining decision-critical questions. The ranking and staged receipts do not make this an unattended evidence-synthesis system.
+
+## Acceptance boundaries
+
+- The public runner and both pinned companion bridges were exercised. The checks on independently computed numerical fixtures cover specific methods and assumptions. They do not establish complete independent empirical validity.
+- Original Bisbee Table 1 inputs and all ten sample-size targets are recorded in the Behavioral Simulation candidate. SocSci210 has participant-disjoint evaluation of two non-LLM baselines on the public data. The source model replay and further Bisbee regressions remain open. The Scaled Interview candidate executed an Appendix D LightGBM adaptation with a concept holdout and control data. Original Maier items and exact splits are still required for a replication.
+- The multi-platform installation checks cover bundles and local MCP. Runtime study completion in Codex, Claude, Gemini, and ChatGPT requires distinct client runs and admissible evidence. Authenticated Grok X, direct X, Jev, Reddit and YouTube await credentials and authorized limits. A matched blinded Jev comparison still needs independent labels.
+- Prospective source judgments, independent human blind acceptance and a separate release sign-off remain open. See the [mathematical implementation program](mathematical-implementation-program.md) for method-specific gaps.

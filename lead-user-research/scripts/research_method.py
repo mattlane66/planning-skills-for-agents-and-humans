@@ -50,6 +50,9 @@ METHODS = {
     "INTERVIEW_PIPELINE": Method("CE", "interview_analysis", None, "permissioned_coded_interviews",
                                  "Run the canonical source-bound interview pipeline; verify source locators, not merely code counts.",
                                  "scaled-interview-data-assistant"),
+    "INTERVIEW_COUNTERFACTUAL": Method("EFG", "interview_analysis", None, "permissioned_checkpoint",
+                                       "Compile a checkpoint-grounded intervention scenario for review.",
+                                       "scaled-interview-data-assistant"),
     "INTERVIEW_MECHANISM": Method("CE", "interview_analysis", None, "permissioned_checkpoint",
                                   "Use the companion mechanism inventory and reviewed map; do not infer missing evidence.",
                                   "scaled-interview-data-assistant"),
@@ -103,13 +106,14 @@ QUESTIONS = {
     "GENERATED_ORDINAL_RESPONSE": ("SSR",),
     "CORRECT_POPULATION_ESTIMATE": ("RECTIFICATION",),
     "HOLDOUT_OR_CALIBRATION": ("FIDELITY",),
-    "INTERVENTION_COUNTERFACTUAL": ("PLAUSIBILITY_SPACE",),
+    "INTERVENTION_COUNTERFACTUAL": ("INTERVIEW_COUNTERFACTUAL", "PLAUSIBILITY_SPACE"),
 }
 
 
 COMPANION_OPERATIONS = {
     "INTERVIEW_ROUTE": ("interview_route", "checkpoint_summary"),
     "INTERVIEW_PIPELINE": ("interview_pipeline",),
+    "INTERVIEW_COUNTERFACTUAL": ("counterfactual_brief",),
     "INTERVIEW_MECHANISM": ("draft_mechanism", "inspect_mechanism", "compile_mechanism"),
     "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
     "SSR": ("ssr_benchmark", "compare_elicitation", "cross_concept_prediction", "maier_lightgbm"),
@@ -145,7 +149,7 @@ def select_method(gate: dict, focus: dict | None, trends: list) -> dict | None:
             return None
         spec = METHODS[default]
         return {
-            "status": "GUIDANCE", "method": default, "owner": spec.owner,
+            "status": "GUIDANCE", "method": default, "owner": spec.owner, "tool": spec.tool,
             "action": spec.action, "reason": "Use the basic move for the next research phase.",
         }
 
@@ -178,13 +182,15 @@ def select_method(gate: dict, focus: dict | None, trends: list) -> dict | None:
             deferred[name] = f"Required input is missing: {spec.prerequisite}."
         else:
             return {
-                "status": "RECOMMENDED", "method": name, "owner": spec.owner,
+                "status": "RECOMMENDED", "method": name, "owner": spec.owner, "tool": spec.tool,
                 "reason": "The declared inputs and budget allow this method within the current phase.",
                 "action": spec.action, "decision_if_resolved": update, "deferred": deferred,
+                "candidate_order": list(QUESTIONS[question]),
                 **execution_route(name, phase),
             }
     return {
         "status": "DEFERRED", "method": None, "owner": None, "deferred": deferred,
+        "candidate_order": list(QUESTIONS[question]),
         "reason": "No method fits the current phase, available inputs and remaining allocation.",
         "action": "Continue with the current phase and record the unresolved gap.", "decision_if_resolved": update,
     }

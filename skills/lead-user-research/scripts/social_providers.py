@@ -221,6 +221,15 @@ class GitHub(PublicProvider):
             parent = f"https://github.com{parsed.path.rstrip('/')}"
             endpoint = f"https://api.github.com/repos/{owner}/{repo}/issues/{issue}"
             if record:
+                comment = re.fullmatch(r"issuecomment-([1-9][0-9]*)", parsed.fragment)
+                if comment:
+                    comment_endpoint = f"https://api.github.com/repos/{owner}/{repo}/issues/comments/{comment[1]}"
+                    payload = request_json(comment_endpoint, headers=headers)
+                    if not isinstance(payload, dict) or normalize_primary_url(payload.get("html_url")) != target:
+                        return []
+                    return [self.hit(payload, parent)]
+                if parsed.fragment:
+                    return []
                 payload = request_json(endpoint, headers=headers)
                 return [self.hit(payload)] if isinstance(payload, dict) else []
             payload = request_json(endpoint + "/comments",

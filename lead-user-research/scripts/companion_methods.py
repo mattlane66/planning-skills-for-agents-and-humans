@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from time import monotonic
 from pathlib import Path
 
 from study_fingerprint import canonical_digest, evidence_fingerprint
@@ -177,6 +178,7 @@ def command(owner, checkout, input_path, output_path):
 
 
 def execute(root, run_id, request, refs, basis, checkout):
+    started = monotonic()
     root, checkout = root.resolve(), checkout.resolve()
     packet = envelope(root, run_id, request, refs, basis)
     if not approved(root, packet):
@@ -217,6 +219,11 @@ def execute(root, run_id, request, refs, basis, checkout):
                 result.update(status="EXECUTED", output_digest=canonical_digest(value))
             except (OSError, ValueError, subprocess.SubprocessError):
                 result["status"] = "QUARANTINED"
+    result["execution_usage"] = {
+        "elapsed_seconds": round(monotonic() - started, 6),
+        "provider_calls": 0,
+        "model_tokens": 0,
+    }
     write(run / "receipt.json", result)
     return result
 

@@ -15,6 +15,7 @@ from companion_methods import envelope, execute, load
 from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
+from public_investigation import execute_public, investigation_plan
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
 from screen_discovery import validate_input
@@ -43,12 +44,16 @@ def brief_routes(situation, investigation):
     if not words:
         raise ValueError("Supply a subject with at least one searchable term")
     topic = " ".join(words[:8])
-    return [
-        QueryRoute(topic, rationale="Start with terms from the described situation."),
-        QueryRoute(f"{topic} workaround", rationale="Find reported workarounds and changes in use."),
-        QueryRoute(f"{topic} {('alternative' if investigation == 'OPEN' else 'failed')}",
+    broad = " ".join(words[:min(3, len(words))])
+    routes = [QueryRoute(topic, rationale="Start with terms from the described situation.")]
+    if broad != topic:
+        routes.append(QueryRoute(broad, rationale="Relax the query to the opening subject terms."))
+    routes.extend([
+        QueryRoute(f"{broad} workaround", rationale="Find reported workarounds and changes in use."),
+        QueryRoute(f"{broad} {('alternative' if investigation == 'OPEN' else 'failed')}",
                    purpose="REFUTATION", rationale="Look for alternatives and adverse cases."),
-    ]
+    ])
+    return routes
 
 
 def start(args):
@@ -133,15 +138,31 @@ def discover(args):
         raise ValueError("Public discovery requires --allow-public-search for the exact query terms")
     if not 0 <= args.audit_count < args.inspection_budget:
         raise ValueError("Inspection budget must exceed reserved audit count")
-    providers = {"github": GitHub, "hacker-news": HackerNews}
     state = run_discovery(
-        routes, [providers[name]() for name in (args.provider or providers)],
+        routes, public_providers(args.provider),
         max_calls=args.max_calls, max_results=args.max_results, per_call=args.per_call,
         all_providers=True, checkpoint=args.workspace / "public-discovery.json",
         resume=args.resume, redactions=secrets,
     )
     # Derive the queue from the checkpoint, leaving canonical sources and evidence alone.
     print(json.dumps(discovery_summary(args, state), indent=2))
+
+
+def public_providers(names):
+    providers = {"github": GitHub, "hacker-news": HackerNews}
+    return [providers[name]() for name in (names or providers)]
+
+
+def investigate(args):
+    routes, secrets = research_routes(args)
+    providers = public_providers(args.provider)
+    if args.preview:
+        result = investigation_plan(args, routes, providers, secrets)
+    else:
+        if not args.allow_public_search:
+            raise ValueError("Public investigation requires --allow-public-search for the exact query terms")
+        result = execute_public(args, routes, providers, secrets, discovery_summary)
+    print(json.dumps(result, indent=2))
 
 
 def followup(args):
@@ -224,19 +245,23 @@ def main():
     setup.add_argument("--investigation", choices=("OPEN", "FOCUSED"), default="OPEN")
     setup.add_argument("--mode", choices=("scout", "standard", "full"), default="standard")
     search = commands.add_parser("discover")
-    search.add_argument("--allow-public-search", action="store_true")
-    search.add_argument("--preview", action="store_true")
-    search.add_argument("--plan", type=Path)
-    search.add_argument("--provider", action="append", choices=("github", "hacker-news"))
-    search.add_argument("--resume", action="store_true")
-    search.add_argument("--max-calls", type=int, default=6)
-    search.add_argument("--max-results", type=int, default=60)
-    search.add_argument("--per-call", type=int, default=10)
+    investigation = commands.add_parser("investigate", help="Discover and retrieve bounded public originals.")
+    for command in (search, investigation):
+        command.add_argument("--allow-public-search", action="store_true")
+        command.add_argument("--preview", action="store_true")
+        command.add_argument("--plan", type=Path)
+        command.add_argument("--provider", action="append", choices=("github", "hacker-news"))
+        command.add_argument("--resume", action="store_true")
+        command.add_argument("--max-calls", type=int, default=6)
+        command.add_argument("--max-results", type=int, default=60)
+        command.add_argument("--per-call", type=int, default=10)
     ranking = commands.add_parser("rank")
     ranking.add_argument("--checkpoint", type=Path)
     ranking.add_argument("--x-receipt", type=Path, action="append", default=[])
     for command in (search, ranking):
         command.add_argument("--local-corpus", type=Path)
+    for command in (search, ranking, investigation):
+        command.set_defaults(local_corpus=None)
         command.add_argument("--inspection-budget", type=int, default=10)
         command.add_argument("--audit-count", type=int, default=2)
         command.add_argument("--seed", type=int, default=0)
@@ -260,6 +285,9 @@ def main():
             start(args)
         elif args.command == "discover":
             discover(args)
+            return 0
+        elif args.command == "investigate":
+            investigate(args)
             return 0
         elif args.command == "rank":
             checkpoint = args.checkpoint or args.workspace / "public-discovery.json"
