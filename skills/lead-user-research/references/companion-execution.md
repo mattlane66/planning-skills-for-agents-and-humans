@@ -3,8 +3,8 @@
 Lead User Research owns the question, real evidence and research decision. Behavioral Simulation and Scaled Interview Data Assistant (SIDA) own their respective algorithms and contracts. This local bridge complements the existing reviewed counterfactual handoff; it is not a new provider integration.
 
 Use clean, trusted clones at these exact commits:
-- [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/03095dfcf630c92cba9bfda658f99e3c1cede383).
-- [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/b993ed2344b69695b40c2c96f4a6dcc92e32f2a3). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
+- [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/e9528a6283dd843df62cf63dd4aa8ef1375fb352).
+- [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/f3b2b994394f04039531e7721807f6cf762e7be7). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
 
 The adapter uses the current Python executable and only allowlisted local deterministic commands. It does not install dependencies, clone repositories, call providers, send research material to external services or run an LLM. A local subprocess is not a security sandbox; use a trusted offline environment. The exact pin and clean checkout are checked before and after execution. Keep approval and study folders under the human research custodian's control.
 
@@ -17,7 +17,7 @@ The adapter uses the current Python executable and only allowlisted local determ
 | Counterfactual | SIDA counterfactual_brief or existing reviewed simulation_handoff. No provider-backed run without separate approval. |
 | Propagation, interaction or independent reinvention | Behavioral Simulation branch_diffusion or memory_retrieval, explicitly conditional synthetic scenario. |
 | Ordinal elicitation | SIDA ssr_benchmark, compare_elicitation, cross_concept_prediction; real held-out data needed to evaluate prediction. |
-| Rectification | Behavioral Simulation ppi_interval, ppi_allocation or fixed_frame_replay; preserve sampling-design restrictions. |
+| Rectification | Behavioral Simulation ppi_interval, ppi_allocation, fixed_frame_replay or fixed_frame_design; preserve sampling-design restrictions. |
 | Fidelity or calibration | Behavioral Simulation item_distortion, retest_accuracy, joint_distortion, association_distortion, dimensional_distortion, coefficient_distortion, intervention_effect, subgroup_error, empirical_sampling_baseline, measurement_artifacts, brier_reliability, risk_coverage, grouped_error_bootstrap, isotonic_error_calibration. |
 
 ## Run lifecycle
@@ -42,3 +42,5 @@ Each unique run preserves the request, result and receipt locally; do not commit
 The existing simulation handoff remains the gate for provider-assisted counterfactuals and L3/L4 claims. This bridge does not weaken its freeze/review requirements. Phase E/F/G companion execution requires a current freeze in non-fixture studies. A failed or unavailable companion never prevents the ordinary human-evidence method from proceeding.
 
 For CODED_INTERVIEW_SYNTHESIS the controller exposes the canonical interview_pipeline operation. Supply SIDA's validated source bundle (including permissioned inline source texts), clusters and explicit include_checkpoint under input. An invalid pipeline result is quarantined. Extract a valid local checkpoint only after review; use it for the subsequent checkpoint_summary or reviewed mechanism workflow, not as automatic LU qualification. The cross-repository CI fixture runs the pinned upstream synthetic study through the actual pipeline and then validates its checkpoint.
+
+For the new fixed-frame design estimator, declare and verify SRS without replacement, complete frozen frame predictions and pre-sampling fixed weight. It estimates design variance, not a population confidence interval. Purposive desk-research corpora do not meet that design. SIDA's SSR benchmark also accepts `cohort_design: "PER_CONCEPT_HALF"` with no common split_size; original source data remain unavailable.
