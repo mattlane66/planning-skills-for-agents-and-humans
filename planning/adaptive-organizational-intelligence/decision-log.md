@@ -43,3 +43,7 @@ Owner's explicit current-conversation instruction, bound to [783ca7023834e512dee
 > Authorize the bounded baseline remediation specified in PFL-01 at commit 783ca7023834e512dee1889a6dd026e323c95d20. Preserve all existing verification standards. Stop at breaking migrations requiring separate decisions. Continue independent audit work and preserve all V1 implementation and release gates.
 
 Scope is compatible dependency fixes and tracked generated portal only, on PR197; no new workflow, no V1 activation, no breaking migration, no paid calls, no deployment, merge or publication. Preserve all checks. The user did not approve the Zod 4 migration, Windows-sensitive cross-spawn behavior changes, or an expansion of the repair boundary. No additional V1 gate was passed.
+
+## DEC-003 — Remaining baseline migrations (2026-12-01)
+
+Owner explicitly authorized Zod and Cross-spawn security migration, compatibility and regression testing, and a temporary restricted CI workflow if necessary to regenerate and commit the portal, to be removed afterward. Bound to reviewed head ad37120b59cefc3f5ad191f119049f57c356a863. No V1 implementation, release, deployment, merge or publication. Preserve verification standards, existing functionality and concurrent work.

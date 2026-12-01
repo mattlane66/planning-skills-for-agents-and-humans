@@ -1,0 +1,158 @@
+name: AOI baseline repair (one use)
+on:
+  push:
+    branches: [adaptive-organizational-intelligence-program]
+    paths: [.github/workflows/aoi-baseline-once.yml]
+permissions:
+  contents: read
+concurrency:
+  group: aoi-baseline-once
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'mattlane66/planning-skills-for-agents-and-humans' && github.ref == 'refs/heads/adaptive-organizational-intelligence-program'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm one authorized parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "ad37120b59cefc3f5ad191f119049f57c356a863"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Resolve only the authorized security lock update
+        working-directory: mcp-server
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import cp from 'node:child_process';
+          const a=JSON.parse(cp.execFileSync('git',['show','HEAD:mcp-server/package-lock.json'],{encoding:'utf8'}));
+          const b=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          assert.equal(b.packages['node_modules/cross-spawn'].version,'7.1.0');
+          assert.equal(b.packages['node_modules/zod'].version,'4.6.7');
+          assert.ok(b.packages['node_modules/cross-spawn'].integrity);
+          for(const k of new Set([...Object.keys(a.packages),...Object.keys(b.packages)])){
+            if(k==='node_modules/cross-spawn') continue;
+            assert.deepEqual(b.packages[k],a.packages[k], 'Unexpected lock change: '+k);
+          }
+          JS
+          npm ci --ignore-scripts
+          npm run check
+          npm audit --audit-level=moderate
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "20.19.0"
+      - name: Generate and test tracked portal
+        working-directory: site
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check
+          node shaping-board/test-board.mjs
+          npm audit --audit-level=moderate
+      - name: Limit output to authorized artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --name-only
+          test -z "$(git diff --name-only | grep -v -E '^(site/index.html|mcp-server/package-lock.json)$' || true)"
+          mkdir -p "$RUNNER_TEMP/aoi-output"
+          cp mcp-server/package-lock.json "$RUNNER_TEMP/aoi-output/package-lock.json"
+          cp site/index.html "$RUNNER_TEMP/aoi-output/index.html"
+          cd "$RUNNER_TEMP/aoi-output"
+          sha256sum package-lock.json index.html > SHA256SUMS
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: aoi-approved-baseline-output
+          path: ${{ runner.temp }}/aoi-output/
+          if-no-files-found: error
+          retention-days: 7
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: aoi-approved-baseline-output
+          path: ${{ runner.temp }}/aoi-output
+      - name: Verify Windows install and MCP regression
+        working-directory: mcp-server
+        shell: pwsh
+        run: |
+          Copy-Item "$env:RUNNER_TEMP/aoi-output/package-lock.json" package-lock.json
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const spawn = require('cross-spawn');
+          const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aoi-spawn-'));
+          try {
+            const exe = spawn.sync(process.execPath, ['-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', 'ordinary space'], {encoding:'utf8'});
+            assert.equal(exe.status, 0);
+            assert.deepEqual(JSON.parse(exe.stdout), ['ordinary space']);
+            const bat = path.join(dir,'safe.cmd');
+            fs.writeFileSync(bat, '@echo off\r\n"'+process.execPath+'" -e "process.stdout.write(JSON.stringify(process.argv.slice(1)))" %*\r\n');
+            const args = ['ordinary space', 'second'];
+            const result = spawn.sync(bat,args,{encoding:'utf8'});
+            assert.equal(result.status,0,result.stderr);
+            assert.deepEqual(JSON.parse(result.stdout),args);
+            assert.throws(()=>spawn.sync(bat,['line\nbreak']), TypeError);
+          } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+          '@ | node
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  commit-generated:
+    needs: [prepare, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: aoi-approved-baseline-output
+          path: ${{ runner.temp }}/aoi-output
+      - name: Commit only verified generated bytes to the unchanged draft branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/adaptive-organizational-intelligence-program
+          test "$(git rev-parse HEAD^)" = "ad37120b59cefc3f5ad191f119049f57c356a863"
+          test "$(git ls-remote origin refs/heads/adaptive-organizational-intelligence-program | cut -f1)" = "$GITHUB_SHA"
+          (cd "$RUNNER_TEMP/aoi-output" && sha256sum -c SHA256SUMS)
+          cp "$RUNNER_TEMP/aoi-output/package-lock.json" mcp-server/package-lock.json
+          cp "$RUNNER_TEMP/aoi-output/index.html" site/index.html
+          git add -- mcp-server/package-lock.json site/index.html
+          test -z "$(git diff --cached --name-only | grep -v -E '^(site/index.html|mcp-server/package-lock.json)$' || true)"
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Commit verified AOI baseline generated lock and portal"
+          git push origin HEAD:refs/heads/adaptive-organizational-intelligence-program
