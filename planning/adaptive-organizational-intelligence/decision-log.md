@@ -35,3 +35,11 @@ Changes to frame/shaping in this commit are promotion labels, exact requirement 
 | OPEN-005 | Accept verified result, then separate release authorization | independently verified implementation | Product owner |
 
 Do not treat a GitHub Markdown record, a self-issued token, a candidate approval file, or this record of chat approval as trusted runtime build permission. A later approval must identify the exact reviewed revision and scope; re-evaluate material changes and invalidate affected receipts.
+
+## DEC-002 — Bounded baseline remediation (2026-12-01)
+
+Owner's explicit current-conversation instruction, bound to [783ca7023834e512dee1889a6dd026e323c95d20](https://github.com/mattlane66/planning-skills-for-agents-and-humans/commit/783ca7023834e512dee1889a6dd026e323c95d20) and PFL-01 in v1-preflight.md:
+
+> Authorize the bounded baseline remediation specified in PFL-01 at commit 783ca7023834e512dee1889a6dd026e323c95d20. Preserve all existing verification standards. Stop at breaking migrations requiring separate decisions. Continue independent audit work and preserve all V1 implementation and release gates.
+
+Scope is compatible dependency fixes and tracked generated portal only, on PR197; no new workflow, no V1 activation, no breaking migration, no paid calls, no deployment, merge or publication. Preserve all checks. The user did not approve the Zod 4 migration, Windows-sensitive cross-spawn behavior changes, or an expansion of the repair boundary. No additional V1 gate was passed.
