@@ -25,7 +25,7 @@ x = the current situation above; f() is unspecified; y = the outcome below. The 
 ## Problem
 When consequential work is distributed over agents or resumed across sessions, the planning artifacts alone may not establish current runtime authority, ownership, dependency changes, or valid completion evidence. Conversely, imposing orchestration on simple work can consume more resources than it saves. Neither direction has been established empirically for this ecosystem.
 
-## Outcome (y)
+## Outcome
 A human can decide what is worth pursuing and authorize a bounded outcome; agents can execute within that authority, retain intent and evidence across replacement, adjust organization only when justified, and present verified results and actual effects separately. Simple one-agent use remains as lightweight as today. Measure the incremental improvement against that current method, not agent activity.
 
 ## Operating model (M, provisional)

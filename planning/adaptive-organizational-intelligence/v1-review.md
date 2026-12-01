@@ -88,3 +88,6 @@ Run existing product-intent tests using `python3 -m unittest discover -s product
 
 ## Decision requested
 Review conditional selection of A as first bet (not full-program fulfillment), behavior, exact V1 scope, proposed appetite, protected checks and trust assumptions. Approve only after applicable prerequisites pass. A separate bounded decision is needed for baseline portal/security remediation if it changes dependencies or workflows. Do not infer this approval from DEC-001.
+
+## Preflight evidence (later review, not authorization)
+See [V1 preflight](v1-preflight.md). Proposed positive input is the corrected accepted AOI frame at the preflight commit; existing grocery-list example lacks literal Boundaries heading and is not a valid positive fixture. Protect validator and contracts at exact inspected blobs. Trust-source custody, independently controlled verifier and actual OS isolation remain unresolved. No automatic promotion from fixture validity. The bounded baseline remediation is a separate bet; the execution appetite and all V1 gates remain unaccepted.
