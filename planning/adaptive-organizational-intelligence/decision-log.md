@@ -1,0 +1,37 @@
+---
+planning: true
+artifact_type: decision-log
+status: active
+source_of_truth: true
+---
+
+# Adaptive Organizational Intelligence — decision log
+
+## DEC-001 — Owner acceptance (2026-12-01)
+
+Source: explicit current conversation instruction from the requesting product owner, recorded verbatim below; this is a planning decision record, not a cryptographically authenticated runtime authorization. Repository snapshot reviewed: [1b6bc050a1ab80419799b73b18dbfb44045266e6](https://github.com/mattlane66/planning-skills-for-agents-and-humans/commit/1b6bc050a1ab80419799b73b18dbfb44045266e6). Approved frame blob b3d3ff2490bd4aea40cabaa8c5db533384aaf731; shaping blob bf57b612191c5ccfca946ff7e213f8555a177795. Retain the immutable snapshot for semantic comparison.
+
+> Accept the proposed working frame, requirements R0–R8 and initial product appetite. Select Shape A for further detailing once its applicable prerequisites pass. Continue the outstanding audit and prepare the selected-design behavior and exact V1 authorization for review. Preserve all remaining implementation and release gates.
+
+| Concern | Decision |
+|---|---|
+| Frame | Accepted as recorded; M remains explicit hypotheses, not empirical truth |
+| Requirements | R0–R8 accepted, unchanged meaning; no new priority assignments or full-program cuts inferred |
+| Initial Product Appetite | Accepted: one engineering day, one builder with separate verifier if available; 30 minutes proposed human review allocation accepted as part of prior recommendation; first-bet cuts: strategy integration, multi-agent routing, economic optimizer, new UI; no paid provider calls |
+| Shape A | Conditional choice for further detailing after applicable prerequisites pass. No unconditional selection, selected-design reconciliation or scope activation inferred |
+| Audit and preparation | Continue static research, audit and prepare review material |
+| Build, active slice, execution appetite, experiment, result acceptance, release | Not granted. No automatic activation, paid spend, deploy, publish, merge or companion write |
+
+Changes to frame/shaping in this commit are promotion labels, exact requirement transcription and clarification of the decision boundary; no material change to requirements or appetite. Preserve scope, authority and decision provenance. New V1 behavior and permission details are proposals requiring review, not included in DEC-001.
+
+## Open decisions
+
+| ID | Decision | Prerequisite | Owner |
+|---|---|---|---|
+| OPEN-001 | Confirm selection of A as first bounded bet, accepting named gaps/deferments; do not pretend A satisfies full R0–R8 | fit/reverse-fit and risk/appetite readiness; explain external engine alternative; confirm baseline repair path | Product owner |
+| OPEN-002 | Reconcile and accept selected-design behavior | OPEN-001; review v1-review.md, reconcile P/U/N/S rows and scope | Product owner |
+| OPEN-003 | Confirm project, select V1, approve exact execution appetite and authorize implementation | OPEN-001/002, trust/isolation and independent-verification prerequisites, CI preflight or bounded remediation decision, actual revision comparison | Product owner |
+| OPEN-004 | Authorize separately bounded portal regeneration and security dependency corrections if needed | inspect exact advisory and minimal change/test scope; no policy bypass | Product owner |
+| OPEN-005 | Accept verified result, then separate release authorization | independently verified implementation | Product owner |
+
+Do not treat a GitHub Markdown record, a self-issued token, a candidate approval file, or this record of chat approval as trusted runtime build permission. A later approval must identify the exact reviewed revision and scope; re-evaluate material changes and invalidate affected receipts.

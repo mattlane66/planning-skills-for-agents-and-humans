@@ -8,12 +8,48 @@ source_of_truth: true
 
 # Adaptive Organizational Intelligence — working shaping
 
-Frame: [working frame](frame.md). All inputs provisional. The comparison is design reasoning, not implementation or empirical success; unknown is ❌. Existing authority order remains in .agent-orchestration.yaml.
+Frame: [accepted frame](frame.md). Requirements and initial Product Appetite accepted in DEC-001; candidate-specific fit claims remain provisional. The comparison is design reasoning, not implementation or empirical success; unknown is ❌. Existing authority order remains in .agent-orchestration.yaml.
+
+## Working mode
+- Profile: collaborative; strict existing promotion and build gates preserved.
+- Current move: fit and candidate-detail preparation, no implementation.
+- Frame authority: Accepted under [DEC-001](decision-log.md).
+
+## Requirements
+- Authority: Accepted
+- Exact meanings from the approved frame (no edits to requirement substance).
+
+| ID | Requirement | Authority | Initial-bet coverage |
+|---|---|---|---|
+| R0 | verified value relative to the simplest baseline | Accepted | compare against CURRENT; effectiveness unproven |
+| R1 | human-authorized scope and authority cannot silently expand | Accepted | V1 protect |
+| R2 | persistent, revision-aware intent and evidence survive handoff | Accepted | V1 bounded checkpoint |
+| R3 | strategic evidence can inform proposed decisions without accepting itself | Accepted | deferred integration |
+| R4 | organization fits dependencies and adjusts only with evidence of benefit | Accepted | no adaptation in first bet |
+| R5 | bounded resources, WIP and failure recovery | Accepted | V1 local bounded controls; broader recovery deferred |
+| R6 | independently checkable integration, effects distinguished from verification | Accepted | V1 protect |
+| R7 | portable one-agent use without additional required runtime | Accepted | V1 protect |
+| R8 | inspectable artifact-first operator experience | Accepted | inspectable local receipt only; UI deferred |
+
+Coverage columns are proposed first-bet allocation, not new requirement priorities or acceptance of missing full-program fit.
+
+## Appetite
+- Authority: Accepted (DEC-001)
+- Time budget: one engineering day for the initial bet.
+- Team shape: one builder, separate verifier if available; independent verification remains a gate.
+- Review point: bounded V1 demonstration, 30 minutes human review allocation.
+- Cut line: strategy integration, multi-agent routing, economic optimizer, new UI.
+- No additional paid provider spending.
+- Must resolve before build: trusted authority input, isolation and protected verification, existing CI failure path, actual revision and scope.
+- Execution appetite remains separate and proposed in v1-review.md. Do not extend automatically.
+
 
 ## Shapes
-CURRENT: existing skills and one agent, optional derived execution graph and product-intent gate; no new runtime. A: extend portable contracts and add an optional deterministic single-scope authority/receipt adapter; human and one agent remain the default. B: fixed centralized dispatcher with workers and deterministic policy enforcement. C: fixed decentralized peer mesh, with scoped permissions and shared contracts. D: adaptive runtime using A as substrate, choosing from single, fixed and temporary organizations when evidence warrants. E: external workflow engine adapter with existing skills, no custom orchestration engine. No shape selected. B/C/D/E require proof of compatibility and economics. D is a possible later evolution, not a commitment.
+CURRENT: existing skills and one agent, optional derived execution graph and product-intent gate; no new runtime. A: extend portable contracts and add an optional deterministic single-scope authority/receipt adapter; human and one agent remain the default. B: fixed centralized dispatcher with workers and deterministic policy enforcement. C: fixed decentralized peer mesh, with scoped permissions and shared contracts. D: adaptive runtime using A as substrate, choosing from single, fixed and temporary organizations when evidence warrants. E: external workflow engine adapter with existing skills, no custom orchestration engine. Shape A is conditionally preferred for detailing; selection not yet promoted. B/C/D/E require proof of compatibility and economics. D is a possible later evolution, not a commitment.
 
-## Working Fit Check — requirements × shapes
+## Fit check
+- Authority: Working (accepted judging inputs; unresolved candidate evidence)
+- Evaluation altitude: design conformance
 
 | Req | Working requirement | CURRENT | A | B | C | D | E |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -29,7 +65,8 @@ CURRENT: existing skills and one agent, optional derived execution graph and pro
 
 A checkmark means the stated candidate contains a plausible mechanism, not that it exists or works. CURRENT already has partial R1/R2/R3/R5/R6/R8 capability; the full proposed requirement is not established. B/C fail R7 if required; making them optional turns them into a variant of A/D. E may be preferable if an existing engine supplies enforcement, persistence and recovery; no vendor selection or integration proof. R0 remains unknown for every shape. D's apparent breadth does not justify its complexity.
 
-## Reverse Fit Check (candidate A, proposed first investigation)
+## Reverse fit check
+Candidate A, first bounded investigation.
 | Part | Mechanism | Requirement | Disposition |
 |---|---|---|---|
 | A1 | Reference accepted planning artifacts and exact revisions; compile without rewriting them | R1 R2 R7 | retain for investigation |
@@ -64,8 +101,12 @@ Candidate state transitions: proposed → authorized only via trusted decision; 
 ## Proposed vertical slice V1 (not activated)
 One human, one agent, one selected scope: consume an existing accepted planning package, bind a trusted approval and appetite to the exact source revision, request a local operation, deny stale or excessive authority, record actual verification receipt, and expose an inspectable handoff. No external paid providers, deployment, new UI, autonomous topology changes or parallel active groups. No production authorization from fixture metadata. Verify against CURRENT with protected negative cases: missing/untrusted approval, stale revision, material change, attempted scope expansion, deferred scope, forged receipt, budget exhaustion, and valid inherited authorization. Run existing core regressions. Use independent verifier where available. This is a proposed slice boundary; selected-design detail, executable fixtures, context packet and Dumplink approval follow the applicable gates.
 
-## Proposed appetite / cut line (not accepted)
-Product bet: one small reviewable authority slice, proposed one engineering day with one builder and separate verifier if available; cut strategy integration, multi-agent routing, economic optimizer and UI. Execution appetite proposal: one bounded implementation run, no paid calls or new credentials; protect existing method, valid-authority happy path and negative cases; stop for unexplained regressions, two failed corrective attempts, missing prerequisites or time cap. Proposed human review attention 30 minutes. Exact run time and machine ceiling must be accepted by the owner; no commitment inferred.
+## Execution appetite proposal (not accepted)
+Product bet and cuts are accepted above. Execution appetite proposal: one bounded implementation run, no paid calls or new credentials; protect existing method, valid-authority happy path and negative cases; stop for unexplained regressions, two failed corrective attempts, missing prerequisites or time cap. Proposed human review attention 30 minutes. Exact run time and machine ceiling must be accepted by the owner; no commitment inferred.
 
-## Next decision
-Accept/revise the frame, Working R and product appetite; choose whether A is worth detailing or whether CURRENT/E is sufficient. Selection cannot precede accepted judging inputs. Then reconcile selected-design behavior, select project and active slice, approve execution appetite and authorize build. Do not select or activate from this document.
+## Decision
+- Status: conditional; selection prerequisite not yet passed.
+- Conditional direction: A for further detailing, DEC-001.
+- CURRENT remains baseline; B, C, D and E are not selected, not permanently rejected.
+- Full-program R0/R4/R8 remain unfulfilled; no silent reduction in accepted requirements. A is a deliberately bounded first bet, not a complete solution. See v1-review.md for candidate evidence and remaining selection/activation decisions.
+- Do not select, reconcile, activate or implement from this document.
