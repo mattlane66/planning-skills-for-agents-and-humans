@@ -91,3 +91,6 @@ Review conditional selection of A as first bet (not full-program fulfillment), b
 
 ## Preflight evidence (later review, not authorization)
 See [V1 preflight](v1-preflight.md). Proposed positive input is the corrected accepted AOI frame at the preflight commit; existing grocery-list example lacks literal Boundaries heading and is not a valid positive fixture. Protect validator and contracts at exact inspected blobs. Trust-source custody, independently controlled verifier and actual OS isolation remain unresolved. No automatic promotion from fixture validity. The bounded baseline remediation is a separate bet; the execution appetite and all V1 gates remain unaccepted.
+
+## Post-baseline decision-critical evidence
+Baseline remediation passed permanent CI at cb897eb15be277fd26b000df82681343f98db7d2. The [authority audit](v1-authority-audit.md) records T1 (local owner-controlled verifier) as smallest proposed trust boundary and T2 as alternative, with explicit feasibility test scope and remaining custody/isolation blockers. C1–C5 clarifications are proposed only; no selected-design acceptance or V1 build. The strategic evidence interface remains deferred; see strategic-evidence-audit.md. A later exact authorization must reference accepted behavior and scope, and cannot infer them from successful baseline CI.

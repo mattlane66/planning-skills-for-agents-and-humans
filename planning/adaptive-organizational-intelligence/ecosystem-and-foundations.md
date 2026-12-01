@@ -84,3 +84,6 @@ Result: comparative static evidence is stronger, not complete. A has a plausible
 
 ## Preflight continuation
 See [V1 preflight](v1-preflight.md) for latest exact-head CI diagnosis, complete reported affected-package inventory, actual lockfile/base equivalence, ruleset inspection and trust limitation, local environment probe, fixture structural check and bounded repair proposal. No new implementation, dependency or workflow changes. No independent review or fresh full test. Prior CI summary limited to undici and qs is superseded by latest detailed audit.
+
+## Post-baseline audit continuation
+Permanent CI passed at cb897eb15be277fd26b000df82681343f98db7d2 (see ledger and baseline receipt). [V1 authority audit](v1-authority-audit.md) maps current hooks, graph validator, runtime adapter and protected-intent checks to the actual remaining trust boundary. [Strategic evidence audit](strategic-evidence-audit.md) inspects actual BuildMap SCOUT source records and mode-specific controller rules at pinned PR195. Complete SCOUT does not require full freeze, so open/unassessed state is not itself a defect; preserve all states and limitations. No experimental execution, companion write or authority promotion.
