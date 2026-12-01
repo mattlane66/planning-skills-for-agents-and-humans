@@ -1,0 +1,29 @@
+# Feasibility preflight receipt — DEC-004
+
+Status: **BLOCKED BEFORE EXECUTION** (2026-12-01). Owner authorized the exact conditional experiment in section 4 of [v1-authority-audit.md at ccccad9d3844514605af3750eff30b1a58387b11](https://github.com/mattlane66/planning-skills-for-agents-and-humans/blob/ccccad9d3844514605af3750eff30b1a58387b11/planning/adaptive-organizational-intelligence/v1-authority-audit.md). No new scope. No positive validator, authority-denial trial, or isolation probe started. 0 of 3 permitted experimental process invocations used; no paid provider calls. Read-only preflight is not a test of the proposed mechanism. No independent review completed.
+
+## Actual prerequisite checks
+
+| ID | Necessary condition | Observation | Disposition / next action |
+|---|---|---|---|
+| F-P1 | Owner-controlled authorization input beyond doer's write authority | Current explicit chat approval exists; previous commits demonstrate the connector can write the candidate branch. Active GitHub ruleset 25441220 targets default branch, requires zero approving reviews and no CODEOWNERS review. Candidate tree contains no CODEOWNERS file. Environment and branch-specific rule API reads rejected by connector endpoint allowlist (400), so configuration there is unknown, not proven absent. | BLOCKED: owner must choose and control actual authorization source and its access boundary independently of the doer. Do not post approval on owner's behalf via the same write connector. |
+| F-P2 | Clean exact checkout and genuine restricted runtime | Read-only container inspection: no .git directory found within depth 3 of /mnt/data, /workspace, /home/oai/share; git, python3, unshare present; bwrap/docker/podman absent from PATH; uid=0, CapEff 00000000800405fb, NoNewPrivs 0, Seccomp 0; getent hosts github.com returned no address. These observations neither prove absence of all isolation mechanisms nor establish the required one. | BLOCKED: owner-selected checkout and OS-isolated action runner must be demonstrated. Do not attempt experiment before F-P1/F-P3, do not treat root or read-only prompts as isolation. |
+| F-P3 | Independent verifier controls fixture/expectations and observes execution | PR197 review-list result empty; no independent custodian or separate principal provided. Repository CI previously ran baseline checks but was not an owner-controlled V1 verifier. | BLOCKED: owner or designated independent verifier must hold protected snapshot, expected output and receipt authority, distinct from doer. |
+| F-P4 | Exact source inputs reproducible | GitHub readback verified pinned frame, validator and contracts below; templates present in exact tree. | PASS for remote identity only; local immutable custody and independent recheck not established. |
+
+## Owner-side handoff (not runtime authority)
+
+Select a connected local checkout or independently controlled host. The owner or a designated verifier, not the doer, must independently acquire the pinned files, choose and control the approval and fixture location, and retain sole write control of the expected result and observations. A repository clone can be acquired on that host outside the local-only action process. Confirm it is clean and at the exact reviewed commit before the experiment, and use the accepted frame fixture pinned below. Do not expose real credentials or confidential files to the action process. A separate account or verified isolation boundary is required; a different agent using the same mutable workspace is insufficient.
+
+| Artifact | Exact ref | Git blob |
+|---|---|---|
+| planning/adaptive-organizational-intelligence/frame.md | 783ca7023834e512dee1889a6dd026e323c95d20 | cffc68ad32e06525a12cbe87a53eb7d8129553db |
+| scripts/validate_planning_artifact.py | ccccad9d3844514605af3750eff30b1a58387b11 | 6edfc15c645d93ad7718b9df4fed992e1acacf7b |
+| contracts/artifact-contracts.yaml | ccccad9d3844514605af3750eff30b1a58387b11 | 0aeadb1c6e538bb881fb56436946a10aa8abb253 |
+| templates/ and validator runtime dependency | ccccad9d3844514605af3750eff30b1a58387b11 | retain exact tree and separately record dependency identity; no fabricated environment |
+
+Verifier independently confirms file identities and immutable read-only input/expectations, records its separate principal/custody and controls a fixed allowlisted validator invocation. Use the approved test scope and limits in section 4: one 30-minute session, at most three fixed process invocations, 60 seconds maximum each, no paid calls, no network in action process, synthetic canaries only. Preflight verifies configuration before trials; actual negative probes are evidence, not assumed isolation. Expected positive validator result from inspected source is exit 0, valid:true, artifact_type:frame, errors:[]; compare actual output independently. Denial requires zero validator child starts; isolation probe must demonstrate inability to access out-of-bound canaries or network, not just a prompt refusal. Verify actual process counts, exit status, output hashes, receipt provenance and limitations. Do not assert full sandbox security from bounded test coverage. If prerequisites cannot be supplied, remain blocked; do not broaden to external CI/service without separately justified and approved scope.
+
+## Remaining gates
+
+DEC-004 recorded, experiment not started. AOI-006 and AOI-011 remain blocked on feasibility prerequisites; AOI-007 remains gated on separate explicit implementation decisions. Frame/R0–R8/Product Appetite preserved; no shape promotion, selected design, active scope, execution appetite for V1, result acceptance, merge, or release. No production code, runtime policy, repository permission or workflow changes. Next action is provision of the independently controlled environment and custodian, not another generic approval or self-authored receipt.
