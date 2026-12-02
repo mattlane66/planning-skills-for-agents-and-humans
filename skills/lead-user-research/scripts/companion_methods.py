@@ -15,8 +15,8 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
-    "scaled-interview-data-assistant": "0d00ab18683d4264f404aeac2301f685aa26d969",
+    "behavioral-simulation": "c4f1a735e98ae3f7de7a801972656044064ed069",
+    "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"
@@ -24,8 +24,9 @@ SIDA = "scaled-interview-data-assistant"
 # These revisions are accepted only by the reader and can never be executed.
 PREVIOUS_PINS = {
     BS: {"38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
-         "59458ebd5563f12160d79c84b79960063bf95cbf"},
-    SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434"},
+         "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e"},
+    SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
+           "0d00ab18683d4264f404aeac2301f685aa26d969"},
 }
 # Each operation has one owner and a declared research phase. Numerical operations
 # never perform provider requests, invoke a model or promote a study decision.
@@ -67,6 +68,7 @@ OPERATIONS = {
     "inspect_mechanism": (SIDA, "CE"),
     "compile_mechanism": (SIDA, "E"),
     "counterfactual_brief": (SIDA, "EFG"),
+    "ssr_measure": (SIDA, "FG"),
     "ssr_benchmark": (SIDA, "FG"),
     "compare_elicitation": (SIDA, "FG"),
     "cross_concept_prediction": (SIDA, "G"),

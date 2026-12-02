@@ -125,7 +125,7 @@ COMPANION_OPERATIONS = {
     "SOCIAL_THREAD_FORK": ("social_thread_fork",),
     "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
     "SMALLVILLE_STATE_REPLAY": ("smallville_memory_tick", "smallville_grid_path"),
-    "SSR": ("ssr_benchmark", "compare_elicitation", "cross_concept_prediction", "maier_lightgbm"),
+    "SSR": ("ssr_measure", "ssr_benchmark", "compare_elicitation", "cross_concept_prediction", "maier_lightgbm"),
     "RECTIFICATION": ("ppi_interval", "ppi_linear_regression", "ppi_logistic_regression", "ppi_poisson_regression", "ppi_odds_ratio",
                       "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
     "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",

@@ -6,8 +6,8 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
-    "scaled-interview-data-assistant": "0d00ab18683d4264f404aeac2301f685aa26d969"
+    "behavioral-simulation": "c4f1a735e98ae3f7de7a801972656044064ed069",
+    "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
   },
   "capabilities": [
     {
@@ -3779,6 +3779,44 @@
       ],
       "limitation": "Four-neighbor path with released ordering and cap. No action planning or trajectory validation.",
       "empirical_validation": "Synthetic state controls and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ssr_measure",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "simulation/lead_user_bridge.py::run -> simulation/ssr.py::measure",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SSR"
+        ],
+        "phases": [
+          "F",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Exact checkpoint text and approved scenario",
+        "Matching simulated run and vector objects",
+        "Trusted pinned checkout and exact local approval"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_simulation.py::test_bridge_ssr_requires_exact_checkpoint_and_simulated_run"
+      ],
+      "limitation": "Synthetic ordinal measurement. Prior approval and checkpoint/run binding are mandatory.",
+      "empirical_validation": "Synthetic controls. No participant-level source replay.",
       "integration_status": "executable_requires_approved_packet"
     }
   ]

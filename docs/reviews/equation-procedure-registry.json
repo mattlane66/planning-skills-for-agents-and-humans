@@ -13,11 +13,11 @@
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
-      "sha": "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e"
+      "sha": "c4f1a735e98ae3f7de7a801972656044064ed069"
     },
     "scaled-interview-data-assistant": {
       "repository": "https://github.com/mattlane66/scaled-interview-data-assistant",
-      "sha": "0d00ab18683d4264f404aeac2301f685aa26d969"
+      "sha": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
     }
   },
   "disposition_counts": {

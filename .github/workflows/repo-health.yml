@@ -205,9 +205,9 @@ jobs:
         run: |
           set -euo pipefail
           git clone --quiet https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans.git "$RUNNER_TEMP/behavioral"
-          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach 9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e
+          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach c4f1a735e98ae3f7de7a801972656044064ed069
           git clone --quiet https://github.com/mattlane66/scaled-interview-data-assistant.git "$RUNNER_TEMP/sida"
-          git -C "$RUNNER_TEMP/sida" checkout --quiet --detach 0d00ab18683d4264f404aeac2301f685aa26d969
+          git -C "$RUNNER_TEMP/sida" checkout --quiet --detach 956f1d81eba47375c09d372153859ce9ff2f3f6f
           python -m pip install "$RUNNER_TEMP/sida"
           git -C "$RUNNER_TEMP/sida" clean -fdx
       - name: Execute both companions on synthetic assurance fixtures
