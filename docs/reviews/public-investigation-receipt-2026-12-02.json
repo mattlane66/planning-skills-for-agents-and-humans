@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "runner_base_revision": "2ab1a4f9714f7e219536547cdb6c61bb8f11e46c",
+  "receipt_basis": "Summary transcribed from the six completed CLI outputs. Exact raw checkpoints did not survive the executor restart.",
+  "commands": "run_research.py start --investigation MODE --situation SITUATION --decision DECISION; run_research.py investigate --allow-public-search --max-calls 4 --max-results 20 --per-call 5 --inspection-budget 4 --audit-count 1 --seed 11201",
+  "adaptive_flag": "--adaptive",
+  "caps": {"discovery_calls": 4, "discovery_results": 20, "results_per_call": 5, "primary_inspections": 4, "reserved_audit_primary_inspections": 1, "seed": 11201},
+  "providers": ["GitHub", "Hacker News"],
+  "paid_provider_calls": 0,
+  "briefs": [
+    {"id": "buildmap-open", "mode": "OPEN", "situation": "People and coding agents coordinate work on the same software repositories.", "decision": "Which situations contain an emerging need worth investigating?"},
+    {"id": "buildmap-focused", "mode": "FOCUSED", "situation": "People and coding agents coordinate work on the same software repositories.", "decision": "Do existing worktrees and review tools leave a recurring failure to preserve product intent across parallel changes?"},
+    {"id": "field-open", "mode": "OPEN", "situation": "Field researchers collect observations with mobile tools under intermittent network connectivity.", "decision": "Which settings reveal important needs that existing tools leave unaddressed?"}
+  ],
+  "arms": [
+    {"brief": "buildmap-open", "arm": "default", "discovery_attempts": 4, "discovery_rows_received": 18, "primary_inspection_queue": 4, "record_and_thread_attempts": 5, "primary_urls_returned": 2, "stop": "REVIEW_ORIGINALS"},
+    {"brief": "buildmap-open", "arm": "adaptive", "discovery_attempts": 4, "discovery_rows_received": 17, "primary_inspection_queue": 4, "record_and_thread_attempts": 8, "primary_urls_returned": 4, "on_topic_originals_by_lexical_screen": 2, "on_topic_refutation_originals_by_lexical_screen": 0, "stop": "INSUFFICIENT_PROVISIONAL_COVERAGE"},
+    {"brief": "buildmap-focused", "arm": "default", "discovery_attempts": 4, "discovery_rows_received": 18, "primary_inspection_queue": 4, "record_and_thread_attempts": 5, "primary_urls_returned": 2, "stop": "REVIEW_ORIGINALS"},
+    {"brief": "buildmap-focused", "arm": "adaptive", "discovery_attempts": 4, "discovery_rows_received": 17, "primary_inspection_queue": 4, "record_and_thread_attempts": 7, "primary_urls_returned": 3, "on_topic_originals_by_lexical_screen": 1, "on_topic_refutation_originals_by_lexical_screen": 0, "stop": "INSUFFICIENT_PROVISIONAL_COVERAGE"},
+    {"brief": "field-open", "arm": "default", "discovery_attempts": 4, "discovery_rows_received": 15, "primary_inspection_queue": 4, "record_and_thread_attempts": 8, "primary_urls_returned": 4, "stop": "REVIEW_ORIGINALS"},
+    {"brief": "field-open", "arm": "adaptive", "discovery_attempts": 4, "discovery_rows_received": 5, "primary_inspection_queue": 2, "record_and_thread_attempts": 3, "primary_urls_returned": 1, "on_topic_originals_by_lexical_screen": 0, "on_topic_refutation_originals_by_lexical_screen": 0, "stop": "INSUFFICIENT_PROVISIONAL_COVERAGE"}
+  ],
+  "denominators": "Discovery rows are stage totals before cross-stage deduplication. Primary URLs returned are unique queued URLs present in original retrieval stage refs. Record and thread attempts are provider calls, including failures and comments.",
+  "limits": [
+    "GitHub rate limits occurred during inspection. Effective source reads and retrieval effort differ across arms despite identical caps.",
+    "The lexical criterion is a routing signal. Independent adjudication for this particular sample and a prospective matched-effort outcome comparison remain open.",
+    "No accepted decision, evidence promotion, or empirical transfer claim was produced by these trials."
+  ]
+}

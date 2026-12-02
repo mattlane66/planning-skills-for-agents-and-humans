@@ -1,0 +1,20 @@
+Independent Poisson regression cap retest, executed 2026-12-02.
+Restored from recorded tool output following workspace reset.
+Behavioral Simulation base 9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e
+SHA-256 before and after the retest 858dd3f8af0b7c34d609775fc3d702c80396fa620669dfe9bfba46470770b837
+Source behavioral-simulation/scripts/ppi_poisson.py
+NumPy 2.3.5 SciPy 1.17.0.
+
+Normal local mathematical_evaluation.run dispatch. Independently calculated rational sufficient-statistic roots and sandwich entries for unequal labeled/unlabeled group masses, constant predictor one, fixed weight .2, and two indicator columns. Verified both log-rate coefficients, all four covariance elements, and four interval endpoints. Oracle details and sequence of earlier checked hashes are in poisson-high-count-cap-retest.md.
+
+PASS log10 scales 260, 260; max est err 0, max cov err 5.89e-15
+PASS log10 scales 270, 270; max est err 0, max cov err 4.2e-15
+PASS log10 scales 280, 280; max est err 0, max cov err 2.29e-15
+PASS log10 scales 290, 290; max est err 8.19e-12, max cov err 8.58e-13
+PASS log10 scales 295, 295; max est err 0, max cov err 5.38e-15
+PASS log10 scales 300, 300; max est err 0, max cov err 4.83e-15
+PASS log10 scales 305, 305; max est err 0, max cov err 3.5e-15
+PASS log10 scales 306, 306; max est err 0, max cov err 4.5e-15
+PASS log10 scales 307, 307; max est err 7.84e-12, max cov err 7.2e-13
+
+No numerical boundary appeared in this tested sweep. Prior unequal-design conditioning limits and empirical and controller evidence remain separate.

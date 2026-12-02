@@ -9,7 +9,7 @@
   "verified_base_and_companion_revisions": {
     "lead-user-research": {
       "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
-      "sha": "b144a8bdf6d15f28d9ea8b131baeff392c0d16b5"
+      "sha": "4f613f7ca8a41d3a6741e9d3d1c8e95392d6f638"
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
@@ -1934,8 +1934,8 @@
       "independent_numerical_verification": "600 same-input upstream comparisons with ε converted between cosine units, max error 1.11e-15; tests/test_ssr_reference_oracles.py covers scale and temperature.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": "SIDA simulation CLI and package",
-        "actual_execution": "Arithmetic and pinned author-function cases."
+        "route": "SSR / ssr_measure via run_research.py companion in F or G and SIDA simulation CLI",
+        "actual_execution": "Phase G CR35 on exact SIDA 956f1d81eba47375c09d372153859ce9ff2f3f6f, cloned synthetic checkpoint and analytic PMF [.4,0,.2,.2,.2]. CLI refused the same request without exact packet approval. tests/test_lead_user_companion_methods.py."
       },
       "unresolved": {
         "work": "Replay paper survey inputs, anchors and model prompts on identically generated responses.",
@@ -1969,8 +1969,8 @@
       "independent_numerical_verification": "Analytical two-anchor-set PMFs at T=.5 yield (.4,.6) paper and (.2,.8) post-mean; test_simulation.py.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": "SIDA simulation CLI. Lead User routes SSR benchmarks, not raw measurement.",
-        "actual_execution": "Arithmetic tests on both named cases."
+        "route": "SSR / ssr_measure via run_research.py companion in F or G and SIDA simulation CLI",
+        "actual_execution": "Phase G CR35 on exact SIDA 956f1d81eba47375c09d372153859ce9ff2f3f6f, cloned synthetic checkpoint and analytic PMF [.4,0,.2,.2,.2]. CLI refused the same request without exact packet approval. tests/test_lead_user_companion_methods.py."
       },
       "unresolved": {
         "work": "Original multi-anchor data inaccessible; complete rest of author parameter-grid/reference test corpus.",
@@ -2147,7 +2147,7 @@
       "source_id": "PPI",
       "name": "Additional loss families and non-clipped one-step inference",
       "disposition": "PARTIAL",
-      "source_locator": "v2 Algorithm 2, §6.2 Eq. (8), Newton one-step, Examples 3.2–3.4",
+      "source_locator": "arXiv:2311.01453v2 §3.1 Eq. (6), §4 Algorithm 2, §6.2 Eq. (8) and following Newton step, Appendix B.",
       "expression_and_variables": "θ_os=θ_0−H_rect(θ_0)^−1 ∇L_rect(θ_0); nonlinear losses require correct family gradient and Hessian.",
       "inputs": "Validated result family, common distribution, frozen predictions, support-preserving outcome coding.",
       "outputs": "GLM coefficients and asymptotic variance.",
@@ -2606,15 +2606,15 @@
       "inputs": "Count labels, expected counts, named features, disjoint samples, frozen predictor and approval.",
       "outputs": "Coefficient, weight and asymptotic marginal uncertainty.",
       "assumptions": "Attested independent samples under the declared design.",
-      "stability_and_boundaries": "The printed sign in Example 3.3 conflicts with the stated exp(s) rate. Canonical positive exponent follows Eq. (5).",
+      "stability_and_boundaries": "Nonnegative integer outcomes and finite nonnegative proxies, finite interior optimum, covariance and sufficient statistic, and conditioned Hessian. Normalize the line search, cap log-rate steps and check per-feature score tolerance. Reject nonfinite or ill-conditioned results.",
       "implementation": [
         {
           "repository": "behavioral-simulation",
           "file_and_symbol": "behavioral-simulation/scripts/ppi_poisson.py::ppi_poisson_regression"
         }
       ],
-      "publication_reference_local_difference": "The printed sign in Example 3.3 conflicts with the stated exp(s) rate. Canonical positive exponent follows Eq. (5).",
-      "independent_numerical_verification": "Separate analytical oracle compared complete coefficients/odds and sandwich or delta variance.",
+      "publication_reference_local_difference": "Printed Example 3.3 uses a negative exponent despite the positive rate. Eq. (5) and author ppi_py commit 3d1f0c668444907b39bd045cb9dd38e479ce7dd6 use a positive exponent. Algorithm 1 pools inference curvature. Fixed, clipped trace and signed one-step conventions are named.",
+      "independent_numerical_verification": "Separate exact-fraction two-group rectified score and pooled-Hessian sandwich. At executable source hash 858dd3f8af0b7c34d609775fc3d702c80396fa620669dfe9bfba46470770b837, all nine formerly failing matched count controls from 1e260 through 1e307 passed, including confidence limits.",
       "original_data_reproduction": "Control fixtures only.",
       "controller": {
         "route": "RECTIFICATION / exact pinned companion",
@@ -2644,8 +2644,8 @@
           "file_and_symbol": "behavioral-simulation/scripts/ppi_odds.py::ppi_odds_ratio"
         }
       ],
-      "publication_reference_local_difference": "Conditional independence and two interior probabilities required. Report overflow explicitly.",
-      "independent_numerical_verification": "Separate analytical oracle compared complete coefficients/odds and sandwich or delta variance.",
+      "publication_reference_local_difference": "Use within-stratum sample ratios. Appendix C printed n_b/N for p_b conflicts with the preceding labeled normalization, which requires n_b/n. Return log-scale inference and finite odds ratio.",
+      "independent_numerical_verification": "Independent exact-rational controls checked 401 valid cases (396 nonzero weights) and 99 boundary rejections.",
       "original_data_reproduction": "Control fixtures only.",
       "controller": {
         "route": "RECTIFICATION / exact pinned companion",
@@ -2668,7 +2668,8 @@
         "run_research.py start, investigate, followup, companion and export",
         "tests/test_lead_user_public_investigation.py; tests/test_lead_user_run_research.py",
         "run_research.py investigate --adaptive",
-        "Final adaptive independent fixture retest"
+        "Final adaptive independent fixture retest",
+        "public-investigation-receipt-2026-12-02.json"
       ],
       "remaining": "Improve cross-domain relevance and implement source-bound semantic synthesis and decision reassessment under review.",
       "external_dependency": null,
@@ -2736,7 +2737,8 @@
       "status": "PARTIAL",
       "requirement": "Matched, natural, independently scored OPEN versus FOCUSED acceptance",
       "evidence": [
-        "Frozen queue comparison and bounded public BuildMap arms; prior public cross-domain study"
+        "Frozen queue comparison and bounded public BuildMap arms; prior public cross-domain study",
+        "public-investigation-receipt-2026-12-02.json"
       ],
       "remaining": "Prespecify independent judges, exact matched analyst/compute cost, separate development and prospective holdout, and compare false negatives, valid evidence, decision utility and stopping quality.",
       "external_dependency": "Independent raters, permissioned follow-up and observed outcomes",
@@ -2770,5 +2772,10 @@
       "sha": "28563446db5864a791a26363e30926c223bb717f",
       "scope": "Bisbee original prepared-data reconstruction. Runtime pin unchanged because this adds only standalone evaluation code, aggregate results and documentation."
     }
-  }
+  },
+  "independent_followups": [
+    "independent-2026-12-02/source-and-acceptance-review.md",
+    "independent-2026-12-02/fix-retest.md",
+    "independent-2026-12-02/poisson-high-count-cap-retest.md"
+  ]
 }

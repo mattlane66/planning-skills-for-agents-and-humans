@@ -1,6 +1,9 @@
+import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -137,6 +140,77 @@ class ActualCompanionTests(CompanionTests):
         self.assertEqual(execute(self.root, "CR21", req, [], "SYNTHETIC_SCENARIO", clone)["status"],
                          "EXECUTED")
         self.assertEqual([x["status"] for x in inspect(self.root)], ["CURRENT", "CURRENT"])
+
+        # Verify the full CLI route using the checked-in synthetic decision state.
+        scripts = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
+        study = self.root / "decision-fixture"
+        shutil.copytree(scripts.parent / "examples" / "reference-study", study)
+        manifest_path = study / "manifest.json"
+        decision_manifest = json.loads(manifest_path.read_text())
+        decision_manifest.update(phase="G", study_id="a" * 32)
+        manifest_path.write_text(json.dumps(decision_manifest))
+        (study / "decision_outcome.json").write_text("{}")
+        (study / "research_focus.json").write_text(json.dumps({
+            "uncertainty": "GENERATED_ORDINAL_RESPONSE", "decision_if_resolved": "Check simulated ratings",
+            "tools": ["ordinal_measurement"], "inputs": ["eligible_ordinal_run"],
+            "remaining": {"model_calls": 1},
+        }))
+
+        def digest(text):
+            return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+        checkpoint = result["checkpoint_json"]
+        evidence = json.loads(checkpoint)["evidence_bank"][0]
+        measurement = {"construct": "intent", "question": "How likely?",
+                       "scale": "FIVE_POINT_LIKERT", "anchor_version": "test"}
+        scenario = {"schema_version": "1.0", "scenario_id": "SIM001",
+                    "source_checkpoint_sha256": digest(checkpoint), "decision": "Choose a test",
+                    "decision_owner": "Test reviewer", "consequence_if_wrong": "Misroute the test",
+                    "target": "Synthetic fixture", "mode": "PLAUSIBILITY_SPACE",
+                    "target_grade": "L0_ROLEPLAY", "episode_refs": [evidence["episode"]],
+                    "evidence_refs": [evidence["evidence"]], "time_context": "UNKNOWN",
+                    "baseline": {"path_y": "Prior path", "observed_result": "UNKNOWN", "evidence_refs": []},
+                    "intervention": {"variable": "effort", "from": "manual", "to": "assisted"},
+                    "held_constant": [], "outcome_space": ["adopt", "defer"], "assumptions": [],
+                    "counterfactual_distance": "UNKNOWN", "measurement": measurement,
+                    "review": {"reviewer": "Fixture reviewer", "approved_at": "2026-01-01T00:00:00Z",
+                               "approved_checkpoint_sha256": digest(checkpoint), "evidence_reviewed": True,
+                               "codebook_links_reviewed": True, "clusters_reviewed": False,
+                               "person_grounding_reviewed": False, "processing_permitted": True}}
+        text = "I might try this."
+        run = {"scenario_id": "SIM001", "run_id": "R001", "source_checkpoint_sha256": digest(checkpoint),
+               "scenario_sha256": digest(json.dumps(scenario, sort_keys=True)), "mode": "PLAUSIBILITY_SPACE",
+               "grade": "L0_ROLEPLAY", "evidence_type": "SIMULATED_ESTIMATE", "measurement": measurement,
+               "responses": [{"text": text}]}
+        # Cosines [1,-1,0,0,0] shifted by the unique minimum give [2,0,1,1,1]/5.
+        anchors = [{"rating": i, "text": f"Fixture anchor {i}", "vector": v}
+                   for i, v in enumerate(([1,0], [-1,0], [0,1], [0,-1], [0,2]), 1)]
+        vectors = {"schema_version": "1.0", "run_id": "R001", "construct": "intent", "anchor_version": "test",
+                   "embedding_model": "test", "epsilon": 0, "temperature": 1,
+                   "transform": "MAIER_V3_SINGLE_MINIMUM",
+                   "anchor_sets": [{"id": key, "anchors": anchors} for key in ("a", "b")],
+                   "response_embeddings": [{"index": 0, "text_sha256": digest(text), "vector": [1,0]}]}
+        request = study / "CR35.json"
+        write(request, {"operation": "ssr_measure", "checkpoint_json": checkpoint,
+                        "input": {"scenario": scenario, "run": run, "vectors": vectors}})
+        cli = [sys.executable, "-B", str(scripts / "run_research.py"), "--workspace", str(study),
+               "companion", "--request", str(request), "--run-id", "CR35", "--basis", "SYNTHETIC_SCENARIO"]
+        preview = subprocess.run(cli, capture_output=True, text=True, check=True)
+        plan = json.loads(preview.stdout)
+        self.assertEqual(plan["status"], "PREVIEW")
+        invocation = [*cli, "--checkout", str(clone.resolve())]
+        denied = subprocess.run(invocation, capture_output=True, text=True)
+        self.assertNotEqual(denied.returncode, 0)
+        write(study / "companion-reviews.json", {plan["packet_digest"]: {
+            "scope": "LOCAL_ONLY", "approval_ref": "fixture-only"}})
+        actual = subprocess.run(invocation, capture_output=True, text=True, check=True)
+        receipt = json.loads(actual.stdout)
+        self.assertEqual(receipt["status"], "EXECUTED")
+        self.assertEqual(receipt["packet_digest"], plan["packet_digest"])
+        output = json.loads((study / "companion-runs/CR35/result.json").read_text())
+        self.assertFalse(output["grade_promotion"])
+        self.assertEqual(output["result"]["evidence_type"], "SIMULATED_ESTIMATE")
+        self.assertEqual(output["result"]["aggregate"], [.4, 0, .2, .2, .2])
 
     def test_actual_fixed_frame_design(self):
         manifest = self.root / "manifest.json"
