@@ -15,7 +15,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "c4f1a735e98ae3f7de7a801972656044064ed069",
+    "behavioral-simulation": "4f2d7b978773f012687aab50261f850338b88233",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
 }
 BS = "behavioral-simulation"
@@ -24,7 +24,8 @@ SIDA = "scaled-interview-data-assistant"
 # These revisions are accepted only by the reader and can never be executed.
 PREVIOUS_PINS = {
     BS: {"38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
-         "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e"},
+         "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
+         "c4f1a735e98ae3f7de7a801972656044064ed069"},
     SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
            "0d00ab18683d4264f404aeac2301f685aa26d969"},
 }

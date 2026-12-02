@@ -1,0 +1,163 @@
+{
+  "reviewed_on_utc": "2026-12-02",
+  "review_type": "INDEPENDENT_POST_RUN_ARM_BLINDED_DESK_ADJUDICATION",
+  "arm_mapping_examined_before_lock": false,
+  "rating_rule": "DIRECT_EPISODE requires a first-hand description grounded in actual target work and a concrete action, friction or outcome. RELEVANT_CONTEXT is directly pertinent method, requirements, or mechanism without a qualifying observed episode. UNRELATED denotes content outside the target despite possible keyword overlap. UNRESOLVED_ACCESS denotes inability to inspect the exact original sufficiently to label it.",
+  "source_scope": "Exact public URLs returned HTTP 200 on direct reads. HN item and visible replies were reviewed as available. For GitHub issue 136, only body and visible discussion were screened because the public API comment pagination request returned HTTP 403. The recorded SHA-256 values identify the original HTML responses checked before workspace reset.",
+  "questions": {
+    "buildmap-open": {
+      "criterion": "Find reported situations of people and coding agents coordinating work on software repositories.",
+      "label_counts": {
+        "DIRECT_EPISODE": 1,
+        "RELEVANT_CONTEXT": 1,
+        "UNRELATED": 3
+      },
+      "ratings": [
+        {
+          "url": "https://github.com/openai/codex/issues/48339",
+          "http_status": 200,
+          "original_html_sha256": "74a9c32e56c9c9fd9a0e7c689abf256efffa54be063d397e65c4c64248be36a4",
+          "label": "DIRECT_EPISODE",
+          "locator": "Issue description, practical case following the feature request",
+          "justification": "The reporter describes their actual multi-repository flight, ground-software, and dashboard workflow. Their Codex chats coordinate within their own account, while their teammate's separate chats and agent cannot join that same project-level workflow.",
+          "support_refutation_or_follow_up": "Supports a cross-account coordination gap. The text proposes versioned decisions, work ownership, and evidence-bearing handoffs. The telemetry-contract handoff is an illustrative scenario. A completed handoff or an observed product-intent regression is absent from the described case."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=35751920",
+          "http_status": 200,
+          "original_html_sha256": "0cdcd5dd5a1934cb3d5dd5b9e714515defa635abf6dee11764ec9fbe5d4aae17",
+          "label": "UNRELATED",
+          "locator": "Target comment by jacky2wong",
+          "justification": "The author used ChatGPT guidance to build a site and personally reviewed 70 repositories. Those repositories were review subjects. The post supplies no human–coding-agent coordination on repository changes.",
+          "support_refutation_or_follow_up": null
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=47339580",
+          "http_status": 200,
+          "original_html_sha256": "1ac04485989459c69e47bb1cf5d6f813bf86d65b5385abbb88a75c31541c62e2",
+          "label": "RELEVANT_CONTEXT",
+          "locator": "Target comment by moshebenpeshe, personal opening and labeled AI-generated explanation",
+          "justification": "The author describes creating and sharing a coordination workflow with per-developer AI threads, shared repository state, and parallel sprint practices. The description provides a method and motivation without a specific performed multi-person execution and outcome.",
+          "support_refutation_or_follow_up": "Useful follow-up is an actual sprint record with change reservations, dependency updates, and outcomes. Potential migration and API collisions are presented as examples in the AI-generated portion."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=6551658",
+          "http_status": 200,
+          "original_html_sha256": "7771a9a955d73e03581a2139a64758cb8420cde1c3ce20fe117d51e8d7139f84",
+          "label": "UNRELATED",
+          "locator": "Target comment by lambda and visible reply",
+          "justification": "The thread concerns conduct, software package names, and open-source community norms. Software repository references are incidental to the coordination criterion.",
+          "support_refutation_or_follow_up": null
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=9933380",
+          "http_status": 200,
+          "original_html_sha256": "cd5e1ecb84c61bd122045ebf355559c5a5ecc5326cd1c8d0a6d3355b7f7855f9",
+          "label": "UNRELATED",
+          "locator": "Target AI-Box thread comment by pmichaud and visible replies",
+          "justification": "The author uses hypothetical copies of a human brain collaborating on a software project as part of an AI-risk argument. That scenario is speculative and studies no repository collaboration.",
+          "support_refutation_or_follow_up": null
+        }
+      ]
+    },
+    "buildmap-focused": {
+      "criterion": "Find episodes that support or challenge recurring loss of product intent despite worktrees or review across parallel changes.",
+      "label_counts": {
+        "RELEVANT_CONTEXT": 1,
+        "UNRELATED": 3
+      },
+      "ratings": [
+        {
+          "url": "https://news.ycombinator.com/item?id=47339580",
+          "http_status": 200,
+          "original_html_sha256": "1ac04485989459c69e47bb1cf5d6f813bf86d65b5385abbb88a75c31541c62e2",
+          "label": "RELEVANT_CONTEXT",
+          "locator": "Target comment by moshebenpeshe, AI-generated explanation and repository-state details",
+          "justification": "The author proposes tracking ownership and dependencies for parallel AI changes, with possible API and migration collisions and mention of existing branch and PR workflows. The original does not report a specific loss of product intent after worktree isolation or review.",
+          "support_refutation_or_follow_up": "Follow up for dated cases with the initial intent, parallel changes, isolation/review records, and who noticed or prevented the divergence. The page supports the proposed mechanism only."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=49510632",
+          "http_status": 200,
+          "original_html_sha256": "f10c546fce0fb7af4862e7953333d6a5a7cc2314f38c84b763c5561177a08d34",
+          "label": "UNRELATED",
+          "locator": "Show/Launch HN founder post and comments, Hebbian Robotics HFlow",
+          "justification": "The founders' first-hand accounts concern robotic recording ingestion, data provenance, and data-quality problems. The thread contains no episode connecting parallel software changes, product intent, and worktrees or review.",
+          "support_refutation_or_follow_up": null
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=6567445",
+          "http_status": 200,
+          "original_html_sha256": "395891ab468806fa2487808d8ce81b985538ca0fa61b7470a712f216e5e1d384",
+          "label": "UNRELATED",
+          "locator": "Target comment by Mikeb85",
+          "justification": "The comment praises openSUSE, package managers, build service, and package repository installation. It contains no worktree, review, or product-intent episode.",
+          "support_refutation_or_follow_up": null
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=9933380",
+          "http_status": 200,
+          "original_html_sha256": "cd5e1ecb84c61bd122045ebf355559c5a5ecc5326cd1c8d0a6d3355b7f7855f9",
+          "label": "UNRELATED",
+          "locator": "Target AI-Box thread comment by pmichaud and visible replies",
+          "justification": "A hypothetical software project illustrates coordinated AI copies in an AI-risk argument. It provides no observed software review or product-intent preservation or loss.",
+          "support_refutation_or_follow_up": null
+        }
+      ]
+    },
+    "field-open": {
+      "criterion": "Find field researchers collecting observations with mobile tools under intermittent network connectivity.",
+      "label_counts": {
+        "RELEVANT_CONTEXT": 1,
+        "UNRELATED": 4
+      },
+      "ratings": [
+        {
+          "url": "https://github.com/finalvestigestudios/final-vestige-site-layer/issues/136",
+          "http_status": 200,
+          "original_html_sha256": "6dc1b4cd0cd68447c745563717ecf93c93f4b70d63620543c347bf8a31b4daa9",
+          "label": "UNRELATED",
+          "locator": "Issue body, implementation notes visible in the exact page",
+          "justification": "The issue charters a household emergency-preparedness and historical archive site. Offline maps, print fallback, and site/editorial offline testing are different activities from field researchers capturing observations on mobile under intermittent connectivity.",
+          "support_refutation_or_follow_up": "Original body and visible comments were available. The publisher's paginated comments request returned HTTP 403, so the classification covers the issue body and visible discussion, not all reported comments."
+        },
+        {
+          "url": "https://github.com/jgwill/0bebec5d-2e35-4768-b3dd-0bc1d2895dea/pull/1",
+          "http_status": 200,
+          "original_html_sha256": "8d3eb6887d393dc823311f1dcd439a3b835441a1aa9b933dce95cd8eca4bbfd8",
+          "label": "RELEVANT_CONTEXT",
+          "locator": "PR overview and implementation claims, discussion comment issuecomment-3387152933",
+          "justification": "The PR describes offline-first access in remote Indigenous communities and layered observation memory. A discussion comment describes mobile use on walks with variable connectivity, offline use, and later synchronization. The passage gives requirements without a first-hand field collection episode.",
+          "support_refutation_or_follow_up": "Useful follow-up is a researcher-authored report with mobile capture, a connectivity change, and the synchronization or loss outcome."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=7673301",
+          "http_status": 200,
+          "original_html_sha256": "46b954a03a9ddb95d6f6c249cd6514fe340ec54ffd801ab26cda7d9cba9c1697",
+          "label": "UNRELATED",
+          "locator": "Target comment by epistasis",
+          "justification": "The comment discusses causal versus correlational life science methods, observation, and data analysis. It gives no mobile collection or connectivity case.",
+          "support_refutation_or_follow_up": null
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=7676945",
+          "http_status": 200,
+          "original_html_sha256": "ddfed8ee59b62508353f6b46b5c5fab9dd82f782e117423321ed2751a9aa31b9",
+          "label": "UNRELATED",
+          "locator": "Target comment by wmacmil and visible replies",
+          "justification": "The author describes hospital-lab research based on surgical and MRI data, and the discussion addresses research incentives. The first-hand setting is different from mobile field observation under interrupted connectivity.",
+          "support_refutation_or_follow_up": null
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=870187",
+          "http_status": 200,
+          "original_html_sha256": "1be5e2f498b35ae16e1713c5fbde43bdfcf08af1b45a1a68b2f8a8115d5cde4f",
+          "label": "UNRELATED",
+          "locator": "Target comment by Shooter",
+          "justification": "The author describes using a handwritten personal symptom journal while pursuing diagnosis. The event concerns neither mobile field-research instrumentation nor intermittent connectivity.",
+          "support_refutation_or_follow_up": null
+        }
+      ]
+    }
+  }
+}

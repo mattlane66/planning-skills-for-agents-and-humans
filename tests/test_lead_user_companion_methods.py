@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -84,6 +85,38 @@ class CompanionTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("LUR_BEHAVIORAL_CHECKOUT") and os.environ.get("LUR_SIDA_CHECKOUT"),
                      "Pinned companion clones required for actual cross-repository replay")
 class ActualCompanionTests(CompanionTests):
+    def decision_fixture(self, focus):
+        scripts = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
+        study = self.root / "decision-fixture"
+        shutil.copytree(scripts.parent / "examples" / "reference-study", study)
+        manifest_path = study / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest.update(phase="G", study_id="a" * 32)
+        manifest_path.write_text(json.dumps(manifest))
+        (study / "decision_outcome.json").write_text("{}")
+        write(study / "research_focus.json", {"decision_if_resolved": "Check the synthetic control", **focus})
+        return scripts / "run_research.py", study
+
+    def run_decision_companion(self, controller, study, run_id, request, checkout):
+        path = study / f"{run_id}.json"
+        write(path, request)
+        cli = [sys.executable, "-B", str(controller), "--workspace", str(study), "companion",
+               "--request", str(path), "--run-id", run_id, "--basis", "SYNTHETIC_SCENARIO"]
+        preview = subprocess.run(cli, capture_output=True, text=True, check=True)
+        plan = json.loads(preview.stdout)
+        self.assertEqual(plan["status"], "PREVIEW")
+        invocation = [*cli, "--checkout", str(checkout.resolve())]
+        denied = subprocess.run(invocation, capture_output=True, text=True)
+        self.assertNotEqual(denied.returncode, 0)
+        write(study / "companion-reviews.json", {plan["packet_digest"]: {
+            "scope": "LOCAL_ONLY", "approval_ref": "fixture-only"}})
+        actual = subprocess.run(invocation, capture_output=True, text=True, check=True)
+        receipt = json.loads(actual.stdout)
+        self.assertEqual(receipt["status"], "EXECUTED")
+        self.assertEqual(receipt["packet_digest"], plan["packet_digest"])
+        self.assertEqual(receipt["execution_usage"]["model_tokens"], 0)
+        return json.loads((study / "companion-runs" / run_id / "result.json").read_text())
+
     def test_cross_repo_execution(self):
         self.allow(self.request, "CR10")
         result = execute(self.root, "CR10", self.request, [], "SYNTHETIC_SCENARIO",
@@ -142,19 +175,11 @@ class ActualCompanionTests(CompanionTests):
         self.assertEqual([x["status"] for x in inspect(self.root)], ["CURRENT", "CURRENT"])
 
         # Verify the full CLI route using the checked-in synthetic decision state.
-        scripts = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
-        study = self.root / "decision-fixture"
-        shutil.copytree(scripts.parent / "examples" / "reference-study", study)
-        manifest_path = study / "manifest.json"
-        decision_manifest = json.loads(manifest_path.read_text())
-        decision_manifest.update(phase="G", study_id="a" * 32)
-        manifest_path.write_text(json.dumps(decision_manifest))
-        (study / "decision_outcome.json").write_text("{}")
-        (study / "research_focus.json").write_text(json.dumps({
-            "uncertainty": "GENERATED_ORDINAL_RESPONSE", "decision_if_resolved": "Check simulated ratings",
+        controller, study = self.decision_fixture({
+            "uncertainty": "GENERATED_ORDINAL_RESPONSE",
             "tools": ["ordinal_measurement"], "inputs": ["eligible_ordinal_run"],
             "remaining": {"model_calls": 1},
-        }))
+        })
 
         def digest(text):
             return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -190,27 +215,35 @@ class ActualCompanionTests(CompanionTests):
                    "transform": "MAIER_V3_SINGLE_MINIMUM",
                    "anchor_sets": [{"id": key, "anchors": anchors} for key in ("a", "b")],
                    "response_embeddings": [{"index": 0, "text_sha256": digest(text), "vector": [1,0]}]}
-        request = study / "CR35.json"
-        write(request, {"operation": "ssr_measure", "checkpoint_json": checkpoint,
-                        "input": {"scenario": scenario, "run": run, "vectors": vectors}})
-        cli = [sys.executable, "-B", str(scripts / "run_research.py"), "--workspace", str(study),
-               "companion", "--request", str(request), "--run-id", "CR35", "--basis", "SYNTHETIC_SCENARIO"]
-        preview = subprocess.run(cli, capture_output=True, text=True, check=True)
-        plan = json.loads(preview.stdout)
-        self.assertEqual(plan["status"], "PREVIEW")
-        invocation = [*cli, "--checkout", str(clone.resolve())]
-        denied = subprocess.run(invocation, capture_output=True, text=True)
-        self.assertNotEqual(denied.returncode, 0)
-        write(study / "companion-reviews.json", {plan["packet_digest"]: {
-            "scope": "LOCAL_ONLY", "approval_ref": "fixture-only"}})
-        actual = subprocess.run(invocation, capture_output=True, text=True, check=True)
-        receipt = json.loads(actual.stdout)
-        self.assertEqual(receipt["status"], "EXECUTED")
-        self.assertEqual(receipt["packet_digest"], plan["packet_digest"])
-        output = json.loads((study / "companion-runs/CR35/result.json").read_text())
+        request = {"operation": "ssr_measure", "checkpoint_json": checkpoint,
+                   "input": {"scenario": scenario, "run": run, "vectors": vectors}}
+        output = self.run_decision_companion(controller, study, "CR35", request, clone)
         self.assertFalse(output["grade_promotion"])
         self.assertEqual(output["result"]["evidence_type"], "SIMULATED_ESTIMATE")
         self.assertEqual(output["result"]["aggregate"], [.4, 0, .2, .2, .2])
+
+    def test_pinned_ppi_simultaneous_confidence_cli(self):
+        controller, study = self.decision_fixture({
+            "uncertainty": "CORRECT_POPULATION_ESTIMATE", "tools": ["rectification"],
+            "inputs": ["eligible_rectification_design"],
+        })
+        design = dict.fromkeys(("same_target_distribution", "independent_iid_samples",
+                                "real_covariate_frame", "real_human_labels", "frozen_independent_predictor",
+                                "tuning_rule_predeclared"), True)
+        design.update(population="fixture", estimand="two group means", model_version="fixture",
+                      provenance="synthetic control")
+        request = {"operation": "ppi_linear_regression", "features": ["x", "y"], "weight": 0,
+                   "joint_confidence": True, "confidence": .90, "design": design,
+                   "labeled": [{"unit_id": f"l{i}", "x": x, "human_outcome": y, "prediction": 0}
+                               for i, (x, y) in enumerate((([1,0], 1), ([1,0], 3), ([0,1], 3), ([0,1], 5)))],
+                   "unlabeled": [{"unit_id": "u1", "x": [1,0], "prediction": 0},
+                                 {"unit_id": "u2", "x": [0,1], "prediction": 0}]}
+        out = self.run_decision_companion(controller, study, "CR36", request,
+                                          Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        joint = out["result"]["joint_confidence"]
+        self.assertAlmostEqual(joint["ellipsoid"]["mahalanobis_squared_threshold"], -2 * math.log(.1))
+        self.assertAlmostEqual(joint["bonferroni"]["intervals"][0][1], 2 + 1.959963984540054 / math.sqrt(2))
+        self.assertFalse(out["grade_promotion"])
 
     def test_actual_fixed_frame_design(self):
         manifest = self.root / "manifest.json"

@@ -9,11 +9,11 @@
   "verified_base_and_companion_revisions": {
     "lead-user-research": {
       "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
-      "sha": "4f613f7ca8a41d3a6741e9d3d1c8e95392d6f638"
+      "sha": "c98a39893ecbd3ae7451400e0ce2038c23d1d882"
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
-      "sha": "c4f1a735e98ae3f7de7a801972656044064ed069"
+      "sha": "4f2d7b978773f012687aab50261f850338b88233"
     },
     "scaled-interview-data-assistant": {
       "repository": "https://github.com/mattlane66/scaled-interview-data-assistant",
@@ -21,9 +21,9 @@
     }
   },
   "disposition_counts": {
-    "EXACT": 6,
+    "EXACT": 8,
     "ADAPTED": 23,
-    "PARTIAL": 19,
+    "PARTIAL": 20,
     "MISSING": 6,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
@@ -709,25 +709,30 @@
       "id": "L3-07",
       "source_id": "HUANG",
       "name": "Augmentation and ensemble aggregation",
-      "disposition": "MISSING",
-      "source_locator": "Publisher Methods vote expressions",
-      "expression_and_variables": "Flat: majority over 6 binary outputs f_ij(r). Hierarchical: majority within each prompt, then across prompts.",
+      "disposition": "PARTIAL",
+      "source_locator": "IJPR 2026 VoR §3.3.2 printed p. 6 and Fig. 2 p. 7, §5.4.1/Table 5, §5.5/Table 6",
+      "expression_and_variables": "f_ij(r) are six binary predictions. Flat decision uses a positive vote threshold. The two hierarchical reductions vote within each row or each column then vote among group labels.",
       "inputs": "Six model/prompt outputs and held-out labels.",
       "outputs": "Aggregated binary triage.",
       "assumptions": "Augmentation on training folds only.",
-      "stability_and_boundaries": "Even votes need source tie policy.",
-      "implementation": [],
-      "publication_reference_local_difference": "No additional checked difference recorded.",
-      "independent_numerical_verification": null,
+      "stability_and_boundaries": "Reject missing, non-integer or nonbinary predictions. Expose ambiguous vote explicitly. Phase B/C exploratory screening only.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/need_ensemble.py::huang_need_vote"
+        }
+      ],
+      "publication_reference_local_difference": "Printed hierarchical index counts disagree with the final aggregations. The named adaptation uses every supplied group and an explicit ABSTAIN, NEGATIVE or POSITIVE policy. The §5.5 threshold analysis supplies the flat convention.",
+      "independent_numerical_verification": "All 64 input matrices × 4 thresholds × 3 policies. Oracle enumerates unknown binary tie outcomes independently.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "QUANTITATIVE_SCREENING / quantitative_methods.py",
+        "actual_execution": "768 exhaustive native dispatch controls; CLI threshold control. No field classification."
       },
       "unresolved": {
-        "work": "Implement verified vote variants and tie policy on controls; acquire original training and labels for paper benchmark.",
-        "external_dependency": "ORIGINAL_DATA",
-        "accessible_implementation_or_verification_remains": true
+        "work": "Reproduce augmentation, classifiers and published benchmarks. Establish the exact hierarchical grouping and tie resolution from author decisions or reference code.",
+        "external_dependency": "Original labeled samples, prompts, train/test assignment, classifier revisions and author tie policy.",
+        "accessible_implementation_or_verification_remains": false
       },
       "review": "SOURCE_OR_GAP_ONLY"
     },
@@ -2147,7 +2152,7 @@
       "source_id": "PPI",
       "name": "Additional loss families and non-clipped one-step inference",
       "disposition": "PARTIAL",
-      "source_locator": "arXiv:2311.01453v2 §3.1 Eq. (6), §4 Algorithm 2, §6.2 Eq. (8) and following Newton step, Appendix B.",
+      "source_locator": "arXiv:2311.01453v2 §3.1 p. 7 Eq. (6) and Example 3.4, §4 Algorithm 2, §6.2 Eq. (8) and following Newton step, Appendix B.",
       "expression_and_variables": "θ_os=θ_0−H_rect(θ_0)^−1 ∇L_rect(θ_0); nonlinear losses require correct family gradient and Hessian.",
       "inputs": "Validated result family, common distribution, frozen predictions, support-preserving outcome coding.",
       "outputs": "GLM coefficients and asymptotic variance.",
@@ -2175,7 +2180,7 @@
         "actual_execution": "No execution established."
       },
       "unresolved": {
-        "work": "Implement and verify applicable multiclass and remaining general M-estimator objectives; compare coverage.",
+        "work": "Verify each supported signed one-step through the exact controller. Track multiclass under S7-11 and remaining applicable M-estimator objectives here.",
         "external_dependency": null,
         "accessible_implementation_or_verification_remains": true
       },
@@ -2657,6 +2662,94 @@
         "accessible_implementation_or_verification_remains": false
       },
       "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "L3-08",
+      "source_id": "HUANG",
+      "name": "Flat six-classifier minimum positive threshold",
+      "disposition": "EXACT",
+      "source_locator": "IJPR 2026 VoR printed p. 15 §5.5 and Table 6",
+      "expression_and_variables": "For review r and six binary labels f_ij(r), output I[Σ_i,j f_ij(r)≥t]. Table 6 compares t=1,2,3,4; t=3 is the baseline.",
+      "inputs": "Six binary classifier labels and optionally threshold t.",
+      "outputs": "Positive vote count and binary triage label.",
+      "assumptions": "Frozen upstream predictions for one case and all six labels available.",
+      "stability_and_boundaries": "No missing votes, implicit ties, probabilities or Boolean coercion. Three positives qualify at the baseline threshold.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/need_ensemble.py::huang_need_vote"
+        }
+      ],
+      "publication_reference_local_difference": "The quantitative Table 6 threshold defines the rule despite §3.3.2 describing it as majority.",
+      "independent_numerical_verification": "Exhaustive matrix controls against independent Counter thresholds.",
+      "original_data_reproduction": "Original 6-column prediction and label rows not recovered.",
+      "controller": {
+        "route": "QUANTITATIVE_SCREENING / quantitative_methods.py",
+        "actual_execution": "Exhaustive native dispatch and CLI fixture."
+      },
+      "unresolved": {
+        "work": "Reproduce Table 6 precision, recall and verification workload.",
+        "external_dependency": "Source prediction and holdout files.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "S7-10",
+      "source_id": "PPI",
+      "name": "Simultaneous vector confidence sets",
+      "disposition": "EXACT",
+      "source_locator": "arXiv:2311.01453v2 §4, p. 9, paragraph after Corollary 3",
+      "expression_and_variables": "Ellipsoid (θ−θ̂)ᵀV⁻¹(θ−θ̂) ≤ χ²_(d,1−α), V=Σ̂/n. Bonferroni rectangle θ̂_j ± z_(1−α/(2d)) √V_jj.",
+      "inputs": "Coefficient vector θ̂, its estimator covariance V, d coordinates, confidence 1−α.",
+      "outputs": "Ellipsoid in standardized Cholesky coordinates and Bonferroni coordinate intervals.",
+      "assumptions": "Theorem 1 asymptotic normality, positive marginal variances, full rank for the ellipsoid.",
+      "stability_and_boundaries": "Scale covariance to correlation before factorization. Omit ellipsoid if singular/ill-conditioned. Omit both if marginal variance equals zero. Reject nonfinite or indefinite outputs.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_joint.py::joint_confidence_fields"
+        }
+      ],
+      "publication_reference_local_difference": "Same mathematical sets on the regular domain; explicit local degeneracy statuses and stable Cholesky representation. Optional extension to the existing GLM operations.",
+      "independent_numerical_verification": "independent-2026-12-02/ppi-joint-native-retest.md; five enabled and four disabled native CLI cases, exact two-group covariance and membership oracle.",
+      "original_data_reproduction": "No published joint-region dataset replay.",
+      "controller": {
+        "route": "RECTIFICATION / joint_confidence=true in Phase G",
+        "actual_execution": "Exact-pinned CR36 through run_research.py companion at 4f2d7b978773f012687aab50261f850338b88233. Quadratic two-group fixture; native correlated quadratic, logistic and Poisson controls."
+      },
+      "unresolved": {
+        "work": "Test prospective joint coverage on labeled outcomes from a declared target design.",
+        "external_dependency": "Independent outcomes with eligible sampling.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "S7-11",
+      "source_id": "PPI",
+      "name": "Multiclass logistic PPI++",
+      "disposition": "MISSING",
+      "source_locator": "arXiv:2311.01453v2 §3.1 p. 7 Eq. (6) and Example 3.4",
+      "expression_and_variables": "ψ(x,β)=log Σ_k exp(xᵀβ_k); ℓ(x,e_k)=ψ−xᵀβ_k. Form (Pλ) with labeled one-hot classes and frozen predicted sufficient statistics.",
+      "inputs": "Shared features, labeled classes, frozen prediction class distribution or discrete class, independent same-target samples.",
+      "outputs": "Identified K−1 coefficient blocks, estimator covariance and intervals.",
+      "assumptions": "Baseline-class or equivalent identifying constraint, positivity/interior optimum and smooth likelihood conditions.",
+      "stability_and_boundaries": "Use shifted log-sum-exp, strict outcome support, detect separation, missing class, and rank deficiency.",
+      "implementation": [],
+      "publication_reference_local_difference": "Binary operation covers two classes only; explicit multiclass route absent.",
+      "independent_numerical_verification": null,
+      "original_data_reproduction": "Not assessed.",
+      "controller": {
+        "route": null,
+        "actual_execution": "No execution established."
+      },
+      "unresolved": {
+        "work": "Implement the identified multiclass loss, conditional score and Hessian sandwich. Independently validate against saturated multinomial cells, then run through the exact controller.",
+        "external_dependency": null,
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
     }
   ],
   "operational_requirements": [
@@ -2738,7 +2831,8 @@
       "requirement": "Matched, natural, independently scored OPEN versus FOCUSED acceptance",
       "evidence": [
         "Frozen queue comparison and bounded public BuildMap arms; prior public cross-domain study",
-        "public-investigation-receipt-2026-12-02.json"
+        "public-investigation-receipt-2026-12-02.json",
+        "independent-2026-12-02/public-screening-adjudication.json"
       ],
       "remaining": "Prespecify independent judges, exact matched analyst/compute cost, separate development and prospective holdout, and compare false negatives, valid evidence, decision utility and stopping quality.",
       "external_dependency": "Independent raters, permissioned follow-up and observed outcomes",
@@ -2776,6 +2870,8 @@
   "independent_followups": [
     "independent-2026-12-02/source-and-acceptance-review.md",
     "independent-2026-12-02/fix-retest.md",
-    "independent-2026-12-02/poisson-high-count-cap-retest.md"
+    "independent-2026-12-02/poisson-high-count-cap-retest.md",
+    "independent-2026-12-02/ppi-joint-native-retest.md",
+    "independent-2026-12-02/public-screening-notes.md"
   ]
 }

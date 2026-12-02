@@ -1,0 +1,229 @@
+{
+  "operation": "ppi_linear_regression",
+  "coefficients": [
+    3.0,
+    1.0
+  ],
+  "covariance": [
+    [
+      1.5555555555555556,
+      -1.5555555555555556
+    ],
+    [
+      -1.5555555555555556,
+      5.111111111111111
+    ]
+  ],
+  "joint_confidence": {
+    "confidence": 0.9,
+    "dimension": 2,
+    "ellipsoid": {
+      "mahalanobis_squared_threshold": 4.605170185988092,
+      "marginal_scales": [
+        1.247219128924647,
+        2.260776661041756
+      ],
+      "correlation_cholesky_lower": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -0.5516772843673705,
+          0.8340576562282991
+        ]
+      ]
+    },
+    "bonferroni": {
+      "critical_value": 1.9599639845400543,
+      "intervals": [
+        [
+          0.5554954264782732,
+          5.444504573521726
+        ],
+        [
+          -3.4310408327305595,
+          5.4310408327305595
+        ]
+      ]
+    },
+    "ellipsoid_status": "AVAILABLE"
+  },
+  "mahalanobis_squared_controls": [
+    2.5714285714285716,
+    7.071428571428573,
+    4.605170185988091
+  ]
+}
+{
+  "operation": "ppi_linear_regression",
+  "coefficients": [
+    3.0,
+    1.0
+  ],
+  "covariance": [
+    [
+      1.5555555555555556,
+      -1.5555555555555556
+    ],
+    [
+      -1.5555555555555556,
+      1.5555555555555556
+    ]
+  ],
+  "joint_confidence": {
+    "confidence": 0.9,
+    "dimension": 2,
+    "ellipsoid": null,
+    "bonferroni": {
+      "critical_value": 1.9599639845400543,
+      "intervals": [
+        [
+          0.5554954264782732,
+          5.444504573521726
+        ],
+        [
+          -1.4445045735217268,
+          3.444504573521727
+        ]
+      ]
+    },
+    "ellipsoid_status": "SINGULAR_OR_ILL_CONDITIONED"
+  },
+  "mahalanobis_squared_controls": null
+}
+{
+  "operation": "ppi_logistic_regression",
+  "coefficients": [
+    -1.0986122886681113,
+    2.708050201102212
+  ],
+  "covariance": [
+    [
+      1.3333333333333368,
+      -1.333333333333337
+    ],
+    [
+      -1.333333333333337,
+      2.533333333333338
+    ]
+  ],
+  "joint_confidence": {
+    "confidence": 0.9,
+    "dimension": 2,
+    "ellipsoid": {
+      "mahalanobis_squared_threshold": 4.605170185988092,
+      "marginal_scales": [
+        1.154700538379253,
+        1.5916448515084445
+      ],
+      "correlation_cholesky_lower": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -0.725476250110012,
+          0.6882472016116848
+        ]
+      ]
+    },
+    "bonferroni": {
+      "critical_value": 1.9599639845400543,
+      "intervals": [
+        [
+          -3.361783756820458,
+          1.1645591794842352
+        ],
+        [
+          -0.4115163840329421,
+          5.827616786237366
+        ]
+      ]
+    },
+    "ellipsoid_status": "AVAILABLE"
+  },
+  "mahalanobis_squared_controls": [
+    2.999999999999992,
+    16.333333333333318,
+    4.605170185988089
+  ]
+}
+{
+  "operation": "ppi_poisson_regression",
+  "coefficients": [
+    1.0986122886681096,
+    0.2876820724517809
+  ],
+  "covariance": [
+    [
+      0.17283950617283972,
+      -0.17283950617283972
+    ],
+    [
+      -0.17283950617283972,
+      0.3950617283950621
+    ]
+  ],
+  "joint_confidence": {
+    "confidence": 0.9,
+    "dimension": 2,
+    "ellipsoid": {
+      "mahalanobis_squared_threshold": 4.605170185988092,
+      "marginal_scales": [
+        0.41573970964154927,
+        0.6285393610547092
+      ],
+      "correlation_cholesky_lower": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -0.6614378277661478,
+          0.7499999999999999
+        ]
+      ]
+    },
+    "bonferroni": {
+      "critical_value": 1.9599639845400543,
+      "intervals": [
+        [
+          0.2837774308275335,
+          1.9134471465086857
+        ],
+        [
+          -0.9442324380812667,
+          1.5195965829848284
+        ]
+      ]
+    },
+    "ellipsoid_status": "AVAILABLE"
+  },
+  "mahalanobis_squared_controls": [
+    23.142857142857117,
+    95.14285714285711,
+    4.605170185988087
+  ]
+}
+{
+  "operation": "ppi_linear_regression",
+  "covariance": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.2222222222222222
+    ]
+  ],
+  "joint_confidence": {
+    "confidence": 0.9,
+    "dimension": 2,
+    "ellipsoid": null,
+    "bonferroni": null,
+    "ellipsoid_status": "ZERO_MARGINAL_VARIANCE"
+  }
+}
+PASS: native CLI, 5 joint-on and 4 joint-off runs

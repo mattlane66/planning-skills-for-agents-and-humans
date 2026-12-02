@@ -5,6 +5,7 @@ import random
 import re
 import statistics as st
 from collections import Counter
+from need_ensemble import huang_need_vote
 from quantitative_extensions import num
 from source_search import item_total_selection, pyramiding_policy_comparison, pyramiding_reputation
 
@@ -125,7 +126,7 @@ def reflective_measurement(request):
     return {"facets":result,"note":"Reflective first-order indicators only, uncorrelated errors assumed. Do not apply alpha/AVE to formative higher levels."}
 
 
-OPERATIONS={"pyramiding_replay":pyramiding_replay,
+OPERATIONS={"pyramiding_replay":pyramiding_replay, "huang_need_vote":huang_need_vote,
             "pyramiding_policy_comparison":pyramiding_policy_comparison,
             "pyramiding_reputation":pyramiding_reputation, "item_total_selection":item_total_selection,"innovation_filter":innovation_filter,
             "indexed_interest":indexed_interest,"reflective_measurement":reflective_measurement}

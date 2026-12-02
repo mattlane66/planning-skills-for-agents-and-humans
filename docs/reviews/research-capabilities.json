@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "c4f1a735e98ae3f7de7a801972656044064ed069",
+    "behavioral-simulation": "4f2d7b978773f012687aab50261f850338b88233",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
   },
   "capabilities": [
@@ -3466,7 +3466,8 @@
         "Complete named feature arrays, disjoint i.i.d. samples, paired human labels, frozen predictor and design attestations; NumPy.",
         "trusted pinned checkout",
         "exact local approval",
-        "current evidence freeze for E/F/G"
+        "current evidence freeze for E/F/G",
+        "Optional joint_confidence: true for PPI++ §4 simultaneous confidence sets."
       ],
       "output_schema": {
         "type": "object",
@@ -3479,7 +3480,8 @@
       "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
       "validation_tests": [
         "behavioral-simulation/tests/test_source_conventions.py",
-        "tests/test_lead_user_companion_methods.py"
+        "tests/test_lead_user_companion_methods.py",
+        "behavioral-simulation/tests/test_ppi_joint.py"
       ],
       "limitation": "Quadratic Algorithm 2 implementation with optional §6.2 unclipped Newton step. Independent i.i.d. design only.",
       "empirical_validation": "Synthetic hand-derived controls only.",
@@ -3581,7 +3583,8 @@
       },
       "required_inputs": [
         "Binary human labels, bounded proxy probabilities, complete features, disjoint i.i.d. samples",
-        "Frozen predictor, model design, exact approval, current freeze and NumPy/SciPy"
+        "Frozen predictor, model design, exact approval, current freeze and NumPy/SciPy",
+        "Optional joint_confidence: true for PPI++ §4 simultaneous confidence sets."
       ],
       "output_schema": {
         "type": "object",
@@ -3594,7 +3597,8 @@
       "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
       "validation_tests": [
         "behavioral-simulation/tests/test_source_conventions.py",
-        "tests/test_lead_user_companion_methods.py"
+        "tests/test_lead_user_companion_methods.py",
+        "behavioral-simulation/tests/test_ppi_joint.py"
       ],
       "limitation": "Binary logistic Algorithm 1 with pooled Hessian and optional §6.2 unclipped Newton step. Independent i.i.d. design only.",
       "empirical_validation": "Analytical intercept, two-indicator, infeasible and anti-correlation fixtures and pinned companion receipt.",
@@ -3649,7 +3653,8 @@
       },
       "required_inputs": [
         "Nonnegative integer outcomes and nonnegative expected-count proxies",
-        "Exact local approval, current freeze and trusted pinned checkout"
+        "Exact local approval, current freeze and trusted pinned checkout",
+        "Optional joint_confidence: true for PPI++ §4 simultaneous confidence sets."
       ],
       "output_schema": {
         "type": "object",
@@ -3662,7 +3667,8 @@
       "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
       "validation_tests": [
         "behavioral-simulation/tests/test_ppi_count_and_odds.py",
-        "tests/test_lead_user_companion_methods.py"
+        "tests/test_lead_user_companion_methods.py",
+        "behavioral-simulation/tests/test_ppi_joint.py"
       ],
       "limitation": "Correct canonical log link, disjoint i.i.d. design and well-identified finite solution.",
       "empirical_validation": "Independent synthetic arithmetic oracle and exact-pinned fixture.",
@@ -3818,6 +3824,37 @@
       "limitation": "Synthetic ordinal measurement. Prior approval and checkpoint/run binding are mandatory.",
       "empirical_validation": "Synthetic controls. No participant-level source replay.",
       "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "huang_need_vote",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/00207543.2026.2625971",
+      "implementation": "lead-user-research/scripts/need_ensemble.py::huang_need_vote",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SCREENING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Six binary outputs as two rows of three; paper thresholds 1 to 4; explicit hierarchical tie convention"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_need_ensemble.py"
+      ],
+      "limitation": "Vote arithmetic on supplied predictions. No augmentation or classifier training. Printed hierarchical indices are reconciled locally.",
+      "empirical_validation": "Exhaustive 64 label configurations on 4 thresholds and 3 tie policies. Source metrics not reproduced.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }
