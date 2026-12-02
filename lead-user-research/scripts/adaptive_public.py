@@ -131,7 +131,7 @@ def run_adaptive(args, folder, routes, plan, providers, secrets, stages, retriev
     first_slots = max(1, inspection["originals"] // 2) if two_passes else inspection["originals"]
     first_audit = min(first_slots - 1, inspection["audit"] // 2) if two_passes else inspection["audit"]
     unavailable, excluded, attempted, returned = set(), set(), set(), set()
-    observed, queue = {}, []
+    observed, queue, refutation_inspected = {}, [], set()
 
     def available():
         return [p for p in providers if p.name not in unavailable]
@@ -165,7 +165,11 @@ def run_adaptive(args, folder, routes, plan, providers, secrets, stages, retriev
         )
         purposes = {row["route_id"]: row["purpose"] for row in state["routes"]}
         attempted.update(purposes[r["route_id"]] for r in state["attempts"])
-        returned.update(purposes[r["route_id"]] for r in state["attempts"] if r["status"] == "RETURNED")
+        successful = [r for r in state["attempts"] if r["status"] == "RETURNED"]
+        returned.update(purposes[r["route_id"]] for r in successful)
+        refutation_ids = {lead_id for r in successful if purposes[r["route_id"]] == "REFUTATION"
+                          for lead_id in r["lead_ids"]}
+        refutation_refs = {r["primary_url"] for r in state["leads"] if r["lead_id"] in refutation_ids}
         current = available()
         def eligible(ref):
             return any(p.accepts(f"record:{ref}") for p in current)
@@ -186,6 +190,8 @@ def run_adaptive(args, folder, routes, plan, providers, secrets, stages, retriev
                               {"calls": len(original), "results": len(original) * 4, "per_call": 4},
                               "Reopen exact originals and bounded discussion context.", lineage)
             for ref, row in details.items():
+                if row["reading"] == "EXACT_PUBLIC_RECORD" and row["topic_cue"] and ref in refutation_refs:
+                    refutation_inspected.add(ref)
                 if ref not in observed or row["reading"] in EXACT:
                     observed[ref] = row
         return state, found
@@ -224,12 +230,13 @@ def run_adaptive(args, folder, routes, plan, providers, secrets, stages, retriev
 
     relevant = [r for r in observed.values() if r["reading"] == "EXACT_PUBLIC_RECORD" and r["topic_cue"]]
     distinct = {r["origin_ref"] for r in relevant}
-    stop = ("REVIEW_PROVISIONAL_ORIGINALS" if len(distinct) >= 2 and "REFUTATION" in returned
+    stop = ("REVIEW_PROVISIONAL_ORIGINALS" if len(distinct) >= 2 and refutation_inspected
             else "INSUFFICIENT_PROVISIONAL_COVERAGE")
     return {"stop_reason": stop, "inspection_queue": queue, "provisional_observations": list(observed.values()),
             "reassessment": {"on_topic_exact_records": len(relevant), "distinct_candidate_origins": len(distinct),
                 "refutation_route_attempted": "REFUTATION" in attempted,
                 "refutation_route_returned_leads": "REFUTATION" in returned,
+                "refutation_on_topic_exact_refs": sorted(refutation_inspected),
                 "unavailable_providers": sorted(unavailable),
                 "counterexample_cue_refs": [r["source_ref"] for r in relevant if r["counterexample_cue"]]},
             "decision_effect": "Public routing cues only. Review exact records before entering evidence or deciding."}

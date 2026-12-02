@@ -84,6 +84,30 @@ def pyramiding_policy_comparison(request):
                     "No policy fitting or live target identification."}
 
 
+def pyramiding_reputation(request):
+    """Von Hippel, Franke and Prügl, working paper §4.4, Eq. (1)."""
+    ratings = request["ratings"]
+    if not isinstance(ratings, dict) or len(ratings) < 2 or any(
+        not isinstance(member, str) or not member.strip() for member in ratings
+    ):
+        raise ValueError("An explicit closed roster of at least two people is required")
+    roster = set(ratings)
+    totals = dict.fromkeys(ratings, 0)
+    for rater, outgoing in ratings.items():
+        if not isinstance(outgoing, dict) or outgoing.keys() != roster - {rater}:
+            raise ValueError("Each rater must explicitly score every other member and omit self")
+        for member, strength in outgoing.items():
+            if type(strength) is not int or not 0 <= strength <= 4:
+                raise ValueError("Tie strengths must be integers from 0 to 4, including explicit zeros")
+            totals[member] += strength
+    denominator = (len(roster) - 1) * 4
+    return {
+        "roster_n": len(roster), "declared_q_max": 4,
+        "reputation": {member: total / denominator for member, total in sorted(totals.items())},
+        "note": "Incoming familiarity-weighted reputation on a closed roster. This does not measure expertise.",
+    }
+
+
 def item_total_selection(request):
     """Paulus et al. §4.2, on complete pre-keyed expert-retained items."""
     facets, rows = request["facets"], request["rows"]

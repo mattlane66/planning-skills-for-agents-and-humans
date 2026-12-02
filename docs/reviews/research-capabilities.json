@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "59458ebd5563f12160d79c84b79960063bf95cbf",
+    "behavioral-simulation": "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
     "scaled-interview-data-assistant": "0d00ab18683d4264f404aeac2301f685aa26d969"
   },
   "capabilities": [
@@ -2955,7 +2955,7 @@
       "owner": "lead-user-research",
       "primary_source": null,
       "implementation": "lead-user-research/scripts/public_investigation.py",
-      "entry_point": "run_research.py investigate",
+      "entry_point": "run_research.py investigate [--adaptive]",
       "controller": {
         "method": "TREND / NEED_SOLUTION",
         "invocation": "public loop or exact provider CLI"
@@ -2971,9 +2971,10 @@
       },
       "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
       "validation_tests": [
-        "tests/test_lead_user_social_providers.py"
+        "tests/test_lead_user_social_providers.py",
+        "tests/test_lead_user_public_investigation.py"
       ],
-      "limitation": "Original-source review and independent evidence coding still required.",
+      "limitation": "Local original-source scope and contradiction cues are provisional. Semantic review and human approval still apply.",
       "empirical_validation": "Public GitHub/HN searches and exact retrieval checked in current-session acceptance.",
       "integration_status": "executable"
     },
@@ -3480,7 +3481,7 @@
         "behavioral-simulation/tests/test_source_conventions.py",
         "tests/test_lead_user_companion_methods.py"
       ],
-      "limitation": "Quadratic PPI++ uses published empirical-loss minimization and Algorithm 2; no clustered/unequal/adaptive inference.",
+      "limitation": "Quadratic Algorithm 2 implementation with optional §6.2 unclipped Newton step. Independent i.i.d. design only.",
       "empirical_validation": "Synthetic hand-derived controls only.",
       "integration_status": "executable_requires_approved_packet"
     },
@@ -3595,8 +3596,189 @@
         "behavioral-simulation/tests/test_source_conventions.py",
         "tests/test_lead_user_companion_methods.py"
       ],
-      "limitation": "Logistic Algorithm 1 with pooled Hessian. Source one-step, additional loss families and dependent designs remain open.",
+      "limitation": "Binary logistic Algorithm 1 with pooled Hessian and optional §6.2 unclipped Newton step. Independent i.i.d. design only.",
       "empirical_validation": "Analytical intercept, two-indicator, infeasible and anti-correlation fixtures and pinned companion receipt.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "pyramiding_reputation",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/source_search.py::pyramiding_reputation",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Complete directed roster ratings on the 0–4 scale, no self-ratings."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_policy_oracle.py"
+      ],
+      "limitation": "Published normalized incoming familiarity score. Original observed roster data unavailable.",
+      "empirical_validation": "Asymmetric ratings and held maximum controls. Original study scores not reproduced.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "ppi_poisson_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_poisson.py::ppi_poisson_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Nonnegative integer outcomes and nonnegative expected-count proxies",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_count_and_odds.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Correct canonical log link, disjoint i.i.d. design and well-identified finite solution.",
+      "empirical_validation": "Independent synthetic arithmetic oracle and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_odds_ratio",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_odds.py::ppi_odds_ratio",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Binary outcomes, hard predictions, and observed binary strata",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_count_and_odds.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Appendix C conditional independence, both estimated rates strictly between zero and one.",
+      "empirical_validation": "Independent synthetic arithmetic oracle and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "smallville_memory_tick",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "behavioral-simulation/scripts/smallville_state.py::smallville_memory_tick",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SMALLVILLE_STATE_REPLAY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Dated declared memories, fixed profile, focuses and known events",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_smallville_state.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Replays ranking, access changes and reflection trigger. Language generation and full replay remain open.",
+      "empirical_validation": "Synthetic state controls and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "smallville_grid_path",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "behavioral-simulation/scripts/smallville_state.py::smallville_grid_path",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SMALLVILLE_STATE_REPLAY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Declared grid, collision character, start and target coordinates",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_smallville_state.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Four-neighbor path with released ordering and cap. No action planning or trajectory validation.",
+      "empirical_validation": "Synthetic state controls and exact-pinned fixture.",
       "integration_status": "executable_requires_approved_packet"
     }
   ]

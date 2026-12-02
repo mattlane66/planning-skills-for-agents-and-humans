@@ -305,3 +305,55 @@ class ActualCompanionTests(CompanionTests):
         b = json.loads((self.root / "companion-runs/CR30/result.json").read_text())
         self.assertAlmostEqual(b["result"]["coefficients"][0], math.log(1.5))
         self.assertFalse(a["grade_promotion"] or b["grade_promotion"])
+
+
+    def test_latest_mathematical_routes_execute_with_exact_approval(self):
+        import math
+        from research_method import execution_route
+
+        manifest = self.root / "manifest.json"
+        manifest.write_text(json.dumps({"phase": "G", "study_id": "a" * 32,
+                                       "fixture_type": "SYNTHETIC_REFERENCE"}))
+        clone = Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        design = {**dict.fromkeys(("same_target_distribution", "independent_iid_samples",
+                                  "real_covariate_frame", "real_human_labels",
+                                  "frozen_independent_predictor", "tuning_rule_predeclared"), True),
+                  **dict.fromkeys(("population", "estimand", "model_version", "provenance"), "fixture")}
+        poisson = {
+            "operation": "ppi_poisson_regression", "features": ["intercept"], "weight": .5, "design": design,
+            "labeled": [{"unit_id": f"l{i}", "x": [1], "human_outcome": y, "prediction": p}
+                        for i, (y, p) in enumerate(((1, 2), (3, 2), (2, 3), (6, 5)))],
+            "unlabeled": [{"unit_id": f"u{i}", "x": [1], "prediction": p} for i, p in enumerate((6, 8))],
+        }
+        odds = {
+            "operation": "ppi_odds_ratio",
+            "design": {**design, "conditional_independence_given_strata": True},
+            "labeled": [{"unit_id": f"l{i}", "stratum": i // 4, "human_outcome": y, "prediction": i // 4}
+                        for i, y in enumerate((1, 0, 0, 0, 1, 1, 1, 0))],
+            "unlabeled": [{"unit_id": f"u{i}", "stratum": i // 2, "prediction": i // 2}
+                          for i in range(4)],
+        }
+        grid = {"operation": "smallville_grid_path", "grid": ["...", ".#.", "..."],
+                "collision": "#", "start": [0, 0], "end": [2, 2]}
+        tick = {"operation": "smallville_memory_tick", "now_hour": 4, "k": 1,
+                "profile": {"recency_decay": .99, "recency_w": 1, "importance_w": 1, "relevance_w": 1,
+                            "importance_trigger_max": 150, "importance_trigger_curr": 0, "importance_ele_n": 0},
+                "memories": [], "focuses": [{"id": "a", "relevance": {}}]}
+        cases = (
+            ("CR31", "RECTIFICATION", poisson, lambda r: r["coefficients"][0], math.log(5)),
+            ("CR32", "RECTIFICATION", odds, lambda r: r["odds_ratio"], 9),
+            ("CR33", "SMALLVILLE_STATE_REPLAY", grid, lambda r: r["distance"], 4),
+            ("CR34", "SMALLVILLE_STATE_REPLAY", tick, lambda r: r["reflection_due_before_completion"], False),
+        )
+        for run, route, request, field, expected in cases:
+            with self.subTest(operation=request["operation"]):
+                allowed = execution_route(route, "G")["companion_execution"]["operations"]
+                self.assertIn(request["operation"], allowed)
+                with self.assertRaises(ValueError):
+                    execute(self.root, run, request, [], "SYNTHETIC_SCENARIO", clone)
+                self.allow(request, run)
+                receipt = execute(self.root, run, request, [], "SYNTHETIC_SCENARIO", clone)
+                self.assertEqual(receipt["status"], "EXECUTED")
+                output = json.loads((self.root / "companion-runs" / run / "result.json").read_text())
+                self.assertAlmostEqual(field(output["result"]), expected)
+                self.assertFalse(output["grade_promotion"])

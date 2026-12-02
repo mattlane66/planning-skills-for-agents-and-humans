@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-02",
   "status": "OPEN_INCOMPLETE",
   "scope": "Known adopted procedures and operational acceptance across the three review candidates. Some original empirical analyses and source-specific procedures remain to be inventoried individually.",
   "companion_capability_registry": "research-capabilities.json",
@@ -13,7 +13,7 @@
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
-      "sha": "59458ebd5563f12160d79c84b79960063bf95cbf"
+      "sha": "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e"
     },
     "scaled-interview-data-assistant": {
       "repository": "https://github.com/mattlane66/scaled-interview-data-assistant",
@@ -21,10 +21,10 @@
     }
   },
   "disposition_counts": {
-    "EXACT": 5,
-    "ADAPTED": 21,
-    "PARTIAL": 16,
-    "MISSING": 9,
+    "EXACT": 6,
+    "ADAPTED": 23,
+    "PARTIAL": 19,
+    "MISSING": 6,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -1424,23 +1424,28 @@
       "id": "S2-03",
       "source_id": "AGENTS",
       "name": "Perception and reflection",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "§§4.1–4.2, Appendix A and perceive.py/reflect.py",
       "expression_and_variables": "Score-budget trigger 150; three focal questions and up to five insights citing supporting memories.",
       "inputs": "Stateful environment events and prior thoughts.",
       "outputs": "Derived reflections with provenance and state transition.",
       "assumptions": "Frozen initial conditions and explicit permission.",
       "stability_and_boundaries": "Dangling/cyclic references and reset timing.",
-      "implementation": [],
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/smallville_state.py::smallville_memory_tick"
+        }
+      ],
       "publication_reference_local_difference": "No additional checked difference recorded.",
       "independent_numerical_verification": null,
       "original_data_reproduction": "Archived three-person movement trace inspected previously; no full 25-agent replay.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "SMALLVILLE_STATE_REPLAY / E and G",
+        "actual_execution": "Exact-pinned synthetic control with recorded approval."
       },
       "unresolved": {
-        "work": "Implement deterministic thresholds and citation validity; source generation settings and model access remain separate.",
+        "work": "Source-level perception, language reflections and retained state replay.",
         "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
         "accessible_implementation_or_verification_remains": true
       },
@@ -1450,23 +1455,28 @@
       "id": "S2-04",
       "source_id": "AGENTS",
       "name": "Planning, reaction, environment and pathfinding",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "§§4.3–5, Apps. A–B; reverie.py, plan.py, execute.py",
       "expression_and_variables": "Plan decomposition, chat/wait updates and tile pathfinding with sequential shared state.",
       "inputs": "Sandbox maps, schedule, personas, clock and provider.",
       "outputs": "Per-tick dialogue, movement and updated schedules.",
       "assumptions": "Frozen initial conditions and explicit permission.",
       "stability_and_boundaries": "Unreachable targets, simultaneous events and conservation of duration.",
-      "implementation": [],
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/smallville_state.py::smallville_grid_path"
+        }
+      ],
       "publication_reference_local_difference": "No additional checked difference recorded.",
       "independent_numerical_verification": null,
       "original_data_reproduction": "Archived three-person movement trace inspected previously; no full 25-agent replay.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "SMALLVILLE_STATE_REPLAY / E and G",
+        "actual_execution": "Exact-pinned synthetic control with recorded approval."
       },
       "unresolved": {
-        "work": "Replay public structural components and validate scope; original 25-person complete trace not recovered.",
+        "work": "Full scheduling, reaction and environment-trajectory reconstruction.",
         "external_dependency": "ORIGINAL_DATA",
         "accessible_implementation_or_verification_remains": true
       },
@@ -2136,23 +2146,36 @@
       "id": "S7-03",
       "source_id": "PPI",
       "name": "Additional loss families and non-clipped one-step inference",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "v2 Algorithm 2, §6.2 Eq. (8), Newton one-step, Examples 3.2–3.4",
       "expression_and_variables": "θ_os=θ_0−H_rect(θ_0)^−1 ∇L_rect(θ_0); nonlinear losses require correct family gradient and Hessian.",
       "inputs": "Validated result family, common distribution, frozen predictions, support-preserving outcome coding.",
       "outputs": "GLM coefficients and asymptotic variance.",
       "assumptions": "Family-specific identification and optimizer/tuning conditions.",
       "stability_and_boundaries": "Separation, large logits, zeros, nonconvexity and derivative tolerance.",
-      "implementation": [],
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_linear.py::ppi_linear_regression"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_logistic.py::ppi_logistic_regression"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_poisson.py::ppi_poisson_regression"
+        }
+      ],
       "publication_reference_local_difference": "No additional checked difference recorded.",
-      "independent_numerical_verification": null,
+      "independent_numerical_verification": "Separate two-coordinate negative-weight oracles for all three losses and their covariance.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
         "route": null,
         "actual_execution": "No execution established."
       },
       "unresolved": {
-        "work": "Implement the declared applicable remaining loss families and one-step path with independent derivative, moment and coverage checks.",
+        "work": "Implement and verify applicable multiclass and remaining general M-estimator objectives; compare coverage.",
         "external_dependency": null,
         "accessible_implementation_or_verification_remains": true
       },
@@ -2541,6 +2564,99 @@
         "accessible_implementation_or_verification_remains": true
       },
       "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L2-04",
+      "source_id": "PYR",
+      "name": "Directed incoming familiarity reputation",
+      "disposition": "EXACT",
+      "source_locator": "MIT Sloan WP 4719-08, §4.4 Eq. (1), pp. 14–15; later WU working paper §4.4 Eq. (1)",
+      "expression_and_variables": "R_i = sum_{j≠i} q_{ji} / ((g−1)×4); q_{ji} is j's rating of i and g is closed roster size.",
+      "inputs": "All directed integer ratings 0–4 on a roster of at least two members, excluding self.",
+      "outputs": "One dimensionless familiarity score in [0,1] per roster member.",
+      "assumptions": "Complete closed roster and original item coding.",
+      "stability_and_boundaries": "Missing tie rejected. Explicit zero retained. Declared scale maximum, not sample maximum.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/source_search.py::pyramiding_reputation"
+        }
+      ],
+      "publication_reference_local_difference": "Missing tie rejected. Explicit zero retained. Declared scale maximum, not sample maximum.",
+      "independent_numerical_verification": "Asymmetric and unobserved-maximum fixtures.",
+      "original_data_reproduction": "Source respondent matrices unavailable.",
+      "controller": {
+        "route": "QUANTITATIVE_SEARCH / local quantitative CLI",
+        "actual_execution": "Valid and invalid controls; no empirical outcome promotion."
+      },
+      "unresolved": {
+        "work": "Reproduce group/topic reputation scores.",
+        "external_dependency": "Original directed ratings and group/topic memberships.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "S7-08",
+      "source_id": "PPI",
+      "name": "Poisson PPI++",
+      "disposition": "ADAPTED",
+      "source_locator": "v2 Eq. (5), Example 3.3, Algorithms 1–2 and §6.2",
+      "expression_and_variables": "Canonical Poisson loss exp(xᵀβ)−yxᵀβ; apply rectified score and sandwich.",
+      "inputs": "Count labels, expected counts, named features, disjoint samples, frozen predictor and approval.",
+      "outputs": "Coefficient, weight and asymptotic marginal uncertainty.",
+      "assumptions": "Attested independent samples under the declared design.",
+      "stability_and_boundaries": "The printed sign in Example 3.3 conflicts with the stated exp(s) rate. Canonical positive exponent follows Eq. (5).",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_poisson.py::ppi_poisson_regression"
+        }
+      ],
+      "publication_reference_local_difference": "The printed sign in Example 3.3 conflicts with the stated exp(s) rate. Canonical positive exponent follows Eq. (5).",
+      "independent_numerical_verification": "Separate analytical oracle compared complete coefficients/odds and sandwich or delta variance.",
+      "original_data_reproduction": "Control fixtures only.",
+      "controller": {
+        "route": "RECTIFICATION / exact pinned companion",
+        "actual_execution": "Valid and invalid controls; no empirical outcome promotion."
+      },
+      "unresolved": {
+        "work": "Prospective empirical coverage under the stated design.",
+        "external_dependency": "Independent, permissioned observed outcomes from a representative target design.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "S7-09",
+      "source_id": "PPI",
+      "name": "Binary conditional PPI++ odds ratio",
+      "disposition": "ADAPTED",
+      "source_locator": "v2 Appendix C, Eqs. (16)–(17)",
+      "expression_and_variables": "OR = exp(logit(μ₁)−logit(μ₀)); sum stratum delta variances with factors [μ_b(1−μ_b)]⁻².",
+      "inputs": "Observed binary strata and hard binary predictions, disjoint outcome-labeled and proxy-only samples.",
+      "outputs": "Odds ratio and log-scale confidence interval.",
+      "assumptions": "Attested independent samples under the declared design.",
+      "stability_and_boundaries": "Conditional independence and two interior probabilities required. Report overflow explicitly.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_odds.py::ppi_odds_ratio"
+        }
+      ],
+      "publication_reference_local_difference": "Conditional independence and two interior probabilities required. Report overflow explicitly.",
+      "independent_numerical_verification": "Separate analytical oracle compared complete coefficients/odds and sandwich or delta variance.",
+      "original_data_reproduction": "Control fixtures only.",
+      "controller": {
+        "route": "RECTIFICATION / exact pinned companion",
+        "actual_execution": "Valid and invalid controls; no empirical outcome promotion."
+      },
+      "unresolved": {
+        "work": "Prospective empirical coverage under the stated design.",
+        "external_dependency": "Independent, permissioned observed outcomes from a representative target design.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
     }
   ],
   "operational_requirements": [
@@ -2550,9 +2666,11 @@
       "requirement": "Two-sentence brief through end-to-end research with adaptive refutation",
       "evidence": [
         "run_research.py start, investigate, followup, companion and export",
-        "tests/test_lead_user_public_investigation.py; tests/test_lead_user_run_research.py"
+        "tests/test_lead_user_public_investigation.py; tests/test_lead_user_run_research.py",
+        "run_research.py investigate --adaptive",
+        "Final adaptive independent fixture retest"
       ],
-      "remaining": "Broaden source-selection for unfamiliar domains. Implement a source-bound observation and contradiction loop with reviewable decisions and verified stop criteria.",
+      "remaining": "Improve cross-domain relevance and implement source-bound semantic synthesis and decision reassessment under review.",
       "external_dependency": null,
       "next_accessible": true
     },
@@ -2584,7 +2702,8 @@
       "status": "PARTIAL",
       "requirement": "Executable mathematical correctness and benchmark fidelity",
       "evidence": [
-        "See per-procedure independent oracle and original-data fields; both companion checkouts exercised"
+        "See per-procedure independent oracle and original-data fields; both companion checkouts exercised",
+        "Pyramiding Eq. (1) and pinned Poisson, conditional odds ratio and Smallville controls"
       ],
       "remaining": "Close applicable accessible procedure gaps and reviewers' disagreements. Complete more original-data and source-code replays.",
       "external_dependency": "Per-procedure availability and permissions",

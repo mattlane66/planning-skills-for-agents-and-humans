@@ -6,7 +6,7 @@ import re
 import statistics as st
 from collections import Counter
 from quantitative_extensions import num
-from source_search import item_total_selection, pyramiding_policy_comparison
+from source_search import item_total_selection, pyramiding_policy_comparison, pyramiding_reputation
 
 
 def pyramiding_replay(request):
@@ -126,5 +126,6 @@ def reflective_measurement(request):
 
 
 OPERATIONS={"pyramiding_replay":pyramiding_replay,
-            "pyramiding_policy_comparison":pyramiding_policy_comparison, "item_total_selection":item_total_selection,"innovation_filter":innovation_filter,
+            "pyramiding_policy_comparison":pyramiding_policy_comparison,
+            "pyramiding_reputation":pyramiding_reputation, "item_total_selection":item_total_selection,"innovation_filter":innovation_filter,
             "indexed_interest":indexed_interest,"reflective_measurement":reflective_measurement}

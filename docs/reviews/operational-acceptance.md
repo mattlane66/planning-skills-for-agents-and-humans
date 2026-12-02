@@ -1,6 +1,6 @@
 # Lead User Research operational acceptance
 
-Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `59458ebd5563f12160d79c84b79960063bf95cbf` and Scaled Interview PR #26 at `0d00ab18683d4264f404aeac2301f685aa26d969`.
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e` and Scaled Interview PR #26 at `0d00ab18683d4264f404aeac2301f685aa26d969`.
 
 ## Run the public investigation
 
@@ -16,6 +16,14 @@ python lead-user-research/scripts/run_research.py --workspace study export
 Use OPEN for need–solution discovery. The public investigation runs bounded GitHub and Hacker News discovery, ranks and groups leads with the existing screening logic, then retrieves supported original records and discussions. Its private plan and per-operation receipts live under `study/public-investigation/`. They preserve the exact bounded search, operation status, duration, provider results, and output digests. Resume an interrupted run with the same plan and limits using `--resume`. The controller exposes a candidate method order and deferrals. Approved local companion receipts include elapsed time and zero provider calls.
 
 A successful lookup still requires an original-source judgment. The public command leaves canonical sources, episodes, evidence grades, approvals and decisions untouched. It stops at source review, unavailable originals, or another controller requirement. Use the phase workflows and `followup` to pursue remaining decision-critical questions. The ranking and staged receipts do not make this an unattended evidence-synthesis system.
+
+Run the opt-in two-pass controller with `investigate --adaptive --preview`, followed by
+the same plan and flags with `--allow-public-search`. The runner reserves capacity for
+refutation and adapts the approved route order after checking exact records. An off-topic
+return, title-only link, or failed request leaves the refutation requirement open.
+Observation receipts contain topic and counterexample cues and source identifiers. The
+canonical evidence files and human decision authority remain unchanged. See the
+[completion ledger](research-completion-ledger.md) for what the independent checks cover.
 
 ## Source-specific operations
 

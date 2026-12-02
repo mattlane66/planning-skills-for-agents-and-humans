@@ -60,6 +60,22 @@ class SourceSearchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pre-contact"):
             run(request)
 
+    def test_reputation_respects_direction_and_declared_scale(self):
+        request = {"operation": "pyramiding_reputation",
+                   "ratings": {"A": {"B": 4, "C": 0}, "B": {"A": 1, "C": 2},
+                               "C": {"A": 3, "B": 0}}}
+        self.assertEqual(run(request)["result"]["reputation"], {"A": .5, "B": .5, "C": .25})
+        request["ratings"] = {"A": {"B": 2}, "B": {"A": 1}}
+        output = run(request)
+        self.assertFalse(output["grade_promotion"])
+        self.assertEqual(output["result"]["reputation"], {"A": .25, "B": .5})
+        request["ratings"]["A"].pop("B")
+        with self.assertRaisesRegex(ValueError, "explicitly score"):
+            run(request)
+        request["ratings"]["A"]["B"] = 5
+        with self.assertRaisesRegex(ValueError, "0 to 4"):
+            run(request)
+
     def test_item_total_excludes_target(self):
         ids = ["target", "a", "b", "c", "d", "e"]
         rows = [{"respondent_id": str(i), "keyed_responses": dict.fromkeys(ids, [-1, 1, -1, 1][i])
