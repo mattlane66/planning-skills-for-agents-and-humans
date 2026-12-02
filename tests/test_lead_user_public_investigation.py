@@ -10,10 +10,11 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+from adaptive_public import code_hit, terms
 from public_investigation import original_routes
 from run_research import investigate
 from social_providers import GitHub
-from social_research import ProviderUnavailable
+from social_research import ProviderUnavailable, SearchHit
 
 
 class PublicInvestigationTests(unittest.TestCase):
@@ -84,6 +85,87 @@ class PublicInvestigationTests(unittest.TestCase):
                 self.assertEqual(result["operations"][0]["operation_status"], "ATTEMPTED_WITHOUT_COMPLETION")
                 self.assertEqual(result["operations"][0]["provider_statuses"], ["RATE_LIMIT"])
                 self.assertEqual(result["operations"][-1]["operation_status"], "SKIPPED")
+
+    def test_adaptive_reopens_and_repairs_scope_within_caps(self):
+        self.args.adaptive = True
+        self.args.inspection_budget = 4
+        self.args.max_calls = 3
+        self.args.plan = self.root / "plan.json"
+        self.args.plan.write_text(json.dumps({
+            "problem": "Bicycle repair workers improvise lifts.",
+            "routes": [
+                {"query": "bicycle repair lifts"},
+                {"query": "bicycle repair alternative", "purpose": "REFUTATION"},
+                {"query": "crowded bicycle repair lifts"},
+                {"query": "constrained bicycle lifts workaround"},
+            ],
+        }))
+        off = "https://github.com/example/aviary/issues/1"
+        counter = "https://github.com/example/bikes/issues/2"
+        scoped = "https://github.com/other/bikes/issues/3"
+        records = {url: {"html_url": url, "body": body} for url, body in (
+            (off, "We built an aviary when the old cage failed."),
+            (counter, "A folding bicycle repair lift already works in my stall."),
+            (scoped, "We built a mechanical lift to repair bicycles in our shop."),
+        )}
+        queries = {"bicycle repair lifts": off, "bicycle repair alternative": counter,
+                   "constrained bicycle lifts workaround": scoped}
+        calls = []
+
+        def respond(url, **options):
+            query = options.get("params", {}).get("q")
+            calls.append(query or url)
+            if query:
+                return {"items": [records[queries[query]]]}
+            if url.endswith("/comments"):
+                return []
+            return next(row for ref, row in records.items()
+                        if url.endswith(ref.removeprefix("https://github.com/")))
+
+        with patch("social_providers.request_json", side_effect=respond), patch("builtins.print") as output:
+            investigate(self.args)
+            value = json.loads(output.call_args.args[0])
+            self.assertEqual(value["stop_reason"], "REVIEW_PROVISIONAL_ORIGINALS")
+            route = next(row for row in value["operations"] if row["method"] == "adaptive-route-selection")
+            self.assertEqual(route["selection_reason"], "LOW_TOPIC_COVERAGE")
+            self.assertEqual(route["output"][:2],
+                             ["bicycle repair alternative", "constrained bicycle lifts workaround"])
+            self.assertEqual(value["reassessment"]["counterexample_cue_refs"], [counter])
+            self.assertEqual(value["reassessment"]["distinct_candidate_origins"], 2)
+            self.assertEqual(json.loads((self.root / "evidence.json").read_text()), [])
+            self.assertFalse(any("private product decision" in call.lower() for call in calls))
+            self.assertEqual(sum(not c.startswith("https://") for c in calls), 3)
+            before = list(calls)
+            self.args.resume = True
+            investigate(self.args)
+            self.assertEqual(json.loads(output.call_args.args[0]), value)
+            self.assertEqual(calls, before)
+            sidecar = self.root / "public-investigation/initial-originals-observations.json"
+            sidecar.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "observations differ"):
+                investigate(self.args)
+
+    def test_scope_and_title_only_boundaries(self):
+        url = "https://news.ycombinator.com/item?id=101"
+        scope = terms("volunteer captioners synchronize live meeting transcripts speaker names audio delays")
+        audio = SearchHit(url, "hn", snippet="Audio delay and speaker names in a music synthesizer.")
+        self.assertFalse(code_hit(audio, "record:" + url, scope, [], {})["topic_cue"])
+        title = "Volunteer captioners synchronize live meeting transcripts"
+        linked = SearchHit(url, "hn", title, title=title, original_url="https://example.com/article")
+        self.assertEqual(code_hit(linked, "record:" + url, scope, [], {})["reading"], "LINKED_RECORD_METADATA")
+        story = "https://news.ycombinator.com/item?id=100"
+        self.assertEqual(code_hit(audio, "record:" + url, scope, [], {url: story})["origin_ref"], story)
+
+    def test_adaptive_unavailable_provider_is_not_retried(self):
+        self.args.adaptive = True
+        with patch("social_providers.request_json", side_effect=ProviderUnavailable("RATE_LIMIT")) as provider:
+            with patch("builtins.print") as output:
+                investigate(self.args)
+                value = json.loads(output.call_args.args[0])
+        self.assertEqual(value["stop_reason"], "INSUFFICIENT_PROVISIONAL_COVERAGE")
+        self.assertEqual(value["reassessment"]["unavailable_providers"], ["github"])
+        self.assertFalse(value["reassessment"]["refutation_route_returned_leads"])
+        provider.assert_called_once()
 
     def test_exact_original_routes_preserve_comments_and_reject_other_hosts(self):
         issue = "https://github.com/example/bikes/issues/17"

@@ -34,7 +34,7 @@ def call_script(name, *args):
     subprocess.run([sys.executable, str(HERE / name), *map(str, args)], check=True)
 
 
-def brief_routes(situation, investigation):
+def brief_routes(situation, investigation, *, adaptive=False):
     # Provider input is a lexical query, without an implied product or buyer.
     # Keep the decision local by default.
     words = list(dict.fromkeys(
@@ -45,6 +45,19 @@ def brief_routes(situation, investigation):
         raise ValueError("Supply a subject with at least one searchable term")
     topic = " ".join(words[:8])
     broad = " ".join(words[:min(3, len(words))])
+    if adaptive:
+        topic = " ".join(words if len(words) <= 12 else words[:7] + words[-5:])
+        first = QueryRoute(topic, rationale="Keep scope and late constraints from the approved situation.")
+        core = " ".join(dict.fromkeys(words[:2] + words[-2:]))
+        detail = " ".join(words[-min(4, len(words)):])
+        counter = QueryRoute(f"{core} {('alternative' if investigation == 'OPEN' else 'without')}",
+                             purpose="REFUTATION", rationale="Probe a competing practice or an exception.")
+        narrower = QueryRoute(f"{detail} workaround", rationale="Search the declared constraint with reported changes.")
+        recovery = QueryRoute(core, rationale="Recover precision without requiring every word in the situation.")
+        unique = {}
+        for route in (first, counter, recovery, narrower):
+            unique.setdefault(route.query, route)
+        return list(unique.values())
     routes = [QueryRoute(topic, rationale="Start with terms from the described situation.")]
     if broad != topic:
         routes.append(QueryRoute(broad, rationale="Relax the query to the opening subject terms."))
@@ -90,7 +103,7 @@ def research_routes(args):
         situation = decision["domain"]
         if sanitize_text(situation, secrets) != " ".join(situation.split()):
             raise ValueError("Use a minimized public search plan for this brief")
-        routes = brief_routes(situation, decision.get("need_solution_mode"))
+        routes = brief_routes(situation, decision.get("need_solution_mode"), adaptive=getattr(args, "adaptive", False))
     for route in routes:
         if route.query.startswith("thread:"):
             public = normalize_primary_url(route.query[7:], secrets)
@@ -255,6 +268,8 @@ def main():
         command.add_argument("--max-calls", type=int, default=6)
         command.add_argument("--max-results", type=int, default=60)
         command.add_argument("--per-call", type=int, default=10)
+    investigation.add_argument("--adaptive", action="store_true",
+                               help="Reserve a bounded second pass for refutation and scope repair.")
     ranking = commands.add_parser("rank")
     ranking.add_argument("--checkpoint", type=Path)
     ranking.add_argument("--x-receipt", type=Path, action="append", default=[])

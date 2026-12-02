@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 from time import monotonic
 
+from adaptive_public import run_adaptive, terms
 from companion_methods import load
 from evidence_followup import supported_original
 from next_research_move import recommend
@@ -47,7 +48,7 @@ def investigation_plan(args, routes, providers, secrets):
     _bounded(args.per_call, "per_call", MAX_PER_CALL)
     _bounded(args.inspection_budget, "inspection_budget", MAX_CALLS // 2)
     _bounded(args.audit_count, "audit_count", args.inspection_budget - 1, 0)
-    return {
+    plan = {
         "queries": [_route_record(route, number, secrets) for number, route in enumerate(routes, 1)],
         "providers": [provider.name for provider in providers],
         "search_caps": {"calls": args.max_calls, "results": args.max_results, "per_call": args.per_call},
@@ -55,6 +56,14 @@ def investigation_plan(args, routes, providers, secrets):
                             "calls": 2 * args.inspection_budget, "results_per_call": 4},
         "seed": args.seed,
     }
+    if getattr(args, "adaptive", False):
+        initial = next((route for route in routes if route.purpose != "REFUTATION"
+                        and not route.query.startswith(("record:", "thread:"))), None)
+        scope = terms(initial.query)[:12] if initial else []
+        if not scope:
+            raise ValueError("Adaptive investigations need an approved topical search")
+        plan["adaptive"] = {"version": 1, "topic_terms": scope, "maximum_passes": 2}
+    return plan
 
 
 def execute_public(args, routes, providers, secrets, screening):
@@ -87,7 +96,7 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
     method = gate.get("research_method") or {}
     stages = []
 
-    def retrieve(name, query_routes, caps, rationale, *, all_providers=False):
+    def retrieve(name, query_routes, caps, rationale, *, all_providers=False, observed=None):
         path = run / f"{name}.json"
         receipt = run / f"{name}-receipt.json"
         if receipt.exists() or receipt.is_symlink():
@@ -95,12 +104,14 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
             state = load_checkpoint(path)
             if saved["output_digest"] != canonical_digest(state):
                 raise ValueError("Public investigation output differs from its receipt")
+            if observed and saved.get("observation_digest") != canonical_digest(observed[2]):
+                raise ValueError("Public routing observations differ from their receipt")
             stages.append(saved)
             return state
         before = datetime.now(timezone.utc).isoformat()
         timer = monotonic()
         state = run_discovery(
-            query_routes, providers, checkpoint=path,
+            query_routes, observed[0] if observed else providers, checkpoint=path,
             resume=path.exists() or path.is_symlink(), redactions=secrets,
             all_providers=all_providers, max_calls=caps["calls"],
             max_results=caps["results"], per_call=caps["per_call"],
@@ -124,6 +135,10 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
             "provider_attempts": len(attempts), "returned_records": sum(row["result_count"] for row in attempts),
             "record_refs": [row["primary_url"] for row in state["leads"]],
         }
+        if observed:
+            write_receipt(observed[1], observed[2])
+            saved["observation_ref"] = observed[1].name
+            saved["observation_digest"] = canonical_digest(observed[2])
         write_receipt(receipt, saved)
         stages.append(saved)
         return state
@@ -131,6 +146,15 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
     if (method.get("status") in {"DEFERRED", "INVALID_FOCUS"}
             or (method.get("status") == "RECOMMENDED" and method.get("tool") != "retrieval")):
         return {"stop_reason": "CONTROLLER_REQUIRES_OTHER_WORK", "next_move": gate, "operations": stages}
+
+    if "adaptive" in plan:
+        result = run_adaptive(
+            args, run, routes, plan, providers, secrets, stages, retrieve, original_routes, write_receipt,
+        )
+        result.update(plan_sha256=identity, considered_controller_method=method,
+                      operations=stages, next_move=recommend(args.workspace))
+        write_receipt(run / "summary.json", result)
+        return result
 
     search = retrieve(
         "discovery", routes, plan["search_caps"],
