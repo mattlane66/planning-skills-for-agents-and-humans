@@ -3897,6 +3897,38 @@
       "limitation": "Vote arithmetic on supplied predictions. No augmentation or classifier training. Printed hierarchical indices are reconciled locally.",
       "empirical_validation": "Exhaustive 64 label configurations on 4 thresholds and 3 tie policies. Source metrics not reproduced.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_reflective_cfa",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_cfa.py::paulus_reflective_cfa",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Ordered complete-case covariance of six declared facets and five keyed indicators per facet; sample size; NumPy and SciPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_cfa.py",
+        "docs/reviews/independent-2026-12-03/paulus-cfa-native-retest.py"
+      ],
+      "limitation": "Gaussian Wishart ML adaptation for reflective first-order submodel only. Missing raw data, source software settings and formative hierarchy require separate review.",
+      "empirical_validation": "Analytical known covariance and misspecification controls. Original 149-person CFA not reproduced.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

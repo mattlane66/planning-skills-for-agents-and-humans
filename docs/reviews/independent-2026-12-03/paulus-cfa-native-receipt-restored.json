@@ -1,0 +1,93 @@
+{
+  "receipt_kind": "RECONSTRUCTED_VERIFIED_EXECUTION_SUMMARY",
+  "executed_utc_date": "2026-12-02",
+  "restored_utc_date": "2026-12-03",
+  "original_full_output_sha256": "9f6a372d60771b7bf94cf9a989293eb215759be1064852f019f414bf95437c3e",
+  "scope": "Recorded numeric summaries. The full original output, which also contained the fitted matrices, did not survive the workspace reset.",
+  "base_commit": "13873cef2a881483db96378a97c608c4f4cccacb",
+  "entry_point": "lead-user-research/scripts/quantitative_methods.py",
+  "operation": "paulus_reflective_cfa",
+  "source_sha256": {
+    "paulus_cfa.py": "83f79dbcb0b1727ef66338183520f4d485ca0b9dbc6ab6d71eeeddb3bf1d52db",
+    "paper_procedures.py": "2fda3c4e561a5ed1e9c648cde67ecddb5d498d4d7ba531ae6f413e3098505a63",
+    "quantitative_methods.py": "240cf64c7d5baa393beac82cc1ddc2797dcfbb84590e991774a245e6b593558a"
+  },
+  "perfect": {
+    "sample_size": 181,
+    "maximum_errors": {
+      "loadings": 2.0580666837410888e-08,
+      "factor_correlation": 2.6111694986785672e-08,
+      "fitted_covariance_in_standardized_input_units": 3.335254805669763e-08,
+      "uniqueness": 3.07477052152727e-08
+    },
+    "fit": {
+      "ml_discrepancy": 1.4210854715202004e-14,
+      "chi_square": 2.5579538487363607e-12,
+      "degrees_of_freedom": 390,
+      "p_value_normal_theory": 1.0,
+      "rmsea": 0.0,
+      "srmr_observed_scale_includes_diagonal": 7.507134728176495e-09,
+      "cfi": 1.0
+    }
+  },
+  "scaled_reordered": {
+    "sample_size": 181,
+    "maximum_errors": {
+      "loadings": 2.0580666837410888e-08,
+      "factor_correlation": 2.6111694986785672e-08,
+      "fitted_covariance_in_standardized_input_units": 3.335254805669763e-08,
+      "uniqueness": 3.07477052152727e-08
+    },
+    "fit": {
+      "ml_discrepancy": 1.4210854715202004e-14,
+      "chi_square": 2.5579538487363607e-12,
+      "degrees_of_freedom": 390,
+      "p_value_normal_theory": 1.0,
+      "rmsea": 0.0,
+      "srmr_observed_scale_includes_diagonal": 7.507134728176495e-09,
+      "cfi": 1.0
+    }
+  },
+  "rank_two_perturbation_expected_fit": {
+    "ml_discrepancy": 0.014504686202881721,
+    "chi_square": 1450.4686202881721,
+    "degrees_of_freedom": 390,
+    "rmsea": 0.005214547255928563,
+    "srmr_observed_scale_includes_diagonal": 0.00342423948525364,
+    "cfi": 0.999007956038249
+  },
+  "rank_two_perturbation": {
+    "sample_size": 100001,
+    "maximum_errors": {
+      "loadings": 2.057362291640885e-08,
+      "factor_correlation": 2.6992274596016053e-08,
+      "fitted_covariance_in_standardized_input_units": 3.253212954579254e-08,
+      "uniqueness": 3.087858213568495e-08
+    },
+    "fit": {
+      "ml_discrepancy": 0.014504686202890582,
+      "chi_square": 1450.4686202890582,
+      "degrees_of_freedom": 390,
+      "p_value_normal_theory": 9.524697469647042e-122,
+      "rmsea": 0.005214547255930742,
+      "srmr_observed_scale_includes_diagonal": 0.0034242394859819794,
+      "cfi": 0.9990079560382481
+    }
+  },
+  "singular_covariance": {
+    "rejection": "ValueError: Sample covariance is singular or ill-conditioned",
+    "exit_code": 1
+  },
+  "unattested_sample": {
+    "rejection": "ValueError: Declare a complete-case covariance sample of 31 to 10,000,000 cases",
+    "exit_code": 1
+  },
+  "zero_variance": {
+    "rejection": "ValueError: Each indicator must have positive observed variance",
+    "exit_code": 1
+  },
+  "duplicated_indicator": {
+    "rejection": "ValueError: Covariance order must contain each declared indicator once",
+    "exit_code": 1
+  }
+}

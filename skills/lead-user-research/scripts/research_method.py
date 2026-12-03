@@ -43,7 +43,7 @@ METHODS = {
     "QUANTITATIVE_NETWORK": Method("BE", "quantitative_analysis", None, "dated_relations",
                                    "Compute observed-network brokerage and edge deletion sensitivity; inspect provenance."),
     "KEYED_MEASUREMENT": Method("C", "quantitative_analysis", None, "authorized_real_scale_responses",
-                                "Use authorized keys and real responses. Use item_total_selection only for scale development on expert-retained items."),
+                                "Use authorized keys and real responses. Use item_total_selection for expert-retained items or paulus_reflective_cfa for an explicitly specified six-facet covariance submodel."),
     "INTERVIEW_ROUTE": Method("BCE", "interview_analysis", None, None,
                               "Use the companion interview router to identify the next source-bound episode or contrast.",
                               "scaled-interview-data-assistant"),

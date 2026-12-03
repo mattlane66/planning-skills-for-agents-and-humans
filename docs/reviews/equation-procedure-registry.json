@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "status": "OPEN_INCOMPLETE",
   "scope": "Known adopted procedures and operational acceptance across the three review candidates. Some original empirical analyses and source-specific procedures remain to be inventoried individually.",
   "companion_capability_registry": "research-capabilities.json",
@@ -9,7 +9,7 @@
   "verified_base_and_companion_revisions": {
     "lead-user-research": {
       "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
-      "sha": "c98a39893ecbd3ae7451400e0ce2038c23d1d882"
+      "sha": "2fca2fd513dbe60dcd05572e33b95ecc9309bda6"
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
@@ -22,9 +22,9 @@
   },
   "disposition_counts": {
     "EXACT": 8,
-    "ADAPTED": 23,
+    "ADAPTED": 25,
     "PARTIAL": 20,
-    "MISSING": 6,
+    "MISSING": 5,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -753,7 +753,7 @@
           "file_and_symbol": "lead-user-research/scripts/source_search.py::item_total_selection"
         }
       ],
-      "publication_reference_local_difference": "Authors' screening uses real expert and respondent stages. Local missingness/tie rules explicit.",
+      "publication_reference_local_difference": "All 53 expert-retained items already exceeded .4 in §4.2. Applying .4 as a hard prefilter and adding missingness and tie rules are local adaptations.",
       "independent_numerical_verification": "Analytical orthogonality, negative and constant controls and missingness; tests/test_lead_user_policy_oracle.py.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
@@ -788,7 +788,7 @@
           "file_and_symbol": "lead-user-research/scripts/quantitative_extensions.py::keyed_scale"
         }
       ],
-      "publication_reference_local_difference": "Basic CB-SEM SmartPLS fit and source EFA are absent.",
+      "publication_reference_local_difference": "L4-04 implements a Gaussian covariance fit of the six reflective blocks. Source EFA and exact SmartPLS hierarchy are separate.",
       "independent_numerical_verification": "Analytical arithmetic in tests/test_lead_user_paper_procedures.py.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
@@ -796,7 +796,7 @@
         "actual_execution": "Fixture."
       },
       "unresolved": {
-        "work": "Fit disclosed six-factor CFA; verify fit-index, scale treatment and complete-case conventions on real data.",
+        "work": "Verify Table A5/A6/A9 on original data and retrieve EFA extraction and rotation settings. HTMT and Fornell–Larcker require independently verified local output.",
         "external_dependency": "AUTHOR_REQUEST",
         "accessible_implementation_or_verification_remains": true
       },
@@ -2731,7 +2731,7 @@
       "name": "Multiclass logistic PPI++",
       "disposition": "ADAPTED",
       "source_locator": "arXiv:2311.01453v2 §3.1 p. 7 Eq. (6) and Example 3.4",
-      "expression_and_variables": "ψ(x,β)=log Σ_k exp(xᵀβ_k); ℓ(x,e_k)=ψ−xᵀβ_k. Form (Pλ) with labeled one-hot classes and frozen predicted sufficient statistics.",
+      "expression_and_variables": "ψ(x,β)=log Σ_k exp(xᵀβ_k). ℓ(x,e_k)=ψ−xᵀβ_k. Form (Pλ) with labeled one-hot classes and frozen predicted sufficient statistics. Hessian uses (diag μ−μμᵀ)⊗xxᵀ for K−1 free classes.",
       "inputs": "Shared features, labeled classes, frozen prediction class distribution or discrete class, independent same-target samples.",
       "outputs": "Identified K−1 coefficient blocks, estimator covariance and intervals.",
       "assumptions": "Baseline-class or equivalent identifying constraint, positivity/interior optimum and smooth likelihood conditions.",
@@ -2742,19 +2742,50 @@
           "file_and_symbol": "behavioral-simulation/scripts/ppi_multiclass.py::ppi_multiclass_regression"
         }
       ],
-      "publication_reference_local_difference": "Last class fixed to zero as reference. Hard labels implement the stated sufficient statistic and soft class vectors extend it. Local dimension and numerical support limits apply.",
-      "independent_numerical_verification": "Native saturated multinomial and signed one-step controls. Separate read-only review of the final code remains open.",
-      "original_data_reproduction": "No original-data multiclass replay established.",
+      "publication_reference_local_difference": "Fix the last declared class to zero to identify softmax. Algorithm 1 pooled Hessian for covariance, labeled Hessian for trace. Soft prediction uses a linear extension; coordinate trace depends on reference and scaling.",
+      "independent_numerical_verification": "independent-2026-12-03/ppi-multiclass-native-retest.md; exact-Fraction two-stratum case with unequal sample masses and soft vectors matched 4 coefficients, 16 covariance entries and 8 endpoints within 6e-15.",
+      "original_data_reproduction": "Synthetic exact oracles only.",
       "controller": {
-        "route": "RECTIFICATION / exact pinned companion, Phase G",
-        "actual_execution": "CR37 tests the synthetic approved controller path and class log contrasts."
+        "route": "RECTIFICATION / Phase G / ppi_multiclass_regression",
+        "actual_execution": "CLI executed CR37 at exact pin 87fbdaf63159466c5d39064ec1c8d3ad2657186f; both log-odds match analytical multinomial proportions. See pinned-companion-execution-receipts-2026-12-03.json."
       },
       "unresolved": {
-        "work": "Independent final numerical review and prospective coverage.",
-        "external_dependency": "Prospective coverage needs eligible observed target outcomes.",
+        "work": "Check prospective interval coverage. Exercise signed and soft prediction through the exact controller as needed by target design.",
+        "external_dependency": "Independent outcomes with eligible sampling for coverage.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_AND_NATIVE_CONTROLS"
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "L4-04",
+      "source_id": "PAULUS",
+      "name": "Six reflective facet covariance fitting",
+      "disposition": "ADAPTED",
+      "source_locator": "2025 VoR §4.3 pp. 949–950, Tables A5–A7, fresh CFA sample n=149",
+      "expression_and_variables": "Σ=ΛΦΛᵀ+diag(ψ); six unit-variance correlated factors Φ, five simple-structure loadings per factor Λ, positive independent error variances ψ. Minimize F=log|Σ|+tr(SΣ⁻¹)−log|S|−30. χ²=(n−1)F; df=390. RMSEA and CFI use model/baseline degrees of freedom; SRMR uses the observed scales and includes the diagonal.",
+      "inputs": "Positive-definite 30-indicator sample covariance S, specified six-by-five memberships and order, n, complete-case attestation.",
+      "outputs": "Standardized reflective loadings, factor correlations, fitted covariance and normal-theory discrepancy, χ², p, RMSEA, CFI and SRMR.",
+      "assumptions": "Six observed item sets with simple reflective structure, identified normal-theory ML covariance, uncorrelated uniqueness, complete independent cases.",
+      "stability_and_boundaries": "Scale observation covariance, anchor the first loading positive, use triangular factors and Cholesky solves, reject nonstationary or boundary solutions, missing/degenerate/asymmetric covariance.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_cfa.py::paulus_reflective_cfa"
+        }
+      ],
+      "publication_reference_local_difference": "Named Wishart N−1 scaling and SRMR convention. Limits to the correlated reflective submodel. Source SmartPLS settings, exact item keys, higher-order component specification and respondent covariance not verified.",
+      "independent_numerical_verification": "Native analytical covariance controls and independent reviewer checks. At source SHA-256 83f79dbcb0b1727ef66338183520f4d485ca0b9dbc6ab6d71eeeddb3bf1d52db, perfect and scale/permutation controls had maximum loading error 2.06e-8 and covariance error 3.34e-8. Analytically stationary misspecification matched χ² to 9e-10. See independent-2026-12-03/paulus-cfa-native-retest.md and restored numeric receipt.",
+      "original_data_reproduction": "Original 149 cases and exact project unavailable.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py",
+        "actual_execution": "Synthetic native CLI controls; no formative weights or qualified records produced."
+      },
+      "unresolved": {
+        "work": "Original covariance, keyed items and project required for reproduction. Formative and source EFA stages tracked separately.",
+        "external_dependency": "Paulus CFA covariance or item-level sample, appendix and SmartPLS project settings.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
     }
   ],
   "operational_requirements": [
@@ -2802,7 +2833,8 @@
       "requirement": "Executable mathematical correctness and benchmark fidelity",
       "evidence": [
         "See per-procedure independent oracle and original-data fields; both companion checkouts exercised",
-        "Pyramiding Eq. (1) and pinned Poisson, conditional odds ratio and Smallville controls"
+        "Pyramiding Eq. (1) and pinned Poisson, conditional odds ratio and Smallville controls",
+        "pinned-companion-execution-receipts-2026-12-03.json"
       ],
       "remaining": "Close applicable accessible procedure gaps and reviewers' disagreements. Complete more original-data and source-code replays.",
       "external_dependency": "Per-procedure availability and permissions",
@@ -2877,6 +2909,8 @@
     "independent-2026-12-02/fix-retest.md",
     "independent-2026-12-02/poisson-high-count-cap-retest.md",
     "independent-2026-12-02/ppi-joint-native-retest.md",
-    "independent-2026-12-02/public-screening-notes.md"
+    "independent-2026-12-02/public-screening-notes.md",
+    "independent-2026-12-03/ppi-multiclass-native-retest.md",
+    "independent-2026-12-03/paulus-cfa-native-retest.md"
   ]
 }

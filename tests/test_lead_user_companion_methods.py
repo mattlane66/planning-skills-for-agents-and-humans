@@ -256,14 +256,15 @@ class ActualCompanionTests(CompanionTests):
         design.update(population="fixture", estimand="multinomial log contrasts", model_version="fixture",
                       provenance="synthetic control")
         request = {"operation": "ppi_multiclass_regression", "features": ["intercept"],
-                   "classes": ["A", "B", "C"], "weight": 0, "design": design,
-                   "labeled": [{"unit_id": f"l{i}", "x": [1], "human_outcome": y, "prediction": "C"}
-                               for i, y in enumerate("AAABBC")],
-                   "unlabeled": [{"unit_id": f"u{i}", "x": [1], "prediction": y}
-                                 for i, y in enumerate("ABC")]}
+                   "classes": ["A", "B", "C"], "weight": .5, "design": design,
+                   "labeled": [{"unit_id": f"l{i}", "x": [1], "human_outcome": y, "prediction": p}
+                               for i, (y, p) in enumerate(zip("AABBCC", "ABBCCC", strict=True))],
+                   "unlabeled": [{"unit_id": f"u{i}", "x": [1], "prediction": p}
+                                 for i, p in enumerate("AAABBC")]}
         output = self.run_decision_companion(controller, study, "CR37", request,
                                              Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
         self.assertEqual(output["result"]["reference_class"], "C")
+        # Labeled thirds plus half the predictor mean differences give (1/2,1/3,1/6).
         for actual, expected in zip(output["result"]["coefficients"], (math.log(3), math.log(2)), strict=True):
             self.assertAlmostEqual(actual, expected)
         self.assertFalse(output["grade_promotion"])
