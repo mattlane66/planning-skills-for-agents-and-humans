@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 import random
@@ -21,6 +22,14 @@ ARMS = {
     "C": "Structured behavioral simulation",
     "D": "Integrated adaptive research system",
 }
+PROSPECTIVE_ARMS = {
+    "A": "Human-led best-practice Lead User Method",
+    "B": "AI-assisted best-practice Lead User Method",
+    "C": "Published v1.8.0",
+    "D": "New integrated release",
+}
+EFFORT_LIMITS = {"operator_seconds": "max_operator_seconds", "model_tokens": "max_model_tokens",
+                 "external_calls": "max_external_calls", "cash_usd": "max_cash_usd"}
 KINDS = ("nominations", "refutations", "predictions")
 LIMITS = ("max_source_opens", "max_words", "max_nominations", "max_refutations")
 VERDICTS = {"ACCEPTED", "REJECTED", "DUPLICATE", "UNKNOWN"}
@@ -78,6 +87,61 @@ def unique_rows(rows, key):
     return by_key
 
 
+def is_digest(value):
+    return isinstance(value, str) and bool(re.fullmatch(r"[a-f0-9]{64}", value))
+
+
+def finite_nonnegative(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+def trial_contract(value):
+    """Validate the explicitly versioned prospective arm and budget design."""
+    contract = value.get("trial_contract")
+    if contract is None:
+        return None
+    require(value.get("design") == "PROSPECTIVE", "trial contract requires prospective design")
+    require(isinstance(contract, dict) and set(contract) == {
+        "schema", "protocol_sha256", "allocation_sha256", "arms"
+    } and contract["schema"] == "lur-prospective-comparison-v1", "invalid prospective trial contract")
+    require(all(is_digest(contract[key]) for key in ("protocol_sha256", "allocation_sha256")),
+            "freeze protocol and allocation digests")
+    arms = unique_rows(contract["arms"], "arm_id")
+    require(set(arms) == set(PROSPECTIVE_ARMS), "declare all prospective arms")
+    for identity, row in arms.items():
+        require(set(row) == {"arm_id", "method", "runtime", "model", "revision", "configuration_sha256"},
+                "unexpected or missing arm configuration field")
+        require(row["method"] == PROSPECTIVE_ARMS[identity], "prospective method label mismatch")
+        require(all(nonempty(row[key]) for key in ("runtime", "model", "revision")),
+                "declare runtime, model and revision")
+        require(is_digest(row["configuration_sha256"]), "freeze configuration digest")
+        if identity in {"C", "D"}:
+            require(bool(re.fullmatch(r"[a-f0-9]{40}", row["revision"])), "pin exact executable commit")
+    require(arms["C"]["revision"] != arms["D"]["revision"], "release comparison requires distinct revisions")
+    require(len({(arms[i]["runtime"], arms[i]["model"]) for i in "BCD"}) == 1,
+            "AI arms require the same runtime and model")
+    for key in EFFORT_LIMITS.values():
+        amount = value["budgets"].get(key)
+        require(finite_nonnegative(amount) and (key == "max_cash_usd" or type(amount) is int),
+                "freeze measured effort ceilings")
+    return contract
+
+
+def recorded_effort(value, budgets):
+    require(isinstance(value, dict) and set(value) == {
+        *EFFORT_LIMITS, "elapsed_seconds", "run_status", "receipt_sha256"
+    }, "require a complete independent effort receipt")
+    require(value["run_status"] in {"COMPLETED", "ABSTAINED", "FAILED"}, "invalid allocated run status")
+    require(is_digest(value["receipt_sha256"]), "bind independently retained effort receipt")
+    for field in (*EFFORT_LIMITS, "elapsed_seconds"):
+        require(finite_nonnegative(value[field]), "effort measurements must be finite and nonnegative")
+    require(type(value["model_tokens"]) is int and type(value["external_calls"]) is int,
+            "token and call measurements must be integers")
+    # Keep deviations in the allocated sample; never silently drop over-budget runs.
+    return {**value, "budget_violations": [key for key, limit in EFFORT_LIMITS.items()
+                                           if value[key] > budgets[limit]]}
+
+
 def load_case(path):
     value = read_json(path)
     require(isinstance(value, dict) and valid_id(value.get("case_id")), "invalid case ID")
@@ -89,6 +153,7 @@ def load_case(path):
     for key in LIMITS:
         amount = budgets.get(key)
         require(type(amount) is int and amount >= 0, f"invalid budget {key}")
+    trial_contract(value)
     records = unique_rows(value.get("records"), "record_id")
     require(records, "a case must contain at least one frozen record")
     for record in records.values():
@@ -220,6 +285,7 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
     frozen_at = freeze_time(value, logs)
     for row in records.values():
         source_text(path.resolve().parent, row)
+    contract = trial_contract(value)
     by_arm = unique_rows(submissions, "arm_id")
     require(set(by_arm) == set(ARMS), "submit exactly one run for each arm A–D")
     locked_arms = {}
@@ -229,7 +295,8 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
     rng.shuffle(blind_groups)
     for arm, group in zip(ARMS, blind_groups, strict=True):
         row = by_arm[arm]
-        require(set(row) <= {"arm_id", *KINDS}, f"{arm} has unexpected submission fields")
+        allowed = {"arm_id", *KINDS} | ({"effort"} if contract else set())
+        require(set(row) <= allowed, f"{arm} has unexpected submission fields")
         access = logs / f"{arm}.jsonl"
         events, words = [], 0
         if access.is_file():
@@ -240,6 +307,8 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
             "group": group, "access": events, "charged_opens": len(events),
             "unique_sources": len(opened), "charged_words": words,
         }
+        if contract:
+            locked_arms[arm]["effort"] = recorded_effort(row.get("effort"), value["budgets"])
         predicted_targets = set()
         for kind in KINDS:
             claims = row.get(kind, [])
@@ -280,6 +349,8 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
         "public_case": public_case(value, records, targets),
         "claims": packet_rows,
     }
+    if contract:
+        value_lock["trial_contract"] = contract
     packet = {
         "case": value_lock["public_case"],
         "lock_sha256": fingerprint(value_lock),
@@ -328,6 +399,8 @@ def review_counts(lock, packet, reviews):
     require(packet["case"] == lock["public_case"], "review packet has a different frozen corpus")
     assessors = unique_rows(reviews, "reviewer_id")
     accepted_by = {basis: [] for basis in REVIEW_BASES}
+    contract = lock.get("trial_contract")
+    trial_humans = {"PRIMARY": [], "TIE_BREAKER": []}
     for reviewer in assessors.values():
         basis = reviewer.get("reviewer_kind")
         require(basis in REVIEW_BASES, "reviewer_kind must be HUMAN or MODEL")
@@ -350,6 +423,12 @@ def review_counts(lock, packet, reviews):
             else:
                 require(duplicate is None, "duplicate_of is only valid for DUPLICATE")
         accepted_by[basis].append(judgments)
+        if contract and basis == "HUMAN":
+            role = reviewer.get("review_role")
+            require(role in trial_humans, "declare primary or independent tie-break reviewer")
+            require(is_digest(reviewer.get("independence_receipt_sha256")),
+                    "bind custodian-held reviewer independence attestation")
+            trial_humans[role].append(judgments)
     results = {}
     for basis, ratings in accepted_by.items():
         counts = {}
@@ -364,7 +443,7 @@ def review_counts(lock, packet, reviews):
                     "disagreements": sum(len(status) > 1 for status in verdicts) if len(ratings) >= 2 else None,
                 }
         results[basis] = {"reviewers": len(ratings), "arms": counts}
-    return {
+    report = {
         "case_id": lock["case_id"], "design": lock["design"], "lock_sha256": fingerprint(lock),
         "arms": {
             arm: {"method": ARMS[arm], **{key: run[key] for key in ("charged_opens", "unique_sources", "charged_words")}}
@@ -373,6 +452,63 @@ def review_counts(lock, packet, reviews):
         "adjudication": results,
         "predictions_locked": sum(row["kind"] == "predictions" for row in lock["claims"]),
     }
+    if contract:
+        require(len(trial_humans["PRIMARY"]) <= 2 and len(trial_humans["TIE_BREAKER"]) <= 1,
+                "prospective trial requires two primary reviewers and at most one tie-breaker")
+        require(not trial_humans["TIE_BREAKER"] or len(trial_humans["PRIMARY"]) == 2,
+                "tie-breaker requires both primary reviews")
+        methods = {row["arm_id"]: row for row in contract["arms"]}
+        for arm, row in report["arms"].items():
+            row["method"] = methods[arm]["method"]
+            row["effort"] = lock["arms"][arm]["effort"]
+        report["trial_adjudication"] = prospective_adjudication(lock, scoreable, trial_humans)
+        report["trial_contract"] = contract
+    return report
+
+
+def prospective_adjudication(lock, scoreable, humans):
+    """Keep unknown and unresolved judgments distinct; never infer missing labels."""
+    primary = humans["PRIMARY"]
+    tie = humans["TIE_BREAKER"]
+    if len(primary) != 2:
+        return {"status": "AWAITING_INDEPENDENT_PRIMARY_REVIEWS", "arms": None,
+                "primary_review_count": len(primary), "tie_breaker_count": len(tie)}
+    final = {}
+    disagreements = 0
+
+    def choice(judgment):
+        return judgment["verdict"], judgment.get("duplicate_of")
+
+    for identity in scoreable:
+        first, second = (choice(review[identity]) for review in primary)
+        if first == second:
+            final[identity] = first
+        else:
+            disagreements += 1
+            if tie:
+                third = choice(tie[0][identity])
+                final[identity] = third if third in (first, second) else ("UNRESOLVED", None)
+            else:
+                final[identity] = ("UNRESOLVED", None)
+    # A duplicate cannot be resolved against a nomination that is itself
+    # rejected, unknown or unresolved under the final cross-review judgment.
+    for identity, (verdict, duplicate) in list(final.items()):
+        if verdict == "DUPLICATE" and final.get(duplicate, (None,))[0] != "ACCEPTED":
+            final[identity] = ("UNRESOLVED", None)
+    arms = {}
+    for arm, run in lock["arms"].items():
+        arms[arm] = {}
+        for kind in ("nominations", "refutations"):
+            claims = [identity for identity, row in scoreable.items()
+                      if row["group"] == run["group"] and row["kind"] == kind]
+            counts = {verdict.lower(): sum(final[identity][0] == verdict for identity in claims)
+                      for verdict in (*sorted(VERDICTS), "UNRESOLVED")}
+            arms[arm][kind] = {"submitted": len(claims), **counts}
+    unresolved = sum(verdict == "UNRESOLVED" for verdict, _ in final.values())
+    return {"status": "UNRESOLVED" if unresolved else "ADJUDICATED",
+            "primary_review_count": len(primary), "tie_breaker_count": len(tie),
+            "primary_disagreements": disagreements, "unresolved": unresolved, "arms": arms,
+            "limitation": "Reviewer independence and evidence correctness require external verification."}
 
 
 def parse_args():

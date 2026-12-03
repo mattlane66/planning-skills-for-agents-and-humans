@@ -170,6 +170,71 @@ class LeadUserComparisonTests(unittest.TestCase):
         self.assertEqual(revealed["pending_outcome_ids"], [])
         self.assertEqual(revealed["observed_outcomes"][0]["record_text"], "Observed event record.")
 
+    def trial_setup(self):
+        methods = ["Human-led best-practice Lead User Method", "AI-assisted best-practice Lead User Method",
+                   "Published v1.8.0", "New integrated release"]
+        self.case["design"] = "PROSPECTIVE"
+        self.case["trial_contract"] = {"schema": "lur-prospective-comparison-v1",
+            "protocol_sha256": "a" * 64, "allocation_sha256": "b" * 64,
+            "arms": [{"arm_id": arm, "method": method,
+                      "runtime": "human" if arm == "A" else "runtime-1",
+                      "model": "none" if arm == "A" else "model-1",
+                      "revision": {"A": "handbook", "B": "baseline-prompt", "C": "c" * 40, "D": "d" * 40}[arm],
+                      "configuration_sha256": "e" * 64} for arm, method in zip("ABCD", methods)]}
+        self.case["budgets"].update(max_operator_seconds=3600, max_model_tokens=10000,
+                                    max_external_calls=20, max_cash_usd=0)
+        write_json(self.case_path, self.case)
+        for row in self.results:
+            row["effort"] = {"operator_seconds": 300, "model_tokens": 0, "external_calls": 0,
+                             "cash_usd": 0, "elapsed_seconds": 500, "run_status": "COMPLETED",
+                             "receipt_sha256": "f" * 64}
+
+    def test_prospective_methods_effort_and_blind_tie_break(self):
+        self.trial_setup()
+        self.cli("freeze", "--case", self.case_path, "--logs", self.logs)
+        self.open_source("D", "S1")
+        self.results[3]["nominations"] = [{"claim": "An episode", "lu1": "Advancement",
+                                           "lu2": "Own-use cost", "record_ids": ["S1"]}]
+        self.results[1]["effort"]["model_tokens"] = 10001
+        self.lock()
+        packet = read_json(self.locked / "review.json")
+        self.assertNotIn("trial_contract", packet)
+        self.assertNotIn("New integrated release", json.dumps(packet))
+        identity = packet["claims"][0]["claim_id"]
+
+        def human(identifier, role, verdict):
+            return {"reviewer_id": identifier, "reviewer_kind": "HUMAN", "review_role": role,
+                    "independence_receipt_sha256": "a" * 64, "lock_sha256": packet["lock_sha256"],
+                    "judgments": [{"claim_id": identity, "verdict": verdict, "reason": "Fixture judgment."}]}
+
+        first, second = human("H1", "PRIMARY", "ACCEPTED"), human("H2", "PRIMARY", "REJECTED")
+        write_json(self.reviews, [first])
+        report = json.loads(self.score().stdout)
+        self.assertEqual(report["trial_adjudication"]["status"], "AWAITING_INDEPENDENT_PRIMARY_REVIEWS")
+        self.assertIsNone(report["trial_adjudication"]["arms"])
+        self.assertEqual(report["arms"]["D"]["method"], "New integrated release")
+        self.assertEqual(report["arms"]["B"]["effort"]["budget_violations"], ["model_tokens"])
+        write_json(self.reviews, [first, second])
+        report = json.loads(self.score().stdout)
+        self.assertEqual(report["trial_adjudication"]["status"], "UNRESOLVED")
+        self.assertEqual(report["trial_adjudication"]["arms"]["D"]["nominations"]["unresolved"], 1)
+        write_json(self.reviews, [first, second, human("H3", "TIE_BREAKER", "ACCEPTED")])
+        report = json.loads(self.score().stdout)
+        self.assertEqual(report["trial_adjudication"]["status"], "ADJUDICATED")
+        self.assertEqual(report["trial_adjudication"]["arms"]["D"]["nominations"]["accepted"], 1)
+        self.assertEqual(report["trial_adjudication"]["primary_disagreements"], 1)
+
+    def test_prospective_contract_rejects_mismatched_runtime_and_missing_effort(self):
+        self.trial_setup()
+        self.case["trial_contract"]["arms"][3]["model"] = "different-model"
+        write_json(self.case_path, self.case)
+        self.assertIn("same runtime and model", self.cli("catalog", "--case", self.case_path, ok=False).stderr)
+        self.case["trial_contract"]["arms"][3]["model"] = "model-1"
+        write_json(self.case_path, self.case)
+        self.cli("freeze", "--case", self.case_path, "--logs", self.logs)
+        self.results[0].pop("effort")
+        self.assertIn("effort receipt", self.lock(ok=False).stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
