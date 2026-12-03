@@ -4213,6 +4213,37 @@
       "limitation": "Common pooled observed range and two declared aggregation orders; not source Figure 5 replication or fairness certification.",
       "empirical_validation": "Companion CI 47214377227 passed 108 tests per Python version 3.10–3.13, including independent empirical CDF oracle. Lead controller CI pending.",
       "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "fang_candidate_screening",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.eswa.2024.123381",
+      "implementation": "lead-user-research/scripts/fang_screening.py::fang_candidate_screening",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SCREENING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Authorized complete coded features, independent binary labels, explicit entity-disjoint dated splits, availability attestation, fixed seed and threshold; scikit-learn and LightGBM"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_fang_screening.py"
+      ],
+      "limitation": "Local named-family classifier comparison, not Fang original feature construction, training configuration or qualification.",
+      "empirical_validation": "Synthetic native estimator/metric and leakage controls committed; CI pending.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

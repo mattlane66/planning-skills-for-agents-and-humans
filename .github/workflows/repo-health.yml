@@ -208,7 +208,7 @@ jobs:
           git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach c47f4878818c0ae6eca8c7fb95510b8952292144
           git clone --quiet https://github.com/mattlane66/scaled-interview-data-assistant.git "$RUNNER_TEMP/sida"
           git -C "$RUNNER_TEMP/sida" checkout --quiet --detach 956f1d81eba47375c09d372153859ce9ff2f3f6f
-          python -m pip install "$RUNNER_TEMP/sida"
+          python -m pip install "$RUNNER_TEMP/sida" "lightgbm==4.6.0"
           git -C "$RUNNER_TEMP/sida" clean -fdx
       - name: Execute both companions on synthetic assurance fixtures
         env:
@@ -220,6 +220,11 @@ jobs:
           set -euo pipefail
           python -c "import numpy, scipy; print(numpy.__version__, scipy.__version__)"
           OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v
+      - name: Exercise candidate screening comparators
+        run: |
+          set -euo pipefail
+          python -c "import sklearn, lightgbm; print(sklearn.__version__, lightgbm.__version__)"
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest discover -s tests -p test_lead_user_fang_screening.py -v
       - name: Execute 5000 complete-row refits
         env:
           OPENBLAS_NUM_THREADS: "1"
