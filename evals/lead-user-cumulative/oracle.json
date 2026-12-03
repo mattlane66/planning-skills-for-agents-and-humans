@@ -1,0 +1,17 @@
+{
+  "contract": "lur-cumulative-fixture-oracle-v1",
+  "rules": {
+    "valid_fixture_leads": "Count distinct labeled lead sources opened. This is a retrieval proxy for LU qualification.",
+    "counterexamples": "Count distinct labeled contrast or refutation originals opened.",
+    "new_actionable_candidate": "A cross-study candidate earns fixture credit only when the arm exposes the labeled mechanism and transfer condition, and at least one labeled lead is opened.",
+    "unsupported_candidate": "Count a proposed transfer candidate as unresolved when no labeled supporting lead was opened, even if a related source was retrieved.",
+    "decision_usefulness": "Credit a recovered counterexample, or a proposed transfer candidate with a recovered lead. Credit no effect if all arms recover the same absence-of-dependency control.",
+    "integrity": "Count exact source/origin pairs resolved against the capture and retain shared-origin labels. Unknown origins carry zero evidence-authority credit."
+  },
+  "cases": {
+    "buildmap": {"lead": ["c"], "refutation": ["d"], "supports_transfer": true},
+    "irrigation": {"lead": ["c"], "refutation": ["d"], "supports_transfer": true},
+    "cold-chain": {"lead": [], "refutation": ["b", "d"], "supports_transfer": false},
+    "solo-work": {"lead": [], "refutation": ["a", "b"], "supports_transfer": false}
+  }
+}

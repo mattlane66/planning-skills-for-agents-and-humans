@@ -37,7 +37,7 @@ Read **[PACKAGE_BOUNDARY.md](PACKAGE_BOUNDARY.md)** for the ownership split betw
 
 ## Experimental cumulative research
 
-Use the opt-in [cumulative research program index](references/cumulative-research.md) to register multiple study revisions, inspect shared-source candidates, and record revision-bound cross-study candidate links. This is a private structural prototype, not a synthesis or scientific-validation engine. Existing study workspaces and the research protocol remain authoritative.
+Use a private [cumulative research program](references/cumulative-research.md) to compare study revisions, inspect evidence and contradictions, and plan another bounded investigation. The existing study protocol governs qualification, evidence freeze, and the handoff to planning.
 
 ## Need–solution discovery
 
