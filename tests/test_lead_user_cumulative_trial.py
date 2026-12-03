@@ -39,5 +39,47 @@ class CumulativeTrialTests(unittest.TestCase):
             analyze({**spec, "minimum_worthwhile_difference": 0.2}, roster, rows)
 
 
+    def test_four_arm_expert_comparison_conditional_on_other_arms(self):
+        spec = json.loads((EVAL / "registration.example.json").read_text())
+        spec["design"] = "expert-v2"
+        spec["blocks"] = spec["blocks"][:2]
+        spec["registered_block_count"] = 2
+        for block in spec["blocks"]:
+            block["slots"].append(block["id"] + "-fourth")
+        secret = b"synthetic fixture secret of at least 32 bytes"
+        roster, blind = allocate(spec, secret)
+        self.assertEqual((roster, blind), allocate(spec, secret))
+        self.assertEqual(8, len(blind))
+        self.assertEqual(8, len({row["blind_id"] for row in blind}))
+        self.assertTrue(all(set(row) == {"blind_id"} for row in blind))
+        for block in spec["blocks"]:
+            self.assertEqual(set("ABCD"), {row["arm"] for row in roster["private_assignment"]
+                                            if row["block"] == block["id"]})
+        # Both discordant D/A pairs favor D: 2 of 4 sign assignments
+        # are at least as extreme. B/C outcomes cannot change this test.
+        def judgments(passing):
+            return [{"blind_id": row["blind_id"], "decision_usefulness": "PASS" if row["arm"] in passing else "FAIL",
+                     "decisive_locator": "Fixture record"} for row in roster["private_assignment"]]
+        for passing in ("D", "BD", "CD", "BCD"):
+            report = analyze(spec, roster, judgments(passing))
+            self.assertEqual(1, report["paired_differences"]["D-A"])
+            self.assertEqual(0.5, report["primary_randomization_test"]["two_sided_p"])
+            self.assertEqual("EXACT_CONDITIONAL_PAIR", report["primary_randomization_test"]["procedure"])
+            self.assertEqual({"D-A", "B-A", "C-B", "D-C", "D-B"}, set(report["paired_differences"]))
+        self.assertEqual(1, analyze(spec, roster, judgments("AD"))["primary_randomization_test"]["two_sided_p"])
+        omitted_id = next(row["blind_id"] for row in roster["private_assignment"] if row["arm"] == "A")
+        omitted = [row for row in judgments("D") if row["blind_id"] != omitted_id]
+        self.assertEqual([0.5, 1], analyze(spec, roster, omitted)["missingness_bounds_D-A"])
+        with self.assertRaisesRegex(ValueError, "sealed registration"):
+            analyze({**spec, "minimum_worthwhile_difference": 0.2}, roster, judgments("D"))
+        with self.assertRaisesRegex(ValueError, "unknown registered trial design"):
+            allocate({**spec, "design": "unknown"}, secret)
+        with self.assertRaisesRegex(ValueError, "all arms"):
+            allocate({**spec, "blocks": [{**block, "slots": block["slots"][:3]} for block in spec["blocks"]]}, secret)
+        with self.assertRaisesRegex(ValueError, "reconcile"):
+            analyze(spec, {**roster, "private_assignment": roster["private_assignment"][:-1]},
+                    judgments("D"))
+
+
 if __name__ == "__main__":
     unittest.main()
