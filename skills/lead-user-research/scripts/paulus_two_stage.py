@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-import numpy as np
 from paulus_pls import paulus_repeated_indicator_pls
 
 
 def paulus_two_stage_pls(request):
+    try:
+        import numpy as np
+    except ImportError as error:
+        raise ValueError('Two-stage PLS requires NumPy') from error
     if request.get("complete_case_attested") is not True:
         raise ValueError("Attest common complete cases")
     if request.get("independent_respondents_attested") is not True:

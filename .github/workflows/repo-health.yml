@@ -215,5 +215,26 @@ jobs:
           LUR_BEHAVIORAL_CHECKOUT: ${{ runner.temp }}/behavioral
           LUR_SIDA_CHECKOUT: ${{ runner.temp }}/sida
         run: python -m unittest discover -s tests -p test_lead_user_companion_methods.py -v
-      - name: Exercise the reflective and repeated-indicator measurement controls
-        run: OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v
+      - name: Exercise numerical measurement controls with science dependencies
+        run: |
+          set -euo pipefail
+          python -c "import numpy, scipy; print(numpy.__version__, scipy.__version__)"
+          OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v
+      - name: Execute 5000 complete-row refits
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          PYTHONPATH: tests:lead-user-research/scripts
+        run: |
+          python - <<'PY'
+          import json
+          from test_lead_user_paulus_two_stage import fixture
+          from paulus_two_stage import paulus_two_stage_pls
+          output = paulus_two_stage_pls(fixture(5000))
+          boot = output["bootstrap"]
+          assert boot["requested"] == 5000
+          assert boot["valid"] + sum(boot["failures"].values()) == 5000
+          assert boot["valid"] == 5000 and boot["intervals"] is not None
+          assert not output["grade_promotion"]
+          print(json.dumps({"requested": boot["requested"], "valid": boot["valid"],
+                            "failures": boot["failures"], "outcome": boot["intervals"]["outcome_path.Y"]}))
+          PY
