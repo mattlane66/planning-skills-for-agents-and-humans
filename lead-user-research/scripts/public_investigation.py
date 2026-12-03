@@ -20,13 +20,15 @@ from social_research import (
 from study_fingerprint import canonical_digest
 
 
-def original_routes(queue, secrets, leads=()):
+def original_routes(queue, secrets, leads=(), snapshot=None):
     """Resolve only supported exact records. External URLs stay in the queue."""
     parents = {lead["primary_url"]: lead["thread_urls"] for lead in leads}
     targets = {}
     for row in queue:
         for ref in [row["original_ref"], *row["source_refs"]]:
             url = supported_original(ref)
+            if url is None and snapshot is not None and snapshot.supports_record(ref):
+                url = ref
             if not url or normalize_primary_url(url, secrets) != url:
                 continue
             parent = url.split("#", 1)[0]
@@ -63,6 +65,12 @@ def investigation_plan(args, routes, providers, secrets, continuation=None):
         if not scope:
             raise ValueError("Adaptive investigations need an approved topical search")
         plan["adaptive"] = {"version": 2, "topic_terms": scope, "maximum_passes": 2}
+    snapshots = [provider for provider in providers if hasattr(provider, "snapshot_receipt")]
+    if snapshots:
+        if len(providers) != 1 or any(not snapshots[0].accepts(route.query) or route.query.startswith(("record:", "thread:"))
+                                     for route in routes):
+            raise ValueError("Every discovery query must be present in the exclusive local capture")
+        plan["snapshot"] = snapshots[0].snapshot_receipt()
     if continuation is not None:
         plan["continuation"] = continuation
     return plan
@@ -75,8 +83,9 @@ def execute_public(args, routes, providers, secrets, screening, continuation=Non
     if continuation is not None:
         from public_review import round_folder
         run = round_folder(args.workspace, continuation["round"], existing=False)
+    if continuation is not None or "snapshot" in plan:
         if getattr(args, "approve_plan_digest", None) != canonical_digest(plan):
-            raise ValueError("Approve the exact continuation plan digest before execution")
+            raise ValueError("Approve the exact review continuation or snapshot plan digest before execution")
     if run.is_symlink():
         raise ValueError("Public investigation must be inside the study")
     run.mkdir(mode=0o700, exist_ok=True)
@@ -107,6 +116,10 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
     gate = recommend(args.workspace)
     method = gate.get("research_method") or {}
     stages = []
+    snapshot = providers[0] if "snapshot" in plan else None
+
+    def select_original_routes(queue, redactions, leads=()):
+        return original_routes(queue, redactions, leads, snapshot=snapshot)
 
     def retrieve(name, query_routes, caps, rationale, *, all_providers=False, observed=None):
         path = run / f"{name}.json"
@@ -141,6 +154,8 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
             "elapsed_seconds": round(monotonic() - timer, 6),
             "timing_scope": "CURRENT_PROCESS_ONLY",
             "token_usage": None, "paid_provider_calls": 0,
+            **({"execution": "LOCAL_SNAPSHOT_REPLAY", "external_acquisition_cost": "UNKNOWN",
+                "external_acquisition_calls": "UNKNOWN"} if snapshot is not None else {}),
             "inputs": {"queries": state["routes"], "providers": state["providers"], "caps": caps},
             "output_ref": path.name, "output_digest": canonical_digest(state),
             "output_status": state["stop_reason"], "evidentiary_role": "DISCOVERY_SIGNAL",
@@ -162,7 +177,7 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
 
     if "adaptive" in plan:
         result = run_adaptive(
-            args, run, routes, plan, providers, secrets, stages, retrieve, original_routes, write_receipt,
+            args, run, routes, plan, providers, secrets, stages, retrieve, select_original_routes, write_receipt,
         )
         result.update(plan_sha256=identity, considered_controller_method=method,
                       operations=stages, next_move=recommend(args.workspace))
@@ -186,7 +201,7 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
             raise ValueError("Existing summary differs from the plan")
         old_screening = next((stage for stage in saved_summary["operations"]
                               if stage["method"] == "local-screening"), None)
-    originals = [route for route in original_routes(queue, secrets, search["leads"])
+    originals = [route for route in select_original_routes(queue, secrets, search["leads"])
                  if any(provider.accepts(route.query) for provider in providers)]
     screen_receipt = {
         "method": "local-screening", "operation_status": "EXECUTED",

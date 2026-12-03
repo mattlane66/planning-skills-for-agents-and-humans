@@ -17,6 +17,7 @@ from init_study import write_json
 from next_research_move import recommend
 from public_investigation import execute_public, investigation_plan
 from public_review import continuation_context, run_review
+from public_snapshot import PublicSnapshot
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
 from screen_discovery import validate_input
@@ -169,7 +170,13 @@ def public_providers(names):
 
 def investigate(args):
     routes, secrets = research_routes(args)
-    providers = public_providers(args.provider)
+    snapshot_path = getattr(args, "public_snapshot", None)
+    if snapshot_path is not None:
+        if args.provider or not args.plan:
+            raise ValueError("A local public snapshot requires an explicit plan and no live providers")
+        providers = [PublicSnapshot(snapshot_path, secrets)]
+    else:
+        providers = public_providers(args.provider)
     number = getattr(args, "research_round", 1)
     after = getattr(args, "after_review", None)
     revision = getattr(args, "revised_hypothesis", None)
@@ -179,11 +186,11 @@ def investigate(args):
         if not args.plan or not after:
             raise ValueError("A continuation requires an explicit semantic search plan and preceding review")
         continuation = continuation_context(args.workspace, number, after, revision, routes, args)
-    elif after is not None or revision is not None or approval is not None:
+    elif after is not None or revision is not None or (approval is not None and snapshot_path is None):
         raise ValueError("Continuation options require a later research round")
     if args.preview:
         result = investigation_plan(args, routes, providers, secrets, continuation)
-        if continuation is not None:
+        if continuation is not None or snapshot_path is not None:
             result = {"plan": result, "approval_digest": canonical_digest(result)}
     else:
         if not args.allow_public_search:
@@ -284,6 +291,8 @@ def main():
         command.add_argument("--per-call", type=int, default=10)
     investigation.add_argument("--adaptive", action="store_true",
                                help="Reserve a bounded second pass for refutation and scope repair.")
+    investigation.add_argument("--public-snapshot", type=Path,
+                               help="Replay a local minimized source capture instead of using live providers.")
     investigation.add_argument("--round", dest="research_round", type=int, default=1)
     investigation.add_argument("--after-review")
     investigation.add_argument("--revised-hypothesis")

@@ -62,6 +62,7 @@ def review_outcome(basis, request):
     if kind not in ("MODEL", "HUMAN"):
         raise ValueError("Declare reviewer kind")
     candidates = {row["source_ref"]: row["origin_ref"] for row in basis["originals"]}
+    metadata = {row["source_ref"]: row for row in basis["originals"]}
     rows = request.get("rows")
     if not isinstance(rows, list):
         raise ValueError("Provide a review row list")
@@ -90,6 +91,14 @@ def review_outcome(basis, request):
             if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
                 raise ValueError("Declare reviewed original content digest")
             value.update(content_sha256=digest, locator=_text(row.get("locator"), "source locator", 500))
+            capture = metadata[ref].get("snapshot_capture")
+            if capture is not None:
+                from study_fingerprint import canonical_digest
+                if digest != capture["excerpt_sha256"] or canonical_digest(value["locator"]) != capture["locator_sha256"]:
+                    raise ValueError("Review differs from the bound captured excerpt or locator")
+                if capture["acquisition_basis"] == "SYNTHETIC_FIXTURE" and observed:
+                    raise ValueError("Synthetic captures cannot attest observed episodes")
+                value["content_basis"] = "MATCHED_IMPORTED_EXCERPT"
         if stance in direct:
             if not observed:
                 raise ValueError("A proposal or topical context cannot be direct support or refutation")
@@ -201,6 +210,16 @@ def review_basis(root, number=1):
             if ref in originals and originals[ref] != row:
                 raise ValueError("Conflicting original-source lineage")
             originals[ref] = row
+    capture = plan["plan"].get("snapshot")
+    if capture is not None:
+        for ref, row in originals.items():
+            meta = capture["capture_metadata"].get(ref)
+            if meta is None:
+                raise ValueError("Returned snapshot record was not in the approved capture")
+            row["origin_ref"] = meta["origin_ref"]
+            row["snapshot_capture"] = {"excerpt_sha256": meta["excerpt_sha256"],
+                                       "locator_sha256": meta["locator_sha256"],
+                                       "acquisition_basis": capture["acquisition_basis"]}
     value = {"contract": "lur-public-review-v1", "plan_sha256": identity,
              "summary_sha256": canonical_digest(summary), "evidence_sha256": evidence_fingerprint(root),
              "originals": [originals[ref] for ref in sorted(originals)]}
