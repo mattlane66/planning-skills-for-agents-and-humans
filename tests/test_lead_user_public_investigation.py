@@ -51,6 +51,8 @@ class PublicInvestigationTests(unittest.TestCase):
             self.assertEqual([s["operation_status"] for s in summary["operations"]], ["EXECUTED"] * 3)
             self.assertEqual(calls[-2:], ["https://api.github.com/repos/example/bikes/issues/17",
                                          "https://api.github.com/repos/example/bikes/issues/17/comments"])
+            review_basis = json.loads(subprocess.run(self.base + ["review-public"], check=True, capture_output=True, text=True).stdout)
+            self.assertEqual([row["source_ref"] for row in review_basis["originals"]], [original])
             self.assertEqual(json.loads((self.root / "evidence.json").read_text()), [])
             before = list(calls)
             self.args.resume = True
@@ -140,8 +142,43 @@ class PublicInvestigationTests(unittest.TestCase):
             investigate(self.args)
             self.assertEqual(json.loads(output.call_args.args[0]), value)
             self.assertEqual(calls, before)
+            basis = json.loads(subprocess.run(self.base + ["review-public"], check=True, capture_output=True, text=True).stdout)
+            self.assertIn(counter, [row["source_ref"] for row in basis["originals"]])
+            request = {"basis_sha256": basis["basis_sha256"], "question": "When does the lift already work?",
+                       "hypothesis": "A new lift is necessary", "reviewer_kind": "MODEL",
+                       "rows": [{"source_ref": counter, "stance": "CONTRADICTS", "observed_episode": True,
+                                 "reason": "Synthetic fixture reports an alternative that already works.",
+                                 "locator": "issue body", "content_sha256": "sha256:" + "a" * 64,
+                                 "decision_implication": "Reassess the proposed need."}]}
+            packet = self.root / "review-request.json"
+            packet.write_text(json.dumps(request), encoding="utf-8")
+            command = self.base + ["review-public", "--request", str(packet), "--review-id", "RV1"]
+            reviewed = json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+            self.assertEqual(reviewed["next_move"], "REASSESS_HYPOTHESIS")
+            self.assertFalse(reviewed["grade_promotion"] or reviewed["human_approval"])
+            self.assertEqual(reviewed["basis"], basis)
+            self.assertEqual(json.loads((self.root / "public-investigation/review-RV1.json").read_text()), reviewed)
+            self.assertEqual(json.loads((self.root / "evidence.json").read_text()), [])
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            decision = self.root / "decision.json"
+            old = decision.read_text()
+            updated = json.loads(old)
+            updated["domain"] += " Revised scope."
+            decision.write_text(json.dumps(updated))
+            stale = self.base + ["review-public", "--request", str(packet), "--review-id", "RV2"]
+            self.assertNotEqual(subprocess.run(stale, capture_output=True).returncode, 0)
+            self.assertFalse((self.root / "public-investigation/review-RV2.json").exists())
+            decision.write_text(old)
+            summary_path = self.root / "public-investigation/summary.json"
+            saved_summary = summary_path.read_text()
+            altered = json.loads(saved_summary)
+            altered["operations"] = [s for s in altered["operations"] if s["method"] != "initial-originals"]
+            summary_path.write_text(json.dumps(altered))
+            self.assertNotEqual(subprocess.run(self.base + ["review-public"], capture_output=True).returncode, 0)
+            summary_path.write_text(saved_summary)
             sidecar = self.root / "public-investigation/initial-originals-observations.json"
             sidecar.write_text("{}")
+            self.assertNotEqual(subprocess.run(self.base + ["review-public"], capture_output=True).returncode, 0)
             with self.assertRaisesRegex(ValueError, "observations differ"):
                 investigate(self.args)
 

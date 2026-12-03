@@ -4021,7 +4021,35 @@
         "tests/test_lead_user_paulus_extreme_cli.py"
       ],
       "limitation": "Declared-score category extremes; no score fitting, qualification, author-selection replay or causal outcome inference.",
-      "empirical_validation": "Local synthetic controls only; source scores and independent review unavailable. CLI CI pending.",
+      "empirical_validation": "Synthetic local controls and repository CI at 225eea872867490a69f067fa8ef3b99f4c0faa1e passed; independent review and source replay remain open.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "public_original_review",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/public_review.py::run_review",
+      "entry_point": "run_research.py review-public [--request PACKET --review-id RV<number>]",
+      "controller": {
+        "method": "NEED_SOLUTION / QUALIFICATION",
+        "invocation": "manual_after_original_retrieval"
+      },
+      "required_inputs": [
+        "Completed public investigation and exact current evidence fingerprint",
+        "Reviewer-attested contextual judgments with source locator, content digest and explicit decision implications"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "REVIEWER_ATTESTED_ANALYSIS"
+      },
+      "evidence_semantics": "Provisional reviewed claims; no qualification, evidence promotion or human approval.",
+      "validation_tests": [
+        "tests/test_lead_user_public_review.py",
+        "tests/test_lead_user_public_investigation.py"
+      ],
+      "limitation": "Does not independently read or verify content digests or perform semantic adjudication; human/model reviewer must do that. The next move is a recommendation, not an automatic decision or search.",
+      "empirical_validation": "Five local synthetic controls passed; native integration test pending exact-head CI. Prospective adjudication remains open.",
       "integration_status": "executable_requires_agent_dispatch"
     }
   ]

@@ -16,6 +16,7 @@ from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
 from public_investigation import execute_public, investigation_plan
+from public_review import run_review
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
 from screen_discovery import validate_input
@@ -286,6 +287,9 @@ def main():
     probe.add_argument("--related-url", action="append", default=[], help="Explicit public original linked from the reviewed discussion.")
     probe.add_argument("--allow-public-search", action="store_true", help="Read the planned public records and comments.")
     probe.add_argument("--resume", action="store_true")
+    review = commands.add_parser("review-public", help="Preview or record source-bound contextual judgments.")
+    review.add_argument("--request", type=Path)
+    review.add_argument("--review-id")
     commands.add_parser("export")
     tool = commands.add_parser("companion")
     tool.add_argument("--request", required=True, type=Path)
@@ -313,6 +317,9 @@ def main():
             return 0
         elif args.command == "followup":
             followup(args)
+            return 0
+        elif args.command == "review-public":
+            print(json.dumps(run_review(args.workspace, args.request, args.review_id), indent=2))
             return 0
         elif args.command == "export":
             export(args.workspace)

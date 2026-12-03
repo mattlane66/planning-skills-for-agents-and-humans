@@ -2928,18 +2928,18 @@
         }
       ],
       "publication_reference_local_difference": "Declared frozen keyed-score ranking control. Default ten per category; explicit alternate group size for sensitivity. Reject cutoff ties or use one deterministic concept-ID total order across both extremes. Does not fit scores or reproduce author score scaling, ties or concept selection.",
-      "independent_numerical_verification": "Local Python unittest: five tests passed, including exhaustive disjoint-subset oracle over 120 orderings, positive affine invariance, explicit ties, multi-category exact-size cases, invalid inputs and large finite means. Same source and test Git blob hashes checked. Separate repository CLI and package smoke test added; CI pending at commit creation. Independent human/second reviewer sign-off not performed.",
+      "independent_numerical_verification": "Local Python unittest: five tests passed, including exhaustive disjoint-subset oracle over 120 orderings, positive affine invariance, explicit ties, multi-category exact-size cases, invalid inputs and large finite means. Same source and test Git blob hashes checked. Separate repository CLI and package smoke test added; CI pending at commit creation. Independent human/second reviewer sign-off not performed. The exact integration commit 225eea872867490a69f067fa8ef3b99f4c0faa1e passed repo health, including unittest discover (438 run, 27 skips), installation, portal, browser and pinned companion jobs; CodeQL, privacy and MCP workflows also passed.",
       "original_data_reproduction": "No individual creator scores, selected label data or exact fitted project available.",
       "controller": {
         "route": "KEYED_MEASUREMENT / quantitative_methods.py (manual dispatch)",
-        "actual_execution": "Kernel executed locally on synthetic controls. Actual dispatcher and packaged CLI added to regression tests; not yet executed at time of commit."
+        "actual_execution": "Local kernel tests and canonical/packaged CLI acceptance in repo health 47151154199; synthetic controls only."
       },
       "unresolved": {
-        "work": "Verify integrated CLI and package tests at final head; independent reviewer and exact source replay remain open.",
+        "work": "Independent reviewer and original source score replay remain open.",
         "external_dependency": "Original item rows or source scores, tie and rescaling policy, eligible creator IDs and selection manifest for exact reproduction.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
+      "review": "LOCAL_NUMERICAL_CONTROL_AND_CI"
     },
     {
       "id": "L4-12",
@@ -3005,9 +3005,10 @@
         "run_research.py investigate --adaptive",
         "Final adaptive independent fixture retest",
         "public-investigation-receipt-2026-12-02.json",
-        "public-investigation-receipt-2026-12-03.json"
+        "public-investigation-receipt-2026-12-03.json",
+        "run_research.py review-public; tests/test_lead_user_public_review.py; exact record and receipt binding, provisional contextual refutation next move"
       ],
-      "remaining": "Improve cross-domain relevance and implement source-bound semantic synthesis and decision reassessment under review.",
+      "remaining": "Improve cross-domain relevance and implement source-bound semantic synthesis and decision reassessment under review. Test actual reviewer judgments on unseen briefs, use proposed next moves for approved follow-up, and evaluate against independently adjudicated outcomes.",
       "external_dependency": null,
       "next_accessible": true
     },
@@ -3028,9 +3029,10 @@
       "status": "PARTIAL",
       "requirement": "Execution receipts, review and downstream decision trace",
       "evidence": [
-        "Public browse stage receipts; exact-packet approval and result receipts for pinned companions"
+        "Public browse stage receipts; exact-packet approval and result receipts for pinned companions",
+        "run_research.py review-public; tests/test_lead_user_public_review.py; exact record and receipt binding, provisional contextual refutation next move"
       ],
-      "remaining": "Persist comparable receipts for manual local math and independent coder outcomes, including refused, skipped and failed alternatives.",
+      "remaining": "Persist comparable receipts for manual local math and independent coder outcomes, including refused, skipped and failed alternatives. Test actual reviewer judgments on unseen briefs, use proposed next moves for approved follow-up, and evaluate against independently adjudicated outcomes.",
       "external_dependency": null,
       "next_accessible": true
     },
