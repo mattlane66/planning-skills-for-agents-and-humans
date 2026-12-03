@@ -120,3 +120,8 @@ Five local tests passed for record filtering, contextual refutation, missing rev
 ## December 3 continuation — L4-12 fixed-design WTP ANCOVA
 
 The missing §7.3 group-versus-omnibus calculation now has a local fixed-design adaptation. On a balanced analytical fixture (eight observations, three full-model coefficients), SSE_full=32, SSE_without_group=64, SSE_intercept_only=136. The adjusted group contrast is EUR 4, F(1,5)=5, whereas omnibus F(2,5)=8.125. A confounded fixture has raw difference EUR 10 but adjusted difference EUR 4; rescaling the control leaves the contrast and test unchanged. Three local unittest cases, including eight invalid-design controls, passed on NumPy 2.3.5 / SciPy 1.17.0. Tested source blob `df5861f84158cc8f563b96dd49efe9aeed15fe8b`; test blob `92fb5af9e1d0c44bf8332d6834e5e224920f9fea`. Exact blob identities checked. Native and packaged CLI acceptance added; CI remains pending. No claim of source-data parity, clustered inference, or independent human review. Full seven-gate acceptance remains open. Concurrent portal reconciliation succeeded before this change; no merge or release was initiated by this change.
+
+
+## Post-release verification — 2026-12-03
+
+The three coordinated PRs are merged and v1.8.0 is published. Exact-main CI, source mirror parity, pinned companion fixture execution and release install smoke passed. The [post-release receipt](post-release-verification-2026-12-03.md) records the verified revisions, release jobs, independent 60-case exact-rational WTP ANCOVA kernel check, and remaining gates. This supplements rather than supersedes the earlier procedure-specific requirements. The seven-gate program remains open; no new publication is authorized by this partial verification.
