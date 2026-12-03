@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v1.9.0 — Bounded adaptive research continuation
+
+- Continue an evidence-reviewed public investigation in separately approved rounds, with revision-bound hypothesis lineage, cumulative budgets and stable recovery receipts.
+- Replay minimized host-acquired public source captures from other domains without treating imported text or synthetic fixtures as verified evidence. Bind excerpts and locators to local reviews.
+- Add a cited two-round field-naturalist operational replay and integration controls. Comparative scientific validation and autonomous semantic research remain open.
+- Upgrade DOMPurify to address GHSA-qm7q-q8h9-jg8q and regenerate the standalone portal. Retain all security checks.
+
 ## v1.8.0 — Evidence-first Lead User Research
 
 - Extend Lead User Research v1.7 with rare-signal search, structural analogs,
