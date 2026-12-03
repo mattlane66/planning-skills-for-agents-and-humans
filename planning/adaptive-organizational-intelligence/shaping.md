@@ -110,3 +110,32 @@ Product bet and cuts are accepted above. Execution appetite proposal: one bounde
 - CURRENT remains baseline; B, C, D and E are not selected, not permanently rejected.
 - Full-program R0/R4/R8 remain unfulfilled; no silent reduction in accepted requirements. A is a deliberately bounded first bet, not a complete solution. See v1-review.md for candidate evidence and remaining selection/activation decisions.
 - Do not select, reconcile, activate or implement from this document.
+
+## First-bet fit review — 2026-12-03
+
+The original comparison covers whole candidate architectures. This check compares only the proposed first bet with CURRENT, against the same Accepted R0–R8 and Product Appetite. Fit is a design judgment. A required operating condition that has yet to be demonstrated is scored ❌. Existing local regression passes support R7 and protect the baseline. They are insufficient to establish the other V1 guarantees.
+
+| Requirement | CURRENT | A within V1 | Decision evidence or unresolved condition |
+|---|:---:|:---:|---|
+| R0 | ❌ | ❌ | Both need a common assessment protocol. Measure whether A prevents a consequential failure CURRENT misses and what the check costs to operate. |
+| R1 | ❌ | ❌ | A1/A2 address revision and scope, but F-P1/F-P2 still prevent an actual source-to-run trust boundary. |
+| R2 | ❌ | ✅ | A1/A3 give a coherent design for a versioned, inspectable checkpoint and review handoff for one action. Existing intent is referenced by exact snapshot. E5/E8 are required for realized conformance. |
+| R3 | ❌ | ❌ | Proposal-level integration is deferred. The companion audit shows real inputs for a later slice. |
+| R4 | ❌ | ❌ | One active group is deliberate. No organization selection or adaptation in this bet. |
+| R5 | ❌ | ❌ | The candidate has a single atomic reservation and stop time. The owner-controlled runtime must still demonstrate the limits and protected recovery. |
+| R6 | ❌ | ❌ | Current test infrastructure remains available. A4 depends on an independently controlled verifier and actual child observation, F-P3. |
+| R7 | ✅ | ✅ | The adapter is an optional entry point. The current planning and intent interfaces can be used without it. E10 protects that claim in build. |
+| R8 | ❌ | ❌ | A receipt helps inspect the outcome of an action. Full artifact-first navigation remains deferred. |
+
+Rotated Fit Check for the first bet. Marks denote the part's purpose, which is a different question from whether the requirement currently passes.
+
+| Part | R0 | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | Smallest mechanism |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
+| A1 | | ✅ | ✅ | | | | | ✅ | | Reference the canonical PlanningPackage and exact artifacts. |
+| A2 | | ✅ | | | | ✅ | | | | Host-owned decision lookup and guarded local execution. |
+| A3 | | | ✅ | | | ✅ | ✅ | | | | Keep a durable reservation and receipt that a successor can inspect. |
+| A4 | | ✅ | | | | | ✅ | | | Obtain an independent verdict against protected acceptance. |
+
+C2 owns reservation creation, C5 owns continuity across restarts, and C4 owns verification. The same run ID links these responsibilities. Keep checkpoint evidence distinct from owner result acceptance. A5/A8 remain deferred, with A6/A7 outside the initial cut line.
+
+Within the accepted one-engineering-day bet, CURRENT is available immediately and is the comparison baseline. Shape A fits only if the existing validator and local isolation can be reused with externally controlled custody. If preparing that boundary requires new infrastructure or consumes the bet, stop for a new decision. An external workflow engine still needs independently controlled authority and verification for this operation. Fixed dispatch, peer coordination and adaptive topology introduce work without resolving the first-bet trust question. Protected verification remains a prerequisite even if the build would otherwise fit the time limit. See [F-P1–F-P4](feasibility-preflight.md) and [the candidate contract](v1-review.md).
