@@ -23,8 +23,8 @@
   "disposition_counts": {
     "EXACT": 8,
     "ADAPTED": 30,
-    "PARTIAL": 23,
-    "MISSING": 5,
+    "PARTIAL": 24,
+    "MISSING": 4,
     "CONCEPTUAL": 15,
     "BLOCKED": 7,
     "OUT_OF_SCOPE": 1
@@ -3000,27 +3000,32 @@
       "id": "S4-05",
       "source_id": "SOCSCI",
       "name": "Subgroup Wasserstein alignment and demographic parity difference",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "EMNLP 2025 VoR §5.6 pp. 30103–30104, Figure 5 and Appendix F p. 30111, Table 4; arXiv v2 PDF pp. 8–9, 16",
       "expression_and_variables": "W_g summarizes normalized within-study condition/outcome response W1 for subgroup g. The stated range over groups is D_a=max_g W_g−min_g W_g for one demographic attribute a. Relative reduction 1−D_new/D_base requires positive D_base. The ordering of whole-study and group-gap aggregation was not recovered.",
       "inputs": "Matched baseline and tuned predictions, observed holdout responses, study, condition/outcome, demographic group definitions, eligible support and weights or reviewed aggregate subgroup scores.",
       "outputs": "Subgroup W1, disparity gap and change per attribute, comparable support counts and explicitly named overall aggregations.",
       "assumptions": "Common evaluation target across model variants. All compared groups have eligible evidence; do not extend results beyond the declared holdout or infer causal effects from descriptive subgroup gaps.",
       "stability_and_boundaries": "Report zero-gap baseline without ratio, one eligible subgroup as insufficient, and missing subgroup/cell support explicitly. Preserve normalization ranges and documented aggregation order.",
-      "implementation": [],
-      "publication_reference_local_difference": "The published gap definition applied to the rounded Table 4 scores gives wider gaps in 14 of 15 attributes. Figure 5's result may use another evaluation support or aggregation order. The ACL paper gives 10.6% in the abstract and 10.5% in §5.6. ArXiv v2 gives 10.6% in both.",
-      "independent_numerical_verification": "socsci210-table4-oracle.mjs checks exact integer Table 4 ranges with pairwise differences. socsci210-table4-receipt-2026-12-03.json demonstrates that 14 widenings and the one narrowing survive source rounding.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/socsci210_subgroup.py::socsci210_subgroup_parity"
+        }
+      ],
+      "publication_reference_local_difference": "The published gap definition applied to the rounded Table 4 scores gives wider gaps in 14 of 15 attributes. Figure 5's result may use another evaluation support or aggregation order. The ACL paper gives 10.6% in the abstract and 10.5% in §5.6. ArXiv v2 gives 10.6% in both. Local adaptation uses pooled human cell range, equal cells within equal studies, all declared groups on common support, and both aggregation orders.",
+      "independent_numerical_verification": "socsci210-table4-oracle.mjs checks exact integer Table 4 ranges with pairwise differences. socsci210-table4-receipt-2026-12-03.json demonstrates that 14 widenings and the one narrowing survive source rounding. Companion CI 47214377227: 108 tests passed each across Python 3.10–3.13 including independent exact CDF integral, missingness and zero-gap checks, and native CLI.",
       "original_data_reproduction": "Identical 83 published aggregate rows verified against official ACL and arXiv v2 PDFs. No prediction files or exact Figure 5 cell and support inputs tested.",
       "controller": {
-        "route": "FIDELITY / existing overall W1 is a building block; no subgroup route",
-        "actual_execution": "Standalone source audit only."
+        "route": "FIDELITY / exact companion approval",
+        "actual_execution": "Pinned Lead controller CR38 integration added; CI pending."
       },
       "unresolved": {
-        "work": "Implement subgroup W1 with explicit comparable support and both gap/aggregation orders as named conventions. Test small groups, ties, missingness and changed group support. Reconcile Figure 5 using original evaluation inputs.",
+        "work": "Verify exact controller execution, then reconcile source Figure 5 only with original predictions, support and aggregation metadata.",
         "external_dependency": "Original prediction files, subgroup and condition/outcome inclusion and weights, and Figure 5 evaluation script or intermediate cell statistics.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     }
   ],
   "operational_requirements": [

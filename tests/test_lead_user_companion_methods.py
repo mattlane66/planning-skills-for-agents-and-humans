@@ -488,3 +488,31 @@ class ActualCompanionTests(CompanionTests):
                 output = json.loads((self.root / "companion-runs" / run / "result.json").read_text())
                 self.assertAlmostEqual(field(output["result"]), expected)
                 self.assertFalse(output["grade_promotion"])
+
+    def test_pinned_subgroup_fidelity_approval_and_aggregation(self):
+        from research_method import execution_route
+        self.assertIn("socsci210_subgroup_parity",
+                      execution_route("FIDELITY", "G")["companion_execution"]["operations"])
+        controller, study = self.decision_fixture({
+            "uncertainty": "HOLDOUT_OR_CALIBRATION",
+            "tools": ["fidelity"], "inputs": ["independent_holdout"],
+            "remaining": {}})
+        rows = []
+        for s, errors in (("s1", (0, 2)), ("s2", (2, 0))):
+            for group, error in zip(("A", "B"), errors):
+                for y in (0, 2):
+                    rows.append({"unit_id": str(len(rows)), "study_id": s, "condition_id": "c",
+                                 "outcome_id": "o", "group": group, "human_outcome": y,
+                                 "baseline_prediction": y + error, "candidate_prediction": y + 1})
+        request = {"operation": "socsci210_subgroup_parity", "groups": ["A", "B"],
+                   "min_group_cell_n": 2, "rows": rows,
+                   "design": {"holdout_predictions_attested": True, "common_units_attested": True,
+                              "group_definitions_frozen": True, "dataset_revision": "fixture",
+                              "baseline_model_revision": "b", "candidate_model_revision": "c",
+                              "split_id": "fixture", "provenance": "synthetic", "attribute": "fixture"}}
+        out = self.run_decision_companion(controller, study, "CR38", request,
+                                         Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertFalse(out["grade_promotion"])
+        self.assertEqual(out["result"]["aggregate_then_gap"]["baseline"], 0)
+        self.assertIsNone(out["result"]["aggregate_then_gap"]["relative_reduction"])
+        self.assertEqual(out["result"]["gap_then_aggregate"]["relative_reduction"], 1)

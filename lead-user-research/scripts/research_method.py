@@ -131,7 +131,7 @@ COMPANION_OPERATIONS = {
                       "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
     "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
-                 "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_reference_baselines", "empirical_sampling_baseline",
+                 "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_subgroup_parity", "socsci210_reference_baselines", "empirical_sampling_baseline",
                  "measurement_artifacts", "brier_reliability", "risk_coverage",
                  "grouped_error_bootstrap", "isotonic_error_calibration"),
 }

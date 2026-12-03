@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
+    "behavioral-simulation": "c47f4878818c0ae6eca8c7fb95510b8952292144",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
   },
   "capabilities": [
@@ -4176,6 +4176,43 @@
       "limitation": "Native external reference algorithm, not Fang original-data replay. Preserve both trim sets and reference convergence message.",
       "empirical_validation": "Direct package parity tests committed; CI pending.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "socsci210_subgroup_parity",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "behavioral-simulation/scripts/socsci210_subgroup.py::socsci210_subgroup_parity",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Matched observed holdout rows with baseline/candidate predictions, explicit group labels and common cell support minimum; distinct model revisions; exact approved pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_subgroup.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Common pooled observed range and two declared aggregation orders; not source Figure 5 replication or fairness certification.",
+      "empirical_validation": "Companion CI 47214377227 passed 108 tests per Python version 3.10–3.13, including independent empirical CDF oracle. Lead controller CI pending.",
+      "integration_status": "executable_requires_approved_packet"
     }
   ]
 }

@@ -15,7 +15,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
+    "behavioral-simulation": "c47f4878818c0ae6eca8c7fb95510b8952292144",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
 }
 BS = "behavioral-simulation"
@@ -23,7 +23,7 @@ SIDA = "scaled-interview-data-assistant"
 # Old approved receipts remain inspectable after updating an executable pin.
 # These revisions are accepted only by the reader and can never be executed.
 PREVIOUS_PINS = {
-    BS: {"38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
+    BS: {"87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
          "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
          "c4f1a735e98ae3f7de7a801972656044064ed069", "4f2d7b978773f012687aab50261f850338b88233"},
     SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
@@ -43,6 +43,7 @@ OPERATIONS = {
     "intervention_effect": (BS, "G"),
     "subgroup_error": (BS, "EG"),
     "socsci210_evaluate": (BS, "EG"),
+    "socsci210_subgroup_parity": (BS, "EG"),
     "socsci210_reference_baselines": (BS, "EG"),
     "empirical_sampling_baseline": (BS, "EG"),
     "measurement_artifacts": (BS, "EG"),
