@@ -105,8 +105,17 @@ def analyze(manifest, receipts):
     failures = sum(arm["run_status"] != "COMPLETED" for row in rows for arm in row["arms"].values())
     out.update(effort_deviation_runs=deviations, failed_or_abstained_runs=failures)
     if stage == "FEASIBILITY":
-        differences = [row["arms"]["D"]["qualified"] - row["arms"]["B"]["qualified"] for row in rows]
-        return {**out, "status": "FEASIBILITY_ONLY", "paired_sd_for_sizing": stdev(differences) if len(differences)>1 else None}
+        # Pooled SD of all six within-task pairwise contrasts; does not expose
+        # the direction or variability of the named primary contrast alone.
+        pair_sds = []
+        for i, arm in enumerate(PROSPECTIVE_ARMS):
+            for other in list(PROSPECTIVE_ARMS)[i+1:]:
+                differences = [row["arms"][arm]["qualified"] - row["arms"][other]["qualified"] for row in rows]
+                if len(differences) > 1:
+                    pair_sds.append(stdev(differences))
+        return {**out, "status": "FEASIBILITY_ONLY",
+                "paired_sd_for_sizing": math.sqrt(mean([value**2 for value in pair_sds])) if pair_sds else None,
+                "sizing_basis": "POOLED_ALL_SIX_PAIRED_CONTRASTS", "sizing_requires_external_review": True}
 
     policy = manifest["analysis"]
     minimum, margin = policy["min_effect"], policy["false_margin"]
@@ -134,12 +143,22 @@ def analyze(manifest, receipts):
         effects.append(result["D_minus_B"])
         guards.append(result["worst_false_difference"])
     ci = [percentile(effects, .025), percentile(effects, .975)]
-    upper = percentile(guards, .95) if all(value is not None for value in guards) else None
+    guard_defined = all(value is not None for value in guards)
+    upper = percentile(guards, .95) if guard_defined else None
+    # A percentile bootstrap degenerates at zero observed errors or at
+    # identical cluster effects. That does not establish a population bound.
+    # Preserve the numerical summary, but refuse to pass a real trial on it.
+    degenerate_guard = guard_defined and min(guards) == max(guards)
+    degenerate_effect = min(effects) == max(effects)
+    inference_supported = not (degenerate_guard or degenerate_effect)
     numerical = (ci[0] > 0 and point["D_minus_B"] >= minimum and upper is not None and upper < margin)
     return {**out, "status": "SYNTHETIC_FIXTURE_ONLY" if basis == "SYNTHETIC_FIXTURE" else "NUMERICAL_ANALYSIS_ONLY",
             "paired_estimates": point, "effect_ci_95": ci, "worst_false_upper_95": upper,
             "undefined_guardrail_bootstraps": sum(value is None for value in guards),
-            "numerical_gate_met": bool(numerical and not deviations),
+            "degenerate_guardrail_bootstrap": degenerate_guard,
+            "degenerate_effect_bootstrap": degenerate_effect,
+            "numerical_gate_met": bool(numerical and not deviations and (inference_supported or basis == "SYNTHETIC_FIXTURE")),
+            "inference_requires_external_review": not inference_supported,
             "scientific_acceptance": "NOT_ESTABLISHED"}
 
 

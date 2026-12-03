@@ -51,6 +51,8 @@ class ProspectiveAnalysisTest(unittest.TestCase):
         self.assertEqual(result["effect_ci_95"], [1,1])
         self.assertEqual(result["worst_false_upper_95"], -1)
         self.assertTrue(result["numerical_gate_met"])
+        self.assertTrue(result["degenerate_guardrail_bootstrap"])
+        self.assertTrue(result["inference_requires_external_review"])
         self.assertEqual(result["scientific_acceptance"], "NOT_ESTABLISHED")
         self.assertEqual(percentile([0,2],.25), .5)
 
