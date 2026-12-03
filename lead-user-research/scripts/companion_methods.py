@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import importlib.metadata
 import json
 import os
 import re
@@ -15,15 +17,16 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "715e7867f407268af515ddf50ec0ea0a23e2c8ae",
+    "behavioral-simulation": "e6c3b6736266ce257b945b38dcd56cb79a9a11c3",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"
+LOCAL = "lead-user-research"
 # Old approved receipts remain inspectable after updating an executable pin.
 # These revisions are accepted only by the reader and can never be executed.
 PREVIOUS_PINS = {
-    BS: {"c47f4878818c0ae6eca8c7fb95510b8952292144", "87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
+    BS: {"715e7867f407268af515ddf50ec0ea0a23e2c8ae", "c47f4878818c0ae6eca8c7fb95510b8952292144", "87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
          "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
          "c4f1a735e98ae3f7de7a801972656044064ed069", "4f2d7b978773f012687aab50261f850338b88233"},
     SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
@@ -45,6 +48,8 @@ OPERATIONS = {
     "subgroup_error": (BS, "EG"),
     "socsci210_evaluate": (BS, "EG"),
     "socsci210_subgroup_parity": (BS, "EG"),
+    "socsci210_training_objectives": (BS, "EG"),
+    "socsci210_demographic_pairs": (BS, "EG"),
     "rationale_diagnostics": (BS, "EG"),
     "bradley_terry": (BS, "EG"),
     "transfer_f1": (BS, "EG"),
@@ -82,6 +87,86 @@ OPERATIONS = {
     "cross_concept_prediction": (SIDA, "G"),
     "maier_lightgbm": (SIDA, "G"),
 }
+# Local operations use the same receipt and phase contract. The revision is
+# a digest of installed scripts and declared runtime metadata, not a Git SHA.
+LOCAL_METHODS = {
+    "ward": ("QUANTITATIVE_CLUSTERING", "E"),
+    "semantic_neighbors": ("NEED_SOLUTION", "BC"),
+    "betweenness": ("QUANTITATIVE_NETWORK", "BE"),
+    "route_yield": ("QUANTITATIVE_SEARCH", "B"),
+    "cluster_sensitivity": ("QUANTITATIVE_CLUSTERING", "E"),
+    "graph_sensitivity": ("QUANTITATIVE_NETWORK", "BE"),
+    "screening_audit": ("QUANTITATIVE_SCREENING", "BC"),
+    "route_bootstrap": ("QUANTITATIVE_SEARCH", "B"),
+    "decision_information": ("QUANTITATIVE_SEARCH", "B"),
+    "keyed_scale": ("KEYED_MEASUREMENT", "C"),
+    "matched_review": ("ANALOG", "BC"),
+    "pyramiding_replay": ("PYRAMID", "B"),
+    "innovation_filter": ("NEED_SOLUTION", "BC"),
+    "indexed_interest": ("TREND", "B"),
+    "reflective_measurement": ("KEYED_MEASUREMENT", "C"),
+    "pyramiding_policy_comparison": ("QUANTITATIVE_SEARCH", "B"),
+    "item_total_selection": ("KEYED_MEASUREMENT", "C"),
+    "pyramiding_reputation": ("QUANTITATIVE_SEARCH", "B"),
+    "huang_need_vote": ("QUANTITATIVE_SCREENING", "BC"),
+    "paulus_reflective_cfa": ("KEYED_MEASUREMENT", "C"),
+    "paulus_discriminant_validity": ("KEYED_MEASUREMENT", "C"),
+    "paulus_repeated_indicator_pls": ("KEYED_MEASUREMENT", "C"),
+    "paulus_extreme_groups": ("KEYED_MEASUREMENT", "C"),
+    "paulus_wtp_ancova": ("KEYED_MEASUREMENT", "C"),
+    "paulus_inventory_comparison": ("KEYED_MEASUREMENT", "C"),
+    "paulus_two_stage_pls": ("KEYED_MEASUREMENT", "C"),
+    "robust_sparse_need_clusters": ("QUANTITATIVE_CLUSTERING", "E"),
+    "fang_candidate_screening": ("QUANTITATIVE_SCREENING", "BC"),
+}
+OPERATIONS.update({op: (LOCAL, phases) for op, (_, phases) in LOCAL_METHODS.items()})
+
+
+def local_checkout():
+    return Path(__file__).resolve().parent.parent
+
+
+def r_library():
+    value = os.environ.get("R_LIBS_USER")
+    if not value:
+        return None
+    path = Path(value)
+    # Accept an explicitly configured trusted local library directory only.
+    # This is runtime configuration, not a path supplied in a research packet.
+    if not path.is_absolute() or not path.is_dir():
+        raise ValueError("R_LIBS_USER must be one absolute installed library directory")
+    return str(path.resolve())
+
+
+def local_revision():
+    folder = local_checkout() / "scripts"
+    files = {}
+    for path in sorted(folder.iterdir()):
+        if path.suffix not in (".py", ".R"):
+            continue
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("Local analytical scripts must be regular files")
+        files[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    versions = {}
+    for package in ("numpy", "scipy", "scikit-learn", "lightgbm"):
+        try:
+            versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            versions[package] = None
+    return canonical_digest({"scripts": files, "python": list(sys.version_info[:3]),
+                             "dependencies": versions, "r_library": canonical_digest(r_library())})
+
+
+def revision(owner):
+    return local_revision() if owner == LOCAL else PINS[owner]
+
+
+def known_revision(owner, value):
+    if owner == LOCAL:
+        return isinstance(value, str) and bool(SHA.fullmatch(value))
+    return value in (PREVIOUS_PINS[owner] | {PINS[owner]})
+
+
 RUN_ID = re.compile(r"CR[0-9]{1,8}\Z")
 REF = re.compile(r"(?:SRC|E|LU)[0-9]+\Z")
 SHA = re.compile(r"sha256:[0-9a-f]{64}\Z")
@@ -148,7 +233,7 @@ def envelope(root, run_id, request, refs, basis):
     if not isinstance(study_id, str) or not re.fullmatch(r"[a-f0-9]{32}", study_id):
         raise ValueError("Study must have a stable study_id")
     return {"contract": CONTRACT, "run_id": run_id, "study_ref": "LUR:" + study_id,
-            "phase": phase, "owner": owner, "commit": PINS[owner],
+            "phase": phase, "owner": owner, "commit": revision(owner),
             "operation": request["operation"], "basis": basis, "source_refs": sorted(refs),
             "evidence_fingerprint": evidence_fingerprint(root),
             "request_digest": canonical_digest(request), "scope": "LOCAL_ONLY"}
@@ -169,6 +254,8 @@ def approved(root, packet):
 def checkout_ok(checkout, owner):
     # A pin is not a sandbox. Only use a trusted, clean local clone. Reject
     # alternate roots and dirty/untracked files instead of executing a moving branch.
+    if owner == LOCAL:
+        return checkout.resolve() == local_checkout() and checkout.is_dir()
     if not checkout.is_dir():
         return False
     env = {"PATH": os.environ.get("PATH", ""), "GIT_CONFIG_NOSYSTEM": "1",
@@ -187,8 +274,9 @@ def checkout_ok(checkout, owner):
 def command(owner, checkout, input_path, output_path):
     # Isolated Python startup and an explicit pinned import path. No shell,
     # arbitrary module names or inherited Python/provider environment variables.
-    if owner == BS:
-        entry = checkout / "behavioral-simulation/scripts/mathematical_evaluation.py"
+    if owner in (BS, LOCAL):
+        entry = (checkout / "behavioral-simulation/scripts/mathematical_evaluation.py"
+                 if owner == BS else checkout / "scripts/quantitative_methods.py")
         program = ("import runpy,sys; p=sys.argv.pop(1); "
                    "sys.path.insert(0,p.rsplit('/',1)[0]); sys.argv[0]=p; "
                    "runpy.run_path(p,run_name='__main__')")
@@ -218,7 +306,7 @@ def execute(root, run_id, request, refs, basis, checkout):
     result = {"packet": packet, "packet_digest": canonical_digest(packet),
               "status": "UNAVAILABLE", "output_digest": None,
               "grade_promotion": False, "decision_authority": "HUMAN"}
-    if checkout_ok(checkout, packet["owner"]):
+    if checkout_ok(checkout, packet["owner"]) and revision(packet["owner"]) == packet["commit"]:
         with tempfile.TemporaryDirectory(prefix="lur-companion-") as temp:
             path = Path(temp)
             input_path, output_path = path / "request.json", path / "result.json"
@@ -227,6 +315,8 @@ def execute(root, run_id, request, refs, basis, checkout):
                    "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1",
                    "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
             try:
+                if packet["owner"] == LOCAL and r_library():
+                    env["R_LIBS_USER"] = r_library()
                 subprocess.run(command(packet["owner"], checkout, input_path, output_path),
                                cwd=path, env=env, timeout=120, check=True,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -236,7 +326,8 @@ def execute(root, run_id, request, refs, basis, checkout):
                         or (packet["operation"] == "interview_pipeline"
                             and value.get("result", {}).get("valid") is not True)):
                     raise ValueError("Unexpected companion result contract")
-                if not checkout_ok(checkout, packet["owner"]):
+                if (not checkout_ok(checkout, packet["owner"])
+                        or revision(packet["owner"]) != packet["commit"]):
                     raise ValueError("Checkout changed during execution")
                 if evidence_fingerprint(root) != packet["evidence_fingerprint"] or not approved(root, packet):
                     raise ValueError("Study basis or approval changed during execution")
@@ -275,7 +366,7 @@ def inspect(root):
             owner = OPERATIONS[operation][0]
             if (packet["contract"] != CONTRACT or packet["run_id"] != run.name
                     or packet["owner"] != owner
-                    or packet["commit"] not in (PREVIOUS_PINS[owner] | {PINS[owner]})
+                    or not known_revision(owner, packet["commit"])
                     or packet.get("scope") != "LOCAL_ONLY"
                     or record.get("grade_promotion") is not False
                     or record.get("decision_authority") != "HUMAN"
@@ -286,7 +377,7 @@ def inspect(root):
             summary.update(operation=operation, owner=owner, commit=packet["commit"])
             if not approved(root, packet):
                 raise ValueError("Missing exact approval")
-            if packet["commit"] != PINS[owner] or packet["evidence_fingerprint"] != evidence_fingerprint(root):
+            if packet["commit"] != revision(owner) or packet["evidence_fingerprint"] != evidence_fingerprint(root):
                 status = "STALE"
             elif not set(packet["source_refs"]) <= actual_refs(root):
                 raise ValueError("Missing source references")

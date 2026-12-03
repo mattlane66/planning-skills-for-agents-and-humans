@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from companion_methods import OPERATIONS, PINS
+from companion_methods import OPERATIONS, PINS, LOCAL_METHODS, LOCAL, local_revision
 
 
 @dataclass(frozen=True)
@@ -108,6 +108,7 @@ QUESTIONS = {
     "RIVAL_MECHANISMS": ("MECHANISM", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
     "UNSEEN_INDIVIDUAL_RESPONSE": ("INDIVIDUAL_PROXY", "PLAUSIBILITY_SPACE"),
     "SMALLVILLE_STATE_RECONSTRUCTION": ("SMALLVILLE_STATE_REPLAY",),
+    "SOCIAL_THREAD_RECONSTRUCTION": ("SOCIAL_THREAD_FORK",),
     "CONDITIONAL_PROPAGATION": ("NETWORK", "MULTI_AGENT_DYNAMICS", "PLAUSIBILITY_SPACE"),
     "POPULATION_OUTCOME": ("POPULATION_PREDICTION",),
     "GENERATED_ORDINAL_RESPONSE": ("SSR",),
@@ -134,11 +135,17 @@ COMPANION_OPERATIONS = {
                  "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_subgroup_parity", "socsci210_reference_baselines", "empirical_sampling_baseline",
                  "measurement_artifacts", "brier_reliability", "risk_coverage",
                  "grouped_error_bootstrap", "isotonic_error_calibration",
-                 "rationale_diagnostics", "bradley_terry", "transfer_f1"),
+                 "rationale_diagnostics", "bradley_terry", "transfer_f1",
+                 "socsci210_training_objectives", "socsci210_demographic_pairs"),
 }
 
 
 def execution_route(name, phase):
+    local = [op for op, (method, phases) in LOCAL_METHODS.items() if method == name and phase in phases]
+    if local:
+        return {"local_execution": {"script": "lead-user-research/scripts/quantitative_methods.py",
+                "owner": LOCAL, "revision": local_revision(), "operations": local,
+                "authorization": "EXACT_LOCAL_PACKET_REQUIRED", "status": "NOT_EXECUTED"}}
     operations = [op for op in COMPANION_OPERATIONS.get(name, ()) if phase in OPERATIONS[op][1]]
     if not operations:
         return {}

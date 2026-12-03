@@ -560,3 +560,28 @@ class ActualCompanionTests(CompanionTests):
                 self.assertFalse(output["grade_promotion"]); self.assertAlmostEqual(get_value(output["result"]),expected,places=6)
         with self.assertRaises(ValueError):
             envelope(self.root,"CR45",social,[],"MODEL_DERIVED")
+
+    def test_socsci210_objective_and_pair_audit_routes(self):
+        from research_method import execution_route
+        self.root.joinpath("manifest.json").write_text(json.dumps({"phase":"G","study_id":"a"*32,"fixture_type":"SYNTHETIC_REFERENCE"}))
+        clone=Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        obj={"operation":"socsci210_training_objectives","mode":"DPO","beta":1,
+             "design":{"model_revision":"fixture","reference_model_revision":"ref","reference_model_frozen":True,
+                       "tokenization_basis":"fixture","split_id":"fixture","provenance":"fixture",
+                       "sequence_log_probability_attested":True},
+             "rows":[{"id":"a","chosen_policy":math.log(.75),"rejected_policy":math.log(.25),
+                      "chosen_reference":math.log(.5),"rejected_reference":math.log(.5)}]}
+        pairs={"operation":"socsci210_demographic_pairs","seed":1,
+               "design":{"authorized_rows_attested":True,"training_split_frozen":True,"participant_holdout_attested":True,
+                         "dataset_revision":"fixture","split_id":"fixture","response_coding_basis":"fixture"},
+               "rows":[{"id":str(i),"study_id":"s","participant_id":str(i),"condition_id":"c","outcome_id":"o",
+                        "response":v,"split":split} for i,(v,split) in enumerate([("yes","TRAIN"),("no","TRAIN"),("yes","HOLDOUT")])]}
+        for run,request in (("CR46",obj),("CR47",pairs)):
+            self.assertIn(request["operation"],execution_route("FIDELITY","G")["companion_execution"]["operations"])
+            self.allow(request,run)
+            self.assertEqual(execute(self.root,run,request,[],"SYNTHETIC_SCENARIO",clone)["status"],"EXECUTED")
+        a=json.loads((self.root/"companion-runs/CR46/result.json").read_text())
+        self.assertAlmostEqual(a["result"]["mean_sequence_loss"],-math.log(.75))
+        b=json.loads((self.root/"companion-runs/CR47/result.json").read_text())
+        self.assertEqual(len(b["result"]["pairs"]),2)
+        self.assertFalse(a["grade_promotion"] or b["grade_promotion"])

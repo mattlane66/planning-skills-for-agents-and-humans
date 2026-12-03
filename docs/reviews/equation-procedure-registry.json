@@ -23,8 +23,8 @@
   "disposition_counts": {
     "EXACT": 8,
     "ADAPTED": 30,
-    "PARTIAL": 28,
-    "MISSING": 1,
+    "PARTIAL": 29,
+    "MISSING": 0,
     "CONCEPTUAL": 15,
     "BLOCKED": 6,
     "OUT_OF_SCOPE": 1
@@ -1929,27 +1929,36 @@
       "id": "S4-04",
       "source_id": "SOCSCI",
       "name": "SFT, reasoning-SFT and DPO modeling",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "Proceedings §4 Eq. (1) and contrastive objective, Apps. D–F; §5 model evaluation",
       "expression_and_variables": "SFT ℓ=−log p_θ(r|q); DPO logistic loss on differences of chosen/rejected log ratios to reference.",
       "inputs": "Reconstructed prompt/answer rows, original training/validation folds, reasoning trajectories or preference pairs and GPU resources.",
       "outputs": "Trained/frozen model and source prediction table.",
       "assumptions": "Model, templates and decoding pinned; no test leakage.",
       "stability_and_boundaries": "Audit stochastic normalization, output parsing and subgroup sample size.",
-      "implementation": [],
-      "publication_reference_local_difference": "No additional checked difference recorded.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/socsci210_training.py::socsci210_training_objectives"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/socsci210_training.py::socsci210_demographic_pairs"
+        }
+      ],
+      "publication_reference_local_difference": "Source Eq. (1)/(2) sequence loss and DPO arithmetic with explicit local demographic contrast construction; not optimization, source data reconstruction, training or checkpoint replay.",
+      "independent_numerical_verification": "Native companion CI 47217712257 passed all 118 tests per Python 3.10–3.13 including loss, gradient and split controls.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "FIDELITY / exact companion approval",
+        "actual_execution": "Exact controller tests committed; CI pending."
       },
       "unresolved": {
-        "work": "Replay published checkpoints on documented splits, recover exact source evaluator or log differences; redo training only with original data/setup and compute.",
+        "work": "Original model training/checkpoint inference, exact dataset/pair construction and model-specific evaluator remain unavailable or unexecuted; require authorized compute and source settings.",
         "external_dependency": "GPU_EXACT_CONFIGURATION_AND_PREDICTIONS",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "S6-01",

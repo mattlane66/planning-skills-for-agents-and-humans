@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "715e7867f407268af515ddf50ec0ea0a23e2c8ae",
+    "behavioral-simulation": "e6c3b6736266ce257b945b38dcd56cb79a9a11c3",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
   },
   "capabilities": [
@@ -1129,10 +1129,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1080/01621459.1963.10500845",
       "implementation": "lead-user-research/scripts/quantitative_methods.py::ward",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_CLUSTERING",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1149,11 +1149,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_reference_oracles.py"
+        "tests/test_lead_user_reference_oracles.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Exploratory groups; results depend on coding and feature scaling.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "semantic_neighbors",
@@ -1161,10 +1162,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
       "implementation": "lead-user-research/scripts/quantitative_methods.py::semantic_neighbors",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "NEED_SOLUTION",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1181,11 +1182,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_reference_oracles.py"
+        "tests/test_lead_user_reference_oracles.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Lexical and semantic adaptations. Original Descartes tokenizer and corpus are unreproduced.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "betweenness",
@@ -1193,10 +1195,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1080/0022250X.2001.9990249",
       "implementation": "lead-user-research/scripts/quantitative_methods.py::betweenness",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_NETWORK",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1213,11 +1215,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_reference_oracles.py"
+        "tests/test_lead_user_reference_oracles.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Network boundaries and missing links can change rankings.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "route_yield",
@@ -1225,10 +1228,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
       "implementation": "lead-user-research/scripts/quantitative_methods.py::observed_route_yield",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SEARCH",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1245,11 +1248,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_methods.py"
+        "tests/test_lead_user_quantitative_methods.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Observed edges or imposed referral rules. No population inference from a convenience graph.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "cluster_sensitivity",
@@ -1257,10 +1261,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1080/01621459.1963.10500845",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::cluster_sensitivity",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_CLUSTERING",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1277,11 +1281,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Exploratory groups; results depend on coding and feature scaling.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "graph_sensitivity",
@@ -1289,10 +1294,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1080/0022250X.2001.9990249",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::graph_sensitivity",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_NETWORK",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1309,11 +1314,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Network boundaries and missing links can change rankings.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "screening_audit",
@@ -1321,10 +1327,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.eswa.2024.123381",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::screening_audit",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SCREENING",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1341,11 +1347,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Reference labels and sampling frame determine interpretation.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "route_bootstrap",
@@ -1353,10 +1360,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::route_bootstrap",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SEARCH",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1373,11 +1380,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Observed edges or imposed referral rules. No population inference from a convenience graph.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "decision_information",
@@ -1385,10 +1393,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1002/smj.3580",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::decision_information",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SEARCH",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1405,11 +1413,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Uses supplied probabilities and utility values. No posterior inferred from leads.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "keyed_scale",
@@ -1417,10 +1426,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::keyed_scale",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1437,11 +1446,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Generic diagnostics. Exact hierarchical formative/reflective fit is unreproduced.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "matched_review",
@@ -1449,10 +1459,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1287/mnsc.2013.1805",
       "implementation": "lead-user-research/scripts/quantitative_extensions.py::matched_review",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "ANALOG",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1469,11 +1479,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_quantitative_extensions.py"
+        "tests/test_lead_user_quantitative_extensions.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Pair construction and adjudication constrain inference.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "pyramiding_replay",
@@ -1481,10 +1492,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
       "implementation": "lead-user-research/scripts/paper_procedures.py::pyramiding_replay",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "PYRAMID",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1501,11 +1512,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paper_procedures.py"
+        "tests/test_lead_user_paper_procedures.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Observed edges or imposed referral rules. No population inference from a convenience graph.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "innovation_filter",
@@ -1513,10 +1525,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
       "implementation": "lead-user-research/scripts/paper_procedures.py::innovation_filter",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "NEED_SOLUTION",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1533,11 +1545,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paper_procedures.py"
+        "tests/test_lead_user_paper_procedures.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Lexical and semantic adaptations. Original Descartes tokenizer and corpus are unreproduced.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "indexed_interest",
@@ -1545,10 +1558,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
       "implementation": "lead-user-research/scripts/paper_procedures.py::indexed_interest",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "TREND",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1565,11 +1578,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paper_procedures.py"
+        "tests/test_lead_user_paper_procedures.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Lexical and semantic adaptations. Original Descartes tokenizer and corpus are unreproduced.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "reflective_measurement",
@@ -1577,10 +1591,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paper_procedures.py::reflective_measurement",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -1597,11 +1611,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paper_procedures.py"
+        "tests/test_lead_user_paper_procedures.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Generic diagnostics. Exact hierarchical formative/reflective fit is unreproduced.",
       "empirical_validation": "No prospective outcome validation.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "branch_diffusion",
@@ -3351,10 +3366,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.respol.2015.11.002",
       "implementation": "lead-user-research/scripts/source_search.py::pyramiding_policy_comparison",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SEARCH",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -3371,11 +3386,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_policy_oracle.py"
+        "tests/test_lead_user_policy_oracle.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Exact arithmetic for the declared local rules, not a reconstruction of Stockstrom's search optimizer or useful live target detection.",
       "empirical_validation": "1,920 exhaustive three-node policy comparisons. Original referral networks open.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "item_total_selection",
@@ -3383,10 +3399,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/source_search.py::item_total_selection",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "operation",
@@ -3403,11 +3419,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_policy_oracle.py"
+        "tests/test_lead_user_policy_oracle.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Paulus §4.2 item-to-total diagnostic. No fitted reflective/formative hierarchy.",
       "empirical_validation": "Analytical controls only; original respondents on request.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "socsci210_reference_baselines",
@@ -3615,10 +3632,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
       "implementation": "lead-user-research/scripts/source_search.py::pyramiding_reputation",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SEARCH",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Complete directed roster ratings on the 0–4 scale, no self-ratings."
@@ -3634,11 +3651,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_policy_oracle.py"
+        "tests/test_lead_user_policy_oracle.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Published normalized incoming familiarity score. Original observed roster data unavailable.",
       "empirical_validation": "Asymmetric ratings and held maximum controls. Original study scores not reproduced.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "ppi_poisson_regression",
@@ -3873,10 +3891,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1080/00207543.2026.2625971",
       "implementation": "lead-user-research/scripts/need_ensemble.py::huang_need_vote",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SCREENING",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Six binary outputs as two rows of three; paper thresholds 1 to 4; explicit hierarchical tie convention"
@@ -3892,11 +3910,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_need_ensemble.py"
+        "tests/test_lead_user_need_ensemble.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Vote arithmetic on supplied predictions. No augmentation or classifier training. Printed hierarchical indices are reconciled locally.",
       "empirical_validation": "Exhaustive 64 label configurations on 4 thresholds and 3 tie policies. Source metrics not reproduced.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "paulus_reflective_cfa",
@@ -3904,10 +3923,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_cfa.py::paulus_reflective_cfa",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Ordered complete-case covariance of six declared facets and five keyed indicators per facet; sample size; NumPy and SciPy"
@@ -3924,11 +3943,12 @@
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
         "tests/test_lead_user_paulus_cfa.py",
-        "docs/reviews/independent-2026-12-03/paulus-cfa-native-retest.py"
+        "docs/reviews/independent-2026-12-03/paulus-cfa-native-retest.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Gaussian Wishart ML adaptation for reflective first-order submodel only. Missing raw data, source software settings and formative hierarchy require separate review.",
       "empirical_validation": "Analytical known covariance and misspecification controls. Original 149-person CFA not reproduced.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "paulus_discriminant_validity",
@@ -3936,10 +3956,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_diagnostics.py::paulus_discriminant_validity",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "The same complete-case covariance, facet order and sample size as the reflective CFA"
@@ -3955,11 +3975,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paulus_cfa.py"
+        "tests/test_lead_user_paulus_cfa.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Reports distinct signed and absolute HTMT conventions and squared-factor-correlation comparisons. No bootstrap or instrument-validation claim.",
       "empirical_validation": "Analytical controls only.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "paulus_repeated_indicator_pls",
@@ -3967,10 +3988,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_pls.py::paulus_repeated_indicator_pls",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Complete-case correlation, declared AOT and HBE facets and exact FULL_30 or SHORT_6 keyed indicator blocks"
@@ -3986,11 +4007,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paulus_pls.py"
+        "tests/test_lead_user_paulus_pls.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Explicit repeated-indicator measurement null model with keyed orientation. Two-stage structural fit and original SmartPLS bootstrap remain separate.",
       "empirical_validation": "Analytical controls only.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "paulus_extreme_groups",
@@ -3998,10 +4020,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_extreme_groups.py::paulus_extreme_groups",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Frozen keyed-score basis and attestation, globally unique creator and concept IDs, category and finite score per row, declared tie policy, optional group size (default 10)"
@@ -4018,11 +4040,12 @@
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
         "tests/test_lead_user_paulus_extreme_groups.py",
-        "tests/test_lead_user_paulus_extreme_cli.py"
+        "tests/test_lead_user_paulus_extreme_cli.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Declared-score category extremes; no score fitting, qualification, author-selection replay or causal outcome inference.",
       "empirical_validation": "Synthetic local controls and repository CI at 225eea872867490a69f067fa8ef3b99f4c0faa1e passed; independent review and source replay remain open.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "public_original_review",
@@ -4058,10 +4081,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_ancova.py::paulus_wtp_ancova",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "One category, common complete-case attestation, unique evaluator IDs, lower/upper group, nonnegative WTP in EUR, numeric declared controls; NumPy and SciPy"
@@ -4078,11 +4101,12 @@
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
         "tests/test_lead_user_paulus_ancova.py",
-        "tests/test_lead_user_paulus_ancova_cli.py"
+        "tests/test_lead_user_paulus_ancova_cli.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Fixed complete-case classical ANCOVA; separate one-df group effect and omnibus F. No author model reproduction or causal/clustered generalization.",
       "empirical_validation": "Local synthetic exact sums-of-squares and confounding controls passed. Exact-head CLI and independent reviewer pending.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "paulus_inventory_comparison",
@@ -4090,10 +4114,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_inventory.py::paulus_inventory_comparison",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Authorized common complete-case inventory and outcome scores, numeric controls, unique respondent IDs, declared score mode and basis; NumPy and SciPy"
@@ -4109,11 +4133,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paulus_inventory.py"
+        "tests/test_lead_user_paulus_inventory.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Standardized OLS score comparison, not source PLS refitting, bootstrapping or predictive validation. Model-specific scores supplied externally.",
       "empirical_validation": "Orthogonal factorial and failure controls committed; CI pending. No source-data reproduction.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "paulus_two_stage_pls",
@@ -4121,10 +4146,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1111/caim.70006",
       "implementation": "lead-user-research/scripts/paulus_two_stage.py::paulus_two_stage_pls",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "KEYED_MEASUREMENT",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Authorized complete respondent indicator and external score rows, declared full/short blocks and fixed antecedent/outcome nodes, seed and draw count; NumPy"
@@ -4140,11 +4165,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_paulus_two_stage.py"
+        "tests/test_lead_user_paulus_two_stage.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Local explicit two-stage composite fit with complete-row refit bootstrap. Not original SmartPLS project or predictive validation.",
       "empirical_validation": "Orthogonal factorial and failure controls committed; CI pending. No source-data reproduction.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "robust_sparse_need_clusters",
@@ -4152,10 +4178,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.18637/jss.v072.i05",
       "implementation": "lead-user-research/scripts/rskc_reference.py::robust_sparse_need_clusters",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_CLUSTERING",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Authorized coded matrix with explicit nulls and feature names; k, alpha, L1, starts, seed, scaling, correlation; Rscript and RSKC 2.4.2"
@@ -4171,11 +4197,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_rskc_reference.py"
+        "tests/test_lead_user_rskc_reference.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Native external reference algorithm, not Fang original-data replay. Preserve both trim sets and reference convergence message.",
       "empirical_validation": "Direct package parity tests committed; CI pending.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "socsci210_subgroup_parity",
@@ -4220,10 +4247,10 @@
       "owner": "lead-user-research",
       "primary_source": "https://doi.org/10.1016/j.eswa.2024.123381",
       "implementation": "lead-user-research/scripts/fang_screening.py::fang_candidate_screening",
-      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "entry_point": "run_research.py quantitative --request FILE --run-id CR1 --basis BASIS [--execute]",
       "controller": {
         "method": "QUANTITATIVE_SCREENING",
-        "invocation": "manual_after_recommendation"
+        "invocation": "exact_local_packet_required"
       },
       "required_inputs": [
         "Authorized complete coded features, independent binary labels, explicit entity-disjoint dated splits, availability attestation, fixed seed and threshold; scikit-learn and LightGBM"
@@ -4239,11 +4266,12 @@
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
       "validation_tests": [
-        "tests/test_lead_user_fang_screening.py"
+        "tests/test_lead_user_fang_screening.py",
+        "tests/test_lead_user_local_quantitative.py"
       ],
       "limitation": "Local named-family classifier comparison, not Fang original feature construction, training configuration or qualification.",
       "empirical_validation": "Synthetic native estimator/metric and leakage controls committed; CI pending.",
-      "integration_status": "executable_requires_agent_dispatch"
+      "integration_status": "executable_requires_approved_packet"
     },
     {
       "id": "claim_citation_audit",
@@ -4475,6 +4503,86 @@
       ],
       "limitation": "Synthetic scenario only: seeded continuation and frozen model configuration, fictional personas, rules and exact supplied reply receipts; no actual provider calls.",
       "empirical_validation": "Companion CI 47216870096: 115 tests passed on each Python 3.10–3.13; synthetic/analytical controls only; Lead integration pending.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "socsci210_training_objectives",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/html/2509.05830v2",
+      "implementation": "behavioral-simulation/scripts/socsci210_training.py::socsci210_training_objectives",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Sequence log probabilities and explicit SFT, oracle-reasoning SFT or DPO objective; no model optimization.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_training.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Sequence log probabilities and explicit SFT, oracle-reasoning SFT or DPO objective; no model optimization. No actual checkpoint replay or source training replication.",
+      "empirical_validation": "CI 47217712257: 118 tests per Python 3.10–3.13; exact Lead execution pending.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "socsci210_demographic_pairs",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/html/2509.05830v2",
+      "implementation": "behavioral-simulation/scripts/socsci210_training.py::socsci210_demographic_pairs",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Authorized frozen training and participant holdout, declared study/cell/response coding, seed; local demographic pair convention.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_training.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Authorized frozen training and participant holdout, declared study/cell/response coding, seed; local demographic pair convention. No actual checkpoint replay or source training replication.",
+      "empirical_validation": "CI 47217712257: 118 tests per Python 3.10–3.13; exact Lead execution pending.",
       "integration_status": "executable_requires_approved_packet"
     }
   ]

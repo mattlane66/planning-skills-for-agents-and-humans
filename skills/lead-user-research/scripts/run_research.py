@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from companion_methods import envelope, execute, load
+from companion_methods import envelope, execute, load, local_checkout, LOCAL
 from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
@@ -270,6 +270,20 @@ def companion(args):
     print(json.dumps(result, indent=2))
 
 
+def quantitative(args):
+    gate = recommend(args.workspace)
+    route = (gate.get("research_method") or {}).get("local_execution") or {}
+    request = load(args.request)
+    if request.get("operation") not in route.get("operations", []):
+        raise ValueError("The controller did not select this local quantitative operation")
+    packet = envelope(args.workspace, args.run_id, request, args.source_ref, args.basis)
+    if packet["owner"] != LOCAL or packet["phase"] != gate["next_phase"]:
+        raise ValueError("Persist the applicable phase before quantitative execution")
+    result = execute(args.workspace, args.run_id, request, args.source_ref, args.basis, local_checkout()) if args.execute else {
+        "status": "PREVIEW", "packet": packet, "packet_digest": canonical_digest(packet)}
+    print(json.dumps(result, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, type=Path)
@@ -331,6 +345,12 @@ def main():
     tool.add_argument("--basis", required=True,
                       choices=("HUMAN_DERIVED", "MODEL_DERIVED", "SYNTHETIC_SCENARIO"))
     tool.add_argument("--checkout", type=Path)
+    quantitative_tool = commands.add_parser("quantitative", help="Run a selected local calculation with exact approval.")
+    quantitative_tool.add_argument("--request", required=True, type=Path)
+    quantitative_tool.add_argument("--run-id", required=True)
+    quantitative_tool.add_argument("--source-ref", action="append", default=[])
+    quantitative_tool.add_argument("--basis", required=True, choices=("HUMAN_DERIVED", "MODEL_DERIVED", "SYNTHETIC_SCENARIO"))
+    quantitative_tool.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "start":
@@ -362,6 +382,9 @@ def main():
             return 0
         elif args.command == "companion":
             companion(args)
+            return 0
+        elif args.command == "quantitative":
+            quantitative(args)
             return 0
         print(json.dumps(recommend(args.workspace), indent=2))
     except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError):

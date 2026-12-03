@@ -205,7 +205,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --quiet https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans.git "$RUNNER_TEMP/behavioral"
-          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach 715e7867f407268af515ddf50ec0ea0a23e2c8ae
+          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach e6c3b6736266ce257b945b38dcd56cb79a9a11c3
           git clone --quiet https://github.com/mattlane66/scaled-interview-data-assistant.git "$RUNNER_TEMP/sida"
           git -C "$RUNNER_TEMP/sida" checkout --quiet --detach 956f1d81eba47375c09d372153859ce9ff2f3f6f
           python -m pip install "$RUNNER_TEMP/sida" "lightgbm==4.6.0"
@@ -225,6 +225,8 @@ jobs:
           set -euo pipefail
           python -c "import sklearn, lightgbm; print(sklearn.__version__, lightgbm.__version__)"
           OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest discover -s tests -p test_lead_user_fang_screening.py -v
+      - name: Exercise local numerical approval route
+        run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest discover -s tests -p test_lead_user_local_quantitative.py -v
       - name: Execute 5000 complete-row refits
         env:
           OPENBLAS_NUM_THREADS: "1"

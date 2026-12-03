@@ -1,4 +1,4 @@
-name: Regenerate scientific method documentation portal (temporary)
+name: Regenerate scientific method documentation portal (final integration temporary)
 on:
   push:
     branches: [lead-user-scientific-method-completion]
