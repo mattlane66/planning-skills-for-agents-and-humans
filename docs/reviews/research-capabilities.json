@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "c47f4878818c0ae6eca8c7fb95510b8952292144",
+    "behavioral-simulation": "715e7867f407268af515ddf50ec0ea0a23e2c8ae",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
   },
   "capabilities": [
@@ -4262,10 +4262,11 @@
       "output_schema": {
         "type": "object",
         "required": [
-          "operation",
-          "evidence_role",
+          "contract",
           "grade_promotion",
-          "result"
+          "frozen",
+          "claim_counts",
+          "pair_counts"
         ]
       },
       "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
@@ -4274,8 +4275,207 @@
         "tests/test_lead_user_field_public_replay.py"
       ],
       "limitation": "Not automated entailment or independent review verification; roster census only, no grade promotion.",
-      "empirical_validation": "Synthetic arithmetic and existing unblinded public replay controls, CI pending.",
+      "empirical_validation": "Lead CI 47216221250 health passed; synthetic arithmetic and unblinded public replay, no independent adjudication.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "bernoulli_cluster_frame_design",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://online.stat.psu.edu/stat506/Lesson03",
+      "implementation": "behavioral-simulation/scripts/probability_design.py::bernoulli_cluster_frame_design",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Independent Bernoulli cluster inclusion with frozen weight/predictions, complete labels of selected clusters, explicit inclusion probabilities; no generic adaptive design CI.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_probability_design.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Independent Bernoulli cluster inclusion with frozen weight/predictions, complete labels of selected clusters, explicit inclusion probabilities; no generic adaptive design CI.",
+      "empirical_validation": "Companion CI 47216870096: 115 tests passed on each Python 3.10–3.13; synthetic/analytical controls only; Lead integration pending.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "rationale_diagnostics",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://doi.org/10.1017/pan.2024.5",
+      "implementation": "behavioral-simulation/scripts/bisbee_diagnostics.py::rationale_diagnostics",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Declared topic weights, scores, embeddings and pairs; not original LDA or archived embedding generation.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_bisbee_diagnostics.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Declared topic weights, scores, embeddings and pairs; not original LDA or archived embedding generation.",
+      "empirical_validation": "Companion CI 47216870096: 115 tests passed on each Python 3.10–3.13; synthetic/analytical controls only; Lead integration pending.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "bradley_terry",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://doi.org/10.1017/pan.2024.5",
+      "implementation": "behavioral-simulation/scripts/bisbee_diagnostics.py::bradley_terry",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Observed pair counts with directed win graph and finite MLE; no author pair or judge reproduction.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_bisbee_diagnostics.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Observed pair counts with directed win graph and finite MLE; no author pair or judge reproduction.",
+      "empirical_validation": "Companion CI 47216870096: 115 tests passed on each Python 3.10–3.13; synthetic/analytical controls only; Lead integration pending.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "transfer_f1",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://doi.org/10.1017/pan.2024.5",
+      "implementation": "behavioral-simulation/scripts/bisbee_diagnostics.py::transfer_f1",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Explicit heldout categorical rows and transfer cells; contamination absence not established.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_bisbee_diagnostics.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Explicit heldout categorical rows and transfer cells; contamination absence not established.",
+      "empirical_validation": "Companion CI 47216870096: 115 tests passed on each Python 3.10–3.13; synthetic/analytical controls only; Lead integration pending.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "social_thread_continuation",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": "behavioral-simulation/scripts/social_continuation.py::social_thread_continuation",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SOCIAL_THREAD_FORK"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Synthetic scenario only: seeded continuation and frozen model configuration, fictional personas, rules and exact supplied reply receipts; no actual provider calls.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_social_continuation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Synthetic scenario only: seeded continuation and frozen model configuration, fictional personas, rules and exact supplied reply receipts; no actual provider calls.",
+      "empirical_validation": "Companion CI 47216870096: 115 tests passed on each Python 3.10–3.13; synthetic/analytical controls only; Lead integration pending.",
+      "integration_status": "executable_requires_approved_packet"
     }
   ]
 }

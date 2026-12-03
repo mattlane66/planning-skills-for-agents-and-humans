@@ -45,7 +45,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(r["review_basis"],"DIAGNOSTIC_ONLY"); self.assertFalse(r["grade_promotion"])
         r=score_audit(basis,packet,reviews[:1])
         self.assertEqual(r["supported_claim_coverage_lower"],0)
-        self.assertEqual(r["supported_claim_coverage_upper"],1)
+        self.assertAlmostEqual(r["supported_claim_coverage_upper"],2/3)
         self.assertEqual(r["prediction_confusion"]["unscored"],3)
 
     def test_disagreement_and_tiebreak(self):

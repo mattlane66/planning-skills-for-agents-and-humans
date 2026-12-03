@@ -23,8 +23,8 @@
   "disposition_counts": {
     "EXACT": 8,
     "ADAPTED": 30,
-    "PARTIAL": 25,
-    "MISSING": 4,
+    "PARTIAL": 28,
+    "MISSING": 1,
     "CONCEPTUAL": 15,
     "BLOCKED": 6,
     "OUT_OF_SCOPE": 1
@@ -1316,27 +1316,32 @@
       "id": "S1-01",
       "source_id": "SOCIAL",
       "name": "Source conditional generation and thread continuation",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "arXiv v1 §§3–4, pp. 4–8",
       "expression_and_variables": "Fresh reply persona with p=.5; ancestor-conditioned replies and per-thread Gaussian continuation centered .65.",
       "inputs": "Goals, rules, personas, provider and history.",
       "outputs": "Thread tree and explicit author lineage.",
       "assumptions": "Provider/model vintage and prompts matter.",
       "stability_and_boundaries": "Gaussian SD, tail treatment and exact reply-cap indexing unverified.",
-      "implementation": [],
-      "publication_reference_local_difference": "Diffusion state transitions implement a different model.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/social_continuation.py::social_thread_continuation"
+        }
+      ],
+      "publication_reference_local_difference": "Explicit seed, Gaussian SD/clip, exact cap, fictional persona alternation, ancestor packet and supplied reply digest. No provider or author settings.",
+      "independent_numerical_verification": "Native companion CI 47216870096 passed 115 tests per Python 3.10–3.13; independent analytical controls and boundary tests.",
       "original_data_reproduction": "Examples inspectable, exact generation and author seeds not recovered.",
       "controller": {
-        "route": "PLAUSIBILITY_SPACE protocol",
-        "actual_execution": "No execution established."
+        "route": "SOCIAL_THREAD_FORK",
+        "actual_execution": "Exact Lead companion integration committed; CI pending."
       },
       "unresolved": {
-        "work": "Implement disclosed control structure and frozen conventions; original replay requires backend/configuration and provider.",
+        "work": "Original prompts, backend/configuration, full multi-persona generation and independent judges.",
         "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "S1-02",
@@ -2272,21 +2277,25 @@
         {
           "repository": "behavioral-simulation",
           "file_and_symbol": "behavioral-simulation/scripts/calibration_extensions.py::fixed_frame_replay"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/probability_design.py::bernoulli_cluster_frame_design"
         }
       ],
-      "publication_reference_local_difference": "No additional checked difference recorded.",
-      "independent_numerical_verification": "Known-frame and fixed-weight arithmetic fixtures; exact complex design test absent.",
+      "publication_reference_local_difference": "Finite frame independent Bernoulli clusters, fixed-weight residual HT estimate and unbiased variance, including empty samples. All 8 possible samples enumerated.",
+      "independent_numerical_verification": "Native companion CI 47216870096 passed 115 tests per Python 3.10–3.13; independent analytical controls and boundary tests.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
         "route": "RECTIFICATION",
-        "actual_execution": "Supported local designs exercised."
+        "actual_execution": "Exact Lead companion integration committed; CI pending."
       },
       "unresolved": {
-        "work": "Implement applicable probability-design estimators and check on independently enumerable populations.",
+        "work": "General correlated inclusion, adaptive stopping, cost/weight selection under independent design and real authorized population.",
         "external_dependency": null,
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_AND_ORACLE"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "S7-06",
@@ -2397,53 +2406,67 @@
       "id": "S8-03",
       "source_id": "BISBEE",
       "name": "Rationale topic mixtures, embeddings and Bradley–Terry",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "SI §5, Eqs. and Figs. 9–13, Table 2",
       "expression_and_variables": "Topic score mean Σ(theta×score)/Σtheta; pair preference p_ij=logistic(β_i−β_j).",
       "inputs": "Original survey and model output/configuration in matched frames, task-specific artifacts.",
       "outputs": "Distribution, relationships and behavioral artifacts.",
       "assumptions": "Input variants and human sampling frame preserved.",
       "stability_and_boundaries": "Missing cells, weighting and alternative prompt/model settings recorded.",
-      "implementation": [],
-      "publication_reference_local_difference": "SI prose and reference code can differ. The existing source audit records normalized topic weights and embedding/row differences.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/bisbee_diagnostics.py::rationale_diagnostics"
+        },
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/bisbee_diagnostics.py::bradley_terry"
+        }
+      ],
+      "publication_reference_local_difference": "Normalized topic denominator, supplied embedding cosine distance and finite pair-count MLE; no author LDA, embedding/corpus or pair-generation replay.",
+      "independent_numerical_verification": "Native companion CI 47216870096 passed 115 tests per Python 3.10–3.13; independent analytical controls and boundary tests.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "FIDELITY",
+        "actual_execution": "Exact Lead companion integration committed; CI pending."
       },
       "unresolved": {
-        "work": "Recover archived outputs; audit implementation with normalized topic denominator, embedding and pair-count discrepancy.",
+        "work": "Recover archive inputs, resolve source filtering/pair counts, execute original analysis.",
         "external_dependency": "ORIGINAL_DATA",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "S8-04",
       "source_id": "BISBEE",
       "name": "Model/country transfer, F1 and temporal contamination",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "SI §§11–14",
       "expression_and_variables": "Support-weighted F1=Σ_k n_k F1_k/N; repeat by outcome, subgroup and model settings.",
       "inputs": "Original survey and model output/configuration in matched frames, task-specific artifacts.",
       "outputs": "Distribution, relationships and behavioral artifacts.",
       "assumptions": "Input variants and human sampling frame preserved.",
       "stability_and_boundaries": "Missing cells, weighting and alternative prompt/model settings recorded.",
-      "implementation": [],
-      "publication_reference_local_difference": "SI prose and reference code can differ. The existing source audit records normalized topic weights and embedding/row differences.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/bisbee_diagnostics.py::transfer_f1"
+        }
+      ],
+      "publication_reference_local_difference": "Support-weighted and macro F1 with frozen classes/cells and explicit unknown contamination status.",
+      "independent_numerical_verification": "Native companion CI 47216870096 passed 115 tests per Python 3.10–3.13; independent analytical controls and boundary tests.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "FIDELITY",
+        "actual_execution": "Exact Lead companion integration committed; CI pending."
       },
       "unresolved": {
-        "work": "Replay original model/corpus comparison and independent temporal holdout.",
+        "work": "Source model/country predictions and author recodes, prospective temporal holdout.",
         "external_dependency": "ORIGINAL_CONFIGURATION_AND_PROVIDER",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "S9-01",

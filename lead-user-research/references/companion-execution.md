@@ -3,7 +3,7 @@
 Lead User Research owns the question, real evidence and research decision. Behavioral Simulation and Scaled Interview Data Assistant (SIDA) own their respective algorithms and contracts. This local bridge complements the existing reviewed counterfactual handoff; it is not a new provider integration.
 
 Use clean, trusted clones at these exact commits:
-- [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/c47f4878818c0ae6eca8c7fb95510b8952292144).
+- [Behavioral Simulation](https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans/tree/715e7867f407268af515ddf50ec0ea0a23e2c8ae).
 - [SIDA](https://github.com/mattlane66/scaled-interview-data-assistant/tree/956f1d81eba47375c09d372153859ce9ff2f3f6f). Install its dependencies into a separate virtual environment; keep the clone clean, including ignored files.
 
 The adapter uses the current Python executable and only allowlisted local deterministic commands. It does not install dependencies, clone repositories, call providers, send research material to external services or run an LLM. A local subprocess is not a security sandbox; use a trusted offline environment. The exact pin and clean checkout are checked before and after execution. Keep approval and study folders under the human research custodian's control.
@@ -17,8 +17,8 @@ The adapter uses the current Python executable and only allowlisted local determ
 | Counterfactual | SIDA counterfactual_brief or existing reviewed simulation_handoff. No provider-backed run without separate approval. |
 | Propagation, interaction or independent reinvention | Behavioral Simulation branch_diffusion or memory_retrieval, explicitly conditional synthetic scenario. |
 | Ordinal elicitation | SIDA ssr_benchmark, compare_elicitation, cross_concept_prediction, maier_lightgbm (requires the optional Appendix D extra); real held-out data needed to evaluate prediction. |
-| Rectification | Behavioral Simulation ppi_interval (including explicit same-label PPI++ mode for independent i.i.d. samples), ppi_allocation, fixed_frame_replay, fixed_frame_design or stratified_frame_design (independent SRSWOR in frozen strata); preserve sampling-design restrictions. |
-| Fidelity or calibration | Behavioral Simulation item_distortion, retest_accuracy, joint_distortion, association_distortion, dimensional_distortion, coefficient_distortion, intervention_effect, subgroup_error, socsci210_evaluate, socsci210_subgroup_parity, empirical_sampling_baseline, measurement_artifacts, brier_reliability, risk_coverage, grouped_error_bootstrap, isotonic_error_calibration. |
+| Rectification | Behavioral Simulation ppi_interval (including explicit same-label PPI++ mode for independent i.i.d. samples), ppi_allocation, fixed_frame_replay, fixed_frame_design or stratified_frame_design, bernoulli_cluster_frame_design (independent SRSWOR in frozen strata); preserve sampling-design restrictions. |
+| Fidelity or calibration | Behavioral Simulation item_distortion, retest_accuracy, joint_distortion, association_distortion, dimensional_distortion, coefficient_distortion, intervention_effect, subgroup_error, socsci210_evaluate, socsci210_subgroup_parity, empirical_sampling_baseline, measurement_artifacts, brier_reliability, risk_coverage, grouped_error_bootstrap, isotonic_error_calibration, rationale_diagnostics, bradley_terry, transfer_f1. |
 
 ## Run lifecycle
 

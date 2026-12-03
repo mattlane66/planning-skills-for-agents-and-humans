@@ -122,18 +122,19 @@ COMPANION_OPERATIONS = {
     "INTERVIEW_PIPELINE": ("interview_pipeline",),
     "INTERVIEW_COUNTERFACTUAL": ("counterfactual_brief",),
     "INTERVIEW_MECHANISM": ("draft_mechanism", "inspect_mechanism", "compile_mechanism"),
-    "SOCIAL_THREAD_FORK": ("social_thread_fork",),
+    "SOCIAL_THREAD_FORK": ("social_thread_fork", "social_thread_continuation"),
     "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
     "SMALLVILLE_STATE_REPLAY": ("smallville_memory_tick", "smallville_grid_path"),
     "SSR": ("ssr_measure", "ssr_benchmark", "compare_elicitation", "cross_concept_prediction", "maier_lightgbm"),
     "RECTIFICATION": ("ppi_interval", "ppi_linear_regression", "ppi_logistic_regression", "ppi_poisson_regression",
                       "ppi_multiclass_regression", "ppi_odds_ratio",
-                      "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
+                      "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design", "bernoulli_cluster_frame_design"),
     "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
                  "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_subgroup_parity", "socsci210_reference_baselines", "empirical_sampling_baseline",
                  "measurement_artifacts", "brier_reliability", "risk_coverage",
-                 "grouped_error_bootstrap", "isotonic_error_calibration"),
+                 "grouped_error_bootstrap", "isotonic_error_calibration",
+                 "rationale_diagnostics", "bradley_terry", "transfer_f1"),
 }
 
 

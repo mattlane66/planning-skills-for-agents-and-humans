@@ -516,3 +516,47 @@ class ActualCompanionTests(CompanionTests):
         self.assertEqual(out["result"]["aggregate_then_gap"]["baseline"], 0)
         self.assertIsNone(out["result"]["aggregate_then_gap"]["relative_reduction"])
         self.assertEqual(out["result"]["gap_then_aggregate"]["relative_reduction"], 1)
+
+    def test_remaining_scientific_kernels_exact_controller(self):
+        from research_method import execution_route
+        self.root.joinpath("manifest.json").write_text(json.dumps({
+            "phase":"G","study_id":"a"*32,"fixture_type":"SYNTHETIC_REFERENCE"}))
+        clone=Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        designs=dict.fromkeys(("complete_frame_attested","independent_cluster_bernoulli_attested",
+            "probabilities_frozen_before_sampling","predictions_frozen_before_sampling","weight_frozen_before_sampling",
+            "all_selected_cluster_labels_observed_attested"),True)
+        probability={"operation":"bernoulli_cluster_frame_design","design":designs,"weight":.5,
+            "frame":[{"unit_id":"a","cluster_id":"A","prediction":2},{"unit_id":"b","cluster_id":"B","prediction":4}],
+            "cluster_inclusion_probabilities":{"A":.5,"B":.5},"selected_clusters":["A"],
+            "labels":[{"unit_id":"a","human_outcome":3}]}
+        rationale={"operation":"rationale_diagnostics","design":{"topic_basis":"fixture","embedding_basis":"fixture",
+                   "population":"fixture","provenance":"fixture"},"topics":["a","b"],
+            "rows":[{"id":"a","group":"h","score":10,"topic_weights":{"a":.25,"b":.75},"embedding":[1,0]},
+                    {"id":"b","group":"h","score":30,"topic_weights":{"a":.5,"b":.5},"embedding":[0,1]}],
+            "embedding_pairs":[{"left":"a","right":"b"}]}
+        bt={"operation":"bradley_terry","items":["a","b"],"reference":"b",
+            "pairs":[{"left":"a","right":"b","left_wins":3,"right_wins":1}]}
+        transfer={"operation":"transfer_f1","classes":["a","b"],"cells":["test"],
+            "design":{"heldout_units_attested":True,"class_mapping_frozen":True,"evaluation_cells_frozen":True,
+                      "source_revision":"fixture","model_revision":"fixture","split_id":"fixture","contamination_audit_ref":"fixture"},
+            "rows":[{"unit_id":str(i),"cell":"test","human_label":y,"prediction":"a"} for i,y in enumerate(["a","a","a","b"])]}
+        social={"operation":"social_thread_continuation","execution_basis":"SYNTHETIC_SCENARIO","goal":"Fictional group",
+                "rules":[],"model_configuration":"fixture","personas":[{"id":"a","description":"fictional A"},
+                {"id":"b","description":"fictional B"}],"root":{"persona_id":"a","text":"Synthetic root"},
+                "seed":0,"continuation_sd":0,"reply_cap":2,"context_character_budget":100,"responses":[]}
+        cases=(("CR40","RECTIFICATION",probability,lambda r:r["estimate"],3.5),
+               ("CR41","FIDELITY",rationale,lambda r:r["topics"]["h"]["a"]["normalized_topic_score"],70/3),
+               ("CR42","FIDELITY",bt,lambda r:r["scores"]["a"],math.log(3)),
+               ("CR43","FIDELITY",transfer,lambda r:r["cells"][0]["support_weighted_f1"],9/14),
+               ("CR44","SOCIAL_THREAD_FORK",social,lambda r:r["continuation_probability"],.65))
+        for run,method,request,get_value,expected in cases:
+            with self.subTest(operation=request["operation"]):
+                self.assertIn(request["operation"],execution_route(method,"G")["companion_execution"]["operations"])
+                with self.assertRaises(ValueError):
+                    execute(self.root,run,request,[],"SYNTHETIC_SCENARIO",clone)
+                self.allow(request,run)
+                self.assertEqual(execute(self.root,run,request,[],"SYNTHETIC_SCENARIO",clone)["status"],"EXECUTED")
+                output=json.loads((self.root/"companion-runs"/run/"result.json").read_text())
+                self.assertFalse(output["grade_promotion"]); self.assertAlmostEqual(get_value(output["result"]),expected,places=6)
+        with self.assertRaises(ValueError):
+            envelope(self.root,"CR45",social,[],"MODEL_DERIVED")

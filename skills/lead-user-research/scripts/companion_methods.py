@@ -15,7 +15,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "c47f4878818c0ae6eca8c7fb95510b8952292144",
+    "behavioral-simulation": "715e7867f407268af515ddf50ec0ea0a23e2c8ae",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
 }
 BS = "behavioral-simulation"
@@ -23,7 +23,7 @@ SIDA = "scaled-interview-data-assistant"
 # Old approved receipts remain inspectable after updating an executable pin.
 # These revisions are accepted only by the reader and can never be executed.
 PREVIOUS_PINS = {
-    BS: {"87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
+    BS: {"c47f4878818c0ae6eca8c7fb95510b8952292144", "87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
          "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
          "c4f1a735e98ae3f7de7a801972656044064ed069", "4f2d7b978773f012687aab50261f850338b88233"},
     SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
@@ -33,6 +33,7 @@ PREVIOUS_PINS = {
 # never perform provider requests, invoke a model or promote a study decision.
 OPERATIONS = {
     "social_thread_fork": (BS, "EG"),
+    "social_thread_continuation": (BS, "EG"),
     "branch_diffusion": (BS, "BEG"),
     "memory_retrieval": (BS, "BCEG"),
     "smallville_memory_tick": (BS, "EG"),
@@ -44,6 +45,9 @@ OPERATIONS = {
     "subgroup_error": (BS, "EG"),
     "socsci210_evaluate": (BS, "EG"),
     "socsci210_subgroup_parity": (BS, "EG"),
+    "rationale_diagnostics": (BS, "EG"),
+    "bradley_terry": (BS, "EG"),
+    "transfer_f1": (BS, "EG"),
     "socsci210_reference_baselines": (BS, "EG"),
     "empirical_sampling_baseline": (BS, "EG"),
     "measurement_artifacts": (BS, "EG"),
@@ -57,6 +61,7 @@ OPERATIONS = {
     "fixed_frame_replay": (BS, "G"),
     "fixed_frame_design": (BS, "G"),
     "stratified_frame_design": (BS, "G"),
+    "bernoulli_cluster_frame_design": (BS, "G"),
     "association_distortion": (BS, "EG"),
     "dimensional_distortion": (BS, "EG"),
     "coefficient_distortion": (BS, "EG"),
@@ -132,7 +137,7 @@ def envelope(root, run_id, request, refs, basis):
         raise ValueError("Source references must exist and be unique")
     if basis == "HUMAN_DERIVED" and not any(re.fullmatch(r"E[0-9]+", x) for x in refs):
         raise ValueError("Human-derived analysis requires source-linked evidence references")
-    if request["operation"] == "branch_diffusion" and basis != "SYNTHETIC_SCENARIO":
+    if request["operation"] in {"branch_diffusion", "social_thread_continuation"} and basis != "SYNTHETIC_SCENARIO":
         raise ValueError("Imposed scenario probabilities are synthetic assumptions")
     # Keep interpretation and decisions downstream of the existing evidence freeze.
     if phase in "EFG" and manifest.get("fixture_type") != "SYNTHETIC_REFERENCE":

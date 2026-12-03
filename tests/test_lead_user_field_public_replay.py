@@ -75,6 +75,7 @@ class PublicFieldReplay(unittest.TestCase):
                     "sources":[{k:original[k] for k in ("source_ref","excerpt","locator")}],
                     "claims":[{"claim_id":"C1","text":stage["hypothesis"],"citations":[ref]}]}))
                 frozen=run("audit-claims","--round",number,"--packet",audit_packet)
+                self.assertNotIn("predictions",frozen["review_packet"])
                 review_rows=directory/f"audit-reviews-{number}.json"
                 review_rows.write_text(json.dumps([{"reviewer_id":"fixture-model","reviewer_kind":"MODEL",
                     "role":"PRIMARY","audit_sha256":frozen["audit_sha256"],

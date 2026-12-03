@@ -113,7 +113,9 @@ def score_audit(basis, packet, reviews):
     # citation. PARTIAL permits joint support from multiple excerpts.
     for c in frozen["claims"]:
         key=c["claim_id"]
-        if claim_final[key]=="SUPPORTED" and not any(pair_final[key,ref] in {"SUPPORTS","PARTIAL"} for ref in c["citations"]):
+        if not c["citations"]:
+            claim_final[key]="NOT_SUPPORTED"
+        elif claim_final[key]=="SUPPORTED" and not any(pair_final[key,ref] in {"SUPPORTS","PARTIAL"} for ref in c["citations"]):
             claim_final[key]="UNRESOLVED"
     pc=Counter(pair_final.values()); cc=Counter(claim_final.values())
     tp=fp=tn=fn=unscored=0
@@ -152,7 +154,11 @@ def run_claim_audit(root, packet_path, review_path=None, audit_id=None, number=1
         packet=load(packet_path)
         if review_path is None:
             if audit_id is not None: raise ValueError("Preview does not require receipt ID")
-            return audit_packet(basis,packet)[0]
+            frozen=audit_packet(basis,packet)[0]
+            # Keep predicted labels out of the reviewer packet. Raw material is
+            # returned only on this explicit local preview; receipts store hashes.
+            return {**frozen,"review_packet":{"audit_sha256":frozen["audit_sha256"],
+                       "sources":packet["sources"],"claims":packet["claims"]}}
         if not isinstance(audit_id,str) or not re.fullmatch(r"CA[1-9][0-9]{0,8}",audit_id):
             raise ValueError("Use a new CA<number> audit receipt ID")
         path=folder/f"claim-audit-{audit_id}.json"
