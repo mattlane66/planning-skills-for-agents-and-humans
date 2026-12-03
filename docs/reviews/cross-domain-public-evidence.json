@@ -1,0 +1,492 @@
+{
+  "design": "Retrospective descriptive comparison with a single unblinded source reviewer",
+  "search_budget_per_arm": {
+    "logical_calls": 3,
+    "max_results_per_call": 12,
+    "original_opens_per_route": 2
+  },
+  "domains": [
+    {
+      "id": "buildmap",
+      "title": "BuildMap coordination",
+      "need": "Keep agent work isolated while retaining enough shared context to integrate and unblock it.",
+      "mechanism": "Separate worktrees reduce file collisions. Persistent task state and explicit cross-agent handoffs may cover the coordination that remains.",
+      "uncertainty": "How much friction remains once teams have reliable isolation, scoped approvals and stable repository instructions?",
+      "experiment": "Give the same two interdependent changes to teams with isolated worktrees and scoped approvals. Compare against the same setup with shared dependency and handoff state. Measure blocked time, duplicate handling and integration rework.",
+      "evidence": {
+        "https://github.com/anthropics/claude-code/issues/99415": "Reported shared-session worktree misbinding in a parallel run, with freezes and manual patch handoff.",
+        "https://github.com/openai/codex/issues/37827": "Reported coordination overhead from approval interruptions despite separate worktrees.",
+        "https://news.ycombinator.com/item?id=46939623": "Described a built workflow combining isolated worktrees and persistent task state. Parallel use was early.",
+        "https://github.com/anthropics/claude-code/issues/110398": "Requested reacting to PR merge after other lifecycle events already triggered work. This suggests a handoff hypothesis."
+      },
+      "arms": {
+        "OPEN": {
+          "distinct_records": 31,
+          "original_opens": [
+            {
+              "url": "https://github.com/anthropics/claude-code/issues/99415",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/anthropics/claude-code/issues/111859",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/openai/codex/issues/37827",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/openai/codex/issues/57481",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=46827542",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=49890721",
+              "status": "OPENED"
+            }
+          ],
+          "routes": [
+            {
+              "query": "repo:anthropics/claude-code worktree multiple",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/anthropics/claude-code/issues/99415",
+                "https://github.com/anthropics/claude-code/issues/111859",
+                "https://github.com/anthropics/claude-code/issues/96091",
+                "https://github.com/anthropics/claude-code/issues/93308",
+                "https://github.com/anthropics/claude-code/issues/97474",
+                "https://github.com/anthropics/claude-code/issues/112718",
+                "https://github.com/anthropics/claude-code/issues/106490",
+                "https://github.com/anthropics/claude-code/issues/110975",
+                "https://github.com/anthropics/claude-code/issues/95936",
+                "https://github.com/anthropics/claude-code/issues/104026",
+                "https://github.com/anthropics/claude-code/issues/106944",
+                "https://github.com/anthropics/claude-code/issues/106312"
+              ]
+            },
+            {
+              "query": "repo:openai/codex parallel worktree",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/openai/codex/issues/37827",
+                "https://github.com/openai/codex/issues/57481",
+                "https://github.com/openai/codex/issues/57620",
+                "https://github.com/openai/codex/issues/52885",
+                "https://github.com/openai/codex/issues/19647",
+                "https://github.com/openai/codex/issues/51672",
+                "https://github.com/openai/codex/issues/47485",
+                "https://github.com/openai/codex/issues/60065",
+                "https://github.com/openai/codex/issues/50528",
+                "https://github.com/openai/codex/issues/51056",
+                "https://github.com/openai/codex/issues/36075",
+                "https://github.com/openai/codex/issues/26648"
+              ]
+            },
+            {
+              "query": "agent coordination shared repository",
+              "provider": "hacker-news",
+              "status": "RETURNED",
+              "returned_records": 7,
+              "source_urls": [
+                "https://news.ycombinator.com/item?id=46827542",
+                "https://news.ycombinator.com/item?id=49890721",
+                "https://news.ycombinator.com/item?id=47372904",
+                "https://news.ycombinator.com/item?id=45103234",
+                "https://news.ycombinator.com/item?id=46548475",
+                "https://news.ycombinator.com/item?id=43447280",
+                "https://news.ycombinator.com/item?id=33917426"
+              ]
+            }
+          ]
+        },
+        "FOCUSED": {
+          "distinct_records": 28,
+          "original_opens": [
+            {
+              "url": "https://github.com/anthropics/claude-code/issues/110398",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/anthropics/claude-code/issues/104568",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/openai/codex/issues/62010",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/openai/codex/issues/46723",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=48801091",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=46939623",
+              "status": "OPENED"
+            }
+          ],
+          "routes": [
+            {
+              "query": "repo:anthropics/claude-code merge conflict worktree",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/anthropics/claude-code/issues/110398",
+                "https://github.com/anthropics/claude-code/issues/104568",
+                "https://github.com/anthropics/claude-code/issues/95968",
+                "https://github.com/anthropics/claude-code/issues/105797",
+                "https://github.com/anthropics/claude-code/issues/102546",
+                "https://github.com/anthropics/claude-code/issues/97795",
+                "https://github.com/anthropics/claude-code/issues/97903",
+                "https://github.com/anthropics/claude-code/issues/98319",
+                "https://github.com/anthropics/claude-code/issues/87996",
+                "https://github.com/anthropics/claude-code/issues/102781",
+                "https://github.com/anthropics/claude-code/issues/99442",
+                "https://github.com/anthropics/claude-code/issues/69554"
+              ]
+            },
+            {
+              "query": "repo:openai/codex worktree conflict",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/openai/codex/issues/62010",
+                "https://github.com/openai/codex/issues/46723",
+                "https://github.com/openai/codex/issues/40877",
+                "https://github.com/openai/codex/issues/37226",
+                "https://github.com/openai/codex/issues/38082",
+                "https://github.com/openai/codex/issues/60065",
+                "https://github.com/openai/codex/issues/38541",
+                "https://github.com/openai/codex/issues/47209",
+                "https://github.com/openai/codex/issues/41824",
+                "https://github.com/openai/codex/issues/19112",
+                "https://github.com/openai/codex/issues/54191",
+                "https://github.com/openai/codex/issues/16290"
+              ]
+            },
+            {
+              "query": "independent worktrees merge conflict",
+              "provider": "hacker-news",
+              "status": "RETURNED",
+              "returned_records": 4,
+              "source_urls": [
+                "https://news.ycombinator.com/item?id=48801091",
+                "https://news.ycombinator.com/item?id=46939623",
+                "https://news.ycombinator.com/item?id=48124057",
+                "https://news.ycombinator.com/item?id=49462511"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "field-observation",
+      "title": "Offline field observation",
+      "need": "Capture enough context for later identification without connectivity or unnecessary battery consumption.",
+      "mechanism": "Local capture with deferred enrichment, a contextual species cache and clear transfer status are distinct responses.",
+      "uncertainty": "Which field workflow actually loses observations, and how often does offline identification help beyond saving the record?",
+      "experiment": "In an offline capture task, compare deferred enrichment with and without a local species cache. Measure intact observations recovered with location, user corrections and battery use.",
+      "evidence": {
+        "https://github.com/inaturalist/iNaturalistAndroid/issues/1394": "Reported battery and lookup constraints on extended trips and estimated the size of a regional species-name cache.",
+        "https://github.com/inaturalist/iNaturalistAndroid/issues/1070": "Documented cached taxon search behavior and its intended transfer to Android.",
+        "https://github.com/inaturalist/iNaturalistAndroid/issues/1372": "Reported photo metadata loss after import. Offline operation was not established for this issue.",
+        "https://news.ycombinator.com/item?id=47631533": "Described a local-photo workflow and a desktop app using local originals. Full bidirectional sync was an aspiration."
+      },
+      "arms": {
+        "OPEN": {
+          "distinct_records": 27,
+          "original_opens": [
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/1070",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/1394",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/1248",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/1297",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=47631533",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=27972281",
+              "status": "OPENED"
+            }
+          ],
+          "routes": [
+            {
+              "query": "repo:inaturalist/iNaturalistAndroid offline",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/1070",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/1394",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/658",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/468",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/515",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/512",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/511",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/469",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/350",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/315",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/197",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/254"
+              ]
+            },
+            {
+              "query": "repo:inaturalist/iNaturalistAndroid upload failed",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/1248",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/1297",
+                "https://github.com/inaturalist/iNaturalistAndroid/pull/1274",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/312",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/305",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/317",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/303",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/337",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/295",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/294",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/275",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/287"
+              ]
+            },
+            {
+              "query": "iNaturalist offline observations",
+              "provider": "hacker-news",
+              "status": "RETURNED",
+              "returned_records": 3,
+              "source_urls": [
+                "https://news.ycombinator.com/item?id=47631533",
+                "https://news.ycombinator.com/item?id=27972281",
+                "https://news.ycombinator.com/item?id=46554025"
+              ]
+            }
+          ]
+        },
+        "FOCUSED": {
+          "distinct_records": 15,
+          "original_opens": [
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/1372",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/1265",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/254",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/inaturalist/iNaturalistAndroid/issues/222",
+              "status": "OPENED"
+            }
+          ],
+          "routes": [
+            {
+              "query": "repo:inaturalist/iNaturalistAndroid lost observation",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 11,
+              "source_urls": [
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/1372",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/1265",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/870",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/528",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/415",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/317",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/314",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/304",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/255",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/138",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/61"
+              ]
+            },
+            {
+              "query": "repo:inaturalist/iNaturalistAndroid sync offline",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 4,
+              "source_urls": [
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/254",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/222",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/200",
+                "https://github.com/inaturalist/iNaturalistAndroid/issues/176"
+              ]
+            },
+            {
+              "query": "iNaturalist offline data loss",
+              "provider": "hacker-news",
+              "status": "EMPTY",
+              "returned_records": 0,
+              "source_urls": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "printing",
+      "title": "Interrupted 3D printing",
+      "need": "Resume an interrupted print only when the printer and controller agree on the last safe state.",
+      "mechanism": "A recovery confirmation and a restart-safe state exchange address different parts of the failure.",
+      "uncertainty": "How often do independent restarts yield inconsistent state across firmware and host, especially when both lose power?",
+      "experiment": "Compare host-only, printer-only and dual interruption against the same jobs. Count incorrect resumes and intact prints. Confirm that a failed recovery is visible before movement.",
+      "evidence": {
+        "https://github.com/prusa3d/Prusa-Firmware/issues/4861": "Reported a failed print after the printer and USB-connected host both lost power and each restart moved Z.",
+        "https://github.com/prusa3d/Prusa-Firmware/pull/4879": "Proposed a Z-axis alignment command. Recovery after a host restart remains a separate question.",
+        "https://github.com/prusa3d/Prusa-Firmware/issues/2653": "Reported unsuccessful recovery attempts after a different type of interruption, repeated Y-axis crashes."
+      },
+      "arms": {
+        "OPEN": {
+          "distinct_records": 15,
+          "original_opens": [
+            {
+              "url": "https://github.com/prusa3d/Prusa-Firmware/issues/4861",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/prusa3d/Prusa-Firmware/pull/4879",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=21238019",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=15743778",
+              "status": "OPENED"
+            }
+          ],
+          "routes": [
+            {
+              "query": "repo:prusa3d/Prusa-Firmware power panic",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4861",
+                "https://github.com/prusa3d/Prusa-Firmware/pull/4879",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/2653",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/3053",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4837",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4797",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4742",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4729",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4822",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4764",
+                "https://github.com/prusa3d/Prusa-Firmware/pull/4768",
+                "https://github.com/prusa3d/Prusa-Firmware/pull/4437"
+              ]
+            },
+            {
+              "query": "repo:MarlinFirmware/Marlin power loss recovery",
+              "provider": "github",
+              "status": "RATE_LIMIT",
+              "returned_records": 0,
+              "source_urls": []
+            },
+            {
+              "query": "3d printer power loss recovery",
+              "provider": "hacker-news",
+              "status": "RETURNED",
+              "returned_records": 3,
+              "source_urls": [
+                "https://news.ycombinator.com/item?id=21238019",
+                "https://news.ycombinator.com/item?id=15743778",
+                "https://news.ycombinator.com/item?id=44347019"
+              ]
+            }
+          ]
+        },
+        "FOCUSED": {
+          "distinct_records": 15,
+          "original_opens": [
+            {
+              "url": "https://github.com/prusa3d/Prusa-Firmware/issues/2653",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://github.com/prusa3d/Prusa-Firmware/issues/3053",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=42534833",
+              "status": "OPENED"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=44506249",
+              "status": "OPENED"
+            }
+          ],
+          "routes": [
+            {
+              "query": "repo:prusa3d/Prusa-Firmware power panic failed",
+              "provider": "github",
+              "status": "RETURNED",
+              "returned_records": 12,
+              "source_urls": [
+                "https://github.com/prusa3d/Prusa-Firmware/issues/2653",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/3053",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4837",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4742",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4536",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/4400",
+                "https://github.com/prusa3d/Prusa-Firmware/pull/4547",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/1787",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/2333",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/3604",
+                "https://github.com/prusa3d/Prusa-Firmware/issues/2161",
+                "https://github.com/prusa3d/Prusa-Firmware/pull/2657"
+              ]
+            },
+            {
+              "query": "repo:MarlinFirmware/Marlin power loss recovery failed",
+              "provider": "github",
+              "status": "RATE_LIMIT",
+              "returned_records": 0,
+              "source_urls": []
+            },
+            {
+              "query": "3d printing resume failed",
+              "provider": "hacker-news",
+              "status": "RETURNED",
+              "returned_records": 3,
+              "source_urls": [
+                "https://news.ycombinator.com/item?id=42534833",
+                "https://news.ycombinator.com/item?id=44506249",
+                "https://news.ycombinator.com/item?id=46738963"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "cost": "Anonymous public retrieval. Provider charges zero; elapsed analyst and infrastructure costs unmeasured."
+}

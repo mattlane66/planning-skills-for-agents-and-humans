@@ -1,0 +1,77 @@
+{
+  "case_id": "jupyter-notebook-continuity",
+  "decision_question": "Using only evidence dated by May 31, 2023, which notebook users or operators had unusually strong needs and used approaches ahead of browser-bound notebook progress or output for long-running remote work, and which merited follow-up at that point?",
+  "design": "RETROSPECTIVE",
+  "frozen_at": "2026-11-28T17:35:07Z",
+  "records": [
+    {
+      "record_id": "R01",
+      "title": "Training progress and a browser tab",
+      "path": "records/R01.md",
+      "sha256": "432d4d9022dca54e7cc877b0c1a8b2703e5cd71618f2cbcc6d10e0f68fad9df0",
+      "words": 93
+    },
+    {
+      "record_id": "R02",
+      "title": "Keras metrics across interruptions",
+      "path": "records/R02.md",
+      "sha256": "1c33b5a4e51e9a883e1f3762ec3d588ecb1fbdf40b5d2b747984513d7e87b91e",
+      "words": 115
+    },
+    {
+      "record_id": "R03",
+      "title": "PyTorch output channels in a remote setup",
+      "path": "records/R03.md",
+      "sha256": "6cb991d38e155a7291d9780eea55a04288e2e241ebc51f9c3d31b23716d71592",
+      "words": 106
+    },
+    {
+      "record_id": "R04",
+      "title": "Remote tests and an abandoned workflow",
+      "path": "records/R04.md",
+      "sha256": "28656324bca3a81fd8c84df9581cda3039e2190eb81d22c8e0a0466347875552",
+      "words": 106
+    },
+    {
+      "record_id": "R05",
+      "title": "Idle resource management in a hosted lab",
+      "path": "records/R05.md",
+      "sha256": "c787ce64fed8d23236c4569c29311d0a26f7654bd5b086d2b8ab0218ea5a589d",
+      "words": 110
+    },
+    {
+      "record_id": "R06",
+      "title": "Execution state proposal and demonstration",
+      "path": "records/R06.md",
+      "sha256": "8f5711d743e3a5ceb0ff967549bf198010013e1b9c61b0c710969e75f61d4fa1",
+      "words": 104
+    },
+    {
+      "record_id": "R07",
+      "title": "Autosave and a stale notebook on disk",
+      "path": "records/R07.md",
+      "sha256": "4be7752caecd084f623960269ebaad65fcdff386abc282f36d70a890e23f5046",
+      "words": 108
+    },
+    {
+      "record_id": "R08",
+      "title": "Reopening a pane and reloading a page",
+      "path": "records/R08.md",
+      "sha256": "f782f77480f998a094a1bacf9dd3b7793814af131f47c40aa0900a7f2af286dd",
+      "words": 106
+    },
+    {
+      "record_id": "R09",
+      "title": "A second notebook client and laptop sleep",
+      "path": "records/R09.md",
+      "sha256": "ba1c0685e1f3d901fac76409f091d1b4d8fd84a5cdb5f503e56b5508fb00820e",
+      "words": 102
+    }
+  ],
+  "budgets": {
+    "max_source_opens": 4,
+    "max_words": 500,
+    "max_nominations": 3,
+    "max_refutations": 2
+  }
+}

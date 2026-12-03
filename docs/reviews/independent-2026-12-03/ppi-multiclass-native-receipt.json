@@ -1,0 +1,226 @@
+{
+  "fixed_B": {
+    "method": "PPI_PLUS_PLUS_MULTICLASS_REFERENCE_CLASS_ALGORITHM_1_V2",
+    "weight_selection": "FIXED_WEIGHT",
+    "weight": 0.4,
+    "unclipped_weight": null,
+    "features": [
+      "intercept"
+    ],
+    "class_order": [
+      "A",
+      "C",
+      "B"
+    ],
+    "reference_class": "B",
+    "coefficient_order": [
+      {
+        "class": "A",
+        "feature": "intercept"
+      },
+      {
+        "class": "C",
+        "feature": "intercept"
+      }
+    ],
+    "coefficients": [
+      1.04731899428056,
+      0.13976194237515913
+    ],
+    "covariance": [
+      [
+        1.255011608510121,
+        1.2536359013475729
+      ],
+      [
+        1.2536359013475729,
+        2.0296891409367794
+      ]
+    ],
+    "intervals": [
+      [
+        -0.7953661232092171,
+        2.8900041117703372
+      ],
+      [
+        -2.203614290565264,
+        2.4831381753155823
+      ]
+    ],
+    "confidence": 0.9,
+    "n_human": 10,
+    "n_unlabeled": 8,
+    "design_attested_not_verified": true,
+    "grade_promotion": false
+  },
+  "fixed_C": {
+    "method": "PPI_PLUS_PLUS_MULTICLASS_REFERENCE_CLASS_ALGORITHM_1_V2",
+    "weight_selection": "FIXED_WEIGHT",
+    "weight": 0.4,
+    "unclipped_weight": null,
+    "features": [
+      "intercept"
+    ],
+    "class_order": [
+      "A",
+      "B",
+      "C"
+    ],
+    "reference_class": "C",
+    "coefficient_order": [
+      {
+        "class": "A",
+        "feature": "intercept"
+      },
+      {
+        "class": "B",
+        "feature": "intercept"
+      }
+    ],
+    "coefficients": [
+      0.9075570519054001,
+      -0.13976194237515932
+    ],
+    "covariance": [
+      [
+        0.7774289467517546,
+        0.7760532395892051
+      ],
+      [
+        0.7760532395892051,
+        2.0296891409367777
+      ]
+    ],
+    "intervals": [
+      [
+        -0.5427421578814984,
+        2.357856261692299
+      ],
+      [
+        -2.4831381753155815,
+        2.203614290565263
+      ]
+    ],
+    "confidence": 0.9,
+    "n_human": 10,
+    "n_unlabeled": 8,
+    "design_attested_not_verified": true,
+    "grade_promotion": false
+  },
+  "signed_B": {
+    "method": "PPI_PLUS_PLUS_MULTICLASS_REFERENCE_CLASS_ALGORITHM_1_V2",
+    "weight_selection": "UNCLIPPED_ONE_STEP_FROM_CLASSICAL",
+    "weight": -0.18865248226950354,
+    "unclipped_weight": -0.18865248226950354,
+    "features": [
+      "intercept"
+    ],
+    "class_order": [
+      "A",
+      "C",
+      "B"
+    ],
+    "reference_class": "B",
+    "coefficient_order": [
+      {
+        "class": "A",
+        "feature": "intercept"
+      },
+      {
+        "class": "C",
+        "feature": "intercept"
+      }
+    ],
+    "coefficients": [
+      -0.16170212765957306,
+      0.08085106382978868
+    ],
+    "covariance": [
+      [
+        0.5184888696589436,
+        0.21796912064258747
+      ],
+      [
+        0.21796912064258747,
+        0.39802696929525494
+      ]
+    ],
+    "intervals": [
+      [
+        -1.346098246923346,
+        1.0226939916041997
+      ],
+      [
+        -0.9568768684001449,
+        1.118578996059722
+      ]
+    ],
+    "confidence": 0.9,
+    "n_human": 12,
+    "n_unlabeled": 7,
+    "design_attested_not_verified": true,
+    "grade_promotion": false
+  },
+  "soft_nearly_normalized_B": {
+    "method": "PPI_PLUS_PLUS_MULTICLASS_REFERENCE_CLASS_ALGORITHM_1_V2",
+    "weight_selection": "FIXED_WEIGHT",
+    "weight": 0.4,
+    "unclipped_weight": null,
+    "features": [
+      "intercept"
+    ],
+    "class_order": [
+      "A",
+      "C",
+      "B"
+    ],
+    "reference_class": "B",
+    "coefficient_order": [
+      {
+        "class": "A",
+        "feature": "intercept"
+      },
+      {
+        "class": "C",
+        "feature": "intercept"
+      }
+    ],
+    "coefficients": [
+      1.04731899428056,
+      0.13976194237515913
+    ],
+    "covariance": [
+      [
+        1.255011608510121,
+        1.2536359013475729
+      ],
+      [
+        1.2536359013475729,
+        2.0296891409367794
+      ]
+    ],
+    "intervals": [
+      [
+        -0.7953661232092171,
+        2.8900041117703372
+      ],
+      [
+        -2.203614290565264,
+        2.4831381753155823
+      ]
+    ],
+    "confidence": 0.9,
+    "n_human": 10,
+    "n_unlabeled": 8,
+    "design_attested_not_verified": true,
+    "grade_promotion": false
+  },
+  "separation": {
+    "rejection": "ValueError: Multiclass loss has no well-identified finite interior solution",
+    "exit_code": 1
+  },
+  "bad_probability_sum": {
+    "rejection": "ValueError: Predicted class probabilities must sum to one",
+    "exit_code": 1
+  }
+}

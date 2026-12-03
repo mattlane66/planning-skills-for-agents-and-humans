@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead User Research cross-domain pilot</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 1rem/1.6 system-ui,sans-serif; background:#f8f7f1; color:#212b22; margin: auto; max-width: 52rem; padding: 2rem 1rem 4rem; }
+h1 { font: 2.4rem/1.1 Georgia,serif; } h2 { font: 1.7rem/1.3 Georgia,serif; margin-top:0; }
+section { background:#fff; border:1px solid #cbd1c3; padding:1.5rem; margin:1.25rem 0; }
+dt { font-weight:700; margin-top:0.75rem; } dd { margin:0; }
+summary { cursor:pointer; color:#183f31; margin-top:1rem; font-weight:700; }
+a { color:#145246; text-underline-offset:0.17em; } a:focus-visible, summary:focus-visible { outline:3px solid #a64d1c; outline-offset:3px; }
+table { border-collapse:collapse; width:100%; } th,td { text-align:left; padding:.45rem; border-bottom:1px solid #cbd1c3; }
+</style></head><body><main>
+<h1>Three public research pilots</h1>
+<p>Explore the original accounts and the experiments they suggest. This retrospective desk review has a single unblinded reviewer. It establishes search behavior and raises hypotheses.</p>
+
+<nav aria-label="Studies"><ul><li><a href="#buildmap">BuildMap coordination</a></li><li><a href="#field-observation">Offline field observation</a></li><li><a href="#printing">Interrupted 3D printing</a></li></ul></nav>
+<section id="buildmap"><h2>BuildMap coordination</h2><dl>
+<dt>Emerging need</dt><dd>Keep agent work isolated while retaining enough shared context to integrate and unblock it.</dd>
+<dt>Candidate responses</dt><dd>Separate worktrees reduce file collisions. Persistent task state and explicit cross-agent handoffs may cover the coordination that remains.</dd>
+<dt>Uncertainty</dt><dd>How much friction remains once teams have reliable isolation, scoped approvals and stable repository instructions?</dd>
+<dt>Suggested experiment</dt><dd>Give the same two interdependent changes to teams with isolated worktrees and scoped approvals. Compare against the same setup with shared dependency and handoff state. Measure blocked time, duplicate handling and integration rework.</dd>
+</dl><details><summary>Open source accounts and search comparison</summary><ul>
+<li>Reported shared-session worktree misbinding in a parallel run, with freezes and manual patch handoff. <a href="https://github.com/anthropics/claude-code/issues/99415">Source 99415</a></li>
+<li>Reported coordination overhead from approval interruptions despite separate worktrees. <a href="https://github.com/openai/codex/issues/37827">Source 37827</a></li>
+<li>Described a built workflow combining isolated worktrees and persistent task state. Parallel use was early. <a href="https://news.ycombinator.com/item?id=46939623">Source item?id=46939623</a></li>
+<li>Requested reacting to PR merge after other lifecycle events already triggered work. This suggests a handoff hypothesis. <a href="https://github.com/anthropics/claude-code/issues/110398">Source 110398</a></li>
+</ul><table><thead><tr><th scope="col">Arm</th><th scope="col">Distinct leads</th><th scope="col">Originals opened</th></tr></thead><tbody>
+<tr><th scope="row">OPEN</th><td>31</td><td>6</td></tr>
+<tr><th scope="row">FOCUSED</th><td>28</td><td>6</td></tr>
+</tbody></table></details></section>
+<section id="field-observation"><h2>Offline field observation</h2><dl>
+<dt>Emerging need</dt><dd>Capture enough context for later identification without connectivity or unnecessary battery consumption.</dd>
+<dt>Candidate responses</dt><dd>Local capture with deferred enrichment, a contextual species cache and clear transfer status are distinct responses.</dd>
+<dt>Uncertainty</dt><dd>Which field workflow actually loses observations, and how often does offline identification help beyond saving the record?</dd>
+<dt>Suggested experiment</dt><dd>In an offline capture task, compare deferred enrichment with and without a local species cache. Measure intact observations recovered with location, user corrections and battery use.</dd>
+</dl><details><summary>Open source accounts and search comparison</summary><ul>
+<li>Reported battery and lookup constraints on extended trips and estimated the size of a regional species-name cache. <a href="https://github.com/inaturalist/iNaturalistAndroid/issues/1394">Source 1394</a></li>
+<li>Documented cached taxon search behavior and its intended transfer to Android. <a href="https://github.com/inaturalist/iNaturalistAndroid/issues/1070">Source 1070</a></li>
+<li>Reported photo metadata loss after import. Offline operation was not established for this issue. <a href="https://github.com/inaturalist/iNaturalistAndroid/issues/1372">Source 1372</a></li>
+<li>Described a local-photo workflow and a desktop app using local originals. Full bidirectional sync was an aspiration. <a href="https://news.ycombinator.com/item?id=47631533">Source item?id=47631533</a></li>
+</ul><table><thead><tr><th scope="col">Arm</th><th scope="col">Distinct leads</th><th scope="col">Originals opened</th></tr></thead><tbody>
+<tr><th scope="row">OPEN</th><td>27</td><td>6</td></tr>
+<tr><th scope="row">FOCUSED</th><td>15</td><td>4</td></tr>
+</tbody></table></details></section>
+<section id="printing"><h2>Interrupted 3D printing</h2><dl>
+<dt>Emerging need</dt><dd>Resume an interrupted print only when the printer and controller agree on the last safe state.</dd>
+<dt>Candidate responses</dt><dd>A recovery confirmation and a restart-safe state exchange address different parts of the failure.</dd>
+<dt>Uncertainty</dt><dd>How often do independent restarts yield inconsistent state across firmware and host, especially when both lose power?</dd>
+<dt>Suggested experiment</dt><dd>Compare host-only, printer-only and dual interruption against the same jobs. Count incorrect resumes and intact prints. Confirm that a failed recovery is visible before movement.</dd>
+</dl><details><summary>Open source accounts and search comparison</summary><ul>
+<li>Reported a failed print after the printer and USB-connected host both lost power and each restart moved Z. <a href="https://github.com/prusa3d/Prusa-Firmware/issues/4861">Source 4861</a></li>
+<li>Proposed a Z-axis alignment command. Recovery after a host restart remains a separate question. <a href="https://github.com/prusa3d/Prusa-Firmware/pull/4879">Source 4879</a></li>
+<li>Reported unsuccessful recovery attempts after a different type of interruption, repeated Y-axis crashes. <a href="https://github.com/prusa3d/Prusa-Firmware/issues/2653">Source 2653</a></li>
+</ul><table><thead><tr><th scope="col">Arm</th><th scope="col">Distinct leads</th><th scope="col">Originals opened</th></tr></thead><tbody>
+<tr><th scope="row">OPEN</th><td>15</td><td>4</td></tr>
+<tr><th scope="row">FOCUSED</th><td>15</td><td>4</td></tr>
+</tbody></table></details></section>
+<p>GitHub rate limited both printing arms. Source visibility, order and retrieval relevance limit comparisons. All opportunities require further observation.</p></main></body></html>

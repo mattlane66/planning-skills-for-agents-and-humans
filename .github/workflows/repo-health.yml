@@ -189,3 +189,31 @@ jobs:
         env:
           CHROME_BIN: google-chrome
         run: npm run test:browser
+
+  companion-integration:
+    name: Pinned companion integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Fetch exact public companion commits
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans.git "$RUNNER_TEMP/behavioral"
+          git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach 87fbdaf63159466c5d39064ec1c8d3ad2657186f
+          git clone --quiet https://github.com/mattlane66/scaled-interview-data-assistant.git "$RUNNER_TEMP/sida"
+          git -C "$RUNNER_TEMP/sida" checkout --quiet --detach 956f1d81eba47375c09d372153859ce9ff2f3f6f
+          python -m pip install "$RUNNER_TEMP/sida"
+          git -C "$RUNNER_TEMP/sida" clean -fdx
+      - name: Execute both companions on synthetic assurance fixtures
+        env:
+          LUR_BEHAVIORAL_CHECKOUT: ${{ runner.temp }}/behavioral
+          LUR_SIDA_CHECKOUT: ${{ runner.temp }}/sida
+        run: python -m unittest discover -s tests -p test_lead_user_companion_methods.py -v
+      - name: Exercise the reflective and repeated-indicator measurement controls
+        run: OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v

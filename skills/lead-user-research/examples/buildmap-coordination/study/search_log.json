@@ -1,0 +1,119 @@
+[
+  {
+    "search_id": "Q1",
+    "branch": "Target public issue search",
+    "query_or_route": "Six GitHub REST search lanes for multiple coding agents, overlap, isolation, and coordination",
+    "result_refs": [
+      "SRC15"
+    ],
+    "next_branch": "Inspect exact issue records from the search and additional web discovery separately",
+    "search_type": "WEB_NEED_SOLUTION",
+    "evidentiary_role": "DISCOVERY_SIGNAL"
+  },
+  {
+    "search_id": "Q2",
+    "branch": "Hacker News need and workaround discovery",
+    "query_or_route": "Six Algolia lanes. Reopen sampled stories/comments, including independent-task case and low-rank tails.",
+    "result_refs": [
+      "SRC1",
+      "SRC2",
+      "SRC4",
+      "SRC13",
+      "SRC16"
+    ],
+    "next_branch": "Verify implementation availability and actor-specific reported adoption",
+    "search_type": "WEB_NEED_SOLUTION",
+    "evidentiary_role": "DISCOVERY_SIGNAL",
+    "rare_signal_check": {
+      "channel": "Hacker News original stories and comments",
+      "access_limits": "Six lanes and current public index.",
+      "likely_missing": "Unreported ordinary or failed use, private incidents and unknown platform ranks beyond the cap.",
+      "batch_bound": "42 returned hit rows, 16 ranked-position original opens and one separate documentary follow-up.",
+      "signals": [
+        "Independence counterexamples",
+        "Costs of bootstrap or rework",
+        "Unusual adaptations"
+      ],
+      "methods": [
+        "Deliberate low-rank original inspection",
+        "Author artifact follow-through"
+      ],
+      "inspected_original_refs": [
+        "SRC1",
+        "SRC2",
+        "SRC4",
+        "SRC13",
+        "SRC16",
+        "SRC17",
+        "SRC18",
+        "SRC19"
+      ],
+      "low_rank_sample_refs": [
+        "SRC17",
+        "SRC18",
+        "SRC19"
+      ]
+    }
+  },
+  {
+    "search_id": "Q3",
+    "branch": "Advanced analogy and comparator",
+    "query_or_route": "Inspect agent engineering case reports and their declared baselines for task dependence and failure.",
+    "result_refs": [
+      "SRC8",
+      "SRC9",
+      "SRC12"
+    ],
+    "next_branch": "Test ordinary engineering guardrails before adding another coordination surface",
+    "search_type": "GENERAL",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "search_id": "Q4",
+    "branch": "Scenario-directed counterexample",
+    "query_or_route": "Search for a first-person incident where branches merge cleanly but the behavior expected by one task is invalidated by another.",
+    "result_refs": [
+      "SRC10",
+      "SRC11"
+    ],
+    "next_branch": "Test competitor and ordinary CI in matched real projects. Seek original incident reports independent of vendor.",
+    "search_type": "REFUTATION",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "search_id": "Q5",
+    "branch": "Supplemental GitHub exact issue inspection",
+    "query_or_route": "Reopen additional original issue bodies identified through supplemental public web discovery.",
+    "result_refs": [
+      "SRC5",
+      "SRC6",
+      "SRC7",
+      "SRC14"
+    ],
+    "next_branch": "Check coverage against rare and disconfirming cases.",
+    "search_type": "GENERAL",
+    "evidentiary_role": "EVIDENCE_SEARCH"
+  },
+  {
+    "pyramid_id": "PY1",
+    "target_attribute": "Maintainer with code and repeated own use of isolated execution on the same repository",
+    "starting_node": "Public git-stint report SRC2",
+    "network_visibility": "Public record identifies a linked project; private adoption is not visible.",
+    "termination_criterion": "Find the author’s implementation artifact and stop if no independent adoption receipt is reached.",
+    "termination_reason": "Public repository reached. Same author, with independent usage unavailable.",
+    "hops": [
+      {
+        "hop_type": "DOCUMENTARY_LINK",
+        "from_node": "SRC2",
+        "next_node": "SRC3",
+        "referral_rationale": "The author links their project.",
+        "advancement_rationale": "Project artifact can clarify mechanisms and whether reported use is an invention or only an idea.",
+        "supporting_refs": [
+          "SRC2",
+          "SRC3",
+          "E3"
+        ]
+      }
+    ]
+  }
+]

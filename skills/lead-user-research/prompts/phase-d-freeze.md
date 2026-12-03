@@ -28,6 +28,10 @@ Do not substitute a source/user quota for this judgment. SUFFICIENT means the co
 
 If a consequential branch now requires direct contact, record the fieldwork referral rather than pretending more public search resolves it.
 
+For marginal value, compare at least the plausible next evidence moves when consequential: what uncertainty each could resolve, its expected decision consequence, likely effort/access and whether the current decision would change. Record the chosen stopping or repair rationale in the existing marginal-value dimension. Unknown value stays unknown; avoid invented numerical expected values or fixed quotas.
+
+For open opportunity research, assess whether the initial formulation materially excluded plausible solution-led, pair-led, positive-outcome or substitute-activity routes. Record the decision-relative limitation or bounded repair in existing coverage and sufficiency rationales. No mandatory new search quota.
+
 ## Audit
 
 Check:
@@ -102,11 +106,23 @@ Later evidence may be added, but every post-freeze search must record:
 
 For file-backed studies, make that authorization explicit with
 `scripts/record_post_freeze_evidence.py`, which records a `PF##` change and the
-resulting evidence fingerprint. Do not silently rerun the original freeze over
-changed evidence.
+resulting evidence fingerprint. The fingerprint also covers `hypotheses.json`
+and `change_log.json`. Use the same command for planned later writes to those
+files, and state whether they were interpretation or whether source evidence
+actually changed. Keep the original freeze and its fingerprint.
 
 ## Phase handoff
 
 After writing and validating this phase, follow
 `references/phase-handoff.md`. For a file-backed study, derive the next move with
 `scripts/next_research_move.py`; do not advance from invocation history alone.
+
+Use the existing sufficiency dimensions for pivotal audit gaps. Return to B for missing coverage and C for missing or misattributed evidence. A claim marked pivotal with unresolved audit checks blocks freeze. If the decision can proceed without it, mark the claim excluded, remove it from qualifying, gate and decisive support, and record the consequence. Preserve negative or unknown outcomes.
+
+Simulation is not a sufficiency repair in itself. Only independently inspected human/nonhuman evidence appropriate to each gate can close a gap. Route suggested queries through B/C and reassess D; if no real evidence can be obtained, keep the affected dimension insufficient.
+
+## Simulation-assisted research
+
+If a scenario suggests a missing observable, assign the exact real search or fieldwork as a B/C repair and reassess in D. If the search yields no appropriate evidence, retain the open sufficiency gap and its rationale. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+For OPEN discovery, check structured three-route assessment and pair provenance. DEFERRED is a limitation, not evidence that a route ran. If the omitted route could change the decision, keep the relevant sufficiency dimension INSUFFICIENT and repair in B/C.

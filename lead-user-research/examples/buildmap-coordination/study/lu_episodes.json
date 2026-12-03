@@ -1,0 +1,463 @@
+[
+  {
+    "lu_id": "LU1",
+    "user_entity": "Case 1",
+    "public_label": "Worktree pool author",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Keep concurrent monorepo worktrees usable without repeated bootstrap and manual tracking.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E1",
+      "E15"
+    ],
+    "lu2_evidence": [
+      "E1"
+    ],
+    "lu1_rationale": "A reusable allocation pool replaces manual checkout setup.",
+    "advancement_indicator": "A reusable allocation pool replaces manual checkout setup.",
+    "lu2_rationale": "Repeated monorepo bootstrap and branch tracking led to custom tooling. Need adoption duration and cost comparator.",
+    "benefit_signal": "Repeated monorepo bootstrap and branch tracking led to custom tooling. Need adoption duration and cost comparator.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "A reusable allocation pool replaces manual checkout setup.",
+    "desired_progress": "Keep concurrent monorepo worktrees usable without repeated bootstrap and manual tracking.",
+    "observed_result": "Repeated monorepo bootstrap and branch tracking led to custom tooling. Need adoption duration and cost comparator.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU2",
+    "user_entity": "Case 2",
+    "public_label": "Session checkpoint tool author",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "QUALIFIED",
+    "need_statement": "Keep concurrent code changes attributable and recoverable across agent sessions.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E2",
+      "E3"
+    ],
+    "lu2_evidence": [
+      "E2"
+    ],
+    "lu1_rationale": "Built automatic per-session isolation and work-in-progress checkpointing beyond manual worktree setup.",
+    "advancement_indicator": "Built automatic per-session isolation and work-in-progress checkpointing beyond manual worktree setup.",
+    "lu2_rationale": "Reported real overwrites, invested in an executable tool, and adopted it daily. This establishes unusually high expected own-use benefit for the reported workflow.",
+    "benefit_signal": "Reported real overwrites, invested in an executable tool, and adopted it daily. This establishes unusually high expected own-use benefit for the reported workflow.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Built automatic per-session isolation and work-in-progress checkpointing beyond manual worktree setup.",
+    "desired_progress": "Keep concurrent code changes attributable and recoverable across agent sessions.",
+    "observed_result": "Reported real overwrites, invested in an executable tool, and adopted it daily. This establishes unusually high expected own-use benefit for the reported workflow.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU3",
+    "user_entity": "Case 3",
+    "public_label": "GPTree coordination tool team",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "QUALIFIED",
+    "need_statement": "Detect incompatible changes to shared behavior across separately isolated branches.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E10",
+      "E11"
+    ],
+    "lu2_evidence": [
+      "E10",
+      "E11"
+    ],
+    "lu1_rationale": "Implemented explicit intent registration after a clean merge disrupted a counterpart change.",
+    "advancement_indicator": "Implemented explicit intent registration after a clean merge disrupted a counterpart change.",
+    "lu2_rationale": "Experience of post-merge rework and investment in tooling plus a retrospective on their own 76 intents indicate substantial expected own-use benefit.",
+    "benefit_signal": "Experience of post-merge rework and investment in tooling plus a retrospective on their own 76 intents indicate substantial expected own-use benefit.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Implemented explicit intent registration after a clean merge disrupted a counterpart change.",
+    "desired_progress": "Detect incompatible changes to shared behavior across separately isolated branches.",
+    "observed_result": "Experience of post-merge rework and investment in tooling plus a retrospective on their own 76 intents indicate substantial expected own-use benefit.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU4",
+    "user_entity": "Case 4",
+    "public_label": "Autonomous browser research team",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "QUALIFIED",
+    "need_statement": "Break coordination stalls when many agents work on the same evolving project.",
+    "context": "Advanced analog",
+    "lu1_evidence": [
+      "E9"
+    ],
+    "lu2_evidence": [
+      "E9"
+    ],
+    "lu1_rationale": "Replaced a flat shared claiming loop with a planner, focused worker and judge pipeline.",
+    "advancement_indicator": "Replaced a flat shared claiming loop with a planner, focused worker and judge pipeline.",
+    "lu2_rationale": "Reported effective throughput of two to three from twenty under lock contention and invested in alternative architecture. Exceptional scale supplies the own-use stakes.",
+    "benefit_signal": "Reported effective throughput of two to three from twenty under lock contention and invested in alternative architecture. Exceptional scale supplies the own-use stakes.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Replaced a flat shared claiming loop with a planner, focused worker and judge pipeline.",
+    "desired_progress": "Break coordination stalls when many agents work on the same evolving project.",
+    "observed_result": "Reported effective throughput of two to three from twenty under lock contention and invested in alternative architecture. Exceptional scale supplies the own-use stakes.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU5",
+    "user_entity": "Case 5",
+    "public_label": "Independent worktree user",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "REJECTED",
+    "need_statement": "Run unrelated changes with little mutual coordination.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E4",
+      "E13"
+    ],
+    "lu2_evidence": [
+      "E4"
+    ],
+    "lu1_rationale": "Uses established isolation with independently assignable work.",
+    "advancement_indicator": "Uses established isolation with independently assignable work.",
+    "lu2_rationale": "Reported satisfactory existing practice, giving no reason to expect unusually high incremental benefit from BuildMap.",
+    "benefit_signal": "Reported satisfactory existing practice, giving no reason to expect unusually high incremental benefit from BuildMap.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Uses established isolation with independently assignable work.",
+    "desired_progress": "Run unrelated changes with little mutual coordination.",
+    "observed_result": "Reported satisfactory existing practice, giving no reason to expect unusually high incremental benefit from BuildMap.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU6",
+    "user_entity": "Case 6",
+    "public_label": "Shared worktree failure reporter",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Avoid loss of uncommitted work during parallel sessions.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E5"
+    ],
+    "lu2_evidence": [
+      "E5"
+    ],
+    "lu1_rationale": "Documented failure and proposed solutions, with no deployed user adaptation verified.",
+    "advancement_indicator": "Documented failure and proposed solutions, with no deployed user adaptation verified.",
+    "lu2_rationale": "Observed stakes in the reproduced case, with duration and alternatives unmeasured.",
+    "benefit_signal": "Observed stakes in the reproduced case, with duration and alternatives unmeasured.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Documented failure and proposed solutions, with no deployed user adaptation verified.",
+    "desired_progress": "Avoid loss of uncommitted work during parallel sessions.",
+    "observed_result": "Observed stakes in the reproduced case, with duration and alternatives unmeasured.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU7",
+    "user_entity": "Case 7",
+    "public_label": "Five-session team reporter",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Find who owns a pending change without interrupting unrelated work.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E6",
+      "E7"
+    ],
+    "lu2_evidence": [
+      "E6"
+    ],
+    "lu1_rationale": "Tracked an attribution interruption across a bounded five-session workflow.",
+    "advancement_indicator": "Tracked an attribution interruption across a bounded five-session workflow.",
+    "lu2_rationale": "Documented interruptions and blocked rebase. No verified new workaround or follow-through.",
+    "benefit_signal": "Documented interruptions and blocked rebase. No verified new workaround or follow-through.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Tracked an attribution interruption across a bounded five-session workflow.",
+    "desired_progress": "Find who owns a pending change without interrupting unrelated work.",
+    "observed_result": "Documented interruptions and blocked rebase. No verified new workaround or follow-through.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU8",
+    "user_entity": "Case 8",
+    "public_label": "Shared integration branch practitioner",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Allow unrelated concurrent edits while escalating overlapping intent.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E7"
+    ],
+    "lu2_evidence": [
+      "E7"
+    ],
+    "lu1_rationale": "Adopted local conventions on expected concurrent edits.",
+    "advancement_indicator": "Adopted local conventions on expected concurrent edits.",
+    "lu2_rationale": "Reported interruptions but did not quantify time or compare efficacy after adoption.",
+    "benefit_signal": "Reported interruptions but did not quantify time or compare efficacy after adoption.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Adopted local conventions on expected concurrent edits.",
+    "desired_progress": "Allow unrelated concurrent edits while escalating overlapping intent.",
+    "observed_result": "Reported interruptions but did not quantify time or compare efficacy after adoption.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU9",
+    "user_entity": "Case 9",
+    "public_label": "Compiler experiment author",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Decompose a shared failing integration target into independently diagnosable work.",
+    "context": "Advanced analog",
+    "lu1_evidence": [
+      "E8"
+    ],
+    "lu2_evidence": [
+      "E8"
+    ],
+    "lu1_rationale": "Introduced an external oracle and separated test work after overlapping attempts.",
+    "advancement_indicator": "Introduced an external oracle and separated test work after overlapping attempts.",
+    "lu2_rationale": "Substantial vendor-reported experiment, unclear transfer from specialized compiler benchmark to actual BuildMap users.",
+    "benefit_signal": "Substantial vendor-reported experiment, unclear transfer from specialized compiler benchmark to actual BuildMap users.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Introduced an external oracle and separated test work after overlapping attempts.",
+    "desired_progress": "Decompose a shared failing integration target into independently diagnosable work.",
+    "observed_result": "Substantial vendor-reported experiment, unclear transfer from specialized compiler benchmark to actual BuildMap users.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU10",
+    "user_entity": "Case 10",
+    "public_label": "Architecture-gated engineering team",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Keep agent-generated changes consistent while shipping frequently.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E12"
+    ],
+    "lu2_evidence": [
+      "E12"
+    ],
+    "lu1_rationale": "Uses architectural checks and short-lived pull requests as existing coordination.",
+    "advancement_indicator": "Uses architectural checks and short-lived pull requests as existing coordination.",
+    "lu2_rationale": "Demonstrates a practical rival mechanism. Additional incremental cost attributable to intent collisions remains unknown.",
+    "benefit_signal": "Demonstrates a practical rival mechanism. Additional incremental cost attributable to intent collisions remains unknown.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Uses architectural checks and short-lived pull requests as existing coordination.",
+    "desired_progress": "Keep agent-generated changes consistent while shipping frequently.",
+    "observed_result": "Demonstrates a practical rival mechanism. Additional incremental cost attributable to intent collisions remains unknown.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU11",
+    "user_entity": "Case 11",
+    "public_label": "Independent-role terminal tool user",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Launch clearly bounded coding and test work without extra setup.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E13"
+    ],
+    "lu2_evidence": [
+      "E13"
+    ],
+    "lu1_rationale": "Agent sessions organized around independent roles and worktrees.",
+    "advancement_indicator": "Agent sessions organized around independent roles and worktrees.",
+    "lu2_rationale": "Reported repetitive startup effort. Does not establish a cross-task coordination gap.",
+    "benefit_signal": "Reported repetitive startup effort. Does not establish a cross-task coordination gap.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Agent sessions organized around independent roles and worktrees.",
+    "desired_progress": "Launch clearly bounded coding and test work without extra setup.",
+    "observed_result": "Reported repetitive startup effort. Does not establish a cross-task coordination gap.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU12",
+    "user_entity": "Case 12",
+    "public_label": "Shared branch drift reporter",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Keep a delegated task bound to its original workspace.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E14"
+    ],
+    "lu2_evidence": [
+      "E14"
+    ],
+    "lu1_rationale": "Read-only branch checks stopped one worker before a write.",
+    "advancement_indicator": "Read-only branch checks stopped one worker before a write.",
+    "lu2_rationale": "Project task abandoned after drift, with durable solution still missing.",
+    "benefit_signal": "Project task abandoned after drift, with durable solution still missing.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Read-only branch checks stopped one worker before a write.",
+    "desired_progress": "Keep a delegated task bound to its original workspace.",
+    "observed_result": "Project task abandoned after drift, with durable solution still missing.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  },
+  {
+    "lu_id": "LU13",
+    "user_entity": "Case 13",
+    "public_label": "Worktree cleanup reporter",
+    "identity_surface_allowed": false,
+    "identity_surface_rationale": "",
+    "trend_id": "T1",
+    "status": "CANDIDATE",
+    "need_statement": "Restore working state after interrupted isolated runs.",
+    "context": "Bounded public report from target or adjacent workflow",
+    "lu1_evidence": [
+      "E15"
+    ],
+    "lu2_evidence": [
+      "E15"
+    ],
+    "lu1_rationale": "Reported stale worktrees and repeated cleanup need.",
+    "advancement_indicator": "Reported stale worktrees and repeated cleanup need.",
+    "lu2_rationale": "Recovery overhead is visible. User-created improvement and market transfer remain unknown.",
+    "benefit_signal": "Recovery overhead is visible. User-created improvement and market transfer remain unknown.",
+    "baseline": "Ordinary worktrees and PR ownership in the direct comparison. Existing workflow as described in each source.",
+    "alternatives": [
+      "Existing isolated worktrees and code review",
+      "Transparent task ownership or dependency coordination"
+    ],
+    "user_response": "Reported stale worktrees and repeated cleanup need.",
+    "desired_progress": "Restore working state after interrupted isolated runs.",
+    "observed_result": "Recovery overhead is visible. User-created improvement and market transfer remain unknown.",
+    "qualification_caveats": [
+      "Evidence is limited to the cited actor and setting. Public vendor claims and self-selection are retained."
+    ],
+    "unknowns": [
+      "No independently verified willingness to pay or net benefit for BuildMap."
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "lineage_id": "L1",
+    "member_refs": [
+      "SRC1",
+      "SRC2",
+      "SRC3",
+      "SRC4",
+      "SRC5",
+      "SRC9",
+      "LU1",
+      "LU2"
+    ],
+    "relationship": "SHARED_COMMUNITY",
+    "independence": "RELATED",
+    "evidence_refs": [
+      "E2",
+      "E4",
+      "E6"
+    ],
+    "rationale": "Two distinct workload accounts share an issue thread, and the same Keras user cross-posted. Count that episode once and avoid inferring independent branch replication."
+  },
+  {
+    "lineage_id": "L2",
+    "member_refs": [
+      "SRC7",
+      "SRC13",
+      "LU3"
+    ],
+    "relationship": "SAME_CREATOR",
+    "independence": "RELATED",
+    "evidence_refs": [
+      "E8",
+      "E15"
+    ],
+    "rationale": "Same submitter; there were different symptoms, but this is not evidence from two users."
+  },
+  {
+    "lineage_id": "L3",
+    "member_refs": [
+      "SRC6",
+      "SRC11"
+    ],
+    "relationship": "SAME_CREATOR",
+    "independence": "RELATED",
+    "evidence_refs": [
+      "E7",
+      "E12"
+    ],
+    "rationale": "The operator linked their specific culling report from the Lab discussion."
+  },
+  {
+    "lineage_id": "L4",
+    "member_refs": [
+      "SRC12",
+      "LU4"
+    ],
+    "relationship": "OTHER",
+    "independence": "INDEPENDENT",
+    "evidence_refs": [
+      "E13",
+      "E14"
+    ],
+    "rationale": "A separate team reports its own system and production workflow outside the issue referral branch. It uses the Jupyter format and supports a different application context."
+  }
+]

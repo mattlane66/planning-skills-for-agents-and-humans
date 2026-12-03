@@ -1,0 +1,44 @@
+{
+  "status": "NOT_ASSESSED",
+  "repair_status": "NOT_REQUIRED",
+  "dimensions": {
+    "trend_support": {
+      "status": "NOT_ASSESSED",
+      "rationale": "",
+      "supporting_refs": [],
+      "next_actions": []
+    },
+    "lu_qualification": {
+      "status": "NOT_ASSESSED",
+      "rationale": "",
+      "supporting_refs": [],
+      "next_actions": []
+    },
+    "contradiction_search": {
+      "status": "NOT_ASSESSED",
+      "rationale": "",
+      "supporting_refs": [],
+      "next_actions": []
+    },
+    "lineage_resolution": {
+      "status": "NOT_ASSESSED",
+      "rationale": "",
+      "supporting_refs": [],
+      "next_actions": []
+    },
+    "pyramid_coverage": {
+      "status": "NOT_ASSESSED",
+      "rationale": "",
+      "supporting_refs": [],
+      "next_actions": []
+    },
+    "marginal_value": {
+      "status": "NOT_ASSESSED",
+      "rationale": "",
+      "supporting_refs": [],
+      "next_actions": []
+    }
+  },
+  "overall_rationale": "",
+  "unresolved_actions": []
+}

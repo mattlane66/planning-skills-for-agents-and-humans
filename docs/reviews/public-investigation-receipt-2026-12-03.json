@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "runner_base_revision": "2fca2fd513dbe60dcd05572e33b95ecc9309bda6",
+  "runner_source_sha256": {
+    "adaptive_public.py": "09c8596aab8980b9a5fb505630681e8b7ef33aa715d031758d080a834c0837f0",
+    "public_investigation.py": "a7c15ce90892172cfb0da264c0659afc3dc00339bd9844a93cf206e31d596d26",
+    "social_research.py": "1f241fcf4d8cece0f3ecb911df97aa1d9010bb108b243228d3635b39c86e4007",
+    "run_research.py": "82caa3d9560bc560f4526052317fe54de340137eab44d4ed1e8597286ea0a641"
+  },
+  "commands": "run_research.py start --investigation MODE --situation SITUATION --decision DECISION; run_research.py investigate --allow-public-search --max-calls 4 --max-results 20 --per-call 5 --inspection-budget 4 --audit-count 1 --seed 11201",
+  "adaptive_flag": "--adaptive",
+  "caps": {
+    "discovery_calls": 4,
+    "discovery_results": 20,
+    "results_per_call": 5,
+    "primary_inspections": 4,
+    "reserved_audit_primary_inspections": 1,
+    "seed": 11201
+  },
+  "providers": [
+    "GitHub",
+    "Hacker News"
+  ],
+  "briefs": [
+    {
+      "id": "buildmap-open",
+      "mode": "OPEN",
+      "situation": "People and coding agents coordinate work on the same software repositories.",
+      "decision": "Which situations contain an emerging need worth investigating?"
+    },
+    {
+      "id": "buildmap-focused",
+      "mode": "FOCUSED",
+      "situation": "People and coding agents coordinate work on the same software repositories.",
+      "decision": "Do existing worktrees and review tools leave a recurring failure to preserve product intent across parallel changes?"
+    },
+    {
+      "id": "field-open",
+      "mode": "OPEN",
+      "situation": "Field researchers collect observations with mobile tools under intermittent network connectivity.",
+      "decision": "Which settings reveal important needs that existing tools leave unaddressed?"
+    }
+  ],
+  "matched_caps_only": true,
+  "arms": [
+    {
+      "arm": "default",
+      "brief": "buildmap-open",
+      "receipt_sha256": "935fe5f8623a8cb76c5326d26212101a902e4dd685463c0c467c3cc64936efd2",
+      "plan_sha256": "sha256:cc09a7e4f4fe9521c2a7676f77e86a6aee56d281ce522f4aecb1e34c927190b2",
+      "stop": "REVIEW_ORIGINALS",
+      "discovery_attempts": 4,
+      "discovery_rows_received": 13,
+      "record_and_thread_attempts": 8,
+      "primary_inspection_queue": [
+        "https://github.com/jakobnunnendorf/lerobot-hackathon/issues/1",
+        "https://github.com/waaberi/calhacks13/issues/133",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=9933380"
+      ],
+      "primary_urls_returned": [
+        "https://github.com/jakobnunnendorf/lerobot-hackathon/issues/1",
+        "https://github.com/waaberi/calhacks13/issues/133",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=9933380"
+      ],
+      "stages": [
+        {
+          "name": "discovery",
+          "calls": 4,
+          "rows": 13,
+          "elapsed_seconds": 23.28283,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RATE_LIMIT",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:884561707abd5f6d46bbf215eea176f3269fbe9e0bb6b7a87d233495b1b35409"
+        },
+        {
+          "name": "original-retrieval",
+          "calls": 8,
+          "rows": 17,
+          "elapsed_seconds": 41.666624,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:f2cbb0602581dd249acb2f1a06d200929b32b848dc274a37133bc177132d733d"
+        }
+      ],
+      "paid_provider_calls": 0,
+      "adjudicated_originals": [
+        {
+          "url": "https://github.com/jakobnunnendorf/lerobot-hackathon/issues/1",
+          "label": "DIRECT_EPISODE"
+        },
+        {
+          "url": "https://github.com/waaberi/calhacks13/issues/133",
+          "label": "DIRECT_EPISODE"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=47339580",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=9933380",
+          "label": "UNRELATED"
+        }
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "brief": "buildmap-open",
+      "receipt_sha256": "3f343b311bb631251af85cbb52ee1b0735cde82145e6a114cdd7c48c4876ef3a",
+      "plan_sha256": "sha256:2e54ce4e8f348c1ef0b4cb08dd1dc3716b4cda6749e4f813c40b91c5442c7c97",
+      "stop": "INSUFFICIENT_PROVISIONAL_COVERAGE",
+      "discovery_attempts": 4,
+      "discovery_rows_received": 12,
+      "record_and_thread_attempts": 8,
+      "primary_inspection_queue": [
+        "https://github.com/openai/codex/issues/48339",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=47735726",
+        "https://news.ycombinator.com/item?id=48915484"
+      ],
+      "primary_urls_returned": [
+        "https://github.com/openai/codex/issues/48339",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=47735726",
+        "https://news.ycombinator.com/item?id=48915484"
+      ],
+      "stages": [
+        {
+          "name": "initial-discovery",
+          "calls": 2,
+          "rows": 7,
+          "elapsed_seconds": 13.077795,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:e817366128f6ea892a13e32e08f0b554bdb43fee2f3f5b962196c62b75cbc363"
+        },
+        {
+          "name": "initial-originals",
+          "calls": 4,
+          "rows": 7,
+          "elapsed_seconds": 19.372923,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:7c3249a6b4164203e58a3b1e4634e0d303ca5b0ef418328d9377d071f5db418f"
+        },
+        {
+          "name": "adaptive-discovery",
+          "calls": 2,
+          "rows": 5,
+          "elapsed_seconds": 9.031265,
+          "provider_statuses": [
+            "RATE_LIMIT",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:77cb977d76f93fd3cd43a9a25f43de9eb1a250357e540a420c58dd2e61fb0fbf"
+        },
+        {
+          "name": "adaptive-originals",
+          "calls": 4,
+          "rows": 10,
+          "elapsed_seconds": 17.922003,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:d56238dfbef94ecd3a22801a9954942acd99aa1149d75798d2d15791c3a752f8"
+        }
+      ],
+      "paid_provider_calls": 0,
+      "provisional_reassessment": {
+        "on_topic_exact_records": 2,
+        "distinct_candidate_origins": 2,
+        "refutation_route_attempted": true,
+        "refutation_route_returned_leads": true,
+        "refutation_on_topic_exact_refs": [],
+        "unavailable_providers": [
+          "github"
+        ],
+        "counterexample_cue_refs": []
+      },
+      "adjudicated_originals": [
+        {
+          "url": "https://github.com/openai/codex/issues/48339",
+          "label": "DIRECT_EPISODE"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=47339580",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=47735726",
+          "label": "UNRELATED"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=48915484",
+          "label": "UNRELATED"
+        }
+      ]
+    },
+    {
+      "arm": "default",
+      "brief": "buildmap-focused",
+      "receipt_sha256": "4b57d23853e0163915935f68fc583bda0e3287f0f5131854616665e62310996e",
+      "plan_sha256": "sha256:11c87d9830d842c85b19fcf595be4eb974d0483daa35724cfa3af1b160e1ccd6",
+      "stop": "REVIEW_ORIGINALS",
+      "discovery_attempts": 4,
+      "discovery_rows_received": 18,
+      "record_and_thread_attempts": 8,
+      "primary_inspection_queue": [
+        "https://github.com/brando90/agents-config/issues/68",
+        "https://github.com/jakobnunnendorf/lerobot-hackathon/issues/1",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=9933380"
+      ],
+      "primary_urls_returned": [
+        "https://github.com/brando90/agents-config/issues/68",
+        "https://github.com/jakobnunnendorf/lerobot-hackathon/issues/1",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=9933380"
+      ],
+      "stages": [
+        {
+          "name": "discovery",
+          "calls": 4,
+          "rows": 18,
+          "elapsed_seconds": 21.662652,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:b57c191668a7f61c48d903a930a95729f50b1d04a157e51e7fc4650580f4033e"
+        },
+        {
+          "name": "original-retrieval",
+          "calls": 8,
+          "rows": 17,
+          "elapsed_seconds": 34.454805,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:e4be5fbdbb4058a5652ec8f10c5ee9883d4a15080bb8174fdd68925022226b55"
+        }
+      ],
+      "paid_provider_calls": 0,
+      "adjudicated_originals": [
+        {
+          "url": "https://github.com/brando90/agents-config/issues/68",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://github.com/jakobnunnendorf/lerobot-hackathon/issues/1",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=47339580",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=9933380",
+          "label": "UNRELATED"
+        }
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "brief": "buildmap-focused",
+      "receipt_sha256": "62f0ab01c3889cdff51ce5a2c70088c0d23dc664e1587e461d9ce3c363342b66",
+      "plan_sha256": "sha256:a7f50db45869ca42e97b7c8337a9025febc00cd4a73dd50d8e963a028017a413",
+      "stop": "INSUFFICIENT_PROVISIONAL_COVERAGE",
+      "discovery_attempts": 4,
+      "discovery_rows_received": 12,
+      "record_and_thread_attempts": 8,
+      "primary_inspection_queue": [
+        "https://github.com/openai/codex/issues/48339",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=49510632",
+        "https://news.ycombinator.com/item?id=49589695"
+      ],
+      "primary_urls_returned": [
+        "https://github.com/openai/codex/issues/48339",
+        "https://news.ycombinator.com/item?id=47339580",
+        "https://news.ycombinator.com/item?id=49510632",
+        "https://news.ycombinator.com/item?id=49589695"
+      ],
+      "stages": [
+        {
+          "name": "initial-discovery",
+          "calls": 2,
+          "rows": 7,
+          "elapsed_seconds": 13.227571,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:e817366128f6ea892a13e32e08f0b554bdb43fee2f3f5b962196c62b75cbc363"
+        },
+        {
+          "name": "initial-originals",
+          "calls": 4,
+          "rows": 7,
+          "elapsed_seconds": 17.831624,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:7c3249a6b4164203e58a3b1e4634e0d303ca5b0ef418328d9377d071f5db418f"
+        },
+        {
+          "name": "adaptive-discovery",
+          "calls": 2,
+          "rows": 5,
+          "elapsed_seconds": 9.303168,
+          "provider_statuses": [
+            "RATE_LIMIT",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:b19d0e98c724426e0e5c097f8ae783046cbb69b03da0c8424fab0af82788b1a1"
+        },
+        {
+          "name": "adaptive-originals",
+          "calls": 4,
+          "rows": 10,
+          "elapsed_seconds": 18.466609,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:c76a14196d4897de06b84aaea026d9638e0b648b9e4bca111aad2ad2f668a487"
+        }
+      ],
+      "paid_provider_calls": 0,
+      "provisional_reassessment": {
+        "on_topic_exact_records": 2,
+        "distinct_candidate_origins": 2,
+        "refutation_route_attempted": true,
+        "refutation_route_returned_leads": true,
+        "refutation_on_topic_exact_refs": [],
+        "unavailable_providers": [
+          "github"
+        ],
+        "counterexample_cue_refs": []
+      },
+      "adjudicated_originals": [
+        {
+          "url": "https://github.com/openai/codex/issues/48339",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=47339580",
+          "label": "RELEVANT_CONTEXT"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=49510632",
+          "label": "UNRELATED"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=49589695",
+          "label": "UNRELATED"
+        }
+      ]
+    },
+    {
+      "arm": "default",
+      "brief": "field-open",
+      "receipt_sha256": "c41ac4a4f230603befd0a78b2a8d37cae111755e07a8ad15f38447b67967285d",
+      "plan_sha256": "sha256:934846e9adf8bb12388256fde1b163869e30a8755e29072eadd19cc485e3491c",
+      "stop": "REVIEW_ORIGINALS",
+      "discovery_attempts": 4,
+      "discovery_rows_received": 15,
+      "record_and_thread_attempts": 8,
+      "primary_inspection_queue": [
+        "https://github.com/finalvestigestudios/final-vestige-site-layer/issues/136",
+        "https://news.ycombinator.com/item?id=7673301",
+        "https://news.ycombinator.com/item?id=7676945",
+        "https://news.ycombinator.com/item?id=870187"
+      ],
+      "primary_urls_returned": [
+        "https://github.com/finalvestigestudios/final-vestige-site-layer/issues/136",
+        "https://news.ycombinator.com/item?id=7673301",
+        "https://news.ycombinator.com/item?id=7676945",
+        "https://news.ycombinator.com/item?id=870187"
+      ],
+      "stages": [
+        {
+          "name": "discovery",
+          "calls": 4,
+          "rows": 15,
+          "elapsed_seconds": 22.348218,
+          "provider_statuses": [
+            "RETURNED",
+            "EMPTY",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:c1beed3054db84c01bebddf0cf9dd0303fa2cb10d28ad205bef77e81775d59ab"
+        },
+        {
+          "name": "original-retrieval",
+          "calls": 8,
+          "rows": 20,
+          "elapsed_seconds": 35.229862,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:82d7fd99b02a208ca1109f738ed0810a09d5315b17c09dd3d2ef0794d02d1b7d"
+        }
+      ],
+      "paid_provider_calls": 0,
+      "adjudicated_originals": [
+        {
+          "url": "https://github.com/finalvestigestudios/final-vestige-site-layer/issues/136",
+          "label": "UNRELATED"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=7673301",
+          "label": "UNRELATED"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=7676945",
+          "label": "UNRELATED"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=870187",
+          "label": "UNRELATED"
+        }
+      ]
+    },
+    {
+      "arm": "adaptive",
+      "brief": "field-open",
+      "receipt_sha256": "5dfbbfef4effc8f5c065b71cf95d486a30386340d41bd20a7c82f7e8d1332442",
+      "plan_sha256": "sha256:553b236a578117423b3c7304ccc3056520fa6f336a4c9b1f7140bbfbd6a16aa4",
+      "stop": "INSUFFICIENT_PROVISIONAL_COVERAGE",
+      "discovery_attempts": 4,
+      "discovery_rows_received": 5,
+      "record_and_thread_attempts": 4,
+      "primary_inspection_queue": [
+        "https://github.com/MarkDude-design/ALLurbaseRnotbelong2us/issues/2",
+        "https://github.com/jgwill/0bebec5d-2e35-4768-b3dd-0bc1d2895dea/pull/1"
+      ],
+      "primary_urls_returned": [
+        "https://github.com/MarkDude-design/ALLurbaseRnotbelong2us/issues/2",
+        "https://github.com/jgwill/0bebec5d-2e35-4768-b3dd-0bc1d2895dea/pull/1"
+      ],
+      "stages": [
+        {
+          "name": "initial-discovery",
+          "calls": 2,
+          "rows": 5,
+          "elapsed_seconds": 12.559699,
+          "provider_statuses": [
+            "RETURNED",
+            "EMPTY"
+          ],
+          "output_digest": "sha256:a48bcd9ed9895a783f85408dcc0a49198369600bcc4536001834763f6d9f2ac1"
+        },
+        {
+          "name": "initial-originals",
+          "calls": 4,
+          "rows": 10,
+          "elapsed_seconds": 18.388277,
+          "provider_statuses": [
+            "RETURNED",
+            "RETURNED",
+            "RETURNED",
+            "RETURNED"
+          ],
+          "output_digest": "sha256:a525d53f7fab971cfa20eeceb8a407297aae6506459fbda977cba2340f13eb3e"
+        },
+        {
+          "name": "adaptive-discovery",
+          "calls": 2,
+          "rows": 0,
+          "elapsed_seconds": 9.651911,
+          "provider_statuses": [
+            "RATE_LIMIT",
+            "EMPTY"
+          ],
+          "output_digest": "sha256:79fab1d9b2f2cceaddab674a9b317f1ca3e361f5f74beede5c8b635754b53783"
+        }
+      ],
+      "paid_provider_calls": 0,
+      "provisional_reassessment": {
+        "on_topic_exact_records": 0,
+        "distinct_candidate_origins": 0,
+        "refutation_route_attempted": true,
+        "refutation_route_returned_leads": false,
+        "refutation_on_topic_exact_refs": [],
+        "unavailable_providers": [
+          "github"
+        ],
+        "counterexample_cue_refs": []
+      },
+      "adjudicated_originals": [
+        {
+          "url": "https://github.com/MarkDude-design/ALLurbaseRnotbelong2us/issues/2",
+          "label": "UNRELATED"
+        },
+        {
+          "url": "https://github.com/jgwill/0bebec5d-2e35-4768-b3dd-0bc1d2895dea/pull/1",
+          "label": "RELEVANT_CONTEXT"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Equal discovery caps; actual effort, timing and rate-limit failures are recorded by stage. Some arms inspected fewer primary originals.",
+    "Provisional lexical topic cues are route inputs. This run does not establish prospective performance, empirical transfer, evidence promotion or a changed BuildMap decision.",
+    "Discovery rows include repeated leads across stages; primary_urls_returned are exact queued references found in original retrieval stage refs."
+  ],
+  "independent_adjudication": "independent-2026-12-03/public-dec03-adjudication.json",
+  "original_source_followup": {
+    "question": "Did the reported green-stack behavior change land, and is there an observed downstream consequence or an independent recurrence?",
+    "lookup_status": "COMPLETE",
+    "evidence_role": "DISCOVERY_SIGNAL",
+    "planned_originals": [
+      "https://github.com/waaberi/calhacks13/issues/133",
+      "https://github.com/waaberi/calhacks13/pull/132",
+      "https://github.com/waaberi/calhacks13/pull/73"
+    ],
+    "returned_urls": [
+      "https://github.com/waaberi/calhacks13/issues/133",
+      "https://github.com/waaberi/calhacks13/issues/133#issuecomment-6385299174",
+      "https://github.com/waaberi/calhacks13/issues/133#issuecomment-6385386069",
+      "https://github.com/waaberi/calhacks13/issues/133#issuecomment-6385397597",
+      "https://github.com/waaberi/calhacks13/issues/133#issuecomment-6385439117",
+      "https://github.com/waaberi/calhacks13/pull/132",
+      "https://github.com/waaberi/calhacks13/pull/132#issuecomment-6391354448",
+      "https://github.com/waaberi/calhacks13/pull/73"
+    ],
+    "raw_checkpoint_sha256": "7928770bb1904eb242491a15ecea44ed6572260a013ed67c2b2c4330405334d7",
+    "public_search_attempts": 6,
+    "frontier_exports": {
+      "intent": {
+        "state": "READY",
+        "next_phase": "B",
+        "current_phase": "A"
+      },
+      "example": {
+        "state": "COMPLETE",
+        "next_phase": null,
+        "current_phase": "H"
+      }
+    },
+    "decision_effect": "The reported product-rule reversal was caught in pre-merge review. The linked PR is closed and unmerged. This case does not change the prior desk decision to investigate."
+  }
+}

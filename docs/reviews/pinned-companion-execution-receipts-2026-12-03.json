@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-03",
+  "lead_base": "2fca2fd513dbe60dcd05572e33b95ecc9309bda6",
+  "verified_source_hashes": {
+    "lead-user-research/scripts/run_research.py": "82caa3d9560bc560f4526052317fe54de340137eab44d4ed1e8597286ea0a641",
+    "lead-user-research/scripts/companion_methods.py": "343b6e205422eb1472ec1afd851935771ef66d4df84879983b3944344aec3156",
+    "lead-user-research/scripts/research_method.py": "2de8202d0e21ad842e21776ea496749d94647023c66f902abf84b4518df84d3c",
+    "tests/test_lead_user_companion_methods.py": "6f92bb28f8e2e265364fe46a9fd310c2629e92fe23f806b429c7efc6142f97a3"
+  },
+  "run_basis": "Synthetic reference fixtures, exact companion commits. The same CLI calls verified rejection before fixture-only approval.",
+  "executions": [
+    {
+      "fixture_method": "test_actual_synthetic_interview_pipeline_and_checkpoint",
+      "receipt": {
+        "decision_authority": "HUMAN",
+        "execution_usage": {
+          "elapsed_seconds": 1.142108,
+          "model_tokens": 0,
+          "provider_calls": 0
+        },
+        "grade_promotion": false,
+        "output_digest": "sha256:cf3e5364969d33ed63b8e026ca0b2a6d0e870a3e7aa1bd1673edf15531e0c4da",
+        "packet": {
+          "basis": "SYNTHETIC_SCENARIO",
+          "commit": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
+          "contract": "lur-companion-run-v1",
+          "evidence_fingerprint": "sha256:114f41d23997b7738ce29c73df344688561355cf40445b3989200d18a9e00a08",
+          "operation": "ssr_measure",
+          "owner": "scaled-interview-data-assistant",
+          "phase": "G",
+          "request_digest": "sha256:5af6d8602d32fca6d1519990f9100ac42654bbb34f765203aacda533e675cf45",
+          "run_id": "CR35",
+          "scope": "LOCAL_ONLY",
+          "source_refs": [],
+          "study_ref": "LUR:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "packet_digest": "sha256:ef15af63ab0a6d1a6b6921c4b945fd4a3c6a2e2c4ea6d144d1032a6c94b51f9a",
+        "status": "EXECUTED"
+      },
+      "checked_output": {
+        "aggregate": [
+          0.4,
+          0.0,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "evidence_type": "SIMULATED_ESTIMATE"
+      }
+    },
+    {
+      "fixture_method": "test_pinned_ppi_simultaneous_confidence_cli",
+      "receipt": {
+        "decision_authority": "HUMAN",
+        "execution_usage": {
+          "elapsed_seconds": 0.733242,
+          "model_tokens": 0,
+          "provider_calls": 0
+        },
+        "grade_promotion": false,
+        "output_digest": "sha256:a9025e929bfb778e12ab4ad5fc315688ec82904951f13f968258dd1524de70a0",
+        "packet": {
+          "basis": "SYNTHETIC_SCENARIO",
+          "commit": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
+          "contract": "lur-companion-run-v1",
+          "evidence_fingerprint": "sha256:114f41d23997b7738ce29c73df344688561355cf40445b3989200d18a9e00a08",
+          "operation": "ppi_linear_regression",
+          "owner": "behavioral-simulation",
+          "phase": "G",
+          "request_digest": "sha256:cd63be95f86e2fa6eb599ea5e96156e7daf1914371ef5c25208a6c181e9ae021",
+          "run_id": "CR36",
+          "scope": "LOCAL_ONLY",
+          "source_refs": [],
+          "study_ref": "LUR:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "packet_digest": "sha256:b258d88154e0764a9b4b9341ac72b4423ff1fae7f69dde2a273aafa04af7bbe2",
+        "status": "EXECUTED"
+      },
+      "checked_output": {
+        "coefficients": [
+          2.0,
+          4.0
+        ],
+        "joint_confidence": {
+          "bonferroni": {
+            "critical_value": 1.9599639845400543,
+            "intervals": [
+              [
+                0.614096175650322,
+                3.385903824349678
+              ],
+              [
+                2.614096175650322,
+                5.385903824349678
+              ]
+            ]
+          },
+          "confidence": 0.9,
+          "dimension": 2,
+          "ellipsoid": {
+            "correlation_cholesky_lower": [
+              [
+                0.9999999999999999,
+                0.0
+              ],
+              [
+                0.0,
+                0.9999999999999999
+              ]
+            ],
+            "mahalanobis_squared_threshold": 4.605170185988092,
+            "marginal_scales": [
+              0.7071067811865476,
+              0.7071067811865476
+            ]
+          },
+          "ellipsoid_status": "AVAILABLE"
+        }
+      }
+    },
+    {
+      "fixture_method": "test_pinned_ppi_multiclass_exact_approval",
+      "receipt": {
+        "decision_authority": "HUMAN",
+        "execution_usage": {
+          "elapsed_seconds": 0.430909,
+          "model_tokens": 0,
+          "provider_calls": 0
+        },
+        "grade_promotion": false,
+        "output_digest": "sha256:3b1378f9ddd7163505ee0b70433e2b27344d0ef7bba85aacb30a91bf43c4c0df",
+        "packet": {
+          "basis": "SYNTHETIC_SCENARIO",
+          "commit": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
+          "contract": "lur-companion-run-v1",
+          "evidence_fingerprint": "sha256:114f41d23997b7738ce29c73df344688561355cf40445b3989200d18a9e00a08",
+          "operation": "ppi_multiclass_regression",
+          "owner": "behavioral-simulation",
+          "phase": "G",
+          "request_digest": "sha256:f7ffdf6b5b4cd4ddb2747577f7abe99abd94c42db44df253708853726b20d4ca",
+          "run_id": "CR37",
+          "scope": "LOCAL_ONLY",
+          "source_refs": [],
+          "study_ref": "LUR:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "packet_digest": "sha256:10d142f43cfb65fccc682ed86811b0fe7aa406491b128e299f2cec5e4d59ac70",
+        "status": "EXECUTED"
+      },
+      "checked_output": {
+        "coefficients": [
+          1.09861228866811,
+          0.6931471805599454
+        ],
+        "reference_class": "C"
+      }
+    }
+  ]
+}

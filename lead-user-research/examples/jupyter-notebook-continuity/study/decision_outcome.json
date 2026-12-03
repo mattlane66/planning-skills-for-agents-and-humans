@@ -1,0 +1,59 @@
+{
+  "status": "INVESTIGATE",
+  "recommendation": "Run a bounded follow-up on recovery of useful run progress after client interruption. Include operator culling as a separate failure condition.",
+  "why": [
+    "The historical reports show that a process can keep running while its progress becomes invisible.",
+    "Actual external logging use shows effort to retain progress, and the PyTorch account documents a tradeoff.",
+    "A dated cull log and the independently sourced scheduled-work analog supply two distinct comparisons."
+  ],
+  "decisive_finding_refs": [],
+  "decisive_lu_refs": [
+    "LU1",
+    "LU2",
+    "LU4"
+  ],
+  "critical_uncertainties": [
+    "Operational benefit for target users after accounting for setup, output fidelity and compute policy.",
+    "Transfer from scheduled production notebooks to interactive remote work."
+  ],
+  "action_now": [
+    {
+      "action_id": "A1",
+      "action": "Reconstruct interruption events and compare recovery with actual workflows.",
+      "owner": "Research lead with a notebook platform operator",
+      "timebox": "Two weeks",
+      "deliverable": "Three to five dated, privacy-safe event traces and a decision on whether to expand research.",
+      "evidence_to_collect": [
+        "At least two separately recruited long-running workflows and one managed-hub operator.",
+        "For each event, identify browser state, kernel/server lifetime, saved edits, live output, durable artifacts, and whether the user reran or left the workflow.",
+        "Record setup effort, missed output types, resource cost if observable, and a case where ordinary reconnect was enough."
+      ],
+      "success_condition": "Find a repeatable, consequential recovery gap in two unrelated target workflows and record what each workaround recovers at what cost.",
+      "stop_condition": "Stop or redefine the question if observed loss is confined to document saves or one operator setting, or if ordinary reconnect offers useful recovery with acceptable effort.",
+      "decision_at_end": "Decide whether to run a STANDARD study or close the SCOUT; any product framing remains a separate human decision."
+    }
+  ],
+  "change_conditions": [
+    "Escalate when the same recoverability gap and evidence of unusually strong benefit recur across independent target workflows.",
+    "Stop or narrow the scope if dated traces separate into unrelated routine configuration or save problems."
+  ],
+  "what_evidence_supports": [
+    "Historical follow-up on continuity of inspectable remote work and a separate test case for server culling.",
+    "Scheduled notebooks offer an advanced analog for external output artifacts."
+  ],
+  "what_evidence_does_not_support": [
+    "Prevalence, quantitative savings, changes in market demand, current Jupyter behavior, or a selected implementation."
+  ],
+  "contradictions": [
+    "External text logging can lose inline images.",
+    "A developer reported moving tests away from notebooks. The cause is unspecified.",
+    "An active terminal did not prevent one managed-server cull."
+  ],
+  "recommended_next_evidence": [
+    "A comparison based on actual event logs and primary user descriptions."
+  ],
+  "priority_human_review": [
+    "Audit the expected-benefit threshold for the PyTorch and Keras candidates.",
+    "Review transfer boundaries and validate any proposed expansion before planning."
+  ]
+}

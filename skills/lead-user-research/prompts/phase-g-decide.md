@@ -139,7 +139,11 @@ not a selected project shape and not a selected planning shape. They are evidenc
 planning inputs after an accepted handoff; they are not accepted product requirements,
 a selected project shape, selected-design intent, active scope, or build authorization.
 
-### Decision status
+#For an empirical TEST, specify the explanation and rival, intervention/comparator, observable prediction, measurement and success/stop thresholds in the structured action fields; distinguish hypothesized from measured effects and predefine what result changes the decision. When relevant, recommend independent typical-user tests under realistic or explicitly justified future conditions: actual use, repeat use, switching or payment rather than hypothetical ratings alone. Do not impose commercial tests on a noncommercial decision. Hand off market size, economic demand and unit economics to underwriting. Preserve the existing authority boundary.
+
+Test the need formulation as well as mechanism when uncertainty warrants: compare the proposed pairing against the existing practice and a credible alternative formulation or substitute, predefine observations that could overturn either, and record revision triggers in action_now and change conditions. Do not infer demand from hypothetical benefit.
+
+## Decision status
 
 For SCOUT:
 
@@ -191,3 +195,35 @@ and model checks.
 After writing and validating this phase, follow
 `references/phase-handoff.md`. For a file-backed study, derive the next move with
 `scripts/next_research_move.py`; do not advance from invocation history alone.
+
+Trace every decisive inference to its supporting evidence. Exclude claims whose pivotal attribution, entailment or independent support remains unresolved. A well-supported negative or a bounded HOLD is a deliverable.
+
+An evidence-first counterfactual can be delivered offline. After E, the question can be a transfer or test-priority assumption without Phase F. After F it can compare candidates over the same evidence and approved basis. Do not rank by synthetic response or treat a comparison as a causal effect.
+
+If a reviewed comparison leaves material behavioral uncertainty, see [simulation handoff](../references/simulation-handoff.md). Route a minimized approved packet to the separate method, or record NOT_RUN/UNAVAILABLE. Return plausible objections to the empirical test plan with their provenance. Generated material stays outside evidence, transfer support, Fit Check, and selection.
+
+Choose the cheapest feasible observation that separates a live rival and could
+change the pending decision. Compare the decision impact and discriminatory
+value of an artifact, log, direct observation or consented interview relative to
+effort. Record the crux, observation, refuter, time/cost, feasibility, permission,
+and what each positive, negative and ambiguous result changes. Keep the existing
+A## owner, deliverable and stop condition. An ambiguous or no-effect outcome
+may end the effort or redirect it. If permission or cost is unknown, say UNKNOWN.
+
+Timebox critique → retrieve → revise. For each round keep the objection, needed
+evidence, actual action, observation or UNKNOWN, revision and decision effect.
+Stop at diminishing decision value, the timebox or an existing scope boundary.
+
+## Simulation-assisted research
+
+Identify any material scenario, prediction or model-assisted statistical estimate by separate run ref, assumptions, scope and validation status. Report observed human counts, real covariate units and model draws distinctly. Use independently inspected evidence for decisive claims and route exploratory outputs to real tests. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+In file-backed mode, place an outward-safe item headed “Simulation context
+(provisional)” in `decision_outcome.json.critical_uncertainties`, with the
+companion run ref, result type, scope, remaining assumptions and validation status.
+Use `recommended_next_evidence` for the pending human test. The Decision Brief
+renderer reads both fields. Keep the separate run and any private details in the
+worksheet. Do not add companion IDs to decisive evidence refs or edit generated
+Markdown to compensate for missing state.
+
+For candidate need–solution pairs, compare both need formulation and mechanism against the current arrangement and meaningful alternatives; test net benefit, costs, operating conditions and externalities. Record the real observation that could overturn the pairing. Do not treat simulated responses or popularity as adoption or commercial viability.

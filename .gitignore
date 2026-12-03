@@ -28,3 +28,7 @@ visualizer/node_modules/
 __pycache__/
 
 evals/reports/
+
+# Private local research payloads and approval receipts (never commit)
+**/companion-runs/
+**/companion-reviews.json

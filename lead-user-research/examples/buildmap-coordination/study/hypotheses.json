@@ -1,0 +1,101 @@
+[
+  {
+    "hypothesis_id": "H1",
+    "claim": "Independent tasks with ordinary worktree isolation often need little additional coordination.",
+    "scope": "Separated changes with stable interfaces.",
+    "observable_predictions": [
+      "No consequential rework from another active task in a well-isolated independent episode."
+    ],
+    "strongest_plausible_refuter": "Repeated collision in genuinely independent tasks despite reliable isolation and CI.",
+    "rival_explanations": [
+      "Users take on independent tasks first and leave expensive coupled work unattempted."
+    ],
+    "targeted_refutation_searches": [
+      "Q1",
+      "Q2"
+    ],
+    "evidence_for": [
+      "E4",
+      "E13"
+    ],
+    "evidence_against": [],
+    "contrastive_cases": [
+      {
+        "case_type": "PREDICTED_POSITIVE",
+        "evidence_refs": [
+          "E4",
+          "E13"
+        ],
+        "interpretation": "Public reports describe independent tasks with ordinary isolation and role separation."
+      }
+    ],
+    "boundary_conditions": [
+      "Actual dependency separation needs a separate check.",
+      "The coupled clean-merge case E10 falls outside the stable-interface scope."
+    ],
+    "status": "SURVIVED_CURRENT_TESTS",
+    "update_rationale": "A first-person independent-task case supports the narrow claim. The clean-merge event concerns coupled intent."
+  },
+  {
+    "hypothesis_id": "H2",
+    "claim": "A small set of meaningful intent and contract dependencies creates a need before change sets collide.",
+    "scope": "Concurrent changes to a shared product with changing interfaces.",
+    "observable_predictions": [
+      "A clean merge can produce a user-visible mismatch when one task replaces behavior another still assumes."
+    ],
+    "strongest_plausible_refuter": "Current checks catch all load-bearing mismatches in the target workflows at comparable effort.",
+    "rival_explanations": [
+      "A test coverage or interface-boundary defect can be fixed by applying existing guardrails."
+    ],
+    "targeted_refutation_searches": [
+      "Q3",
+      "Q4"
+    ],
+    "evidence_for": [
+      "E10",
+      "E11"
+    ],
+    "evidence_against": [
+      "E12"
+    ],
+    "contrastive_cases": [
+      {
+        "case_type": "PREDICTED_POSITIVE",
+        "evidence_refs": [
+          "E10"
+        ],
+        "interpretation": "A clean Git merge could still leave one task pointed at invalidated behavior."
+      },
+      {
+        "case_type": "EXPOSED_NO_OUTCOME",
+        "evidence_refs": [
+          "E11"
+        ],
+        "interpretation": "Several same-file pairs integrated cleanly. A file overlap is not a sufficient warning signal."
+      }
+    ],
+    "boundary_conditions": [
+      "No observed willingness to pay. Vendor case is selective."
+    ],
+    "status": "SURVIVED_CURRENT_TESTS",
+    "update_rationale": "The claimed failure is concrete. Product differentiation and net benefit stay open.",
+    "contrast": {
+      "kind": "RIVAL",
+      "alternative": "The apparent need is ordinary test and dependency hygiene already handled by existing workflows.",
+      "primary_predictions": [
+        "A documented, compatible-looking independent change causes rework that existing CI did not surface before merging."
+      ],
+      "observable_predictions": [
+        "Existing interface tests or owner review surface the defect in time at lower effort."
+      ],
+      "discriminating_observation": "Compare alert timing and actionable rework on the same paired tasks.",
+      "refuter": "Strong existing CI and ownership catch essentially the same actionable dependency events in time.",
+      "evidence_for_alternative": [
+        "E12"
+      ],
+      "evidence_against_alternative": [
+        "E10"
+      ]
+    }
+  }
+]

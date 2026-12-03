@@ -1,0 +1,28 @@
+[
+  {
+    "observability_id": "O1",
+    "question": "How often did two tasks have incompatible assumptions before a merge and what did current tools surface?",
+    "status": "TRACE_OBSERVABLE",
+    "decision_critical": true,
+    "resolution": "FIELDWORK_REFERRAL",
+    "evidence_refs": [
+      "E8",
+      "E10",
+      "E12"
+    ],
+    "fieldwork_referral": "Collect timestamped task briefs, branch protection decisions, review comments and CI outcomes from real episodes.",
+    "acceptance_rationale": "A prospective matched baseline can distinguish detection benefit from extra coordination work.",
+    "next_observation": {
+      "route": "LOG",
+      "observation": "Inspect test and review timestamps for concurrent changes after recruiting teams.",
+      "rationale": "Compare what was knowable before implementation with the later integration result.",
+      "cost_or_time": "Two-week initial fieldwork limit.",
+      "permission": "Obtain team approval for each artifact before inspection.",
+      "feasibility": "Requires a team with parallel real work and movement across a shared invariant.",
+      "hypothesis_refs": [
+        "H1",
+        "H2"
+      ]
+    }
+  }
+]

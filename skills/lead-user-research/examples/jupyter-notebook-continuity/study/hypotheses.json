@@ -1,0 +1,118 @@
+[
+  {
+    "hypothesis_id": "H1",
+    "claim": "A live process can become invisible to the client without stopping.",
+    "scope": "Dated public remote notebook cases.",
+    "observable_predictions": [
+      "The kernel continues and notebook busy/output indications disappear after a client event."
+    ],
+    "strongest_plausible_refuter": "The apparent output loss always follows actual execution termination.",
+    "rival_explanations": [
+      "Saved document rollback",
+      "User-server culling",
+      "A reconnect issue specific to a busy kernel."
+    ],
+    "targeted_refutation_searches": [
+      "Q3",
+      "Q4"
+    ],
+    "evidence_for": [
+      "E1",
+      "E7",
+      "E11"
+    ],
+    "evidence_against": [],
+    "contrastive_cases": [
+      {
+        "case_type": "PREDICTED_POSITIVE",
+        "evidence_refs": [
+          "E1",
+          "E7"
+        ],
+        "interpretation": "First-person reports distinguish an ongoing run from a missing interface signal."
+      }
+    ],
+    "boundary_conditions": [
+      "A continuing process must still be alive.",
+      "An autosave rollback independently loses edited content."
+    ],
+    "status": "SURVIVED_CURRENT_TESTS",
+    "update_rationale": "The symptoms can occur with a running process in reported cases. Configuration and frequency remain unsettled."
+  },
+  {
+    "hypothesis_id": "H2",
+    "claim": "A process started in another terminal on the same hosted server is sufficient to avoid lost overnight run continuity.",
+    "scope": "Managed JupyterHub user servers subject to culling.",
+    "observable_predictions": [
+      "Work in a terminal continues if the browser disconnects."
+    ],
+    "strongest_plausible_refuter": "A cull log while an overnight terminal process was reported active.",
+    "rival_explanations": [
+      "The worker lifecycle is independent of the user server.",
+      "Server activity does not include active terminal work under that configuration."
+    ],
+    "targeted_refutation_searches": [
+      "Q4",
+      "Q5"
+    ],
+    "evidence_for": [],
+    "evidence_against": [
+      "E12"
+    ],
+    "contrastive_cases": [
+      {
+        "case_type": "EXPOSED_NO_OUTCOME",
+        "evidence_refs": [
+          "E12"
+        ],
+        "interpretation": "Terminal process did not protect the same server from configured culling in one recorded case."
+      }
+    ],
+    "boundary_conditions": [
+      "Culling policy and lifecycle topology matter."
+    ],
+    "status": "REJECTED",
+    "update_rationale": "The claim of sufficiency fails for the documented configuration. Other configurations remain open."
+  },
+  {
+    "hypothesis_id": "H3",
+    "claim": "Durable text progress alone serves the complete run-continuity need for long remote notebooks.",
+    "scope": "Remote interactive notebooks.",
+    "observable_predictions": [
+      "Users keep the workaround and recover useful results after interruption."
+    ],
+    "strongest_plausible_refuter": "Users give up the workaround or still lose output types they rely on.",
+    "rival_explanations": [
+      "Some need progress only.",
+      "Some need saved cell output or an executable result.",
+      "Some move long work outside the interactive notebook."
+    ],
+    "targeted_refutation_searches": [
+      "Q2",
+      "Q3"
+    ],
+    "evidence_for": [
+      "E2",
+      "E3"
+    ],
+    "evidence_against": [
+      "E4",
+      "E5"
+    ],
+    "contrastive_cases": [
+      {
+        "case_type": "EXPOSED_NO_OUTCOME",
+        "evidence_refs": [
+          "E5"
+        ],
+        "interpretation": "The developer reported no time to implement the suggestion and changed how they used the notebook. The cause of the change is unknown."
+      }
+    ],
+    "boundary_conditions": [
+      "Text visibility omits images and can require setup.",
+      "Public issue participants do not represent most users."
+    ],
+    "status": "WEAKENED",
+    "update_rationale": "Observed variants support partial value, but the narrow outputs and workflow exit rule out assuming full coverage."
+  }
+]

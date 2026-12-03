@@ -1,0 +1,110 @@
+[
+  {
+    "candidate_id": "C1",
+    "candidate_ref": "LU1",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C2",
+    "candidate_ref": "LU2",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C3",
+    "candidate_ref": "LU3",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C4",
+    "candidate_ref": "LU4",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "ADVANCED_ANALOG",
+    "disposition": "Inspected and kept at the episode’s documented status.",
+    "structural_analog": {
+      "context": "Long-running autonomous browser work",
+      "relationship": "Multiple active worker changes depend on a shared evolving architecture.",
+      "bottleneck": "Shared task allocation and ownership information produced contention and small safe tasks.",
+      "constraints": "Research prototype with far more worker sessions than most product teams.",
+      "desired_outcome": "Make independently useful progress while converging on a shared result.",
+      "hypothesized_mechanism": "A planner and judge keep workers focused on disjoint tasks with a shared structure.",
+      "analog_domain": "Large-scale multi-agent engineering",
+      "correspondence": "A single repo and a mixture of overlapping and separable work.",
+      "disanalogy": "Many autonomous sessions, vendor access, and no measured buyer economics.",
+      "potential_principle": "Expose only load-bearing dependencies before splitting tasks.",
+      "break_condition": "If tasks and invariants already separate cleanly, extra coordination may consume more effort than it saves.",
+      "status": "OBSERVED_ANALOG",
+      "evidence_refs": [
+        "E9"
+      ]
+    }
+  },
+  {
+    "candidate_id": "C5",
+    "candidate_ref": "LU5",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C6",
+    "candidate_ref": "LU6",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C7",
+    "candidate_ref": "LU7",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C8",
+    "candidate_ref": "LU8",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C9",
+    "candidate_ref": "LU9",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "ADVANCED_ANALOG",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C10",
+    "candidate_ref": "LU10",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C11",
+    "candidate_ref": "LU11",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C12",
+    "candidate_ref": "LU12",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  },
+  {
+    "candidate_id": "C13",
+    "candidate_ref": "LU13",
+    "discovery_basis": "Public originating record or existing protected workflow",
+    "discovery_path": "TARGET_MARKET",
+    "disposition": "Inspected and kept at the episode’s documented status."
+  }
+]

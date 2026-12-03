@@ -8,6 +8,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from evidence_followup import followup_actions
+from need_solution import validate_need_solution
+from research_method import select_method
+
+
+from research_refinements import pivotal_claim_blockers
 
 PHASE_COMMANDS = {
     "A": "/lead-user-frame",
@@ -65,6 +71,27 @@ def result(
 
 
 def recommend(root: Path) -> dict[str, Any]:
+    gate = recommend_phase(root)
+    gate["research_method"] = None
+    gate["evidence_followups"] = followup_actions(
+        load_json(root, "observability.json", []),
+        load_json(root, "evidence.json", []),
+        load_json(root, "sources.json", []),
+    )
+    if gate["state"] == "READY":
+        try:
+            gate["research_method"] = select_method(
+                gate, load_json(root, "research_focus.json", None), load_json(root, "trends.json", []),
+            )
+        except ValueError as exc:
+            gate["research_method"] = {
+                "status": "INVALID_FOCUS", "method": None,
+                "reason": str(exc), "action": "Repair or remove the optional research focus before using it.",
+            }
+    return gate
+
+
+def recommend_phase(root: Path) -> dict[str, Any]:
     manifest = load_json(root, "manifest.json", {})
     if not isinstance(manifest, dict):
         raise ValueError("manifest.json must contain an object")
@@ -168,6 +195,16 @@ def recommend(root: Path) -> dict[str, Any]:
             + [f"Phase C has not yet recorded {item}" for item in missing_evidence],
         )
 
+    if decision.get("need_solution_mode") == "OPEN":
+        pair_errors = validate_need_solution(
+            decision, load_json(root, "coverage.json", {}), search_log, evidence,
+            require_coverage=True,
+        )
+        if pair_errors:
+            return result(current_phase=current_phase, state="READY", next_phase="B",
+                          reason="Repair open need–solution discovery coverage or provenance.",
+                          blockers=pair_errors)
+
     if manifest.get("mode") == "SCOUT":
         outcome = load_json(root, "decision_outcome.json", {})
         if not isinstance(outcome, dict) or not outcome.get("status"):
@@ -229,6 +266,14 @@ def recommend(root: Path) -> dict[str, Any]:
             ),
             blockers=[f"Insufficient dimension: {name}" for name in sorted(insufficient)],
         )
+    audit_blockers = pivotal_claim_blockers(evidence if isinstance(evidence, list) else [])
+    if audit_blockers:
+        return result(
+            current_phase=current_phase, state="READY", next_phase="C",
+            reason="Repair the pivotal source claims before assessing sufficiency or relying on the freeze.",
+            blockers=[f"Unresolved pivotal claim: {ref}" for ref in audit_blockers],
+        )
+
     if sufficiency_status != "SUFFICIENT" or not isinstance(freeze, dict) or freeze.get("status") != "FROZEN":
         return result(
             current_phase=current_phase,
@@ -377,6 +422,9 @@ def render_text(value: dict[str, Any]) -> str:
         *[f"- {item}" for item in blockers],
         f"Human gate: {value['human_gate']}",
     ]
+    if method := value["research_method"]:
+        lines.extend((f"Research method: {method['method'] or 'None'} ({method['status']})", method["action"], method["reason"]))
+        lines.extend(f"- {name}: {reason}" for name, reason in method.get("deferred", {}).items())
     return "\n".join(lines)
 
 

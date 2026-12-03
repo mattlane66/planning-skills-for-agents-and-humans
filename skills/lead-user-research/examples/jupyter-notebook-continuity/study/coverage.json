@@ -1,0 +1,28 @@
+{
+  "likely_overrepresented": [
+    "Public power users and users with broken workflows",
+    "English-language GitHub issue reporters",
+    "Engineering teams publicizing their successful platform work"
+  ],
+  "likely_underrepresented": [
+    "People who did not file an issue",
+    "Institutional and clinical research workflows using private support",
+    "Users who changed tools without public follow-up"
+  ],
+  "inaccessible_or_private": [
+    "Run histories",
+    "Actual resource bills",
+    "Private IT support and interview traces"
+  ],
+  "languages_or_regions_searched": [
+    "English-language public sources; no regional coverage designed"
+  ],
+  "corrective_actions": [
+    "Search alternate frontend and operator records for rivals",
+    "Treat duplicate issue participation as a single actor episode",
+    "Log a no-result search and exclude post-cutoff items"
+  ],
+  "fieldwork_referrals": [
+    "A remote training user, a notebook-dependent workflow that did not need a workaround, and a shared-hub operator with activity or culling logs"
+  ]
+}

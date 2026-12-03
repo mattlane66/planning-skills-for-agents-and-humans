@@ -1,0 +1,378 @@
+{
+  "session_date": "2026-11-29",
+  "scope": "Purposive public desk research, not a sampling frame",
+  "search": {
+    "gh": {
+      "checkpoint_sha256": "b060ae44465850e0a1fea215de38f04206f809b5e18704e163e2fb22cceaf1a1",
+      "provider": "github",
+      "attempts": 6,
+      "hit_rows": 48,
+      "unique_discovery_leads": 47,
+      "routes": [
+        {
+          "id": "Q1",
+          "query": "repo:openai/codex worktree multiple agents overwritten",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q2",
+          "query": "repo:anthropics/claude-code worktree parallel merge agents",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q3",
+          "query": "repo:anomalyco/opencode parallel agents worktree merge",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q4",
+          "query": "repo:openai/codex worktree isolated independent",
+          "purpose": "REFUTATION"
+        },
+        {
+          "id": "Q5",
+          "query": "repo:continuedev/continue concurrent agents shared repository",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q6",
+          "query": "agent merge queue overlapping edits worktree coordination",
+          "purpose": "NEED_SOLUTION"
+        }
+      ],
+      "receipts": [
+        {
+          "provider": "github",
+          "route_id": "Q1",
+          "status": "RETURNED",
+          "result_count": 6,
+          "limit": 10
+        },
+        {
+          "provider": "github",
+          "route_id": "Q4",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        },
+        {
+          "provider": "github",
+          "route_id": "Q2",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        },
+        {
+          "provider": "github",
+          "route_id": "Q3",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        },
+        {
+          "provider": "github",
+          "route_id": "Q5",
+          "status": "RETURNED",
+          "result_count": 2,
+          "limit": 10
+        },
+        {
+          "provider": "github",
+          "route_id": "Q6",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        }
+      ]
+    },
+    "hn": {
+      "checkpoint_sha256": "29d0f834b91d7449f350e95cea87d64989d2795d1725e335bd7b7628dde50d4b",
+      "provider": "hacker-news",
+      "attempts": 6,
+      "hit_rows": 42,
+      "unique_discovery_leads": 41,
+      "routes": [
+        {
+          "id": "Q1",
+          "query": "claude code worktrees parallel agents",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q2",
+          "query": "coding agents merging conflicts",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q3",
+          "query": "agent worktrees independent tasks",
+          "purpose": "REFUTATION"
+        },
+        {
+          "id": "Q4",
+          "query": "agents coordination git merge queue",
+          "purpose": "NEED_SOLUTION"
+        },
+        {
+          "id": "Q5",
+          "query": "parallel agents isolated branch workflow",
+          "purpose": "REFUTATION"
+        },
+        {
+          "id": "Q6",
+          "query": "multiple agents same repo overwritten changes",
+          "purpose": "NEED_SOLUTION"
+        }
+      ],
+      "receipts": [
+        {
+          "provider": "hacker-news",
+          "route_id": "Q1",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        },
+        {
+          "provider": "hacker-news",
+          "route_id": "Q3",
+          "status": "RETURNED",
+          "result_count": 8,
+          "limit": 10
+        },
+        {
+          "provider": "hacker-news",
+          "route_id": "Q2",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        },
+        {
+          "provider": "hacker-news",
+          "route_id": "Q4",
+          "status": "RETURNED",
+          "result_count": 3,
+          "limit": 10
+        },
+        {
+          "provider": "hacker-news",
+          "route_id": "Q5",
+          "status": "RETURNED",
+          "result_count": 10,
+          "limit": 10
+        },
+        {
+          "provider": "hacker-news",
+          "route_id": "Q6",
+          "status": "RETURNED",
+          "result_count": 1,
+          "limit": 10
+        }
+      ]
+    }
+  },
+  "original_retrieval": {
+    "hn_item_attempts": 17,
+    "hn_item_returns": 17,
+    "hn_http_latency_sum_ms": 72581,
+    "hn_receipts": [
+      {
+        "id": "47156674",
+        "status": "RETURNED",
+        "milliseconds": 5517
+      },
+      {
+        "id": "45427697",
+        "status": "RETURNED",
+        "milliseconds": 6029
+      },
+      {
+        "id": "49966215",
+        "status": "RETURNED",
+        "milliseconds": 5468
+      },
+      {
+        "id": "46616562",
+        "status": "RETURNED",
+        "milliseconds": 5640
+      },
+      {
+        "id": "47948379",
+        "status": "RETURNED",
+        "milliseconds": 3723
+      },
+      {
+        "id": "47222006",
+        "status": "RETURNED",
+        "milliseconds": 3588
+      },
+      {
+        "id": "47204677",
+        "status": "RETURNED",
+        "milliseconds": 3433
+      },
+      {
+        "id": "47622664",
+        "status": "RETURNED",
+        "milliseconds": 3385
+      },
+      {
+        "id": "47263360",
+        "status": "RETURNED",
+        "milliseconds": 4118
+      },
+      {
+        "id": "44981728",
+        "status": "RETURNED",
+        "milliseconds": 4037
+      },
+      {
+        "id": "46827542",
+        "status": "RETURNED",
+        "milliseconds": 3824
+      },
+      {
+        "id": "47357070",
+        "status": "RETURNED",
+        "milliseconds": 3594
+      },
+      {
+        "id": "46838089",
+        "status": "RETURNED",
+        "milliseconds": 3790
+      },
+      {
+        "id": "47367170",
+        "status": "RETURNED",
+        "milliseconds": 3854
+      },
+      {
+        "id": "46214875",
+        "status": "RETURNED",
+        "milliseconds": 3767
+      },
+      {
+        "id": "47222581",
+        "status": "RETURNED",
+        "milliseconds": 3689
+      },
+      {
+        "id": "47241976",
+        "status": "RETURNED",
+        "milliseconds": 5125
+      }
+    ],
+    "github_issue_attempts": 8,
+    "github_issue_returns": 8,
+    "additional_web_inspection": "Primary engineering and product artifacts inspected through public browser-independent web research. Total HTTP calls not exposed.",
+    "hn_ranked_tail_audit": [
+      {
+        "id": "47222006",
+        "provider_route_id": "Q1",
+        "position": 10,
+        "source_ref": "SRC17",
+        "evidence_retained": false,
+        "disposition": "Describes setup help and supplies no distinct incident suitable for coding.",
+        "published_date": "2026-03-02"
+      },
+      {
+        "id": "47367170",
+        "provider_route_id": "Q5",
+        "position": 9,
+        "source_ref": "SRC18",
+        "evidence_retained": false,
+        "disposition": "Describes a workflow and supplies no measured semantic collision.",
+        "published_date": "2026-03-13"
+      },
+      {
+        "id": "46214875",
+        "provider_route_id": "Q5",
+        "position": 10,
+        "source_ref": "SRC19",
+        "evidence_retained": false,
+        "disposition": "Describes a product and supplies no original coordination incident.",
+        "published_date": "2025-12-10"
+      }
+    ],
+    "github_originals": [
+      {
+        "url": "https://github.com/openai/codex/issues/37226",
+        "status": "RETURNED",
+        "source_ref": null,
+        "search_batch_routes": [
+          "Q1",
+          "Q4"
+        ],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/38541",
+        "status": "RETURNED",
+        "source_ref": "SRC5",
+        "search_batch_routes": [],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/16195",
+        "status": "RETURNED",
+        "source_ref": "SRC7",
+        "search_batch_routes": [],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/13554",
+        "status": "RETURNED",
+        "source_ref": null,
+        "search_batch_routes": [],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/31572",
+        "status": "RETURNED",
+        "source_ref": "SRC14",
+        "search_batch_routes": [],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/anthropics/claude-code/issues/103647",
+        "status": "RETURNED",
+        "source_ref": "SRC6",
+        "search_batch_routes": [],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/anthropics/claude-code/issues/26725",
+        "status": "RETURNED",
+        "source_ref": "SRC15",
+        "search_batch_routes": [
+          "Q2"
+        ],
+        "inspection_surface": "GitHub connector"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/32017",
+        "status": "RETURNED",
+        "source_ref": null,
+        "search_batch_routes": [
+          "Q1"
+        ],
+        "inspection_surface": "GitHub connector"
+      }
+    ]
+  },
+  "provider_execution": {
+    "native_grok_x_remote_calls": 0,
+    "official_x_remote_calls": 0,
+    "jev_remote_calls": 0,
+    "paid_provider_status": "Credentials absent. No authorization digest used for live provider requests.",
+    "public_usage_charge_usd": null,
+    "research_model_cost_usd": null,
+    "research_labour_cost_usd": null,
+    "note": "There were no direct paid provider dispatches. Public search tool compute and human opportunity cost were not metered."
+  },
+  "observed_failures": [
+    "The first drafted study used unsupported state values and missing contrast cases. The deterministic validator refused those artifacts. Revised study passed.",
+    "The merged frontier initially attempted to read optional counterfactual sidecars as empirical registries. Fixed the projection boundary.",
+    "Several public preview hits were unrelated to the coordination question and several were vendor launches. Reopened records surfaced this coverage limit.",
+    "The study could not run authenticated X extraction or TypeSafe screening. Neither was simulated.",
+    "Independent replay caught a first-ranked HN lead mislabeled as a tail sample and recorded GitHub originals attributed to the wrong discovery route. Corrected the ledger from observed retrieval. The three tail opens yielded no empirical rows."
+  ]
+}

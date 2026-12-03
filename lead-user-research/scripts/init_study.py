@@ -7,6 +7,7 @@ import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
 
 EMPTY_LIST_FILES = [
@@ -46,7 +47,7 @@ def write_json(path: Path, value: object) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["scout", "standard", "full"], default="standard")
-    parser.add_argument("--domain", required=True, help="Research Domain / Problem Space")
+    parser.add_argument("--domain", help="Research Domain / Problem Space")
     parser.add_argument("--target-market", default=None, help="Target market or population in scope")
     parser.add_argument("--understand", default=None, help="What the research should help us understand")
     parser.add_argument("--decision", required=True, help="Human decision this research should inform")
@@ -55,8 +56,11 @@ def main() -> int:
     parser.add_argument("--discovery-seed", action="append", default=[], help="Optional source, person, community, repository, file, or other discovery seed; may be supplied more than once")
     parser.add_argument("--candidate-profile", action="append", default=[], help="Optional user or situation profile to investigate as a discovery hypothesis; may be supplied more than once")
     parser.add_argument("--search-constraint", action="append", default=[], help="Optional hard discovery boundary; may be supplied more than once")
+    parser.add_argument("--need-solution-mode", choices=["OPEN", "FOCUSED"], default=None)
     parser.add_argument("--workspace", default="research/lead-user-study")
     args = parser.parse_args()
+    if not args.domain and not args.understand:
+        parser.error("specify what to understand with --understand or supply --domain")
 
     root = Path(args.workspace)
     if root.is_symlink():
@@ -77,6 +81,7 @@ def main() -> int:
         root / "manifest.json",
         {
             "protocol_version": "1.7",
+            "study_id": uuid4().hex,
             "fixture_type": "NONE",
             "mode": mode,
             "phase": "A",
@@ -96,13 +101,14 @@ def main() -> int:
     write_json(
         root / "decision.json",
         {
+            **({"need_solution_mode": args.need_solution_mode} if args.need_solution_mode else {}),
             "domain": args.domain,
             "target_market": args.target_market,
             "what_to_understand": args.understand,
             "decision": args.decision,
             "innovation_altitude": args.innovation_altitude,
             "brief_field_status": {
-                "domain": "USER_SUPPLIED",
+                "domain": "USER_SUPPLIED" if args.domain else "UNKNOWN",
                 "target_market": "USER_SUPPLIED" if args.target_market else "UNKNOWN",
                 "what_to_understand": "USER_SUPPLIED" if args.understand else "UNKNOWN",
                 "decision": "USER_SUPPLIED",

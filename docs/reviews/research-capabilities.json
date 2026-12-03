@@ -1,0 +1,4088 @@
+{
+  "schema_version": 1,
+  "scope": "Runtime controller methods, local numeric dispatch, both pinned companion bridges, public/credentialed providers, and major open exact reproductions. Paper variants belong to the implementation ledger.",
+  "source_inventory": [
+    "mathematical-implementation-program.md",
+    "../../lead-user-research/references/simulation-source-coverage.md"
+  ],
+  "companion_pins": {
+    "behavioral-simulation": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
+    "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
+  },
+  "capabilities": [
+    {
+      "id": "TREND",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/mnsc.32.7.791",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B"
+        ],
+        "uncertainties": [
+          "TREND_ADVANCEMENT"
+        ],
+        "tool": "retrieval",
+        "prerequisite": null,
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Find an independent dated indicator and a comparison for advancement.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "QUALIFICATION",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/mnsc.32.7.791",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "C"
+        ],
+        "uncertainties": [
+          "SCALE_RELIABILITY",
+          "OWN_USE_BENEFIT"
+        ],
+        "tool": null,
+        "prerequisite": null,
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Inspect timing relative to the trend and the user’s own effort, stakes or observed benefit separately.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "PYRAMID",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B"
+        ],
+        "uncertainties": [
+          "SEARCH_ROUTE_EFFICIENCY",
+          "FIND_AHEAD_ON_ATTRIBUTE",
+          "SHARED_ORIGIN"
+        ],
+        "tool": "retrieval",
+        "prerequisite": "visible_attribute",
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Follow a bounded, attribute-specific referral chain. Change entry points when the trail shares a clique or origin.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "ANALOG",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/mnsc.2013.1805",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C"
+        ],
+        "uncertainties": [
+          "FIND_AHEAD_ON_ATTRIBUTE",
+          "FIND_EXTREME_COMPARISON"
+        ],
+        "tool": "retrieval",
+        "prerequisite": "functional_problem",
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Search a setting where the same functional problem is more extreme. Record the constraint that may prevent transfer.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "NEED_SOLUTION",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/orsc.2015.1023",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C"
+        ],
+        "uncertainties": [
+          "INTERVIEW_EVIDENCE_GAP",
+          "SEARCH_ROUTE_EFFICIENCY",
+          "SCREENING_ERROR",
+          "FIND_AHEAD_ON_ATTRIBUTE",
+          "FIND_EXTREME_COMPARISON",
+          "MISSED_WORKAROUND",
+          "RIVAL_MECHANISMS"
+        ],
+        "tool": "retrieval",
+        "prerequisite": null,
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Search for the problem and an attempted response, including rejection and abandonment. Inspect the original source.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "SOLUTION_LED",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/orsc.2015.1023",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B"
+        ],
+        "uncertainties": [
+          "UNRECOGNIZED_NEED",
+          "NOVEL_PAIR"
+        ],
+        "tool": "retrieval",
+        "prerequisite": null,
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Inspect an enabling capability or unusual practice; seek previously unrecognized human uses, actual baselines and counterexamples.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "PAIR_LED",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/orsc.2015.1023",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B"
+        ],
+        "uncertainties": [
+          "UNRECOGNIZED_NEED",
+          "NOVEL_PAIR",
+          "UNUSUALLY_GOOD_OUTCOME"
+        ],
+        "tool": "retrieval",
+        "prerequisite": null,
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Browse successful or abandoned arrangements without a prescribed problem; trace adoption and test transfer.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "POSITIVE_DEVIANCE",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/orsc.2015.1023",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C"
+        ],
+        "uncertainties": [
+          "UNUSUALLY_GOOD_OUTCOME"
+        ],
+        "tool": "retrieval",
+        "prerequisite": null,
+        "budget_resource": "source_opens"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Find unusually good observed outcomes under comparable constraints; inspect rival causes and costs.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "QUANTITATIVE_SEARCH",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B"
+        ],
+        "uncertainties": [
+          "SEARCH_ROUTE_EFFICIENCY"
+        ],
+        "tool": "quantitative_analysis",
+        "prerequisite": "audited_search_sessions",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Compare search yield and uncertainty; use decision_information only with elicited utilities and likelihoods.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "QUANTITATIVE_SCREENING",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.eswa.2024.123381",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C"
+        ],
+        "uncertainties": [
+          "SCREENING_ERROR"
+        ],
+        "tool": "quantitative_analysis",
+        "prerequisite": "independent_screening_labels",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Measure screening errors and rare-case misses on independently labeled originals.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "QUANTITATIVE_CLUSTERING",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/01621459.1963.10500845",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "E"
+        ],
+        "uncertainties": [
+          "EPISODE_STRUCTURE"
+        ],
+        "tool": "quantitative_analysis",
+        "prerequisite": "coded_episode_matrix",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Run Ward and compare alternative codings; inspect contradictory episodes.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "QUANTITATIVE_NETWORK",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/jpim.12291",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "E"
+        ],
+        "uncertainties": [
+          "NETWORK_BROKERAGE"
+        ],
+        "tool": "quantitative_analysis",
+        "prerequisite": "dated_relations",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Compute observed-network brokerage and edge deletion sensitivity; inspect provenance.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "KEYED_MEASUREMENT",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "C"
+        ],
+        "uncertainties": [
+          "SCALE_RELIABILITY"
+        ],
+        "tool": "quantitative_analysis",
+        "prerequisite": "authorized_real_scale_responses",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Use authorized scoring keys and real responses; do not infer lead-userness from a score.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "INTERVIEW_ROUTE",
+      "kind": "controller_method",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C",
+          "E"
+        ],
+        "uncertainties": [
+          "INTERVIEW_EVIDENCE_GAP",
+          "CODED_INTERVIEW_SYNTHESIS"
+        ],
+        "tool": "interview_analysis",
+        "prerequisite": null,
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Use the companion interview router to identify the next source-bound episode or contrast.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "interview_route",
+        "checkpoint_summary"
+      ]
+    },
+    {
+      "id": "INTERVIEW_PIPELINE",
+      "kind": "controller_method",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "C",
+          "E"
+        ],
+        "uncertainties": [
+          "CODED_INTERVIEW_SYNTHESIS"
+        ],
+        "tool": "interview_analysis",
+        "prerequisite": "permissioned_coded_interviews",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Run the canonical source-bound interview pipeline; verify source locators, not merely code counts.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "interview_pipeline"
+      ]
+    },
+    {
+      "id": "INTERVIEW_COUNTERFACTUAL",
+      "kind": "controller_method",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "E",
+          "F",
+          "G"
+        ],
+        "uncertainties": [
+          "INTERVENTION_COUNTERFACTUAL"
+        ],
+        "tool": "interview_analysis",
+        "prerequisite": "permissioned_checkpoint",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Compile a checkpoint-grounded intervention scenario for review.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "counterfactual_brief"
+      ]
+    },
+    {
+      "id": "INTERVIEW_MECHANISM",
+      "kind": "controller_method",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "C",
+          "E"
+        ],
+        "uncertainties": [
+          "CROSS_EPISODE_MECHANISM"
+        ],
+        "tool": "interview_analysis",
+        "prerequisite": "permissioned_checkpoint",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Use the companion mechanism inventory and reviewed map; do not infer missing evidence.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "draft_mechanism",
+        "inspect_mechanism",
+        "compile_mechanism"
+      ]
+    },
+    {
+      "id": "NETWORK",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/jpim.12291",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C",
+          "E"
+        ],
+        "uncertainties": [
+          "NETWORK_BROKERAGE",
+          "SHARED_ORIGIN",
+          "CONDITIONAL_PROPAGATION"
+        ],
+        "tool": null,
+        "prerequisite": "dated_relations",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Distinguish independent branches, copied approaches, documented referrals and gaps in visibility.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "MECHANISM",
+      "kind": "controller_method",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1002/smj.3580",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "C",
+          "E"
+        ],
+        "uncertainties": [
+          "CROSS_EPISODE_MECHANISM",
+          "UNUSUALLY_GOOD_OUTCOME",
+          "RIVAL_MECHANISMS"
+        ],
+        "tool": null,
+        "prerequisite": "observed_sequence",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Compare observed triggers, actions and consequences with a counterexample and a rival explanation.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "PLAUSIBILITY_SPACE",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "C",
+          "E",
+          "F",
+          "G"
+        ],
+        "uncertainties": [
+          "UNRECOGNIZED_NEED",
+          "NOVEL_PAIR",
+          "FIND_AHEAD_ON_ATTRIBUTE",
+          "FIND_EXTREME_COMPARISON",
+          "MISSED_WORKAROUND",
+          "SEARCH_EXHAUSTED",
+          "RIVAL_MECHANISMS",
+          "UNSEEN_INDIVIDUAL_RESPONSE",
+          "CONDITIONAL_PROPAGATION",
+          "INTERVENTION_COUNTERFACTUAL"
+        ],
+        "tool": "simulation",
+        "prerequisite": "empirical_follow_up",
+        "budget_resource": "model_calls"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Generate overlooked contexts and contrasting search probes. Keep all scenarios provisional.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "INDIVIDUAL_PROXY",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "C",
+          "E",
+          "F",
+          "G"
+        ],
+        "uncertainties": [
+          "UNSEEN_INDIVIDUAL_RESPONSE"
+        ],
+        "tool": "simulation",
+        "prerequisite": "permissioned_profile",
+        "budget_resource": "model_calls"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Specify an unseen, observable response to a changed condition and the real follow-up that could disconfirm it.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "POPULATION_PREDICTION",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "G"
+        ],
+        "uncertainties": [
+          "POPULATION_OUTCOME"
+        ],
+        "tool": "simulation",
+        "prerequisite": "independent_sampling_frame",
+        "budget_resource": "model_calls"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Define the target population, outcome and sampling design in a separate study. Validate on independent human outcomes.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "MULTI_AGENT_DYNAMICS",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "B",
+          "E",
+          "F",
+          "G"
+        ],
+        "uncertainties": [
+          "CONDITIONAL_PROPAGATION"
+        ],
+        "tool": "simulation",
+        "prerequisite": "network_and_event_design",
+        "budget_resource": "model_calls"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Compare conditional transmission, independent reinvention and non-use under specified exposure, time and action rules.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "branch_diffusion",
+        "memory_retrieval"
+      ]
+    },
+    {
+      "id": "SSR",
+      "kind": "controller_method",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "F",
+          "G"
+        ],
+        "uncertainties": [
+          "GENERATED_ORDINAL_RESPONSE"
+        ],
+        "tool": "ordinal_measurement",
+        "prerequisite": "eligible_ordinal_run",
+        "budget_resource": "model_calls"
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Fix the construct and anchors before measuring generated responses. Preserve the transform version and anchor sensitivity.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "ssr_benchmark",
+        "compare_elicitation",
+        "cross_concept_prediction",
+        "maier_lightgbm"
+      ]
+    },
+    {
+      "id": "RECTIFICATION",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2510.11408v2",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "G"
+        ],
+        "uncertainties": [
+          "CORRECT_POPULATION_ESTIMATE"
+        ],
+        "tool": "rectification",
+        "prerequisite": "eligible_rectification_design",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Check paired human outcomes, disjoint samples, target and design. Compare with an equally resourced human-only estimate.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "ppi_interval",
+        "ppi_allocation",
+        "fixed_frame_replay",
+        "fixed_frame_design",
+        "stratified_frame_design",
+        "ppi_linear_regression",
+        "ppi_logistic_regression",
+        "ppi_poisson_regression",
+        "ppi_multiclass_regression",
+        "ppi_odds_ratio"
+      ]
+    },
+    {
+      "id": "FIDELITY",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "E",
+          "G"
+        ],
+        "uncertainties": [
+          "HOLDOUT_OR_CALIBRATION"
+        ],
+        "tool": "fidelity",
+        "prerequisite": "independent_holdout",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Compare matched outcomes and baselines for error, spread and conditional distortions. Use a separate held-out set for calibration.",
+      "empirical_validation": "Prospective route utility not independently established.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "item_distortion",
+        "retest_accuracy",
+        "joint_distortion",
+        "association_distortion",
+        "dimensional_distortion",
+        "coefficient_distortion",
+        "intervention_effect",
+        "subgroup_error",
+        "socsci210_evaluate",
+        "empirical_sampling_baseline",
+        "measurement_artifacts",
+        "brier_reliability",
+        "risk_coverage",
+        "grouped_error_bootstrap",
+        "isotonic_error_calibration"
+      ]
+    },
+    {
+      "id": "ward",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/01621459.1963.10500845",
+      "implementation": "lead-user-research/scripts/quantitative_methods.py::ward",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_CLUSTERING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit coded complete vectors; k and alternative coding for sensitivity."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_reference_oracles.py"
+      ],
+      "limitation": "Exploratory groups; results depend on coding and feature scaling.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "semantic_neighbors",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
+      "implementation": "lead-user-research/scripts/quantitative_methods.py::semantic_neighbors",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "NEED_SOLUTION",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit vectors and k, or configured terms and corpus, or topic and benchmark interest series."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_reference_oracles.py"
+      ],
+      "limitation": "Lexical and semantic adaptations. Original Descartes tokenizer and corpus are unreproduced.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "betweenness",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/0022250X.2001.9990249",
+      "implementation": "lead-user-research/scripts/quantitative_methods.py::betweenness",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_NETWORK",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit observed nodes, edges and directedness."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_reference_oracles.py"
+      ],
+      "limitation": "Network boundaries and missing links can change rankings.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "route_yield",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/quantitative_methods.py::observed_route_yield",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched route records, independent sessions, or a fixed directed referral graph with target labels and seed."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_methods.py"
+      ],
+      "limitation": "Observed edges or imposed referral rules. No population inference from a convenience graph.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "cluster_sensitivity",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/01621459.1963.10500845",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::cluster_sensitivity",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_CLUSTERING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit coded complete vectors; k and alternative coding for sensitivity."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Exploratory groups; results depend on coding and feature scaling.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "graph_sensitivity",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/0022250X.2001.9990249",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::graph_sensitivity",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_NETWORK",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit observed nodes, edges and directedness."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Network boundaries and missing links can change rankings.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "screening_audit",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.eswa.2024.123381",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::screening_audit",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SCREENING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Independently reviewed sampled rows and known audit strata."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Reference labels and sampling frame determine interpretation.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "route_bootstrap",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::route_bootstrap",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched route records, independent sessions, or a fixed directed referral graph with target labels and seed."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Observed edges or imposed referral rules. No population inference from a convenience graph.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "decision_information",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1002/smj.3580",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::decision_information",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit finite priors, likelihoods, actions and utilities."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Uses supplied probabilities and utility values. No posterior inferred from leads.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "keyed_scale",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::keyed_scale",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Authorized keyed responses, or supplied standardized facet loadings."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Generic diagnostics. Exact hierarchical formative/reflective fit is unreproduced.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "matched_review",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1287/mnsc.2013.1805",
+      "implementation": "lead-user-research/scripts/quantitative_extensions.py::matched_review",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "ANALOG",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched independent ratings with comparable cases and criteria."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_quantitative_extensions.py"
+      ],
+      "limitation": "Pair construction and adjudication constrain inference.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "pyramiding_replay",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/paper_procedures.py::pyramiding_replay",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "PYRAMID",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched route records, independent sessions, or a fixed directed referral graph with target labels and seed."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paper_procedures.py"
+      ],
+      "limitation": "Observed edges or imposed referral rules. No population inference from a convenience graph.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "innovation_filter",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
+      "implementation": "lead-user-research/scripts/paper_procedures.py::innovation_filter",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "NEED_SOLUTION",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit vectors and k, or configured terms and corpus, or topic and benchmark interest series."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paper_procedures.py"
+      ],
+      "limitation": "Lexical and semantic adaptations. Original Descartes tokenizer and corpus are unreproduced.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "indexed_interest",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
+      "implementation": "lead-user-research/scripts/paper_procedures.py::indexed_interest",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "TREND",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Explicit vectors and k, or configured terms and corpus, or topic and benchmark interest series."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paper_procedures.py"
+      ],
+      "limitation": "Lexical and semantic adaptations. Original Descartes tokenizer and corpus are unreproduced.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "reflective_measurement",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paper_procedures.py::reflective_measurement",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Authorized keyed responses, or supplied standardized facet loadings."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paper_procedures.py"
+      ],
+      "limitation": "Generic diagnostics. Exact hierarchical formative/reflective fit is unreproduced.",
+      "empirical_validation": "No prospective outcome validation.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "branch_diffusion",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "MULTI_AGENT_DYNAMICS"
+        ],
+        "phases": [
+          "B",
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Seeded network/event design or permission-filtered memories and clock.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Conditional scenarios and memory scores. Smallville original replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "memory_retrieval",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "MULTI_AGENT_DYNAMICS"
+        ],
+        "phases": [
+          "B",
+          "C",
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Seeded network/event design or permission-filtered memories and clock.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Conditional scenarios and memory scores. Smallville original replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "item_distortion",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "retest_accuracy",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "joint_distortion",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "intervention_effect",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "subgroup_error",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "socsci210_evaluate",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observations/predictions and study/condition/outcome IDs or observed cell responses.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Paper metric or resampling comparator. Public baselines exist. Source model replay open.",
+      "empirical_validation": "Public participant-held-out baseline replay only.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "empirical_sampling_baseline",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observations/predictions and study/condition/outcome IDs or observed cell responses.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Paper metric or resampling comparator. Public baselines exist. Source model replay open.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "measurement_artifacts",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://doi.org/10.1017/pan.2024.5",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired human and model responses or coefficients, matching scales and design metadata.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_calibration_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Diagnostic adaptations. Regression and subgroup replication remain open.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_allocation",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "F",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observed labels and proxy measurements; operation-specific sampling and frozen-weight design.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Scalar i.i.d. and specific fixed-frame designs only. Exact Krsteski Table 2 and general designs unresolved.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_interval",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observed labels and proxy measurements; operation-specific sampling and frozen-weight design.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_plus_plus.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Scalar i.i.d. and specific fixed-frame designs only. Exact Krsteski Table 2 and general designs unresolved.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "fixed_frame_replay",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observed labels and proxy measurements; operation-specific sampling and frozen-weight design.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_plus_plus.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Scalar i.i.d. and specific fixed-frame designs only. Exact Krsteski Table 2 and general designs unresolved.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "fixed_frame_design",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observed labels and proxy measurements; operation-specific sampling and frozen-weight design.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_fixed_frame_design.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Scalar i.i.d. and specific fixed-frame designs only. Exact Krsteski Table 2 and general designs unresolved.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "stratified_frame_design",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired observed labels and proxy measurements; operation-specific sampling and frozen-weight design.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_stratified_frame_design.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Scalar i.i.d. and specific fixed-frame designs only. Exact Krsteski Table 2 and general designs unresolved.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "association_distortion",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_mathematical_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "dimensional_distortion",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched human and simulated outcomes with appropriate coding, split and subgroup information.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_calibration_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Descriptive fidelity/exploratory evaluation. Restricted participant replay pending.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "coefficient_distortion",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://doi.org/10.1017/pan.2024.5",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Paired human and model responses or coefficients, matching scales and design metadata.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_calibration_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Diagnostic adaptations. Regression and subgroup replication remain open.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "brier_reliability",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://www.simile.com/blog/confidence",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Error labels and scores, grouped evaluation or disjoint grouped calibration data as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_mathematical_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Generic diagnostics. Proprietary training and validation records unavailable.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "risk_coverage",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://www.simile.com/blog/confidence",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Error labels and scores, grouped evaluation or disjoint grouped calibration data as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_mathematical_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Generic diagnostics. Proprietary training and validation records unavailable.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "grouped_error_bootstrap",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://www.simile.com/blog/confidence",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Error labels and scores, grouped evaluation or disjoint grouped calibration data as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_mathematical_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Generic diagnostics. Proprietary training and validation records unavailable.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "isotonic_error_calibration",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://www.simile.com/blog/confidence",
+      "implementation": "behavioral-simulation/scripts/mathematical_evaluation.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Error labels and scores, grouped evaluation or disjoint grouped calibration data as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_calibration_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Generic diagnostics. Proprietary training and validation records unavailable.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "interview_route",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_ROUTE"
+        ],
+        "phases": [
+          "B",
+          "C",
+          "E"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "interview_pipeline",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_PIPELINE"
+        ],
+        "phases": [
+          "C",
+          "E"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "checkpoint_summary",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_ROUTE"
+        ],
+        "phases": [
+          "B",
+          "C",
+          "E"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "draft_mechanism",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_MECHANISM"
+        ],
+        "phases": [
+          "C",
+          "E"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "inspect_mechanism",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_MECHANISM"
+        ],
+        "phases": [
+          "C",
+          "E"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "compile_mechanism",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_MECHANISM"
+        ],
+        "phases": [
+          "E"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "counterfactual_brief",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://github.com/mattlane66/scaled-interview-data-assistant/tree/93ef4566f3e56edd1593abd0fff0394e71390861/docs",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "INTERVIEW_COUNTERFACTUAL"
+        ],
+        "phases": [
+          "E",
+          "F",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Validated source bundle, local checkpoint, reviewed mechanism study or counterfactual scenario as required.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_lead_user_bridge.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Reported episodes require provenance and standing permissions. No automatic evidentiary promotion.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ssr_benchmark",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SSR"
+        ],
+        "phases": [
+          "F",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched ordinal distributions or labeled concept data; LightGBM optional dependency for Appendix D.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_ssr_benchmark.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Original ratings, stimuli and splits unavailable. Software fixtures only.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "compare_elicitation",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SSR"
+        ],
+        "phases": [
+          "F",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched ordinal distributions or labeled concept data; LightGBM optional dependency for Appendix D.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_ssr_comparison.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Original ratings, stimuli and splits unavailable. Software fixtures only.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "cross_concept_prediction",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SSR"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched ordinal distributions or labeled concept data; LightGBM optional dependency for Appendix D.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_ssr_comparison.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Original ratings, stimuli and splits unavailable. Software fixtures only.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "maier_lightgbm",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "simulation/lead_user_bridge.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SSR"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Matched ordinal distributions or labeled concept data; LightGBM optional dependency for Appendix D.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_maier_lightgbm.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Original ratings, stimuli and splits unavailable. Software fixtures only.",
+      "empirical_validation": "No prospective Lead User outcome validation.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "public_investigation",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/public_investigation.py",
+      "entry_point": "run_research.py investigate [--adaptive]",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py",
+        "tests/test_lead_user_public_investigation.py"
+      ],
+      "limitation": "Local original-source scope and contradiction cues are provisional. Semantic review and human approval still apply.",
+      "empirical_validation": "Public GitHub/HN searches and exact retrieval checked in current-session acceptance.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "github_public",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/social_providers.py",
+      "entry_point": "run_social_discovery.py --provider github",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Public live retrieval.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "hacker_news_public",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/social_providers.py",
+      "entry_point": "run_social_discovery.py --provider hacker-news",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Public live retrieval.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "reddit",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/social_providers.py",
+      "entry_point": "run_social_discovery.py --provider reddit",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Authenticated verification pending.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "youtube",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/social_providers.py",
+      "entry_point": "run_social_discovery.py --provider youtube",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Authenticated verification pending.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "x_direct",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/search_x.py",
+      "entry_point": "search_x.py",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Authenticated verification pending.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "grok_x_native",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/search_grok_x.py",
+      "entry_point": "search_grok_x.py",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Authenticated verification pending.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "jev_screen",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/screen_discovery.py",
+      "entry_point": "screen_discovery.py",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "public-safe plan",
+        "explicit budget and permissions",
+        "authorized provider credentials for authenticated adapters"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_social_providers.py"
+      ],
+      "limitation": "Original-source review and independent evidence coding still required.",
+      "empirical_validation": "Live matched screening benchmark pending.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "descartes_exact",
+      "kind": "source_specific_reproduction",
+      "owner": "lead-user-research",
+      "primary_source": "https://sites.insead.edu/facultyresearch/research/file.cfm?fid=66983",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Exact model and original corpus unavailable.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "paulus_hierarchical_scale",
+      "kind": "source_specific_reproduction",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Authorized item keys, exact structural weights and original subject data unavailable.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "socsci210_source_model",
+      "kind": "source_specific_reproduction",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Paper model generation, raw predictions and comparison harness not reproduced.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "smallville_source_replay",
+      "kind": "source_specific_reproduction",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Original provider-backed 25-agent run not reproduced.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "social_simulacra_original",
+      "kind": "source_specific_reproduction",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Source implementation and validation data not established.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "park_participant_replay",
+      "kind": "source_specific_reproduction",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2411.10109v4",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Restricted participant inputs; aggregate checks only.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "bisbee_table1_original",
+      "kind": "source_specific_reproduction",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://doi.org/10.1017/pan.2024.5",
+      "implementation": "evals/bisbee_table1.py",
+      "entry_point": "evals/bisbee_table1.py",
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": {
+        "type": "object"
+      },
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [
+        "evals/bisbee-table1-results.json"
+      ],
+      "limitation": "All ten original Table 1 thresholds matched; other analyses remain open.",
+      "empirical_validation": "Original data arithmetic reproduction.",
+      "integration_status": "standalone_reproduction"
+    },
+    {
+      "id": "simile_proprietary_calibration",
+      "kind": "source_specific_reproduction",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://www.simile.com/blog/confidence",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Company implementation and matched responses unavailable.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "maier_original_holdout",
+      "kind": "source_specific_reproduction",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": null,
+      "entry_point": null,
+      "controller": null,
+      "required_inputs": [
+        "Source artifact, analysis settings and appropriate consent or authorization."
+      ],
+      "output_schema": null,
+      "evidence_semantics": "Original-source reproduction only when inputs and published targets are verified.",
+      "validation_tests": [],
+      "limitation": "Original stimulus- and participant-level matching data unavailable.",
+      "empirical_validation": "Open.",
+      "integration_status": "documented_unreproduced"
+    },
+    {
+      "id": "pyramiding_policy_comparison",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2015.11.002",
+      "implementation": "lead-user-research/scripts/source_search.py::pyramiding_policy_comparison",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Closed historical roster, known targets, contact budget, fixed cutoff and optional frozen rank scores."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_policy_oracle.py"
+      ],
+      "limitation": "Exact arithmetic for the declared local rules, not a reconstruction of Stockstrom's search optimizer or useful live target detection.",
+      "empirical_validation": "1,920 exhaustive three-node policy comparisons. Original referral networks open.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "item_total_selection",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/source_search.py::item_total_selection",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "operation",
+        "Authorized, complete pre-keyed real responses and expert-retained item sets."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_policy_oracle.py"
+      ],
+      "limitation": "Paulus §4.2 item-to-total diagnostic. No fitted reflective/formative hierarchy.",
+      "empirical_validation": "Analytical controls only; original respondents on request.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "socsci210_reference_baselines",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "behavioral-simulation/scripts/evaluation_extensions.py::socsci210_reference_baselines",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Human response arrays grouped by study, condition and outcome; explicit seed.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_evaluation.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Within-cell resampling and continuous uniform reference. Original evaluator and model outputs remain open.",
+      "empirical_validation": "Executed on 482,568 public responses from the 40 designated studies.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_linear_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_linear.py::ppi_linear_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "operation",
+        "Complete named feature arrays, disjoint i.i.d. samples, paired human labels, frozen predictor and design attestations; NumPy.",
+        "trusted pinned checkout",
+        "exact local approval",
+        "current evidence freeze for E/F/G",
+        "Optional joint_confidence: true for PPI++ §4 simultaneous confidence sets."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_source_conventions.py",
+        "tests/test_lead_user_companion_methods.py",
+        "behavioral-simulation/tests/test_ppi_joint.py"
+      ],
+      "limitation": "Quadratic Algorithm 2 implementation with optional §6.2 unclipped Newton step. Independent i.i.d. design only.",
+      "empirical_validation": "Synthetic hand-derived controls only.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "SOCIAL_THREAD_FORK",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "E",
+          "G"
+        ],
+        "uncertainties": [
+          "INTERVENTION_COUNTERFACTUAL"
+        ],
+        "tool": "simulation",
+        "prerequisite": "thread_fork_context",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Structural plan from explicit thread context.",
+      "empirical_validation": "No generated outcomes or human behavior assessed on this path.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": []
+    },
+    {
+      "id": "social_thread_fork",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2208.04024v1",
+      "implementation": "behavioral-simulation/scripts/agent_primitives.py::social_thread_fork",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SOCIAL_THREAD_FORK"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Chronological tree, selected utterance, next/repeat persona and ordered alternatives.",
+        "Pinned checkout, approval and current freeze"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_evaluation_extensions.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Provider-neutral utterance-level structural plan, without original prompt/model replay.",
+      "empirical_validation": "Analytical ancestor path fixture and pinned companion receipt.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_logistic_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_logistic.py::ppi_logistic_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Binary human labels, bounded proxy probabilities, complete features, disjoint i.i.d. samples",
+        "Frozen predictor, model design, exact approval, current freeze and NumPy/SciPy",
+        "Optional joint_confidence: true for PPI++ §4 simultaneous confidence sets."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_source_conventions.py",
+        "tests/test_lead_user_companion_methods.py",
+        "behavioral-simulation/tests/test_ppi_joint.py"
+      ],
+      "limitation": "Binary logistic Algorithm 1 with pooled Hessian and optional §6.2 unclipped Newton step. Independent i.i.d. design only.",
+      "empirical_validation": "Analytical intercept, two-indicator, infeasible and anti-correlation fixtures and pinned companion receipt.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "pyramiding_reputation",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1016/j.respol.2009.07.005",
+      "implementation": "lead-user-research/scripts/source_search.py::pyramiding_reputation",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SEARCH",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Complete directed roster ratings on the 0–4 scale, no self-ratings."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_policy_oracle.py"
+      ],
+      "limitation": "Published normalized incoming familiarity score. Original observed roster data unavailable.",
+      "empirical_validation": "Asymmetric ratings and held maximum controls. Original study scores not reproduced.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "ppi_poisson_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_poisson.py::ppi_poisson_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Nonnegative integer outcomes and nonnegative expected-count proxies",
+        "Exact local approval, current freeze and trusted pinned checkout",
+        "Optional joint_confidence: true for PPI++ §4 simultaneous confidence sets."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_count_and_odds.py",
+        "tests/test_lead_user_companion_methods.py",
+        "behavioral-simulation/tests/test_ppi_joint.py"
+      ],
+      "limitation": "Correct canonical log link, disjoint i.i.d. design and well-identified finite solution.",
+      "empirical_validation": "Independent synthetic arithmetic oracle and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_multiclass_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_multiclass.py::ppi_multiclass_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Same-target independent samples, observed classes, ordered class levels and shared features.",
+        "Frozen class labels or probability vectors, predeclared power policy and approved exact local packet."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_multiclass.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Final class is the reference. Interior optimum and identified feature design required. Soft scores and bounded solver support are declared adaptations.",
+      "empirical_validation": "Native saturated-cell controls and synthetic pinned route; published-model accuracy and empirical coverage remain open.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ppi_odds_ratio",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_odds.py::ppi_odds_ratio",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Binary outcomes and strata, with binary predictions by default or [0,1] scores in explicit SOFT_PROBABILITY mode.",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_count_and_odds.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Regular interior conditional rates and independent samples. Soft scores are an explicit adaptation.",
+      "empirical_validation": "Public AlphaFold inputs used in an independent sensitivity replay. Exact Figure 6 split and source-mode parity remain open.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "smallville_memory_tick",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "behavioral-simulation/scripts/smallville_state.py::smallville_memory_tick",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SMALLVILLE_STATE_REPLAY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Dated declared memories, fixed profile, focuses and known events",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_smallville_state.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Replays ranking, access changes and reflection trigger. Language generation and full replay remain open.",
+      "empirical_validation": "Synthetic state controls and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "smallville_grid_path",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442v2",
+      "implementation": "behavioral-simulation/scripts/smallville_state.py::smallville_grid_path",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SMALLVILLE_STATE_REPLAY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Declared grid, collision character, start and target coordinates",
+        "Exact local approval, current freeze and trusted pinned checkout"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_smallville_state.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Four-neighbor path with released ordering and cap. No action planning or trajectory validation.",
+      "empirical_validation": "Synthetic state controls and exact-pinned fixture.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "ssr_measure",
+      "kind": "companion_operation",
+      "owner": "scaled-interview-data-assistant",
+      "primary_source": "https://arxiv.org/abs/2510.08338v3",
+      "implementation": "simulation/lead_user_bridge.py::run -> simulation/ssr.py::measure",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "SSR"
+        ],
+        "phases": [
+          "F",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Exact checkpoint text and approved scenario",
+        "Matching simulated run and vector objects",
+        "Trusted pinned checkout and exact local approval"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "scaled-interview-data-assistant/tests/test_simulation.py::test_bridge_ssr_requires_exact_checkpoint_and_simulated_run"
+      ],
+      "limitation": "Synthetic ordinal measurement. Prior approval and checkpoint/run binding are mandatory.",
+      "empirical_validation": "Synthetic controls. No participant-level source replay.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "huang_need_vote",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1080/00207543.2026.2625971",
+      "implementation": "lead-user-research/scripts/need_ensemble.py::huang_need_vote",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_SCREENING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Six binary outputs as two rows of three; paper thresholds 1 to 4; explicit hierarchical tie convention"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_need_ensemble.py"
+      ],
+      "limitation": "Vote arithmetic on supplied predictions. No augmentation or classifier training. Printed hierarchical indices are reconciled locally.",
+      "empirical_validation": "Exhaustive 64 label configurations on 4 thresholds and 3 tie policies. Source metrics not reproduced.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_reflective_cfa",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_cfa.py::paulus_reflective_cfa",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Ordered complete-case covariance of six declared facets and five keyed indicators per facet; sample size; NumPy and SciPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_cfa.py",
+        "docs/reviews/independent-2026-12-03/paulus-cfa-native-retest.py"
+      ],
+      "limitation": "Gaussian Wishart ML adaptation for reflective first-order submodel only. Missing raw data, source software settings and formative hierarchy require separate review.",
+      "empirical_validation": "Analytical known covariance and misspecification controls. Original 149-person CFA not reproduced.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_discriminant_validity",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_diagnostics.py::paulus_discriminant_validity",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "The same complete-case covariance, facet order and sample size as the reflective CFA"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_cfa.py"
+      ],
+      "limitation": "Reports distinct signed and absolute HTMT conventions and squared-factor-correlation comparisons. No bootstrap or instrument-validation claim.",
+      "empirical_validation": "Analytical controls only.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_repeated_indicator_pls",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_pls.py::paulus_repeated_indicator_pls",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Complete-case correlation, declared AOT and HBE facets and exact FULL_30 or SHORT_6 keyed indicator blocks"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_pls.py"
+      ],
+      "limitation": "Explicit repeated-indicator measurement null model with keyed orientation. Two-stage structural fit and original SmartPLS bootstrap remain separate.",
+      "empirical_validation": "Analytical controls only.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_extreme_groups",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_extreme_groups.py::paulus_extreme_groups",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Frozen keyed-score basis and attestation, globally unique creator and concept IDs, category and finite score per row, declared tie policy, optional group size (default 10)"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_extreme_groups.py",
+        "tests/test_lead_user_paulus_extreme_cli.py"
+      ],
+      "limitation": "Declared-score category extremes; no score fitting, qualification, author-selection replay or causal outcome inference.",
+      "empirical_validation": "Synthetic local controls and repository CI at 225eea872867490a69f067fa8ef3b99f4c0faa1e passed; independent review and source replay remain open.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "public_original_review",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/public_review.py::run_review",
+      "entry_point": "run_research.py review-public [--request PACKET --review-id RV<number>]",
+      "controller": {
+        "method": "NEED_SOLUTION / QUALIFICATION",
+        "invocation": "manual_after_original_retrieval"
+      },
+      "required_inputs": [
+        "Completed public investigation and exact current evidence fingerprint",
+        "Reviewer-attested contextual judgments with source locator, content digest and explicit decision implications"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "REVIEWER_ATTESTED_ANALYSIS"
+      },
+      "evidence_semantics": "Provisional reviewed claims; no qualification, evidence promotion or human approval.",
+      "validation_tests": [
+        "tests/test_lead_user_public_review.py",
+        "tests/test_lead_user_public_investigation.py"
+      ],
+      "limitation": "Does not independently read or verify content digests or perform semantic adjudication; human/model reviewer must do that. The next move is a recommendation, not an automatic decision or search.",
+      "empirical_validation": "Five local synthetic controls passed; native integration test pending exact-head CI. Prospective adjudication remains open.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_wtp_ancova",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_ancova.py::paulus_wtp_ancova",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "One category, common complete-case attestation, unique evaluator IDs, lower/upper group, nonnegative WTP in EUR, numeric declared controls; NumPy and SciPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_ancova.py",
+        "tests/test_lead_user_paulus_ancova_cli.py"
+      ],
+      "limitation": "Fixed complete-case classical ANCOVA; separate one-df group effect and omnibus F. No author model reproduction or causal/clustered generalization.",
+      "empirical_validation": "Local synthetic exact sums-of-squares and confounding controls passed. Exact-head CLI and independent reviewer pending.",
+      "integration_status": "executable_requires_agent_dispatch"
+    }
+  ]
+}

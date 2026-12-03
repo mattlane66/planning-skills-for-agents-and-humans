@@ -1,0 +1,30 @@
+[
+  {
+    "lineage_id": "L1",
+    "member_refs": [
+      "SRC2",
+      "SRC3"
+    ],
+    "relationship": "SAME_CREATOR",
+    "independence": "RELATED",
+    "evidence_refs": [
+      "E2",
+      "E3"
+    ],
+    "rationale": "Launch and README come from the same author."
+  },
+  {
+    "lineage_id": "L2",
+    "member_refs": [
+      "SRC10",
+      "SRC11"
+    ],
+    "relationship": "SHARED_ORGANIZATION",
+    "independence": "RELATED",
+    "evidence_refs": [
+      "E10",
+      "E11"
+    ],
+    "rationale": "Incident and replay are the same vendor and project."
+  }
+]

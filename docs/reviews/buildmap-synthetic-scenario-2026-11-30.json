@@ -1,0 +1,53 @@
+{
+  "status": "SYNTHETIC_SCENARIO_NOT_EMPIRICAL",
+  "source_commit": "e9528a6283dd843df62cf63dd4aa8ef1375fb352",
+  "source_blob": "f4ea77bee7dff8625b926ce07ffd50ef393dbbc3",
+  "method": "branch_diffusion copied from pinned source and executed standalone in local Python, not clean-checkout LUR approved receipt",
+  "nodes": 12,
+  "steps": 12,
+  "initial_adopters": 1,
+  "independent_adoption": 0.01,
+  "abandonment": 0.05,
+  "seeds": "0..199",
+  "scenario_runs": 2400,
+  "transmission": [
+    0,
+    0.1,
+    0.3,
+    0.6
+  ],
+  "results": [
+    {
+      "graph": "ring",
+      "edges": 24,
+      "mean_final_active": [
+        1.505,
+        3.84,
+        8.215,
+        11.09
+      ]
+    },
+    {
+      "graph": "two modules",
+      "edges": 62,
+      "mean_final_active": [
+        1.505,
+        7.74,
+        11.045,
+        11.4
+      ]
+    },
+    {
+      "graph": "fully connected",
+      "edges": 132,
+      "mean_final_active": [
+        1.505,
+        11.07,
+        11.39,
+        11.41
+      ]
+    }
+  ],
+  "checks": "Two limiting cases passed",
+  "assumption": "Imposed synthetic adoption of an unspecified shared convention; neither probabilities nor graph calibrated to BuildMap customers. No adoption, revenue or causal impact prediction."
+}
