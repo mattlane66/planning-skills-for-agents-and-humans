@@ -23,8 +23,8 @@
   "disposition_counts": {
     "EXACT": 8,
     "ADAPTED": 30,
-    "PARTIAL": 21,
-    "MISSING": 6,
+    "PARTIAL": 22,
+    "MISSING": 5,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -2888,27 +2888,32 @@
       "id": "L4-10",
       "source_id": "PAULUS",
       "name": "Explanatory power and incremental effect size across measurement inventories",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "2025 VoR §6 pp. 954–955, Table 2, fresh n=196",
       "expression_and_variables": "R² = 1−SSE/SST for each endogenous outcome on fitted scores. f²_j = (R²_full−R²_reduced,j)/(1−R²_full), where the reduced model removes inventory j. Fit one model per inventory and seven pairwise models with HLU and one comparator; include four controls. β denotes fitted standardized path and t the reported test statistic.",
       "inputs": "Ordered item responses, keyed item-to-inventory blocks for eight inventories, innovation experience and intention items, age, gender, education and income with source codings, model/refit and bootstrap declarations.",
       "outputs": "Coefficient, t, R² and incremental f² for each model and each outcome.",
       "assumptions": "Within-sample fitted explanatory metrics. R² monotonicity requires identical outcome scores, complete cases and nested regression designs. Actual SmartPLS reduced-model fitting may re-estimate scores.",
       "stability_and_boundaries": "Common rows and declared outcome scoring required for an incremental comparison. Rank deficiency must fail explicitly. f² is undefined when full R² is 1. Treat rounded Table 2 values as intervals.",
-      "implementation": [],
-      "publication_reference_local_difference": "The published paired PLS models include some R² decreases relative to HLU-only beyond display rounding. Treat model-specific scores and source settings as unresolved. A fixed-score OLS comparator would require a distinct name.",
-      "independent_numerical_verification": "paulus-published-aggregate-receipt-2026-12-03.json back-solves the two common controls-only R² intervals and identifies three fixed-score nesting failures from rounded values.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_inventory.py::paulus_inventory_comparison"
+        }
+      ],
+      "publication_reference_local_difference": "Local fixed-score standardized OLS and supplied model-specific score diagnostics. No actual model-specific score fitting, no SmartPLS or bootstrap reproduction; cross-model f² disabled for refit inputs.",
+      "independent_numerical_verification": "Orthogonal factorial closed-form SSE and t oracle plus changed-model score and failure controls committed; exact-head CI pending.",
       "original_data_reproduction": "Published aggregates checked. No n=196 participant input or SmartPLS project available.",
       "controller": {
-        "route": null,
-        "actual_execution": "Sourced aggregate arithmetic only. No controller execution of the published procedure."
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py (manual dispatch)",
+        "actual_execution": "Pending exact-head CI; no original respondent execution."
       },
       "unresolved": {
-        "work": "Implement a declared nested score/refit comparison and uncertainty checks through KEYED_MEASUREMENT. Independently validate a known fixed-score example and an explicit score-refit example. Reproduce Table 2 with the source configurations when available.",
+        "work": "Verify exact-head local and packaged CLI; implement actual two-stage PLS score refit and respondent bootstrap; reproduce original Table 2 only with source data/settings.",
         "external_dependency": "Original 196 rows, item/controls coding, estimation/bootstrapping settings and reduced-model definitions for exact Table 2 parity.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "L4-11",

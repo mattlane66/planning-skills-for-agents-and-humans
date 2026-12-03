@@ -4083,6 +4083,37 @@
       "limitation": "Fixed complete-case classical ANCOVA; separate one-df group effect and omnibus F. No author model reproduction or causal/clustered generalization.",
       "empirical_validation": "Local synthetic exact sums-of-squares and confounding controls passed. Exact-head CLI and independent reviewer pending.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_inventory_comparison",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_inventory.py::paulus_inventory_comparison",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Authorized common complete-case inventory and outcome scores, numeric controls, unique respondent IDs, declared score mode and basis; NumPy and SciPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_inventory.py"
+      ],
+      "limitation": "Standardized OLS score comparison, not source PLS refitting, bootstrapping or predictive validation. Model-specific scores supplied externally.",
+      "empirical_validation": "Orthogonal factorial and failure controls committed; CI pending. No source-data reproduction.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

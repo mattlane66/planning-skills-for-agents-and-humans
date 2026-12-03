@@ -11,6 +11,7 @@ from paulus_diagnostics import paulus_discriminant_validity
 from paulus_pls import paulus_repeated_indicator_pls
 from paulus_extreme_groups import paulus_extreme_groups
 from paulus_ancova import paulus_wtp_ancova
+from paulus_inventory import paulus_inventory_comparison
 from quantitative_extensions import num
 from source_search import item_total_selection, pyramiding_policy_comparison, pyramiding_reputation
 
@@ -137,6 +138,7 @@ OPERATIONS={"pyramiding_replay":pyramiding_replay, "huang_need_vote":huang_need_
             "paulus_repeated_indicator_pls":paulus_repeated_indicator_pls,
             "paulus_extreme_groups":paulus_extreme_groups,
             "paulus_wtp_ancova":paulus_wtp_ancova,
+            "paulus_inventory_comparison":paulus_inventory_comparison,
             "pyramiding_policy_comparison":pyramiding_policy_comparison,
             "pyramiding_reputation":pyramiding_reputation, "item_total_selection":item_total_selection,"innovation_filter":innovation_filter,
             "indexed_interest":indexed_interest,"reflective_measurement":reflective_measurement}
