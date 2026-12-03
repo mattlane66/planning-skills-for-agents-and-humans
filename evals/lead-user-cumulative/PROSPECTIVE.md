@@ -64,3 +64,23 @@ python evals/lead-user-cumulative/trial.py analyze registration.json private-ass
 ~~~
 
 Each final adjudication row supplies blind_id, decision_usefulness, and decisive_locator. The analysis retains all assigned blocks, reports paired risk differences, computes a two-sided randomization test for C−A, and reports worst-case missingness bounds for that difference. The custodian should register separate procedures for the secondary outcomes and analyses. The example uses independent within-block assignment. A restricted allocation across blocks needs a permutation test that reproduces that restriction.
+
+
+## Expert-led comparison (expert-v2; proposed successor design, not registered)
+
+The original three-arm design above remains available as software-v1. The four-arm design is the intended next prospective effectiveness experiment. Do not mix arm letters between designs, pool their outcomes, or reinterpret a software-v1 allocation as expert-v2.
+
+| Arm | Assigned workflow |
+| --- | --- |
+| A | Conventional expert-led Lead User Research using the same research brief and acquisition window; no agentic research controller or historical treatment corpus. |
+| B | Standalone agentic Lead User Research, with current approved standalone methods and no historical treatment corpus. |
+| C | B plus the frozen historical treatment corpus and reviewed cumulative synthesis, without adaptive routing. |
+| D | C plus the frozen adaptive allocation policy choosing sequential referrals, parallel referrals, other eligible methods and stopping. |
+
+Assign all four workflows without replacement within each brief block, using four independent operator slots eligible for **every** assignment. Match researcher expertise and access permissions; train all operators on their assigned workflow using disjoint practice cases. Do not assign experts exclusively to A and then analyze as if assignment were exchangeable. Record operator and model time separately and apply a common predeclared resource envelope, including human review, labor and amortized history cost. Report achievable cost as well as achieved effort. If operators cannot be randomized to every workflow, redesign the allocation and inference before registration.
+
+The primary contrast is D−A in the proportion of briefs with independently adjudicated useful decisions, on an all-assigned-block basis. Report B−A (agentic workflow), C−B (cumulative history), D−C (adaptive allocation), and D−B (cumulative plus allocation) as secondary contrasts. The four-arm trial cannot isolate parallelization from other adaptive decisions: conduct a disjoint, matched-budget routing-policy experiment against sequential and parallel comparators before freezing D, or preregister a separately powered randomized component experiment. Do not select or tune D on the held-out prospective cases. Preserve counterexamples and unsupported claims as integrity outcomes.
+
+The expert-v2 primary test conditions on the assignment of B and C within each block and exchanges D and A independently under the pairwise sharp null. With binary endpoints, each discordant pair contributes +1 or −1; enumerate sign assignments when at most 16 pairs are discordant and use seeded Monte Carlo with plus-one correction otherwise. This test assumes independent uniform within-block allocation, no interference between workflows and the registered missing-as-no-credit endpoint. Report paired risk difference and missingness bounds; the current harness does not compute a confidence interval, secondary inferential tests, agreement, cost or integrity gates. A statistician must prespecify those analyses, precision/power, multiplicity, worthwhile effect, noninferiority integrity margins and economic decision rule before enrollment. Failure to show benefit does not establish equivalence.
+
+Use registration.expert.example.json as an explicitly synthetic format example with four slots per block and design expert-v2. The same allocation and analysis CLI commands apply. The custodian must verify exact receipt, assignment, blinded packet, source permissions and analysis code independently before any live run; registration hashes are local bindings, not external preregistration receipts.
