@@ -9,8 +9,7 @@ concurrency:
   group: lur-portal-reconcile-once
   cancel-in-progress: false
 env:
-  LUR_PARENT: c2089c1c46a2699b27d47e95a322bdf3376db5f8
-  ORIGINAL_LUR_HEAD: fa98e491767999bac08fcabd49d3ccd0494026a2
+  LUR_PARENT: 9e5abcdae230cd9322e3fe363f608bb94cb73ff2
   PLANNING_MAIN: eb01e410caa8297fdf522c3ba94e0c3653b45ee8
 jobs:
   build:
@@ -23,19 +22,18 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Reconcile with the reviewed main commit
+      - name: Verify the reviewed branch and main ancestry
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD^)" = "$LUR_PARENT"
-          test "$(git rev-parse HEAD^^)" = "$ORIGINAL_LUR_HEAD"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/lur-portal-reconcile-once.yml"
+          diff <(git diff --name-only HEAD^ HEAD) <(printf '%s\n' '.github/workflows/lur-portal-reconcile-once.yml' 'lead-user-research/references/companion-execution.md' 'skills/lead-user-research/references/companion-execution.md' 'tests/test_lead_user_queue_replay.py')
           git fetch --no-tags origin refs/heads/main
           test "$(git rev-parse FETCH_HEAD)" = "$PLANNING_MAIN"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-ff --no-commit "$PLANNING_MAIN"
+          git merge-base --is-ancestor "$PLANNING_MAIN" HEAD
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: "20.19.0"
@@ -78,24 +76,23 @@ jobs:
         with:
           name: lur-reconciled-portal
           path: ${{ runner.temp }}/lur-portal
-      - name: Commit the reconciled tree and regenerated portal
+      - name: Commit the regenerated portal
         shell: bash
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/lead-user-quantitative-methods
           test "$(git rev-parse HEAD^)" = "$LUR_PARENT"
-          test "$(git rev-parse HEAD^^)" = "$ORIGINAL_LUR_HEAD"
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           git fetch --no-tags origin refs/heads/main
           test "$(git rev-parse FETCH_HEAD)" = "$PLANNING_MAIN"
           (cd "$RUNNER_TEMP/lur-portal" && sha256sum -c SHA256SUMS)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-ff --no-commit "$PLANNING_MAIN"
+          git merge-base --is-ancestor "$PLANNING_MAIN" HEAD
           cp "$RUNNER_TEMP/lur-portal/index.html" site/index.html
           test "$(git diff --name-only)" = "site/index.html"
           git add -- site/index.html
-          git commit -m "Reconcile Planning Skills main and regenerate the portal"
+          git commit -m "Regenerate the portal with corrected companion instructions"
           test "$(git rev-parse HEAD^1)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^2)" = "$PLANNING_MAIN"
+          git merge-base --is-ancestor "$PLANNING_MAIN" HEAD
           git push origin "HEAD:$GITHUB_REF"

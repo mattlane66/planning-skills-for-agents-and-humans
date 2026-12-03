@@ -65,8 +65,10 @@ class QueueTests(unittest.TestCase):
         other_provider = [item(f"https://news.ycombinator.com/item?id={i}", value=.2,
                                platform="Hacker_News") for i in range(1, 7)]
         result = queue(same_repo + other_repo + other_provider, 10, 2, 353)
-        self.assertEqual(sum("/team/app/" in r["original_ref"] for r in result), 2)
-        self.assertLessEqual(sum("github.com" in r["original_ref"] for r in result), 6)
+        team_refs = {row["original_ref"] for row in same_repo}
+        github_refs = team_refs | {row["original_ref"] for row in other_repo}
+        self.assertEqual(sum(row["original_ref"] in team_refs for row in result), 2)
+        self.assertLessEqual(sum(row["original_ref"] in github_refs for row in result), 6)
         self.assertTrue(all("diversity_relaxed" not in r for r in result))
         thin = queue(same_repo, 8, 2, 353)
         self.assertEqual(len(thin), 8)
