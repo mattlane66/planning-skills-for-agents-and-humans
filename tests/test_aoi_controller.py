@@ -63,6 +63,39 @@ class ControllerTests(unittest.TestCase):
         self.assertLess(adaptive["elapsed_hours"], outcomes["single"]["elapsed_hours"])
         self.assertEqual(adaptive["work_hours"], outcomes["single"]["work_hours"])
 
+    def test_temporary_collaboration_returns_to_service_after_stabilization(self):
+        graph = self.fixture["graph"]
+        for key, template in (("TG5", "TG1"), ("TG6", "TG2")):
+            graph["nodes"][key] = {"depends_on": ["TG3", "TG4"]}
+            graph["edges"].extend({"from": parent, "to": key} for parent in ("TG3", "TG4"))
+            self.fixture["tasks"][key] = copy.deepcopy(self.fixture["tasks"][template])
+        self.fixture["budget"].update(elapsed_hours=80, cash=80)
+        self.fixture["interface_changes"].append({
+            "interface": "I1", "revision": "3", "stability": "stable",
+            "after_verified": ["TG1", "TG2", "TG3", "TG4"],
+        })
+        result = self.simulate()["adaptive"]
+        self.assertEqual(result["status"], "COMPLETE")
+        self.assertEqual([r["topology"] for r in result["receipts"]],
+                         ["parallel", "single", "single", "parallel"])
+        final = result["receipts"][-1]
+        self.assertCountEqual(final["tasks"], ["TG5", "TG6"])
+        self.assertEqual(final["interface_revisions"], {"I1": "3"})
+        self.assertEqual(final["interaction_recommendations"][0]["mode"], "x_as_a_service")
+        self.assertEqual(self.run_state(), result)
+
+    def test_rejects_ambiguous_interface_revision_history(self):
+        changes = self.fixture["interface_changes"]
+        changes.append({"interface": "I1", "revision": "3", "stability": "stable",
+                        "after_verified": ["TG1", "TG3"]})
+        self.invoke("compare", error="strictly include previous milestones")
+        changes[-1]["after_verified"] = ["TG1", "TG2", "TG3"]
+        changes[-1]["revision"] = "1"
+        self.invoke("compare", error="fresh revision")
+        changes[-1]["revision"] = "3"
+        changes[-1]["stability"] = "unknown"
+        self.invoke("compare", error="valid stability")
+
     def test_adaptive_declines_expensive_parallelism_and_respects_wip(self):
         self.fixture["coordination"]["cash"] = 100
         self.fixture["budget"]["cash"] = 200

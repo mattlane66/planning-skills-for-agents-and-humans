@@ -185,29 +185,43 @@ class Fixture:
         self.changes = value.get("interface_changes", [])
         if not isinstance(self.changes, list):
             raise ValueError("interface_changes must be a list")
-        changed_interfaces = set()
+        # Each interface has an ordered history. Later milestones must strictly
+        # include earlier ones so that simultaneous/ambiguous revisions cannot
+        # be resolved by arbitrary fixture ordering. A repeated revision is
+        # invalid even if the interface's declared stability has changed.
+        histories = {
+            key: (set(), {data["revision"]}) for key, data in self.interfaces.items()
+        }
         for change in self.changes:
             mapping(change, "interface change")
             key = text(change.get("interface"), "changed interface")
             revision = text(change.get("revision"), "changed revision")
-            after = strings(change.get("after_verified"), "interface change milestone")
-            if not after or set(after) - self.tasks.keys():
+            after = set(strings(change.get("after_verified"), "interface change milestone"))
+            if not after or after - self.tasks.keys():
                 raise ValueError("interface change must name a verified-task milestone")
-            if key not in self.interfaces or key in changed_interfaces or revision == self.interfaces[key]["revision"]:
-                raise ValueError("each interface change needs a known interface and one fresh revision")
-            changed_interfaces.add(key)
+            if key not in histories:
+                raise ValueError("interface change must name a known interface")
+            previous, revisions = histories[key]
+            if revision in revisions:
+                raise ValueError("each interface change needs one fresh revision")
+            if not previous < after:
+                raise ValueError("successive interface change milestones must strictly include previous milestones")
+            if change.get("stability", "changing") not in {"stable", "changing"}:
+                raise ValueError("each interface change needs explicit valid stability")
+            histories[key] = (after, revisions | {revision})
         self.research = project_research(value.get("research"))
         self.information = information_advice(value.get("information_study"))
 
     def changing_interfaces(self, verified):
-        changed = {
-            event["interface"]: event["revision"]
-            for event in self.changes if verified.issuperset(event["after_verified"])
-        }
-        interfaces = {
-            key for key, data in self.interfaces.items() if data["stability"] == "changing"
-        }
-        return changed, interfaces | changed.keys()
+        """Project the latest applicable synthetic interface revision and stability."""
+        changed = {}
+        stability = {key: data["stability"] for key, data in self.interfaces.items()}
+        for event in self.changes:
+            if verified.issuperset(event["after_verified"]):
+                key = event["interface"]
+                changed[key] = event["revision"]
+                stability[key] = event.get("stability", "changing")
+        return changed, {key for key, status in stability.items() if status == "changing"}
 
     def used_interfaces(self, key):
         task = self.tasks[key]
