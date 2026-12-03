@@ -223,6 +223,7 @@ def main(argv=None):
     parser.add_argument("--output", type=Path)
     parser.add_argument("--json-output", type=Path)
     parser.add_argument("--ontology-output", type=Path, help="Write read-only product ontology HTML from the compiled PlanningPackage")
+    parser.add_argument("--aoi-run", type=Path, help="Include a bound synthetic AOI report in the ontology export")
     parser.add_argument("--svg-dir", type=Path)
     parser.add_argument("--png-dir", type=Path)
     parser.add_argument("--pdf-output", type=Path)
@@ -234,6 +235,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
+        if args.aoi_run and (not args.ontology_output or args.check):
+            raise PublisherError("--aoi-run requires an ontology export")
         review_requested = any((
             args.review_base, args.review_proposal, args.review_record, args.review_output
         ))
@@ -241,7 +244,7 @@ def main(argv=None):
             if not all((args.review_base, args.review_proposal, args.review_output)):
                 raise PublisherError("Review mode requires --review-base, --review-proposal, and --review-output")
             if any((args.frame, args.shaping, args.breadboard, args.presentation,
-                    args.output, args.json_output, args.ontology_output, args.svg_dir,
+                    args.output, args.json_output, args.ontology_output, args.aoi_run, args.svg_dir,
                     args.png_dir, args.pdf_output)):
                 raise PublisherError("Review mode cannot be combined with shaped-work export options")
             write_review(args.review_base, args.review_proposal, args.review_output,
@@ -266,6 +269,20 @@ def main(argv=None):
             )
             return 0
 
+        ontology = None
+        if args.ontology_output:
+            view_path = SCRIPT_DIR.parent / "product-intent" / "ontology_view.py"
+            if not view_path.is_file():
+                raise PublisherError("product ontology viewer is missing from this installation")
+            spec = importlib.util.spec_from_file_location("product_intent_ontology_view", view_path)
+            viewer = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(viewer)
+            try:
+                run = json.loads(args.aoi_run.read_text(encoding="utf-8")) if args.aoi_run else None
+                ontology = viewer.render_html(package, run)
+            except (OSError, KeyError, TypeError) as exc:
+                raise PublisherError(f"Invalid ontology report: {exc}") from exc
+
         output = args.output or args.planning_dir / "shaped-work.html"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(render_html(package), encoding="utf-8")
@@ -277,15 +294,9 @@ def main(argv=None):
                 encoding="utf-8",
             )
 
-        if args.ontology_output:
-            view_path = SCRIPT_DIR.parent / "product-intent" / "ontology_view.py"
-            if not view_path.is_file():
-                raise PublisherError("product ontology viewer is missing from this installation")
-            spec = importlib.util.spec_from_file_location("product_intent_ontology_view", view_path)
-            viewer = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(viewer)
+        if ontology is not None:
             args.ontology_output.parent.mkdir(parents=True, exist_ok=True)
-            args.ontology_output.write_text(viewer.render_html(package), encoding="utf-8")
+            args.ontology_output.write_text(ontology, encoding="utf-8")
 
         svg_paths = []
         if args.svg_dir or args.png_dir or args.pdf_output:
