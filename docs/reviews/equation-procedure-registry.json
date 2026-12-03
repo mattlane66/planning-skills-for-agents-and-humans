@@ -22,9 +22,9 @@
   },
   "disposition_counts": {
     "EXACT": 8,
-    "ADAPTED": 28,
+    "ADAPTED": 29,
     "PARTIAL": 21,
-    "MISSING": 8,
+    "MISSING": 7,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -2914,27 +2914,32 @@
       "id": "L4-11",
       "source_id": "PAULUS",
       "name": "Category-specific extreme-group concept selection from fitted lead-userness scores",
-      "disposition": "MISSING",
+      "disposition": "ADAPTED",
       "source_locator": "2025 VoR §7.2 pp. 955–956 and Table A12",
       "expression_and_variables": "Sort concept creators in each category by their fitted latent lead-userness score s_i. Select the top 10 and bottom 10 per category. Compute whole-category and selected group score means.",
       "inputs": "Unique creator and concept identifiers, category, one fitted latent score per concept creator and a declared tie rule.",
       "outputs": "Disjoint upper and lower concept sets and group means within each category.",
       "assumptions": "Comparable keyed scores within a category, one eligible concept per analyzed creator, and a frozen upstream fit. Sampling extreme creators supports only comparisons conditional on those selected concepts.",
       "stability_and_boundaries": "Insufficient rows, non-finite scores, duplicate creators and cut-boundary ties must have explicit behavior; the publication does not give a cut-boundary tie rule.",
-      "implementation": [],
-      "publication_reference_local_difference": "Raw author scores have a reported scale; a unit-variance keyed score is only suitable for a separately declared ranking control until scaling/source fit is verified.",
-      "independent_numerical_verification": "Published category sample sizes can accommodate both disjoint ten-concept groups. No source scores or native executable tested.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_extreme_groups.py::paulus_extreme_groups"
+        }
+      ],
+      "publication_reference_local_difference": "Declared frozen keyed-score ranking control. Default ten per category; explicit alternate group size for sensitivity. Reject cutoff ties or use one deterministic concept-ID total order across both extremes. Does not fit scores or reproduce author score scaling, ties or concept selection.",
+      "independent_numerical_verification": "Local Python unittest: five tests passed, including exhaustive disjoint-subset oracle over 120 orderings, positive affine invariance, explicit ties, multi-category exact-size cases, invalid inputs and large finite means. Same source and test Git blob hashes checked. Separate repository CLI and package smoke test added; CI pending at commit creation. Independent human/second reviewer sign-off not performed.",
       "original_data_reproduction": "No individual creator scores, selected label data or exact fitted project available.",
       "controller": {
-        "route": null,
-        "actual_execution": "Sourced aggregate arithmetic only. No controller execution of the published procedure."
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py (manual dispatch)",
+        "actual_execution": "Kernel executed locally on synthetic controls. Actual dispatcher and packaged CLI added to regression tests; not yet executed at time of commit."
       },
       "unresolved": {
-        "work": "Implement group selection for declared keyed score inputs and test ties, boundaries, and scale invariance of ordering. Recover source score convention and per-category selections for exact match.",
+        "work": "Verify integrated CLI and package tests at final head; independent reviewer and exact source replay remain open.",
         "external_dependency": "Original item rows or source scores, tie and rescaling policy, eligible creator IDs and selection manifest for exact reproduction.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "L4-12",

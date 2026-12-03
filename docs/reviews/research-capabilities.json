@@ -3991,6 +3991,38 @@
       "limitation": "Explicit repeated-indicator measurement null model with keyed orientation. Two-stage structural fit and original SmartPLS bootstrap remain separate.",
       "empirical_validation": "Analytical controls only.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_extreme_groups",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_extreme_groups.py::paulus_extreme_groups",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Frozen keyed-score basis and attestation, globally unique creator and concept IDs, category and finite score per row, declared tie policy, optional group size (default 10)"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_extreme_groups.py",
+        "tests/test_lead_user_paulus_extreme_cli.py"
+      ],
+      "limitation": "Declared-score category extremes; no score fitting, qualification, author-selection replay or causal outcome inference.",
+      "empirical_validation": "Local synthetic controls only; source scores and independent review unavailable. CLI CI pending.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }
