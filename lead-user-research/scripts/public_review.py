@@ -52,6 +52,12 @@ def review_outcome(basis, request):
         raise ValueError("Review must bind to the current investigation and evidence basis")
     question = _text(request.get("question"), "decision-critical question")
     hypothesis = _text(request.get("hypothesis"), "testable hypothesis")
+    continuation = basis.get("continuation")
+    if continuation is not None:
+        from study_fingerprint import canonical_digest
+        if (canonical_digest(question) != continuation["question_sha256"]
+                or canonical_digest(hypothesis) != continuation["hypothesis_sha256"]):
+            raise ValueError("Review must address the question and hypothesis bound to this round")
     kind = request.get("reviewer_kind")
     if kind not in ("MODEL", "HUMAN"):
         raise ValueError("Declare reviewer kind")
@@ -143,6 +149,24 @@ def review_basis(root, number=1):
     identity = canonical_digest(plan["plan"])
     if plan["plan_sha256"] != identity or summary["plan_sha256"] != identity:
         raise ValueError("Public investigation plan differs from its receipt")
+    continuation = plan["plan"].get("continuation")
+    if number > 1:
+        if not isinstance(continuation, dict) or continuation.get("round") != number:
+            raise ValueError("Continuation lineage missing from later round")
+        previous = round_folder(root, number - 1)
+        previous_plan = load(previous / "plan.json")
+        prior_id = continuation.get("prior_review_id")
+        if not isinstance(prior_id, str) or not re.fullmatch(r"RV[1-9][0-9]{0,8}", prior_id):
+            raise ValueError("Invalid continuation review ID")
+        previous_review = load(previous / f"review-{prior_id}.json")
+        previous_basis = review_basis(root, number - 1)
+        if (continuation["prior_plan_sha256"] != previous_plan["plan_sha256"]
+                or continuation["prior_review_sha256"] != canonical_digest(previous_review)
+                or continuation["prior_basis_sha256"] != previous_basis["basis_sha256"]
+                or previous_review["basis_sha256"] != previous_basis["basis_sha256"]):
+            raise ValueError("Continuation predecessor is stale or differs from its receipt")
+    elif continuation is not None:
+        raise ValueError("Initial round cannot have a continuation predecessor")
     originals = {}
     indexed = {}
     for stage in summary["operations"]:
@@ -180,6 +204,9 @@ def review_basis(root, number=1):
     value = {"contract": "lur-public-review-v1", "plan_sha256": identity,
              "summary_sha256": canonical_digest(summary), "evidence_sha256": evidence_fingerprint(root),
              "originals": [originals[ref] for ref in sorted(originals)]}
+    if continuation is not None:
+        value["continuation"] = {key: continuation[key] for key in ("round", "prior_review_sha256",
+                                 "question_sha256", "hypothesis_sha256")}
     return {**value, "basis_sha256": canonical_digest(value)}
 
 
@@ -262,6 +289,8 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
             "prior_plan_sha256": plans[-1]["plan_sha256"],
             "prior_review_id": review_id, "prior_review_sha256": canonical_digest(receipt),
             "prior_basis_sha256": basis["basis_sha256"], "next_move": move,
+            "question_sha256": canonical_digest(receipt["question"]),
+            "hypothesis_sha256": canonical_digest(revision or receipt["hypothesis"]),
             "revised_hypothesis_sha256": canonical_digest(revision) if revision else None,
             "allocated_calls_including_round": used_calls + next_calls,
             "allocated_results_including_round": used_results + next_results,

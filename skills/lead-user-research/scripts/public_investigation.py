@@ -176,16 +176,32 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
     )
     screening_started = monotonic()
     queue = screening(args, search)["inspection_queue"]
+    # Preserve the measured local-screening receipt on a completed, identical
+    # resume. Re-timing a deterministic replay would change the review basis.
+    old_summary = run / "summary.json"
+    old_screening = None
+    if args.resume and (old_summary.exists() or old_summary.is_symlink()):
+        saved_summary = load(old_summary)
+        if saved_summary["plan_sha256"] != identity:
+            raise ValueError("Existing summary differs from the plan")
+        old_screening = next((stage for stage in saved_summary["operations"]
+                              if stage["method"] == "local-screening"), None)
     originals = [route for route in original_routes(queue, secrets, search["leads"])
                  if any(provider.accepts(route.query) for provider in providers)]
-    stages.append({
+    screen_receipt = {
         "method": "local-screening", "operation_status": "EXECUTED",
         "selection_reason": "Rank provisional public signals, collapse shared origins and reserve rare-case audits.",
         "inputs": {"discovery_digest": canonical_digest(search), "caps": plan["inspection_caps"], "seed": args.seed},
         "output": queue, "evidentiary_role": "DISCOVERY_SIGNAL",
         "elapsed_seconds": round(monotonic() - screening_started, 6),
         "decision_effect": "Ranked records for inspection.",
-    })
+    }
+    if old_screening is not None:
+        comparable = {key: value for key, value in screen_receipt.items() if key != "elapsed_seconds"}
+        if comparable != {key: value for key, value in old_screening.items() if key != "elapsed_seconds"}:
+            raise ValueError("Resumed screening differs from its completed receipt")
+        screen_receipt = old_screening
+    stages.append(screen_receipt)
     fetched = None
     if originals:
         fetched = retrieve(

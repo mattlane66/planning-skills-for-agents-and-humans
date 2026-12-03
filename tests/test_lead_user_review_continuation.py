@@ -75,6 +75,11 @@ class ContinuationTests(unittest.TestCase):
         with patch("social_providers.request_json", side_effect=self.respond):
             self.run_investigation()
             self.assertEqual(self.review("SUPPORTS")["next_move"], "SEEK_CONTEXTUAL_REFUTATION")
+            basis_before_resume = run_review(self.root)
+            self.args.resume = True
+            self.run_investigation()
+            self.args.resume = False
+            self.assertEqual(run_review(self.root), basis_before_resume)
             first = (self.root / "public-investigation" / "summary.json").read_bytes()
             evidence = (self.root / "evidence.json").read_bytes()
             self.prepare("NEED_SOLUTION")
@@ -93,13 +98,31 @@ class ContinuationTests(unittest.TestCase):
             self.original = B
             result = self.run_investigation()
             self.assertEqual(result["stop_reason"], "REVIEW_ORIGINALS")
-            self.assertEqual([x["source_ref"] for x in run_review(self.root, number=2)["originals"]], [B])
+            basis2 = run_review(self.root, number=2)
+            self.assertEqual([x["source_ref"] for x in basis2["originals"]], [B])
+            request = {"basis_sha256": basis2["basis_sha256"], "question": "Unrelated question?",
+                       "hypothesis": "Smaller lifts are necessary", "reviewer_kind": "MODEL", "rows": []}
+            review_path = self.root / "review-input2.json"
+            review_path.write_text(json.dumps(request))
+            with self.assertRaises(ValueError):
+                run_review(self.root, review_path, "RV2", number=2)
+            request["question"] = "Does the smaller lift help?"
+            review_path.write_text(json.dumps(request))
+            second_review = run_review(self.root, review_path, "RV2", number=2)
+            self.assertEqual(second_review["next_move"], "REVIEW_REMAINING_ORIGINALS")
             self.assertEqual((self.root / "public-investigation" / "summary.json").read_bytes(), first)
             self.assertEqual((self.root / "evidence.json").read_bytes(), evidence)
             after = len(self.calls)
             self.args.resume = True
             self.run_investigation()
             self.assertEqual(len(self.calls), after)
+            self.assertEqual(run_review(self.root, number=2), basis2)
+            self.args.research_round = 3
+            self.args.after_review = "RV2"
+            self.args.preview = True
+            self.args.resume = False
+            with self.assertRaises(ValueError):
+                self.run_investigation()
 
     def test_contradiction_requires_revision_and_rejects_stale_basis(self):
         with patch("social_providers.request_json", side_effect=self.respond):
