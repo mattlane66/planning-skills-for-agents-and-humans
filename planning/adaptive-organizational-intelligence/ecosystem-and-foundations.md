@@ -194,3 +194,37 @@ EVSI checks 1331 /1331; example imperfect signal: (Fraction(2, 1), Fraction(82, 
 ```
 
 Total 1,618 reference cases, not independent human review and not production tests. The queue calculation checks formula consistency within a specified model, not applicability; batch grid excludes h=0, whose boundary behavior is analytical only; EVSI cases use one fixed payoff table and a binary signal. No empirical model fitting, observed effects, budget calibration, controller route, or implementation symbol is claimed. AOI-003 and AOI-010 remain PARTIAL. Next: verify further original Reinertsen chapter-level principles and boundary tests, obtain actual review-arrival/service/cost measurements within an authorized experiment, and only then implement and test the policies in the selected architecture. Keep DEC-004's independent authority and verification requirements intact.
+
+## Dependency-aware verifier scheduling reference — 2026-12-03
+
+**AOI-003 / AOI-010, ADAPTED.** Lawler (1978), *Annals of Discrete Mathematics* 2, pp. 75–90, publisher abstract, establishes the single-machine total weighted completion problem with arbitrary precedence constraints and distinguishes its computational difficulty from the series-parallel case. The bounded subset recurrence below is independently derived for this audit. [Lawler publisher record](https://doi.org/10.1016/S0167-5060(08)70323-6) · [Reinertsen chapter 7 themes](https://lpd2.com/wp-content/uploads/2013/06/ReinertsenFLOWChap1.pdf#page=4)
+
+- **Inputs and objective.** One shared verifier, all jobs available initially, deterministic positive integer processing times `p_i` in hours, nonnegative integer delay rates `w_i` in dollars/hour, hard precedence edges, and no value from idle time. Minimize `Σ_i w_i C_i` dollars, with completion time `C_i` in hours from the common start. Release dates, switching costs, shared delay penalties, uncertain precedence, preemption, and parallel resources are outside the model. The reference rejects cycles and caps computation at 12 jobs.
+- **Recurrence.** For unfinished set `S`, choose only a job `i` whose predecessors have all finished. Its `p_i` hours accrue `p_i × Σ_{j∈S} w_j` dollars across jobs unfinished during that interval. Minimize this charge plus the optimum for `S − {i}`. The empty set costs zero. Enumerating all ready choices covers every feasible no-idle schedule, and the interval charges sum to the same cost as charging each job's rate until its completion. Equal-cost orders are resolved by input index for reproducibility.
+- **Reference and oracle.** [The scheduling reference](scheduling-reference.py) computes costs by interval charges in `minimum_delay_cost` and independently by feasible permutations with explicit completion times in `exhaustive_schedule`. Wayfinding and the runtime controller have no invocation. An authorized production policy needs explicit treatment of uncertainty and unsupported assumptions alongside an integrated check against this reference.
+- **Counterexample.** With A `(2 h, $1/h)`, B `(1 h, $20/h)`, C `(3 h, $5/h)`, and A required before B, a greedy ready-job ratio chooses `C,A,B` for `$140`. Dependency-aware ordering chooses `A,B,C` for `$92`. Removing the A→B condition changes the optimum to `B,C,A` at `$46`. The ranking of currently ready jobs can miss the value of unlocking a successor.
+
+Executed with Python 3.12.16 on the draft checkout based on `b24a5c95d3c2da6ef8e48d28d1f03b0393383434`:
+
+```text
+$ python3 planning/adaptive-organizational-intelligence/scheduling-reference.py
+1629 oracle comparisons, 6 known cases, 8 invalid cases passed
+```
+
+The 1,629 comparisons cover every labeled four-job DAG with three duration/rate profiles. The known cases also exercise no jobs, ties at the job limit, and large integers. Invalid cases exercise out-of-range references, cycles, bounds, and invalid times or rates. The preceding 1,618 queue, batch and information-value reference checks were rerun from this file and passed unchanged. Production integration, empirical calibration, and independent reviewer custody are still open.
+
+## Short review queues under bursty arrivals — 2026-12-03
+
+**AOI-003 / AOI-010, EXACT for a specified finite trace, ADAPTED as an AOI diagnostic.** Lindley (1952), *Proceedings of the Cambridge Philosophical Society* 48(2), pp. 277–289, treats a single queue and server. The first-come, first-served sample-path recurrence here is derived directly from service starts. For ordered arrival times `a_i` in hours and positive service durations `s_i` in hours, an initially empty server gives `W_0 = 0` and `W_(i+1) = max(0, W_i + s_i − (a_(i+1) − a_i))`. The output is waiting time excluding service. Simultaneous arrivals use input order. The checked interface accepts nonnegative integer arrival times and positive integer service durations. [Lindley, publisher extract](https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/theory-of-queues-with-a-single-server/53E80E039A02BCCC909E5C1D3BBC1AD1) · [Reinertsen on queues and variability](https://lpd2.com/wp-content/uploads/2013/06/ReinertsenFLOWChap1.pdf#page=23)
+
+The [trace reference](queue-trace-reference.py) compares `waiting_times` with `event_waits`, which constructs service start and finish timestamps and subtracts each arrival. On an eight-hour window, four one-hour reviews give a busy fraction of 1/2 for both traces. Arrivals at hours `0,2,4,6` yield zero wait, while `0,0,4,4` yields mean wait of 1/2 hour. This isolates an arrival-pattern effect at a fixed busy fraction. Neither trace estimates an equilibrium distribution, selects a WIP limit, or justifies a staffing policy.
+
+Python 3.12.16 on the draft checkout based on `b24a5c95d3c2da6ef8e48d28d1f03b0393383434`:
+
+```text
+$ python3 planning/adaptive-organizational-intelligence/queue-trace-reference.py
+19683 oracle comparisons passed
+At busy fraction 1/2, even mean wait=0 h, burst mean wait=1/2 h
+```
+
+The check covers all five-job traces with the configured arrival gaps and service durations, including empty windows, bundled arrivals, full service overlap at arrival, and idle periods. A later authorized runtime policy can derive queue observations from actual review arrivals and service starts. No controller invocation, runtime schedule, or calibrated threshold is established here.
