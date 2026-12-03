@@ -42,7 +42,7 @@ def original_routes(queue, secrets, leads=()):
     return [QueryRoute(query, rationale=f"Follow the {lane} inspection lane.")
             for query, lane in targets.items()]
 
-def investigation_plan(args, routes, providers, secrets):
+def investigation_plan(args, routes, providers, secrets, continuation=None):
     _bounded(args.max_calls, "max_calls", MAX_CALLS)
     _bounded(args.max_results, "max_results", MAX_HITS)
     _bounded(args.per_call, "per_call", MAX_PER_CALL)
@@ -63,13 +63,20 @@ def investigation_plan(args, routes, providers, secrets):
         if not scope:
             raise ValueError("Adaptive investigations need an approved topical search")
         plan["adaptive"] = {"version": 2, "topic_terms": scope, "maximum_passes": 2}
+    if continuation is not None:
+        plan["continuation"] = continuation
     return plan
 
 
-def execute_public(args, routes, providers, secrets, screening):
+def execute_public(args, routes, providers, secrets, screening, continuation=None):
     """Run discovery, rank it, fetch bounded originals, and return the next gate."""
-    plan = investigation_plan(args, routes, providers, secrets)
+    plan = investigation_plan(args, routes, providers, secrets, continuation)
     run = args.workspace / "public-investigation"
+    if continuation is not None:
+        from public_review import round_folder
+        run = round_folder(args.workspace, continuation["round"], existing=False)
+        if getattr(args, "approve_plan_digest", None) != canonical_digest(plan):
+            raise ValueError("Approve the exact continuation plan digest before execution")
     if run.is_symlink():
         raise ValueError("Public investigation must be inside the study")
     run.mkdir(mode=0o700, exist_ok=True)

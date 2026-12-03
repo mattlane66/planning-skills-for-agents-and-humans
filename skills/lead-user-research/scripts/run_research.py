@@ -16,7 +16,7 @@ from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
 from public_investigation import execute_public, investigation_plan
-from public_review import run_review
+from public_review import continuation_context, run_review
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
 from screen_discovery import validate_input
@@ -170,12 +170,25 @@ def public_providers(names):
 def investigate(args):
     routes, secrets = research_routes(args)
     providers = public_providers(args.provider)
+    number = getattr(args, "research_round", 1)
+    after = getattr(args, "after_review", None)
+    revision = getattr(args, "revised_hypothesis", None)
+    approval = getattr(args, "approve_plan_digest", None)
+    continuation = None
+    if number != 1:
+        if not args.plan or not after:
+            raise ValueError("A continuation requires an explicit semantic search plan and preceding review")
+        continuation = continuation_context(args.workspace, number, after, revision, routes, args)
+    elif after is not None or revision is not None or approval is not None:
+        raise ValueError("Continuation options require a later research round")
     if args.preview:
-        result = investigation_plan(args, routes, providers, secrets)
+        result = investigation_plan(args, routes, providers, secrets, continuation)
+        if continuation is not None:
+            result = {"plan": result, "approval_digest": canonical_digest(result)}
     else:
         if not args.allow_public_search:
             raise ValueError("Public investigation requires --allow-public-search for the exact query terms")
-        result = execute_public(args, routes, providers, secrets, discovery_summary)
+        result = execute_public(args, routes, providers, secrets, discovery_summary, continuation)
     print(json.dumps(result, indent=2))
 
 
@@ -271,6 +284,10 @@ def main():
         command.add_argument("--per-call", type=int, default=10)
     investigation.add_argument("--adaptive", action="store_true",
                                help="Reserve a bounded second pass for refutation and scope repair.")
+    investigation.add_argument("--round", dest="research_round", type=int, default=1)
+    investigation.add_argument("--after-review")
+    investigation.add_argument("--revised-hypothesis")
+    investigation.add_argument("--approve-plan-digest")
     ranking = commands.add_parser("rank")
     ranking.add_argument("--checkpoint", type=Path)
     ranking.add_argument("--x-receipt", type=Path, action="append", default=[])
@@ -290,6 +307,7 @@ def main():
     review = commands.add_parser("review-public", help="Preview or record source-bound contextual judgments.")
     review.add_argument("--request", type=Path)
     review.add_argument("--review-id")
+    review.add_argument("--round", dest="research_round", type=int, default=1)
     commands.add_parser("export")
     tool = commands.add_parser("companion")
     tool.add_argument("--request", required=True, type=Path)
@@ -319,7 +337,7 @@ def main():
             followup(args)
             return 0
         elif args.command == "review-public":
-            print(json.dumps(run_review(args.workspace, args.request, args.review_id), indent=2))
+            print(json.dumps(run_review(args.workspace, args.request, args.review_id, args.research_round), indent=2))
             return 0
         elif args.command == "export":
             export(args.workspace)
