@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -130,11 +131,35 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(fixed["receipts"][0]["tasks"], ["TG1", "TG2"])
         self.assertEqual(adaptive["receipts"][0]["tasks"], ["TG1", "TG3", "TG4"])
         self.assertEqual(fixed["receipts"][0]["incremental_modeled_value"], 40)
-        self.assertEqual(adaptive["receipts"][0]["incremental_modeled_value"], 80)
+        self.assertEqual(adaptive["receipts"][0]["incremental_modeled_value"], 59)
         self.assertEqual(adaptive["status"], "COMPLETE")
         self.assertCountEqual(adaptive["verified_tasks"], self.fixture["tasks"])
         self.assertTrue(all(len(item["tasks"]) <= 3 for item in adaptive["receipts"]))
         self.assertEqual(self.run_state(), adaptive)
+
+    def test_adaptive_prices_displacing_a_ready_task(self):
+        graph = self.fixture["graph"]
+        graph["nodes"] = {key: {"depends_on": []} for key in ("TG1", "TG2", "TG3")}
+        graph["edges"] = []
+        self.fixture["interface_changes"] = []
+        self.fixture["tasks"].pop("TG4")
+        self.fixture["coordination"] = {"hours": 0, "cash": 0}
+        for key, owner, work, rate in (("TG1", "A", 1, 20), ("TG2", "B", 10, 1), ("TG3", "A", 1, 10)):
+            self.fixture["tasks"][key].update(owner=owner, work_hours=work, review_hours=1, delay_rate=rate)
+        outcomes = self.simulate()
+        adaptive = outcomes["adaptive"]
+        self.assertEqual(adaptive["receipts"][0]["tasks"], ["TG1"])
+        self.assertEqual(adaptive["receipts"][0]["alternative_parallel_values"], [-86])
+        self.assertEqual(adaptive["delay_cost"], 93)
+        self.assertEqual(outcomes["single"]["delay_cost"], 95)
+        self.assertEqual(outcomes["fixed_parallel"]["delay_cost"], 181)
+
+    def test_adaptive_preserves_funded_completion(self):
+        self.fixture["budget"]["cash"] = 11
+        outcomes = self.simulate()
+        self.assertEqual(outcomes["adaptive"]["status"], "COMPLETE")
+        self.assertEqual(outcomes["adaptive"]["cash"], 11)
+        self.assertEqual(outcomes["fixed_parallel"]["status"], "APPETITE_EXHAUSTED")
 
     def test_unknown_dependency_inventory_and_write_conflict_keep_work_serial(self):
         self.fixture["dependency_inventory_complete"] = False
@@ -256,15 +281,36 @@ class ControllerTests(unittest.TestCase):
             "schema_version": 1, "product": "Synthetic grocery fixture", "records": [],
         }), encoding="utf-8")
         package = self.workspace / "planning-package.json"
-        published = subprocess.run([
+        publish = [
             sys.executable, str(ROOT / "scripts" / "publish-shaped-work.py"),
             "--planning-dir", str(planning), "--output", str(self.workspace / "board.html"),
-            "--json-output", str(package),
-        ], cwd=ROOT, capture_output=True, text=True, timeout=15)
+        ]
+        published = subprocess.run([*publish, "--json-output", str(package)], cwd=ROOT,
+                                   capture_output=True, text=True, timeout=15)
         self.assertEqual(published.returncode, 0, published.stdout + published.stderr)
         payload = json.loads(package.read_text(encoding="utf-8"))
         self.fixture["planning_package"] = payload
         self.assertEqual(self.simulate()["adaptive"]["status"], "COMPLETE")
+        self.fixture["graph"]["project"]["id"] = "Synthetic <reviewer>"
+        run_path = self.workspace / "run.json"
+        run = self.run_state()
+        run_path.write_text(json.dumps(run), encoding="utf-8")
+        ontology = self.workspace / "ontology.html"
+        publish_run = [*publish, "--ontology-output", str(ontology), "--aoi-run", str(run_path)]
+        exported = subprocess.run(publish_run, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertEqual(exported.returncode, 0, exported.stderr)
+        html = ontology.read_text(encoding="utf-8")
+        self.assertIn('aria-labelledby="aoi-title"', html)
+        self.assertIn('Synthetic &lt;reviewer&gt;', html)
+        self.assertNotIn('Synthetic <reviewer>', html)
+        self.assertIn('<summary>Dependencies</summary>', html)
+        self.assertIn('requirement:R1', html)
+        self.assertIn('Operational verification is pending', html)
+        run_path.write_text(json.dumps({**run, "planning_package_digest": "wrong"}), encoding="utf-8")
+        rejected = subprocess.run(publish_run, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertEqual(rejected.returncode, 2, rejected.stderr)
+        self.assertIn('different PlanningPackage revision', rejected.stderr)
+        self.assertEqual(ontology.read_text(encoding="utf-8"), html)
         for record in payload["product_intent"]["planning_records"]:
             if record["uid"] == "requirement:R1":
                 record["status"] = "working"
@@ -288,3 +334,30 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(cheap["receipts"], expensive["receipts"])
         study["prior"] = [0, 0]
         self.invoke("compare", error="probability weights")
+
+    @unittest.skipUnless(os.environ.get("AOI_UNDERWRITING_CHECKOUT"), "Actual pinned underwriting checkout required")
+    def test_consumes_the_pinned_underwriting_route_without_promotion(self):
+        checkout = Path(os.environ["AOI_UNDERWRITING_CHECKOUT"])
+        workspace = self.workspace / "underwriting"
+        created = subprocess.run([
+            sys.executable, "-B", str(checkout / "market-opportunity-underwriting" / "scripts" / "init_study.py"),
+            "--workspace", str(workspace), "--idea", "Synthetic work triage", "--customer", "Small teams",
+            "--problem", "Costly manual review", "--geography", "United States",
+            "--decision", "Should we test workflow support?", "--context", "napkin-stage", "--scrutiny-profile", "general",
+        ], cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertEqual(created.returncode, 0, created.stderr)
+        flags = ("--underwriting-study", str(workspace), "--underwriting-checkout", str(checkout))
+        originals = {path: path.read_bytes() for path in workspace.glob("*.json")}
+        run = self.run_state(*flags)
+        advice = run["strategic_evidence"]["underwriting"]
+        self.assertEqual(advice["next_phase"], "CRUXES")
+        self.assertEqual(advice["advisory_disposition"], "INVESTIGATE")
+        self.assertEqual(advice["permission"], "ADVISORY_ONLY")
+        self.assertIsNone(advice["underwriting_recommendation"])
+        self.assertEqual(run["receipts"], self.simulate()["adaptive"]["receipts"])
+        self.assertEqual({path: path.read_bytes() for path in originals}, originals)
+        file = workspace / "research-state.json"
+        state = json.loads(file.read_text(encoding="utf-8"))
+        state["verdict"].update(status="FINAL", recommendation="PURSUE")
+        file.write_text(json.dumps(state), encoding="utf-8")
+        self.run_state(*flags, error="underwriting validation failed")

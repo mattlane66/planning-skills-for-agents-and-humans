@@ -121,11 +121,12 @@ def information_advice(study):
 class Fixture:
     """Read-only view over a bounded synthetic project with one selected scope."""
 
-    def __init__(self, value):
+    def __init__(self, value, strategic_evidence=None):
         value = mapping(value, "fixture")
         if value.get("evidence_class") != EVIDENCE_CLASS or type(value.get("version")) is not int or value["version"] != 1:
             raise ValueError("controller accepts version 1 synthetic development fixtures only")
-        self.digest = snapshot_digest(value)
+        self.strategic_evidence = strategic_evidence or {}
+        self.digest = snapshot_digest({"fixture": value, "strategic_evidence": self.strategic_evidence})
         self.revision = text(value.get("revision"), "fixture revision")
         self.graph = mapping(value.get("graph"), "derived execution graph")
         if type(self.graph.get("version")) is not int or self.graph["version"] != 1:
@@ -162,7 +163,9 @@ class Fixture:
         self.knowledge_complete = value.get("dependency_inventory_complete")
         if type(self.knowledge_complete) is not bool:
             raise ValueError("fixture must declare whether its dependency inventory is complete")
-        intents = accepted_intents(mapping(value.get("planning_package"), "PlanningPackage"))
+        package = mapping(value.get("planning_package"), "PlanningPackage")
+        self.planning_package_digest = snapshot_digest(package)
+        intents = accepted_intents(package)
         for key, task in self.tasks.items():
             mapping(task, key)
             text(task.get("owner"), "task owner")

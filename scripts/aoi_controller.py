@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import sqlite3
 
+from aoi_evidence import LUR_INSPECTOR, strategic_inputs
 from aoi_flow import minimum_delay_cost, waiting_times
 from aoi_model import CONTRACT, EVIDENCE_CLASS, Fixture, read_fixture
 
@@ -21,7 +22,8 @@ STATE_VERSION = 1
 def mechanism_revision():
     directory = Path(__file__).resolve().parent
     paths = (Path(__file__), directory / "aoi_flow.py", directory / "aoi_model.py",
-             directory / "orchestration_integrity.py", CONTRACT)
+             directory / "aoi_evidence.py", directory / "orchestration_integrity.py", CONTRACT,
+             LUR_INSPECTOR, LUR_INSPECTOR.with_name("study_fingerprint.py"))
     digest = hashlib.sha256()
     for path in paths:
         digest.update(hashlib.sha256(path.read_bytes()).digest())
@@ -33,15 +35,17 @@ def initial_state(fixture, policy):
         "state_version": STATE_VERSION, "evidence_class": EVIDENCE_CLASS,
         "project": fixture.project, "fixture_revision": fixture.revision,
         "fixture_digest": fixture.digest, "policy": policy, "status": "ACTIVE",
+        "planning_package_digest": fixture.planning_package_digest,
+        "budget": fixture.budget, "dependencies": fixture.dependencies,
         "verified_tasks": [], "failed_tasks": [], "blocked_tasks": [],
         "elapsed_hours": 0, "work_hours": 0, "review_hours": 0, "review_wait_hours": 0,
         "cash": 0, "delay_cost": 0, "coordination_cash": 0, "coordination_hours": 0,
         "receipts": [], "reservation": None, "research_advice": fixture.research,
-        "information_advice": fixture.information,
+        "information_advice": fixture.information, "strategic_evidence": fixture.strategic_evidence,
     }
 
 
-def order_remaining(fixture, remaining):
+def serial_schedule(fixture, remaining):
     keys = sorted(remaining)
     positions = {key: index for index, key in enumerate(keys)}
     jobs = [
@@ -54,8 +58,8 @@ def order_remaining(fixture, remaining):
         for key in keys for predecessor in fixture.dependencies[key]
         if predecessor in positions
     ]
-    _, order = minimum_delay_cost(jobs, edges)
-    return [keys[index] for index in order]
+    cost, order = minimum_delay_cost(jobs, edges)
+    return cost, [keys[index] for index in order]
 
 
 def estimate_batch(fixture, keys):
@@ -83,16 +87,22 @@ def estimate_batch(fixture, keys):
     }
 
 
-def incremental_value(fixture, pending, batch):
-    serial_elapsed = serial_cost = parallel_cost = 0
-    for key in batch["tasks"]:
-        task = fixture.tasks[key]
-        serial_elapsed += task["work_hours"] + task["review_hours"]
-        serial_cost += serial_elapsed * task["delay_rate"]
-        parallel_cost += batch["reviews"][key]["completed"] * task["delay_rate"]
-    postponed_rate = sum(fixture.tasks[key]["delay_rate"] for key in pending - set(batch["tasks"]))
-    delay_saving = serial_cost - parallel_cost + (serial_elapsed - batch["elapsed_hours"]) * postponed_rate
-    return delay_saving - batch["coordination_cash"]
+def incremental_value(fixture, pending, serial_cost, batch):
+    """Compare a batch plus a serial tail with the same full serial baseline."""
+    tail = pending - set(batch["tasks"])
+    tail_cost, _ = serial_schedule(fixture, tail)
+    tail_rate = sum(fixture.tasks[key]["delay_rate"] for key in tail)
+    batch_cost = sum(review["completed"] * fixture.tasks[key]["delay_rate"]
+                     for key, review in batch["reviews"].items())
+    forecast = batch_cost + batch["elapsed_hours"] * tail_rate + tail_cost
+    return serial_cost - forecast - batch["coordination_cash"]
+
+
+def preserves_cash_for_completion(fixture, state, pending, batch):
+    """Preserve a funded serial completion when considering extra coordination."""
+    remaining = fixture.budget["cash"] - state["cash"]
+    direct = sum(fixture.tasks[key]["cash"] for key in pending)
+    return direct > remaining or direct + batch["coordination_cash"] <= remaining
 
 
 def fits(fixture, state, batch):
@@ -102,7 +112,7 @@ def fits(fixture, state, batch):
     )
 
 
-def plan_batch(fixture, state, pending, ready):
+def plan_batch(fixture, state, pending, ready, serial_cost):
     feasible = [
         estimate_batch(fixture, [key]) for key in ready
         if fixture.tasks[key]["cash"] + state["cash"] <= fixture.budget["cash"]
@@ -127,8 +137,8 @@ def plan_batch(fixture, state, pending, ready):
                            for a, b in combinations(others, 2)):
                     continue
                 batch = estimate_batch(fixture, [anchor, *others])
-                if fits(fixture, state, batch):
-                    candidates.append((incremental_value(fixture, pending, batch), batch))
+                if fits(fixture, state, batch) and preserves_cash_for_completion(fixture, state, pending, batch):
+                    candidates.append((incremental_value(fixture, pending, serial_cost, batch), batch))
     elif fixture.knowledge_complete and limit > 1 and state["policy"] == "fixed_parallel":
         # Keep the existing greedy compatible-fill policy as the comparator.
         for key in ready:
@@ -137,7 +147,7 @@ def plan_batch(fixture, state, pending, ready):
             batch = estimate_batch(fixture, compatible + [key])
             if fits(fixture, state, batch):
                 compatible.append(key)
-                candidates.append((incremental_value(fixture, pending, batch), batch))
+                candidates.append((incremental_value(fixture, pending, serial_cost, batch), batch))
             if len(compatible) == limit:
                 break
 
@@ -150,9 +160,9 @@ def plan_batch(fixture, state, pending, ready):
         best_gain, best = max(candidates, key=lambda candidate: candidate[0])
         if best_gain > 0:
             gain, selected = best_gain, best
-            reason = "estimated delay savings exceed incremental coordination cash"
+            reason = "batch followed by serial work improves modeled cost against serial execution"
         else:
-            reason = "modeled delay savings do not exceed coordination cash"
+            reason = "batch followed by serial work does not improve modeled cost against serial execution"
     elif not fixture.knowledge_complete:
         reason = "dependency inventory is incomplete"
     elif limit == 1 and len(ready) > 1:
@@ -172,6 +182,7 @@ def plan_batch(fixture, state, pending, ready):
     used = set().union(*(fixture.used_interfaces(task) for task in selected["tasks"]))
     return {
         **selected, "batch": len(state["receipts"]) + 1, "reason": reason,
+        "comparison_basis": "BATCH_THEN_SERIAL_VS_SERIAL",
         "incremental_modeled_value": gain, "interface_changes": changed,
         "intent_refs": {key: fixture.tasks[key]["intent_refs"] for key in selected["tasks"]},
         "interface_revisions": {
@@ -207,7 +218,8 @@ def advance(fixture, state):
     verified = set(state["verified_tasks"])
     failed = set(state["failed_tasks"])
     blocked = set()
-    for key in order_remaining(fixture, set(fixture.tasks) - verified):
+    _, dependency_order = serial_schedule(fixture, set(fixture.tasks) - verified)
+    for key in dependency_order:
         if (failed | blocked).intersection(fixture.dependencies[key]):
             blocked.add(key)
     state["blocked_tasks"] = sorted(blocked)
@@ -215,13 +227,11 @@ def advance(fixture, state):
     if not pending:
         state["status"] = "BLOCKED" if failed or blocked else "COMPLETE"
         return
-    ready = [
-        key for key in order_remaining(fixture, pending)
-        if verified.issuperset(fixture.dependencies[key])
-    ]
+    serial_cost, order = serial_schedule(fixture, pending)
+    ready = [key for key in order if verified.issuperset(fixture.dependencies[key])]
     if not ready:
         raise ValueError("execution state has pending work without ready dependencies")
-    state["reservation"] = plan_batch(fixture, state, pending, ready)
+    state["reservation"] = plan_batch(fixture, state, pending, ready, serial_cost)
     state["status"] = "RESERVED" if state["reservation"] else "APPETITE_EXHAUSTED"
 
 
@@ -281,12 +291,17 @@ def main():
     comparison = commands.add_parser("compare", help="replay all policies with the same fixture")
     for command in (run, comparison):
         command.add_argument("fixture", type=Path)
+        command.add_argument("--companion-study", type=Path, help="inspect a Lead User Research companion workspace")
+        command.add_argument("--underwriting-study", type=Path)
+        command.add_argument("--underwriting-checkout", type=Path)
     run.add_argument("--state", type=Path, required=True)
     run.add_argument("--policy", choices=POLICIES, default="adaptive")
     run.add_argument("--max-transitions", type=int, default=25)
     args = parser.parse_args()
     try:
-        fixture = Fixture(read_fixture(args.fixture))
+        value = read_fixture(args.fixture)
+        evidence = strategic_inputs(args.companion_study, args.underwriting_study, args.underwriting_checkout)
+        fixture = Fixture(value, evidence)
         if args.command == "compare":
             result = compare(fixture)
         else:

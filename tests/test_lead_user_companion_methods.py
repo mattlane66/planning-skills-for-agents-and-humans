@@ -136,6 +136,21 @@ class ActualCompanionTests(CompanionTests):
         data = json.loads((self.root / "companion-runs/CR11/result.json").read_text())
         self.assertEqual(data["result"]["routes"][0]["readiness"], "NEED_SOURCE")
         self.assertEqual([x["status"] for x in inspect(self.root)], ["CURRENT", "CURRENT"])
+        repo = Path(__file__).resolve().parents[1]
+        command = [sys.executable, str(repo / "scripts/aoi_controller.py"), "compare",
+                   str(repo / "tests/fixtures/aoi-controller.json"), "--companion-study", str(self.root)]
+        report = json.loads(subprocess.check_output(command, text=True))
+        advice = report["outcomes"]["adaptive"]["strategic_evidence"]["companion_runs"]
+        self.assertEqual([item["input_basis"] for item in advice], ["SYNTHETIC_SCENARIO", "MODEL_DERIVED"])
+        self.assertEqual(advice[1]["route_readiness"], ["NEED_SOURCE"])
+        self.assertEqual([item["permission"] for item in advice], ["ADVISORY_ONLY", "ADVISORY_ONLY"])
+        output = self.root / "companion-runs/CR11/result.json"
+        output.write_text('{}', encoding="utf-8")
+        changed = json.loads(subprocess.check_output(command, text=True))
+        self.assertNotEqual(changed["fixture_digest"], report["fixture_digest"])
+        quarantined = changed["outcomes"]["adaptive"]["strategic_evidence"]["companion_runs"][1]
+        self.assertEqual(quarantined["status"], "QUARANTINED")
+        self.assertNotIn("route_readiness", quarantined)
 
     def test_actual_synthetic_interview_pipeline_and_checkpoint(self):
         # The upstream checked-in synthetic case is explicit assurance data, not a human study.
