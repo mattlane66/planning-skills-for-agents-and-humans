@@ -1292,18 +1292,22 @@
         {
           "repository": "lead-user-research",
           "file_and_symbol": "lead-user-research/scripts/validate_study.py"
+        },
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/claim_audit.py::score_audit"
         }
       ],
-      "publication_reference_local_difference": "No additional checked difference recorded.",
-      "independent_numerical_verification": "Local lineage checks, no semantic oracle.",
+      "publication_reference_local_difference": "Local explicitly adjudicated claim/citation audit inspired by OpenScholar citation accuracy and human coverage evaluation; not original ScholarQABench evaluator or model.",
+      "independent_numerical_verification": "Bounded roster confusion, coverage bounds and tie-break arithmetic; exact snapshot and mutation controls, public replay CLI committed. CI pending.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": "Study validator and episode review",
-        "actual_execution": "Structural validation."
+        "route": "run_research.py audit-claims",
+        "actual_execution": "Pending exact-head CI."
       },
       "unresolved": {
-        "work": "Implement adjudicated entailment receipts, sample false positives/negatives and compare judge agreement.",
-        "external_dependency": null,
+        "work": "Obtain independently recruited reviewers and real blinded sampled audit; compare judge performance and verify source provenance.",
+        "external_dependency": "INDEPENDENT_REVIEWERS_AND_REAL_LABELS",
         "accessible_implementation_or_verification_remains": true
       },
       "review": "SOURCE_AND_ORACLE"

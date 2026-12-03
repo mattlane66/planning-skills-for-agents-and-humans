@@ -4244,6 +4244,38 @@
       "limitation": "Local named-family classifier comparison, not Fang original feature construction, training configuration or qualification.",
       "empirical_validation": "Synthetic native estimator/metric and leakage controls committed; CI pending.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "claim_citation_audit",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1038/s41586-025-10072-4",
+      "implementation": "lead-user-research/scripts/claim_audit.py::run_claim_audit",
+      "entry_point": "run_research.py audit-claims --packet FILE [--reviews FILE --audit-id CA1]",
+      "controller": {
+        "method": "EVIDENCE_REVIEW",
+        "invocation": "explicit local exact public capture audit"
+      },
+      "required_inputs": [
+        "Exact reviewed public snapshot basis, minimized captured excerpts, atomic claim/citation roster, optional frozen predictions, independent review receipts"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_claim_audit.py",
+        "tests/test_lead_user_field_public_replay.py"
+      ],
+      "limitation": "Not automated entailment or independent review verification; roster census only, no grade promotion.",
+      "empirical_validation": "Synthetic arithmetic and existing unblinded public replay controls, CI pending.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

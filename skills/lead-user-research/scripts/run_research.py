@@ -17,6 +17,7 @@ from init_study import write_json
 from next_research_move import recommend
 from public_investigation import execute_public, investigation_plan
 from public_review import continuation_context, run_review
+from claim_audit import run_claim_audit
 from public_snapshot import PublicSnapshot
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
@@ -317,6 +318,11 @@ def main():
     review.add_argument("--request", type=Path)
     review.add_argument("--review-id")
     review.add_argument("--round", dest="research_round", type=int, default=1)
+    audit = commands.add_parser("audit-claims", help="Freeze or score a claim/citation audit on an exact public capture.")
+    audit.add_argument("--packet", type=Path, required=True)
+    audit.add_argument("--reviews", type=Path)
+    audit.add_argument("--audit-id")
+    audit.add_argument("--round", dest="research_round", type=int, default=1)
     commands.add_parser("export")
     tool = commands.add_parser("companion")
     tool.add_argument("--request", required=True, type=Path)
@@ -347,6 +353,9 @@ def main():
             return 0
         elif args.command == "review-public":
             print(json.dumps(run_review(args.workspace, args.request, args.review_id, args.research_round), indent=2))
+            return 0
+        elif args.command == "audit-claims":
+            print(json.dumps(run_claim_audit(args.workspace, args.packet, args.reviews, args.audit_id, args.research_round), indent=2))
             return 0
         elif args.command == "export":
             export(args.workspace)
