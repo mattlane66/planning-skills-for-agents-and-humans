@@ -176,6 +176,7 @@ class LeadUserComparisonTests(unittest.TestCase):
         self.case["design"] = "PROSPECTIVE"
         self.case["trial_contract"] = {"schema": "lur-prospective-comparison-v1",
             "protocol_sha256": "a" * 64, "allocation_sha256": "b" * 64,
+            "execution_basis": "SYNTHETIC_FIXTURE",
             "arms": [{"arm_id": arm, "method": method,
                       "runtime": "human" if arm == "A" else "runtime-1",
                       "model": "none" if arm == "A" else "model-1",

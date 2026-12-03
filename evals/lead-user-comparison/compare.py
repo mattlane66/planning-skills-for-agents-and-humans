@@ -102,8 +102,10 @@ def trial_contract(value):
         return None
     require(value.get("design") == "PROSPECTIVE", "trial contract requires prospective design")
     require(isinstance(contract, dict) and set(contract) == {
-        "schema", "protocol_sha256", "allocation_sha256", "arms"
+        "schema", "protocol_sha256", "allocation_sha256", "execution_basis", "arms"
     } and contract["schema"] == "lur-prospective-comparison-v1", "invalid prospective trial contract")
+    require(contract["execution_basis"] in {"SYNTHETIC_FIXTURE", "PROSPECTIVE_HUMAN_RESEARCH"},
+            "declare fixture or prospective research basis")
     require(all(is_digest(contract[key]) for key in ("protocol_sha256", "allocation_sha256")),
             "freeze protocol and allocation digests")
     arms = unique_rows(contract["arms"], "arm_id")
@@ -463,6 +465,8 @@ def review_counts(lock, packet, reviews):
             row["effort"] = lock["arms"][arm]["effort"]
         report["trial_adjudication"] = prospective_adjudication(lock, scoreable, trial_humans)
         report["trial_contract"] = contract
+        report["case_sha256"] = lock["case_sha256"]
+        report["scientific_acceptance"] = "NOT_ESTABLISHED_BY_CASE_SCORE"
     return report
 
 
