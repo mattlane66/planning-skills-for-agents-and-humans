@@ -2611,7 +2611,7 @@
       "inputs": "Count labels, expected counts, named features, disjoint samples, frozen predictor and approval.",
       "outputs": "Coefficient, weight and asymptotic marginal uncertainty.",
       "assumptions": "Attested independent samples under the declared design.",
-      "stability_and_boundaries": "Nonnegative integer outcomes and finite nonnegative proxies, finite interior optimum, covariance and sufficient statistic, and conditioned Hessian. Normalize the line search, cap log-rate steps and check per-feature score tolerance. Reject nonfinite or ill-conditioned results.",
+      "stability_and_boundaries": "Nonnegative integer outcomes and finite nonnegative proxies, finite interior optimum, covariance and sufficient statistic, and conditioned Hessian. Normalize the line search, cap log-rate steps and check per-feature score tolerance. Reject nonfinite or ill-conditioned results. Finite support uses a conservative LP margin. Small positive rates inside that domain use relative per-feature score checks.",
       "implementation": [
         {
           "repository": "behavioral-simulation",
@@ -2619,7 +2619,7 @@
         }
       ],
       "publication_reference_local_difference": "Printed Example 3.3 uses a negative exponent despite the positive rate. Eq. (5) and author ppi_py commit 3d1f0c668444907b39bd045cb9dd38e479ce7dd6 use a positive exponent. Algorithm 1 pools inference curvature. Fixed, clipped trace and signed one-step conventions are named.",
-      "independent_numerical_verification": "Separate exact-fraction two-group rectified score and pooled-Hessian sandwich. At executable source hash 858dd3f8af0b7c34d609775fc3d702c80396fa620669dfe9bfba46470770b837, all nine formerly failing matched count controls from 1e260 through 1e307 passed, including confidence limits.",
+      "independent_numerical_verification": "Separate exact-fraction two-group rectified score and pooled-Hessian sandwich. At executable source hash 858dd3f8af0b7c34d609775fc3d702c80396fa620669dfe9bfba46470770b837, all nine formerly failing matched count controls from 1e260 through 1e307 passed, including confidence limits. A 2e−8 intercept-only closed form exposed a small-rate error. Independent candidate retest recovered log(rate) with error below 1e−8.",
       "original_data_reproduction": "Control fixtures only.",
       "controller": {
         "route": "RECTIFICATION / exact pinned companion",
@@ -2638,8 +2638,8 @@
       "name": "Binary conditional PPI++ odds ratio",
       "disposition": "ADAPTED",
       "source_locator": "v2 Appendix C, Eqs. (16)–(17)",
-      "expression_and_variables": "OR = exp(logit(μ₁)−logit(μ₀)); sum stratum delta variances with factors [μ_b(1−μ_b)]⁻².",
-      "inputs": "Observed binary strata and hard binary predictions, disjoint outcome-labeled and proxy-only samples.",
+      "expression_and_variables": "OR = exp(logit(μ₁)−logit(μ₀)); sum stratum delta variances with factors [μ_b(1−μ_b)]⁻². Soft mode replaces the hard predictor indicator by p in both within-stratum means, covariance tuning and residual terms.",
+      "inputs": "Observed binary strata and hard binary predictions, disjoint outcome-labeled and proxy-only samples. SOFT_PROBABILITY explicitly permits frozen scores p in [0,1].",
       "outputs": "Odds ratio and log-scale confidence interval.",
       "assumptions": "Attested independent samples under the declared design.",
       "stability_and_boundaries": "Conditional independence and two interior probabilities required. Report overflow explicitly.",
@@ -2651,7 +2651,7 @@
       ],
       "publication_reference_local_difference": "Use within-stratum sample ratios. Appendix C printed n_b/N for p_b conflicts with the preceding labeled normalization, which requires n_b/n. Return log-scale inference and finite odds ratio.",
       "independent_numerical_verification": "Independent exact-rational controls checked 401 valid cases (396 nonzero weights) and 99 boundary rejections.",
-      "original_data_reproduction": "Control fixtures only.",
+      "original_data_reproduction": "Independent reconstruction used 10,802 public AlphaFold rows, 100 fresh shared splits per n. Soft intervals were closer to Figure 6. Exact published split and mode parity remain open.",
       "controller": {
         "route": "RECTIFICATION / exact pinned companion",
         "actual_execution": "Valid and invalid controls; no empirical outcome promotion."
@@ -2729,27 +2729,32 @@
       "id": "S7-11",
       "source_id": "PPI",
       "name": "Multiclass logistic PPI++",
-      "disposition": "MISSING",
+      "disposition": "ADAPTED",
       "source_locator": "arXiv:2311.01453v2 §3.1 p. 7 Eq. (6) and Example 3.4",
       "expression_and_variables": "ψ(x,β)=log Σ_k exp(xᵀβ_k); ℓ(x,e_k)=ψ−xᵀβ_k. Form (Pλ) with labeled one-hot classes and frozen predicted sufficient statistics.",
       "inputs": "Shared features, labeled classes, frozen prediction class distribution or discrete class, independent same-target samples.",
       "outputs": "Identified K−1 coefficient blocks, estimator covariance and intervals.",
       "assumptions": "Baseline-class or equivalent identifying constraint, positivity/interior optimum and smooth likelihood conditions.",
       "stability_and_boundaries": "Use shifted log-sum-exp, strict outcome support, detect separation, missing class, and rank deficiency.",
-      "implementation": [],
-      "publication_reference_local_difference": "Binary operation covers two classes only; explicit multiclass route absent.",
-      "independent_numerical_verification": null,
-      "original_data_reproduction": "Not assessed.",
+      "implementation": [
+        {
+          "repository": "behavioral-simulation",
+          "file_and_symbol": "behavioral-simulation/scripts/ppi_multiclass.py::ppi_multiclass_regression"
+        }
+      ],
+      "publication_reference_local_difference": "Last class fixed to zero as reference. Hard labels implement the stated sufficient statistic and soft class vectors extend it. Local dimension and numerical support limits apply.",
+      "independent_numerical_verification": "Native saturated multinomial and signed one-step controls. Separate read-only review of the final code remains open.",
+      "original_data_reproduction": "No original-data multiclass replay established.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "RECTIFICATION / exact pinned companion, Phase G",
+        "actual_execution": "CR37 tests the synthetic approved controller path and class log contrasts."
       },
       "unresolved": {
-        "work": "Implement the identified multiclass loss, conditional score and Hessian sandwich. Independently validate against saturated multinomial cells, then run through the exact controller.",
-        "external_dependency": null,
+        "work": "Independent final numerical review and prospective coverage.",
+        "external_dependency": "Prospective coverage needs eligible observed target outcomes.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "SOURCE_AND_NATIVE_CONTROLS"
     }
   ],
   "operational_requirements": [

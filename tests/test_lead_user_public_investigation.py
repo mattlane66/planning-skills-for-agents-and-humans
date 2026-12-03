@@ -10,11 +10,11 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from adaptive_public import code_hit, terms
+from adaptive_public import code_hit, scoped_queue, terms
 from public_investigation import original_routes
 from run_research import investigate
 from social_providers import GitHub
-from social_research import ProviderUnavailable, SearchHit
+from social_research import ProviderUnavailable, QueryRoute, SearchHit, run_discovery
 
 
 class PublicInvestigationTests(unittest.TestCase):
@@ -155,6 +155,41 @@ class PublicInvestigationTests(unittest.TestCase):
         self.assertEqual(code_hit(linked, "record:" + url, scope, [], {})["reading"], "LINKED_RECORD_METADATA")
         story = "https://news.ycombinator.com/item?id=100"
         self.assertEqual(code_hit(audio, "record:" + url, scope, [], {url: story})["origin_ref"], story)
+
+    def test_scoped_queue_reserves_refutation_slot(self):
+        ordinary = "https://github.com/example/bikes/issues/1"
+        counter = "https://github.com/example/bikes/issues/2"
+        rows = [{"primary_url": ref, "platform": "github", "original_urls": [],
+                 "thread_urls": [], "screening": {"signals": []}, "jev": {"status": "NOT_REQUESTED"}}
+                for ref in (ordinary, counter)]
+        observations = {ref: {"topic_cue": True, "origin_ref": ref} for ref in (ordinary, counter)}
+        selected = scoped_queue({"leads": rows}, observations, 1, 0, 0, set(), lambda _: True, {counter})
+        self.assertEqual(selected[0]["lane"], "adaptive_refutation")
+        self.assertEqual(selected[0]["source_refs"], [counter])
+
+    def test_resume_carries_unavailable_provider_state_when_requested(self):
+        checkpoint = self.root / "interrupted-discovery.json"
+        calls = []
+
+        class FakeProvider:
+            def __init__(self, name, error):
+                self.name = name
+                self.error = error
+
+            def search(self, query, limit):
+                calls.append((self.name, query))
+                raise self.error
+
+        routes = [QueryRoute("repair"), QueryRoute("alternative", purpose="REFUTATION")]
+        providers = [FakeProvider("limited", ProviderUnavailable("RATE_LIMIT")),
+                     FakeProvider("fallback", KeyboardInterrupt())]
+        with self.assertRaises(KeyboardInterrupt):
+            run_discovery(routes, providers, checkpoint=checkpoint, retain_unavailable=True)
+        providers[1].search = lambda *_: []
+        state = run_discovery(routes, providers, checkpoint=checkpoint, resume=True, retain_unavailable=True)
+        self.assertEqual(calls, [("limited", "repair"), ("fallback", "repair")])
+        self.assertEqual([attempt["status"] for attempt in state["attempts"]],
+                         ["RATE_LIMIT", "INTERRUPTED", "EMPTY"])
 
     def test_adaptive_unavailable_provider_is_not_retried(self):
         self.args.adaptive = True

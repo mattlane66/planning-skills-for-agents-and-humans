@@ -62,7 +62,7 @@ def investigation_plan(args, routes, providers, secrets):
         scope = terms(initial.query)[:12] if initial else []
         if not scope:
             raise ValueError("Adaptive investigations need an approved topical search")
-        plan["adaptive"] = {"version": 1, "topic_terms": scope, "maximum_passes": 2}
+        plan["adaptive"] = {"version": 2, "topic_terms": scope, "maximum_passes": 2}
     return plan
 
 
@@ -83,15 +83,20 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
     # Use the start of the ledger as a durable plan lock. Never re-run a
     # completed stage merely because the process exited before returning JSON.
     ledger = run / "plan.json"
-    identity = canonical_digest(plan)
     if ledger.exists() or ledger.is_symlink():
-        if not args.resume or load(ledger) != {"plan_sha256": identity, "plan": plan}:
+        saved = load(ledger)
+        if "adaptive" in plan and args.resume:
+            legacy = {**plan, "adaptive": {**plan["adaptive"], "version": 1}}
+            if saved == {"plan_sha256": canonical_digest(legacy), "plan": legacy}:
+                plan = legacy
+        if not args.resume or saved != {"plan_sha256": canonical_digest(plan), "plan": plan}:
             raise ValueError("Resume with the original public investigation plan and limits")
     elif args.resume:
         raise ValueError("There is no public investigation to resume")
     else:
         # A staged receipt is durable before any outgoing request.
-        write_receipt(ledger, {"plan_sha256": identity, "plan": plan})
+        write_receipt(ledger, {"plan_sha256": canonical_digest(plan), "plan": plan})
+    identity = canonical_digest(plan)
     gate = recommend(args.workspace)
     method = gate.get("research_method") or {}
     stages = []
@@ -113,6 +118,7 @@ def public_steps(args, run, routes, providers, secrets, screening, plan):
         state = run_discovery(
             query_routes, observed[0] if observed else providers, checkpoint=path,
             resume=path.exists() or path.is_symlink(), redactions=secrets,
+            retain_unavailable=plan.get("adaptive", {}).get("version") == 2,
             all_providers=all_providers, max_calls=caps["calls"],
             max_results=caps["results"], per_call=caps["per_call"],
         )

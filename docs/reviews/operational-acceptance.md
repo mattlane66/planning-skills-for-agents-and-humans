@@ -1,6 +1,6 @@
 # Lead User Research operational acceptance
 
-Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `4f2d7b978773f012687aab50261f850338b88233` and Scaled Interview PR #26 at `956f1d81eba47375c09d372153859ce9ff2f3f6f`.
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `87fbdaf63159466c5d39064ec1c8d3ad2657186f` and Scaled Interview PR #26 at `956f1d81eba47375c09d372153859ce9ff2f3f6f`.
 
 ## Run the public investigation
 
@@ -18,9 +18,12 @@ Use OPEN for need–solution discovery. The public investigation runs bounded Gi
 A successful lookup still requires an original-source judgment. The public command leaves canonical sources, episodes, evidence grades, approvals and decisions untouched. It stops at source review, unavailable originals, or another controller requirement. Use the phase workflows and `followup` to pursue remaining decision-critical questions. The ranking and staged receipts do not make this an unattended evidence-synthesis system.
 
 Run the opt-in two-pass controller with `investigate --adaptive --preview`, followed by
-the same plan and flags with `--allow-public-search`. The runner reserves capacity for
-refutation and adapts the approved route order after checking exact records. An off-topic
-return, title-only link, or failed request leaves the refutation requirement open.
+the same plan and flags with `--allow-public-search`. The runner adapts the approved
+route order after checking exact records. New plans reserve one inspection slot for
+an eligible topical refutation lead within the existing budget. Interrupted runs
+retain explicit provider-unavailable states. Version 1 receipts resume with their
+original selection policy. An off-topic return, title-only link, or failed request
+leaves the refutation requirement open.
 Observation receipts contain topic and counterexample cues and source identifiers. The
 canonical evidence files and human decision authority remain unchanged. See the
 [completion ledger](research-completion-ledger.md) for what the independent checks cover.

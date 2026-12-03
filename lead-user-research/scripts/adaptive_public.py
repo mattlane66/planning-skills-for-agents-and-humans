@@ -94,10 +94,14 @@ class ObservedProvider:
         return rows
 
 
-def scoped_queue(state, observations, budget, audit, seed, excluded, eligible):
+def scoped_queue(state, observations, budget, audit, seed, excluded, eligible, refutation_refs=()):
     pool, origins = [], set(excluded)
     # Reserve lower-ranked cases for audit while preferring the declared topic.
-    rows = sorted(state["leads"], key=lambda r: not observations.get(r["primary_url"], {}).get("topic_cue"))
+    def priority(row):
+        ref = row["primary_url"]
+        return (not observations.get(ref, {}).get("topic_cue"), ref not in refutation_refs)
+
+    rows = sorted(state["leads"], key=priority)
     for row in rows:
         ref = row["primary_url"]
         coded = observations.get(ref)
@@ -108,7 +112,14 @@ def scoped_queue(state, observations, budget, audit, seed, excluded, eligible):
     if not budget or not pool:
         return []
     matches = [r for r in pool if observations[r["primary_url"]]["topic_cue"]]
-    selected = inspection_queue({**state, "leads": matches}, budget - audit, 0, seed)
+    refutation = [r for r in matches if r["primary_url"] in refutation_refs]
+    reserved = inspection_queue({**state, "leads": refutation}, 1, 0, seed) if refutation else []
+    selected = [{**row, "lane": "adaptive_refutation"} for row in reserved]
+    reserved_refs = {ref for row in selected for ref in row["source_refs"]}
+    ordinary_slots = budget - audit - len(selected)
+    if ordinary_slots:
+        ordinary = [r for r in matches if r["primary_url"] not in reserved_refs]
+        selected.extend(inspection_queue({**state, "leads": ordinary}, ordinary_slots, 0, seed))
     chosen = {ref for row in selected for ref in row["source_refs"]}
     remaining = [row for row in pool if row["primary_url"] not in chosen]
     slots = budget - len(selected)
@@ -173,7 +184,8 @@ def run_adaptive(args, folder, routes, plan, providers, secrets, stages, retriev
         current = available()
         def eligible(ref):
             return any(p.accepts(f"record:{ref}") for p in current)
-        selected = scoped_queue(state, found, slots, audit, args.seed, excluded, eligible)
+        priority_refs = refutation_refs if plan["adaptive"]["version"] >= 2 else ()
+        selected = scoped_queue(state, found, slots, audit, args.seed, excluded, eligible, priority_refs)
         queue.extend(selected)
         for row in selected:
             for ref in row["source_refs"]:

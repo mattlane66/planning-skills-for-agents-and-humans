@@ -708,6 +708,7 @@ def run_discovery(
     all_providers: bool = False,
     checkpoint: Path | str | None = None,
     resume: bool = False,
+    retain_unavailable: bool = False,
     redactions: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Screen public search results and write a separate Phase B companion checkpoint.
@@ -724,8 +725,8 @@ def run_discovery(
     _bounded(max_results, "max_results", MAX_HITS)
     _bounded(per_call, "per_call", MAX_PER_CALL)
     _bounded(max_classifications, "max_classifications", MAX_CLASSIFICATIONS, 0)
-    if type(jev) is not bool or type(all_providers) is not bool:
-        raise ValueError("JEV and all_providers flags must be booleans")
+    if any(type(flag) is not bool for flag in (jev, all_providers, retain_unavailable)):
+        raise ValueError("Discovery flags must be booleans")
     if classifier is not None and not callable(classifier):
         raise ValueError("invalid JEV screening classifier")
     names = [_safe_token(provider.name, redactions, "") for provider in providers]
@@ -745,7 +746,7 @@ def run_discovery(
         return _run_plan(
             plan, providers, max_calls=max_calls, max_results=max_results, per_call=per_call,
             classifier=classifier, max_classifications=max_classifications, checkpoint=checkpoint,
-            resume=resume, redactions=redactions,
+            resume=resume, redactions=redactions, retain_unavailable=retain_unavailable,
         )
 
 
@@ -761,6 +762,7 @@ def _run_plan(
     checkpoint: Path | str | None,
     resume: bool,
     redactions: Sequence[str],
+    retain_unavailable: bool,
 ) -> dict[str, Any]:
     names = plan["providers"]
     query_rows = plan["routes"]
@@ -796,7 +798,8 @@ def _run_plan(
             lead["jev"] = {"status": "INTERRUPTED"}
     completed = state["completed_routes"]
     pending = [row for row in query_rows if row["route_id"] not in completed]
-    disabled: dict[str, str] = {}
+    disabled = {attempt["provider"]: attempt["status"] for attempt in attempts
+                if retain_unavailable and attempt["status"] in UNAVAILABLE_REASONS}
     classifier_unavailable = "UNAVAILABLE" if classifier is None else None
     state["stop_reason"] = "IN_PROGRESS"
     finished_statuses = {"RETURNED", "EMPTY", "NO_PUBLIC_HITS"}

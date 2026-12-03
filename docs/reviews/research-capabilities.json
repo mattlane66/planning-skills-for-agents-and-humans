@@ -6,7 +6,7 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "4f2d7b978773f012687aab50261f850338b88233",
+    "behavioral-simulation": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
     "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
   },
   "capabilities": [
@@ -1059,7 +1059,12 @@
         "ppi_allocation",
         "fixed_frame_replay",
         "fixed_frame_design",
-        "stratified_frame_design"
+        "stratified_frame_design",
+        "ppi_linear_regression",
+        "ppi_logistic_regression",
+        "ppi_poisson_regression",
+        "ppi_multiclass_regression",
+        "ppi_odds_ratio"
       ]
     },
     {
@@ -3675,6 +3680,43 @@
       "integration_status": "executable_requires_approved_packet"
     },
     {
+      "id": "ppi_multiclass_regression",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2311.01453v2",
+      "implementation": "behavioral-simulation/scripts/ppi_multiclass.py::ppi_multiclass_regression",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "RECTIFICATION"
+        ],
+        "phases": [
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Same-target independent samples, observed classes, ordered class levels and shared features.",
+        "Frozen class labels or probability vectors, predeclared power policy and approved exact local packet."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_ppi_multiclass.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Final class is the reference. Interior optimum and identified feature design required. Soft scores and bounded solver support are declared adaptations.",
+      "empirical_validation": "Native saturated-cell controls and synthetic pinned route; published-model accuracy and empirical coverage remain open.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
       "id": "ppi_odds_ratio",
       "kind": "companion_operation",
       "owner": "behavioral-simulation",
@@ -3691,7 +3733,7 @@
         "approval": "EXACT_LOCAL_PACKET_REQUIRED"
       },
       "required_inputs": [
-        "Binary outcomes, hard predictions, and observed binary strata",
+        "Binary outcomes and strata, with binary predictions by default or [0,1] scores in explicit SOFT_PROBABILITY mode.",
         "Exact local approval, current freeze and trusted pinned checkout"
       ],
       "output_schema": {
@@ -3707,8 +3749,8 @@
         "behavioral-simulation/tests/test_ppi_count_and_odds.py",
         "tests/test_lead_user_companion_methods.py"
       ],
-      "limitation": "Appendix C conditional independence, both estimated rates strictly between zero and one.",
-      "empirical_validation": "Independent synthetic arithmetic oracle and exact-pinned fixture.",
+      "limitation": "Regular interior conditional rates and independent samples. Soft scores are an explicit adaptation.",
+      "empirical_validation": "Public AlphaFold inputs used in an independent sensitivity replay. Exact Figure 6 split and source-mode parity remain open.",
       "integration_status": "executable_requires_approved_packet"
     },
     {

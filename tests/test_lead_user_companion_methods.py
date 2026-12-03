@@ -245,6 +245,29 @@ class ActualCompanionTests(CompanionTests):
         self.assertAlmostEqual(joint["bonferroni"]["intervals"][0][1], 2 + 1.959963984540054 / math.sqrt(2))
         self.assertFalse(out["grade_promotion"])
 
+    def test_pinned_ppi_multiclass_exact_approval(self):
+        controller, study = self.decision_fixture({
+            "uncertainty": "CORRECT_POPULATION_ESTIMATE", "tools": ["rectification"],
+            "inputs": ["eligible_rectification_design"],
+        })
+        design = dict.fromkeys(("same_target_distribution", "independent_iid_samples",
+                                "real_covariate_frame", "real_human_labels", "frozen_independent_predictor",
+                                "tuning_rule_predeclared"), True)
+        design.update(population="fixture", estimand="multinomial log contrasts", model_version="fixture",
+                      provenance="synthetic control")
+        request = {"operation": "ppi_multiclass_regression", "features": ["intercept"],
+                   "classes": ["A", "B", "C"], "weight": 0, "design": design,
+                   "labeled": [{"unit_id": f"l{i}", "x": [1], "human_outcome": y, "prediction": "C"}
+                               for i, y in enumerate("AAABBC")],
+                   "unlabeled": [{"unit_id": f"u{i}", "x": [1], "prediction": y}
+                                 for i, y in enumerate("ABC")]}
+        output = self.run_decision_companion(controller, study, "CR37", request,
+                                             Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertEqual(output["result"]["reference_class"], "C")
+        for actual, expected in zip(output["result"]["coefficients"], (math.log(3), math.log(2)), strict=True):
+            self.assertAlmostEqual(actual, expected)
+        self.assertFalse(output["grade_promotion"])
+
     def test_actual_fixed_frame_design(self):
         manifest = self.root / "manifest.json"
         manifest.write_text(json.dumps({"phase":"G","study_id":"a"*32,
