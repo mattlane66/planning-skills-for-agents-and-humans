@@ -1,6 +1,6 @@
 # Cross-repository mathematical audit
 
-**As of 2026-11-30. Status open.** The equation and procedure registry records 75 dispositions from 35 sources and nine operational acceptance requirements. The registry tracks accessible unfinished work separately from missing original data, permissions, and configuration. It is an inventory of identified procedures, with explicit gaps where a source or supplement still requires a finer audit. [Equation and procedure registry](equation-procedure-registry.json) · [Master ledger](research-completion-ledger.md)
+**As of 2026-12-03. Status open.** The equation and procedure registry records 88 dispositions from 35 sources and nine operational acceptance requirements. The registry tracks accessible unfinished work separately from missing original data, permissions, and configuration. It is an inventory of identified procedures, with explicit gaps where a source or supplement still requires a finer audit. [Equation and procedure registry](equation-procedure-registry.json) · [Master ledger](research-completion-ledger.md)
 
 ## Findings from the source comparisons
 
@@ -34,3 +34,7 @@ The current [procedure registry](equation-procedure-registry.json) links the app
 
 - The [multiclass PPI++ review](independent-2026-12-03/ppi-multiclass-native-retest.md) verifies fixed-weight fitted probabilities under two reference classes and the corresponding covariance and intervals in each parameterization. Trace tuning remains reference-parameterization-dependent. The [exact-pinned fixtures](pinned-companion-execution-receipts-2026-12-03.json) exercise SSR measurement, simultaneous confidence and multiclass rectification after exact local approval.
 - The [Paulus reflective CFA review](independent-2026-12-03/paulus-cfa-native-retest.md) verifies perfect covariance, invariant ordering and scaling, analytical misspecification and invalid inputs. It records the source revision, exact reviewed file hashes and restored receipt. The tested adaptation covers reflective covariance fitting. The authors' higher-order formative estimates, source sample calibration and empirical validity remain open.
+
+## December 3 publication-to-code recheck
+
+The [source recheck](paulus-and-ppi-source-recheck-2026-12-03.md) distinguishes three additionally inventoried Paulus procedures from the measurement hierarchy. Aggregate arithmetic for Table 2 and §7.3 is reviewable through the [standalone calculation](paulus-published-aggregate-oracle.mjs) and [receipt](paulus-published-aggregate-receipt-2026-12-03.json). The PPI++ Figure 6 delta interval and the public package notebook's two-interval construction use different procedures. Full original-data reproduction and independent review of the pending local two-stage fitting and bootstrap require separate evidence.

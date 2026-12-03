@@ -24,7 +24,7 @@
     "EXACT": 8,
     "ADAPTED": 28,
     "PARTIAL": 21,
-    "MISSING": 4,
+    "MISSING": 7,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -98,12 +98,13 @@
       "original_artifacts": []
     },
     "PAULUS": {
-      "title": "Paulus, Jordanow and Heidenreich, Measuring Lead Userness",
+      "title": "Paulus, Jordanow, Heidenreich and Janz, Measuring Lead Userness",
       "version": "Creativity and Innovation Management 2025 issue 4 VoR",
       "url": "https://publikationen.sulb.uni-saarland.de/handle/20.500.11880/40817",
-      "access": "Full publisher-format main text. Respondent data on request. Exact fitted project and supplement files not recovered.",
+      "access": "Full publisher-format 2025 version of record. Wiley lists Appendix S1; the publisher download and Saarland record exposed no retrievable supplement in the audit. Respondent data are available by author request. Exact fitted SmartPLS projects were not recovered.",
       "original_artifacts": [
-        "https://doi.org/10.1111/caim.70006"
+        "https://doi.org/10.1111/caim.70006",
+        "https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fcaim.70006&file=caim70006-sup-0001-Appendix.docx"
       ]
     },
     "SOCIAL": {
@@ -2649,16 +2650,16 @@
           "file_and_symbol": "behavioral-simulation/scripts/ppi_odds.py::ppi_odds_ratio"
         }
       ],
-      "publication_reference_local_difference": "Use within-stratum sample ratios. Appendix C printed n_b/N for p_b conflicts with the preceding labeled normalization, which requires n_b/n. Return log-scale inference and finite odds ratio.",
+      "publication_reference_local_difference": "Use within-stratum sample ratios. Appendix C printed n_b/N for p_b conflicts with the preceding labeled normalization, which requires n_b/n. Return log-scale inference and finite odds ratio. PPI++ v2 §7.1.2 and Figure 6 use the Appendix C delta interval. The released ppi_py AlphaFold notebook at 3d1f0c668444907b39bd045cb9dd38e479ce7dd6 calls ppi_mean_ci separately with α/2 and transforms their endpoints. See paulus-and-ppi-source-recheck-2026-12-03.md.",
       "independent_numerical_verification": "Independent exact-rational controls checked 401 valid cases (396 nonzero weights) and 99 boundary rejections.",
-      "original_data_reproduction": "Independent reconstruction used 10,802 public AlphaFold rows, 100 fresh shared splits per n. Soft intervals were closer to Figure 6. Exact published split and mode parity remain open.",
+      "original_data_reproduction": "Independent reconstruction used 10,802 public AlphaFold rows, 100 fresh shared splits per n. Soft intervals were closer to Figure 6. The public package notebook uses different test arms, a stratified split, five sample sizes ending at 3000 and no seed. It cannot establish exact Figure 6 reproduction.",
       "controller": {
         "route": "RECTIFICATION / exact pinned companion",
         "actual_execution": "Valid and invalid controls; no empirical outcome promotion."
       },
       "unresolved": {
-        "work": "Prospective empirical coverage under the stated design.",
-        "external_dependency": "Independent, permissioned observed outcomes from a representative target design.",
+        "work": "Recover Figure 6 generation code, draw settings or exact split/series artifacts if released. Separately assess prospective empirical coverage under the stated design.",
+        "external_dependency": "Original Figure 6 inputs/settings or recorded split and series artifacts. Independent observed outcomes for prospective coverage.",
         "accessible_implementation_or_verification_remains": false
       },
       "review": "INDEPENDENT_NUMERICAL_CONTROL"
@@ -2879,6 +2880,84 @@
         "accessible_implementation_or_verification_remains": false
       },
       "review": "SOURCE_AND_ORACLE"
+    },
+    {
+      "id": "L4-10",
+      "source_id": "PAULUS",
+      "name": "Explanatory power and incremental effect size across measurement inventories",
+      "disposition": "MISSING",
+      "source_locator": "2025 VoR §6 pp. 954–955, Table 2, fresh n=196",
+      "expression_and_variables": "R² = 1−SSE/SST for each endogenous outcome on fitted scores. f²_j = (R²_full−R²_reduced,j)/(1−R²_full), where the reduced model removes inventory j. Fit one model per inventory and seven pairwise models with HLU and one comparator; include four controls. β denotes fitted standardized path and t the reported test statistic.",
+      "inputs": "Ordered item responses, keyed item-to-inventory blocks for eight inventories, innovation experience and intention items, age, gender, education and income with source codings, model/refit and bootstrap declarations.",
+      "outputs": "Coefficient, t, R² and incremental f² for each model and each outcome.",
+      "assumptions": "Within-sample fitted explanatory metrics. R² monotonicity requires identical outcome scores, complete cases and nested regression designs. Actual SmartPLS reduced-model fitting may re-estimate scores.",
+      "stability_and_boundaries": "Common rows and declared outcome scoring required for an incremental comparison. Rank deficiency must fail explicitly. f² is undefined when full R² is 1. Treat rounded Table 2 values as intervals.",
+      "implementation": [],
+      "publication_reference_local_difference": "The published paired PLS models include some R² decreases relative to HLU-only beyond display rounding. Treat model-specific scores and source settings as unresolved. A fixed-score OLS comparator would require a distinct name.",
+      "independent_numerical_verification": "paulus-published-aggregate-receipt-2026-12-03.json back-solves the two common controls-only R² intervals and identifies three fixed-score nesting failures from rounded values.",
+      "original_data_reproduction": "Published aggregates checked. No n=196 participant input or SmartPLS project available.",
+      "controller": {
+        "route": null,
+        "actual_execution": "Sourced aggregate arithmetic only. No controller execution of the published procedure."
+      },
+      "unresolved": {
+        "work": "Implement a declared nested score/refit comparison and uncertainty checks through KEYED_MEASUREMENT. Independently validate a known fixed-score example and an explicit score-refit example. Reproduce Table 2 with the source configurations when available.",
+        "external_dependency": "Original 196 rows, item/controls coding, estimation/bootstrapping settings and reduced-model definitions for exact Table 2 parity.",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L4-11",
+      "source_id": "PAULUS",
+      "name": "Category-specific extreme-group concept selection from fitted lead-userness scores",
+      "disposition": "MISSING",
+      "source_locator": "2025 VoR §7.2 pp. 955–956 and Table A12",
+      "expression_and_variables": "Sort concept creators in each category by their fitted latent lead-userness score s_i. Select the top 10 and bottom 10 per category. Compute whole-category and selected group score means.",
+      "inputs": "Unique creator and concept identifiers, category, one fitted latent score per concept creator and a declared tie rule.",
+      "outputs": "Disjoint upper and lower concept sets and group means within each category.",
+      "assumptions": "Comparable keyed scores within a category, one eligible concept per analyzed creator, and a frozen upstream fit. Sampling extreme creators supports only comparisons conditional on those selected concepts.",
+      "stability_and_boundaries": "Insufficient rows, non-finite scores, duplicate creators and cut-boundary ties must have explicit behavior; the publication does not give a cut-boundary tie rule.",
+      "implementation": [],
+      "publication_reference_local_difference": "Raw author scores have a reported scale; a unit-variance keyed score is only suitable for a separately declared ranking control until scaling/source fit is verified.",
+      "independent_numerical_verification": "Published category sample sizes can accommodate both disjoint ten-concept groups. No source scores or native executable tested.",
+      "original_data_reproduction": "No individual creator scores, selected label data or exact fitted project available.",
+      "controller": {
+        "route": null,
+        "actual_execution": "Sourced aggregate arithmetic only. No controller execution of the published procedure."
+      },
+      "unresolved": {
+        "work": "Implement group selection for declared keyed score inputs and test ties, boundaries, and scale invariance of ordering. Recover source score convention and per-category selections for exact match.",
+        "external_dependency": "Original item rows or source scores, tie and rescaling policy, eligible creator IDs and selection manifest for exact reproduction.",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
+    },
+    {
+      "id": "L4-12",
+      "source_id": "PAULUS",
+      "name": "Market-test willingness-to-pay ANOVA with covariate adjustment",
+      "disposition": "MISSING",
+      "source_locator": "2025 VoR §7.3 p. 956, three category results",
+      "expression_and_variables": "For fixed design and case set use F=[(SSE_reduced−SSE_full)/q]/[SSE_full/(n−rank(X_full))] with q the rank difference. Binary concept group implies q=1 for its isolated coefficient when no interactions are in that comparison. Reported F(5,294) is consistent with a five-predictor omnibus test when each covariate has one coefficient.",
+      "inputs": "Observed category, concept and evaluator IDs, contingent valuation in euros, group, age, gender, education and income, assignment record and a declared contrast/coding.",
+      "outputs": "Group sizes, unadjusted mean differences, adjusted concept contrast and uncertainty, omnibus model F separately, with explicit evaluator/concept sampling targets.",
+      "assumptions": "The nominal classical F reference requires independent homoskedastic errors under the model, with Gaussian errors for the exact finite-sample distribution. Distinguish respondent assignment among selected concepts from generalization to creators or categories.",
+      "stability_and_boundaries": "Require full-rank aligned reduced/full designs and residual degrees of freedom. Repeated evaluation across categories and sharing fixed concepts require attention if generalizing beyond a single category study.",
+      "implementation": [],
+      "publication_reference_local_difference": "The public degrees of freedom do not identify a one-coefficient concept-type test. Do not equate reported omnibus p-values or raw mean differences to an adjusted group effect. The intended contrast requires the source analysis.",
+      "independent_numerical_verification": "paulus-published-aggregate-receipt-2026-12-03.json verifies three F-tail probabilities by quadrature and recomputes category counts and mean differences from public aggregates.",
+      "original_data_reproduction": "Published aggregate arithmetic only. No respondent-by-concept assignment, microdata or ANOVA table.",
+      "controller": {
+        "route": null,
+        "actual_execution": "Sourced aggregate arithmetic only. No controller execution of the published procedure."
+      },
+      "unresolved": {
+        "work": "Implement distinct omnibus and one-degree contrast on an observed-control design and verify with exact sums of squares and an independent library. Retrieve the original software output and assignment data for source parity.",
+        "external_dependency": "Original WTP observations and assignment, demographic encodings, exact analysis design and ANOVA/contrast tables for source parity.",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "SOURCE_OR_GAP_ONLY"
     }
   ],
   "operational_requirements": [
