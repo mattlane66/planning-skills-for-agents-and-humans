@@ -13,6 +13,7 @@ from paulus_extreme_groups import paulus_extreme_groups
 from paulus_ancova import paulus_wtp_ancova
 from paulus_inventory import paulus_inventory_comparison
 from paulus_two_stage import paulus_two_stage_pls
+from rskc_reference import robust_sparse_need_clusters
 from quantitative_extensions import num
 from source_search import item_total_selection, pyramiding_policy_comparison, pyramiding_reputation
 
@@ -141,6 +142,7 @@ OPERATIONS={"pyramiding_replay":pyramiding_replay, "huang_need_vote":huang_need_
             "paulus_wtp_ancova":paulus_wtp_ancova,
             "paulus_inventory_comparison":paulus_inventory_comparison,
             "paulus_two_stage_pls":paulus_two_stage_pls,
+            "robust_sparse_need_clusters":robust_sparse_need_clusters,
             "pyramiding_policy_comparison":pyramiding_policy_comparison,
             "pyramiding_reputation":pyramiding_reputation, "item_total_selection":item_total_selection,"innovation_filter":innovation_filter,
             "indexed_interest":indexed_interest,"reflective_measurement":reflective_measurement}

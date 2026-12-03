@@ -238,3 +238,30 @@ jobs:
           print(json.dumps({"requested": boot["requested"], "valid": boot["valid"],
                             "failures": boot["failures"], "outcome": boot["intervals"]["outcome_path.Y"]}))
           PY
+
+  rskc-reference:
+    name: Native RSKC reference integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Install reference runtime and pinned source
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base r-cran-flexclust
+          git clone --quiet https://github.com/cran/RSKC.git "$RUNNER_TEMP/rskc"
+          git -C "$RUNNER_TEMP/rskc" checkout --quiet --detach d2937c0f910d31731c8784eeee7da92f0911dfd7
+          mkdir -p "$RUNNER_TEMP/r-library"
+          R CMD INSTALL --library="$RUNNER_TEMP/r-library" "$RUNNER_TEMP/rskc"
+      - name: Exercise native reference and both shipped interfaces
+        run: |
+          set -euo pipefail
+          export R_LIBS_USER="$RUNNER_TEMP/r-library"
+          Rscript --vanilla -e 'stopifnot(as.character(packageVersion("RSKC"))=="2.4.2")'
+          python -m unittest discover -s tests -p test_lead_user_rskc_reference.py -v

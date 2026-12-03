@@ -4145,6 +4145,37 @@
       "limitation": "Local explicit two-stage composite fit with complete-row refit bootstrap. Not original SmartPLS project or predictive validation.",
       "empirical_validation": "Orthogonal factorial and failure controls committed; CI pending. No source-data reproduction.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "robust_sparse_need_clusters",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.18637/jss.v072.i05",
+      "implementation": "lead-user-research/scripts/rskc_reference.py::robust_sparse_need_clusters",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "QUANTITATIVE_CLUSTERING",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Authorized coded matrix with explicit nulls and feature names; k, alpha, L1, starts, seed, scaling, correlation; Rscript and RSKC 2.4.2"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_rskc_reference.py"
+      ],
+      "limitation": "Native external reference algorithm, not Fang original-data replay. Preserve both trim sets and reference convergence message.",
+      "empirical_validation": "Direct package parity tests committed; CI pending.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

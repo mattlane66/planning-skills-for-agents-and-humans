@@ -23,10 +23,10 @@
   "disposition_counts": {
     "EXACT": 8,
     "ADAPTED": 30,
-    "PARTIAL": 22,
+    "PARTIAL": 23,
     "MISSING": 5,
     "CONCEPTUAL": 15,
-    "BLOCKED": 8,
+    "BLOCKED": 7,
     "OUT_OF_SCOPE": 1
   },
   "sources": {
@@ -306,6 +306,15 @@
       "url": "https://doi.org/10.1111/jpim.12739",
       "access": "Citation in original methodology inventory; empirical analysis not wholly re-audited.",
       "original_artifacts": []
+    },
+    "RSKC": {
+      "title": "Kondo, Salibian-Barrera and Zamar, RSKC: An R Package for a Robust and Sparse K-Means Clustering Algorithm",
+      "version": "JSS 72(5), 2016; package 2.4.2",
+      "url": "https://doi.org/10.18637/jss.v072.i05",
+      "access": "CRAN mirror pinned source d2937c0f910d31731c8784eeee7da92f0911dfd7; reviewed R main, a1/a2/b and manual.",
+      "original_artifacts": [
+        "https://github.com/cran/RSKC/tree/d2937c0f910d31731c8784eeee7da92f0911dfd7"
+      ]
     }
   },
   "procedures": [
@@ -661,27 +670,32 @@
       "id": "L3-05",
       "source_id": "FANG",
       "name": "Need clustering and trend construction",
-      "disposition": "BLOCKED",
-      "source_locator": "Abstract and keywords, methods unverified",
-      "expression_and_variables": "Exact process and equations unavailable from abstract.",
-      "inputs": "Attributed corpus, feature definitions and labels.",
-      "outputs": "Lead-user candidates or need clusters.",
+      "disposition": "PARTIAL",
+      "source_locator": "Fang et al. 2024 publisher preview §5/§6, names RSKC and Table 9; Kondo et al. 2016 RSKC v2.4.2 R/RSKC-main.R and step a1/a2/b.",
+      "expression_and_variables": "Weighted trimmed K-means, additional unweighted-distance trimming, then soft-threshold BSS feature weights with L1/L2 constraints. Invoke original external package, including its missing-data branch; preserve both trim sets.",
+      "inputs": "Authorized coded feature matrix with explicit nulls, k, alpha, L1, starts, seed, scaling and correlation options.",
+      "outputs": "Native cluster labels, feature weights, WBSS trace and both trim sets.",
       "assumptions": "Independent entity/time splits, adjudication.",
       "stability_and_boundaries": "Imbalance, duplicate entities, periods and calibration.",
-      "implementation": [],
-      "publication_reference_local_difference": "No source-matched operation. Existing lexical ranking and generic Ward are separate.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/rskc_reference.py::robust_sparse_need_clusters"
+        }
+      ],
+      "publication_reference_local_difference": "Native RSKC 2.4.2 reference dispatch with explicit bounded inputs; not the source Fang feature construction or reported trend analysis.",
+      "independent_numerical_verification": "Native package direct-call parity and complete/missing input controls committed; CI pending.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "QUANTITATIVE_CLUSTERING / quantitative_methods.py (manual dispatch)",
+        "actual_execution": "Pending science CI."
       },
       "unresolved": {
-        "work": "Recover distance/objective, corpus construction, cluster method and judge criteria.",
-        "external_dependency": "FULL_TEXT",
-        "accessible_implementation_or_verification_remains": false
+        "work": "Verify reference execution and original Fang feature/corpus, k/alpha/L1 selection, trend validation and judge criteria.",
+        "external_dependency": "Original full article and Huawei feature matrix/labels; R runtime/package installation for execution.",
+        "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "SOURCE_RECHECK_NATIVE_REFERENCE_PENDING_CI"
     },
     {
       "id": "L3-06",
