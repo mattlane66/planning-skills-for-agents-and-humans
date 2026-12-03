@@ -4051,6 +4051,38 @@
       "limitation": "Does not independently read or verify content digests or perform semantic adjudication; human/model reviewer must do that. The next move is a recommendation, not an automatic decision or search.",
       "empirical_validation": "Five local synthetic controls passed; native integration test pending exact-head CI. Prospective adjudication remains open.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_wtp_ancova",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_ancova.py::paulus_wtp_ancova",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "One category, common complete-case attestation, unique evaluator IDs, lower/upper group, nonnegative WTP in EUR, numeric declared controls; NumPy and SciPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_ancova.py",
+        "tests/test_lead_user_paulus_ancova_cli.py"
+      ],
+      "limitation": "Fixed complete-case classical ANCOVA; separate one-df group effect and omnibus F. No author model reproduction or causal/clustered generalization.",
+      "empirical_validation": "Local synthetic exact sums-of-squares and confounding controls passed. Exact-head CLI and independent reviewer pending.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

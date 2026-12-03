@@ -22,9 +22,9 @@
   },
   "disposition_counts": {
     "EXACT": 8,
-    "ADAPTED": 29,
+    "ADAPTED": 30,
     "PARTIAL": 21,
-    "MISSING": 7,
+    "MISSING": 6,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -2945,27 +2945,32 @@
       "id": "L4-12",
       "source_id": "PAULUS",
       "name": "Market-test willingness-to-pay ANOVA with covariate adjustment",
-      "disposition": "MISSING",
+      "disposition": "ADAPTED",
       "source_locator": "2025 VoR §7.3 p. 956, three category results",
       "expression_and_variables": "For fixed design and case set use F=[(SSE_reduced−SSE_full)/q]/[SSE_full/(n−rank(X_full))] with q the rank difference. Binary concept group implies q=1 for its isolated coefficient when no interactions are in that comparison. Reported F(5,294) is consistent with a five-predictor omnibus test when each covariate has one coefficient.",
       "inputs": "Observed category, concept and evaluator IDs, contingent valuation in euros, group, age, gender, education and income, assignment record and a declared contrast/coding.",
       "outputs": "Group sizes, unadjusted mean differences, adjusted concept contrast and uncertainty, omnibus model F separately, with explicit evaluator/concept sampling targets.",
       "assumptions": "The nominal classical F reference requires independent homoskedastic errors under the model, with Gaussian errors for the exact finite-sample distribution. Distinguish respondent assignment among selected concepts from generalization to creators or categories.",
       "stability_and_boundaries": "Require full-rank aligned reduced/full designs and residual degrees of freedom. Repeated evaluation across categories and sharing fixed concepts require attention if generalizing beyond a single category study.",
-      "implementation": [],
-      "publication_reference_local_difference": "The public degrees of freedom do not identify a one-coefficient concept-type test. Do not equate reported omnibus p-values or raw mean differences to an adjusted group effect. The intended contrast requires the source analysis.",
-      "independent_numerical_verification": "paulus-published-aggregate-receipt-2026-12-03.json verifies three F-tail probabilities by quadrature and recomputes category counts and mean differences from public aggregates.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_ancova.py::paulus_wtp_ancova"
+        }
+      ],
+      "publication_reference_local_difference": "The public degrees of freedom do not identify a one-coefficient concept-type test. Do not equate reported omnibus p-values or raw mean differences to an adjusted group effect. The intended contrast requires the source analysis. Local adaptation fits one fixed complete-case category with numeric controls and unique evaluator IDs; separate nested group and omnibus F tests and classical interval. Does not reconstruct assignment, clustered concept inference or the authors' reported model.",
+      "independent_numerical_verification": "paulus-published-aggregate-receipt-2026-12-03.json verifies three F-tail probabilities by quadrature and recomputes category counts and mean differences from public aggregates. Three local unittest cases passed on NumPy 2.3.5 / SciPy 1.17.0: exact orthogonal residual SSE, adjusted contrast and degrees of freedom; confounding and scale invariance; eight rejection controls. Independent fixture uses algebraic sums of squares; no independent source-data replay or second reviewer. CLI integration pending CI.",
       "original_data_reproduction": "Published aggregate arithmetic only. No respondent-by-concept assignment, microdata or ANOVA table.",
       "controller": {
-        "route": null,
-        "actual_execution": "Sourced aggregate arithmetic only. No controller execution of the published procedure."
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py (manual dispatch)",
+        "actual_execution": "Local native kernel synthetic controls passed; canonical and packaged CLI registered; CLI acceptance pending exact-head CI."
       },
       "unresolved": {
-        "work": "Implement distinct omnibus and one-degree contrast on an observed-control design and verify with exact sums of squares and an independent library. Retrieve the original software output and assignment data for source parity.",
+        "work": "Verify exact-head canonical and packaged CLI, independent reviewer and original model/assignment replay. Classical fixed-category fit only; clustered inference requires a distinct sampling target and method.",
         "external_dependency": "Original WTP observations and assignment, demographic encodings, exact analysis design and ANOVA/contrast tables for source parity.",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "S4-05",
