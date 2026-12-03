@@ -1,0 +1,230 @@
+"""Public CLI acceptance scenarios for the synthetic AOI development slice."""
+
+import copy
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTROLLER = ROOT / "scripts" / "aoi_controller.py"
+FIXTURE_PATH = ROOT / "tests" / "fixtures" / "aoi-controller.json"
+
+
+class ControllerTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.workspace = Path(workspace.name)
+        self.fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        self.fixture_path = self.workspace / "fixture.json"
+        self.state_path = self.workspace / "state.sqlite"
+
+    def command(self, operation, *args):
+        self.fixture_path.write_text(json.dumps(self.fixture), encoding="utf-8")
+        return [sys.executable, str(CONTROLLER), operation, str(self.fixture_path), *args]
+
+    def invoke(self, operation, *args, error=None):
+        completed = subprocess.run(self.command(operation, *args), cwd=ROOT, text=True,
+                                   capture_output=True, timeout=15)
+        if error is not None:
+            self.assertEqual(completed.returncode, 2, completed.stderr)
+            self.assertIn(error, completed.stderr)
+            return
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        return json.loads(completed.stdout)
+
+    def simulate(self):
+        report = self.invoke("compare")
+        self.assertEqual(report["evidence_class"], "SYNTHETIC_DEVELOPMENT")
+        return report["outcomes"]
+
+    def run_state(self, *args, **kwargs):
+        return self.invoke("run", "--state", str(self.state_path), *args, **kwargs)
+
+    def test_selects_parallel_then_replans_at_shared_interface_change(self):
+        outcomes = self.simulate()
+        adaptive = outcomes["adaptive"]
+        self.assertEqual(adaptive["status"], "COMPLETE")
+        self.assertCountEqual(adaptive["verified_tasks"], self.fixture["tasks"])
+        self.assertEqual([r["topology"] for r in adaptive["receipts"]], ["parallel", "single", "single"])
+        first, changed, _ = adaptive["receipts"]
+        self.assertEqual(first["interaction_recommendations"][0]["mode"], "x_as_a_service")
+        self.assertGreater(first["incremental_modeled_value"], 0)
+        self.assertEqual(first["review_wait_hours"], 2)
+        self.assertEqual(first["intent_refs"]["TG1"], ["requirement:R1"])
+        self.assertEqual(changed["interface_revisions"], {"I1": "2"})
+        self.assertEqual(changed["interaction_recommendations"][0]["mode"], "collaboration")
+        self.assertLess(adaptive["elapsed_hours"], outcomes["single"]["elapsed_hours"])
+        self.assertEqual(adaptive["work_hours"], outcomes["single"]["work_hours"])
+
+    def test_adaptive_declines_expensive_parallelism_and_respects_wip(self):
+        self.fixture["coordination"]["cash"] = 100
+        self.fixture["budget"]["cash"] = 200
+        outcomes = self.simulate()
+        adaptive = outcomes["adaptive"]
+        self.assertEqual(adaptive["receipts"][0]["topology"], "single")
+        self.assertLess(adaptive["receipts"][0]["alternative_parallel_values"][0], 0)
+        self.assertEqual(outcomes["fixed_parallel"]["receipts"][0]["topology"], "parallel")
+        self.assertLess(adaptive["cash"], outcomes["fixed_parallel"]["cash"])
+        self.fixture["coordination"]["cash"] = 0
+        self.fixture["budget"]["wip"] = 1
+        self.assertTrue(all(len(item["tasks"]) == 1 for item in self.simulate()["adaptive"]["receipts"]))
+
+    def test_unknown_dependency_inventory_and_write_conflict_keep_work_serial(self):
+        self.fixture["dependency_inventory_complete"] = False
+        for outcome in self.simulate().values():
+            self.assertTrue(all(receipt["topology"] == "single" for receipt in outcome["receipts"]))
+        self.fixture["dependency_inventory_complete"] = True
+        self.fixture["tasks"]["TG1"]["writes"] = ["I1"]
+        receipt = self.simulate()["adaptive"]["receipts"][0]
+        self.assertEqual(receipt["topology"], "single")
+        self.assertEqual(receipt["interaction_recommendations"][0]["mode"], "collaboration")
+
+    def test_single_verifier_schedule_prices_unlocking_a_dependency(self):
+        graph = self.fixture["graph"]
+        graph["nodes"] = {"TG1": {"depends_on": []}, "TG2": {"depends_on": ["TG1"]},
+                          "TG3": {"depends_on": []}}
+        graph["edges"] = [{"from": "TG1", "to": "TG2"}]
+        self.fixture["tasks"].pop("TG4")
+        for key, work, rate in (("TG1", 1, 1), ("TG2", 1, 20), ("TG3", 3, 5)):
+            self.fixture["tasks"][key].update(work_hours=work, review_hours=1, delay_rate=rate)
+        outcome = self.simulate()["single"]
+        self.assertEqual(outcome["verified_tasks"], ["TG1", "TG2", "TG3"])
+        self.assertEqual(outcome["delay_cost"], 122)
+
+    def test_resume_and_reject_material_changes(self):
+        reserved = self.run_state("--max-transitions", "1")
+        self.assertEqual(reserved["status"], "RESERVED")
+        self.assertEqual(reserved["receipts"], [])
+        original = copy.deepcopy(self.fixture)
+        db_before = self.state_path.read_bytes()
+        self.fixture["tasks"]["TG1"]["cash"] += 1
+        self.run_state(error="different fixture, policy or controller revision")
+        self.assertEqual(self.state_path.read_bytes(), db_before)
+        self.fixture = original
+        final = self.run_state()
+        self.assertEqual(final, self.simulate()["adaptive"])
+        self.assertEqual(final["receipts"][0]["tasks"], reserved["reservation"]["tasks"])
+        self.assertEqual(final, self.run_state())
+
+    def test_concurrent_resumes_commit_each_outcome_once(self):
+        self.run_state("--max-transitions", "1")
+        command = self.command("run", "--state", str(self.state_path))
+        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as left:
+            with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as right:
+                for process in left, right:
+                    out, err = process.communicate(timeout=15)
+                    self.assertEqual(process.returncode, 0, err)
+                    self.assertEqual(json.loads(out)["status"], "COMPLETE")
+        state = self.run_state()
+        self.assertEqual(state["verified_tasks"], list(dict.fromkeys(state["verified_tasks"])))
+        self.assertEqual(len(state["receipts"]), 3)
+
+    def test_failed_checks_block_consumers_and_preserve_unaffected_work(self):
+        self.fixture["tasks"]["TG1"]["check"] = "fail"
+        for state in self.simulate().values():
+            self.assertEqual(state["status"], "BLOCKED")
+            self.assertEqual(state["verified_tasks"], ["TG2"])
+            self.assertEqual(state["failed_tasks"], ["TG1"])
+            self.assertEqual(state["blocked_tasks"], ["TG3", "TG4"])
+            self.assertEqual(state["cash"], 7 + state["coordination_cash"])
+
+    def test_appetite_ends_run_without_reserving_more_work(self):
+        self.fixture["budget"]["cash"] = 4
+        state = self.run_state()
+        self.assertEqual(state["status"], "APPETITE_EXHAUSTED")
+        self.assertEqual(state["verified_tasks"], ["TG1"])
+        self.assertEqual(state["cash"], 4)
+        self.assertIsNone(state["reservation"])
+
+    def test_reuses_canonical_graph_validation_and_protects_active_scope(self):
+        graph = self.fixture["graph"]
+        graph["nodes"]["TG1"]["depends_on"] = ["TG1"]
+        graph["edges"].append({"from": "TG1", "to": "TG1"})
+        self.run_state(error="execution graph dependency cycle")
+        self.assertFalse(self.state_path.exists())
+        graph["nodes"]["TG1"]["depends_on"] = []
+        graph["edges"].pop()
+        graph["execution_policy"]["max_active_groups"] = 2
+        self.run_state(error="one explicitly activated group")
+        self.assertFalse(self.state_path.exists())
+        graph["execution_policy"]["max_active_groups"] = 1
+        graph["nodes"]["TG1"]["state"] = "cut"
+        self.run_state(error="only planned graph nodes")
+        self.assertFalse(self.state_path.exists())
+
+    def test_existing_database_is_left_alone(self):
+        with sqlite3.connect(self.state_path) as connection:
+            connection.execute("CREATE TABLE unrelated (value TEXT)")
+            connection.execute("INSERT INTO unrelated VALUES ('preserve me')")
+        self.run_state(error="dedicated AOI simulation database")
+        with sqlite3.connect(self.state_path) as connection:
+            self.assertEqual(connection.execute("SELECT value FROM unrelated").fetchone(), ("preserve me",))
+
+    def test_real_research_fixture_retains_advisory_handoff(self):
+        root = ROOT / "lead-user-research"
+        workspace = root / "examples" / "buildmap-coordination" / "study"
+        completed = subprocess.run([sys.executable, str(root / "scripts" / "validate_study.py"), str(workspace)],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        self.fixture["research"] = {
+            "source_revision": "768fc04de7e9635cf4b6166df0f0dd27c67332f0",
+            "manifest": json.loads((workspace / "manifest.json").read_text(encoding="utf-8")),
+            "decision": json.loads((workspace / "decision_outcome.json").read_text(encoding="utf-8")),
+        }
+        state = self.run_state()
+        advice = state["research_advice"]
+        self.assertEqual(advice["recommendation_status"], "INVESTIGATE")
+        self.assertEqual(advice["interpretive_status"], "PROVISIONAL")
+        self.assertEqual(advice["execution_level"], "DESK_RESEARCH")
+        self.assertEqual(advice["permission"], "ADVISORY_ONLY")
+        self.assertTrue(advice["contradictions"])
+        self.assertCountEqual(state["verified_tasks"], self.fixture["tasks"])
+        self.fixture["research"]["decision"]["status"] = "ACT"
+        self.invoke("compare", error="SCOUT evidence cannot propose this research outcome")
+
+    def test_consumes_publisher_output_and_rejects_unaccepted_intent(self):
+        planning = self.workspace / "planning"
+        shutil.copytree(ROOT / "examples" / "simple-grocery-list", planning)
+        (planning / "product-intent.json").write_text(json.dumps({
+            "schema_version": 1, "product": "Synthetic grocery fixture", "records": [],
+        }), encoding="utf-8")
+        package = self.workspace / "planning-package.json"
+        published = subprocess.run([
+            sys.executable, str(ROOT / "scripts" / "publish-shaped-work.py"),
+            "--planning-dir", str(planning), "--output", str(self.workspace / "board.html"),
+            "--json-output", str(package),
+        ], cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertEqual(published.returncode, 0, published.stdout + published.stderr)
+        payload = json.loads(package.read_text(encoding="utf-8"))
+        self.fixture["planning_package"] = payload
+        self.assertEqual(self.simulate()["adaptive"]["status"], "COMPLETE")
+        for record in payload["product_intent"]["planning_records"]:
+            if record["uid"] == "requirement:R1":
+                record["status"] = "working"
+        self.invoke("compare", error="must reference accepted fixture intent")
+
+    def test_information_value_remains_advisory_after_acquisition_and_delay_cost(self):
+        study = {
+            "source": "declared synthetic payoffs", "prior": [7, 3],
+            "likelihood": [[4, 1], [1, 4]], "payoffs": [[0, 0], [-40, 100]],
+            "cash": 8, "delay_cost": 4,
+        }
+        self.fixture["information_study"] = study
+        cheap = self.simulate()["adaptive"]
+        self.assertEqual(cheap["information_advice"]["gross_value_dollars"], "82/5")
+        self.assertEqual(cheap["information_advice"]["net_value_dollars"], "22/5")
+        self.assertEqual(cheap["information_advice"]["recommendation"], "INVESTIGATE")
+        self.assertEqual(cheap["information_advice"]["permission"], "ADVISORY_ONLY")
+        study["delay_cost"] = 9
+        expensive = self.simulate()["adaptive"]
+        self.assertEqual(expensive["information_advice"]["recommendation"], "RETAIN_CURRENT_EVIDENCE")
+        self.assertEqual(cheap["receipts"], expensive["receipts"])
+        study["prior"] = [0, 0]
+        self.invoke("compare", error="probability weights")

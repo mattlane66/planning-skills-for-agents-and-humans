@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "evidence_class": "SYNTHETIC_DEVELOPMENT",
+  "revision": "four-work-groups-1",
+  "graph": {
+    "version": 1,
+    "project": {
+      "id": "coordination-fixture"
+    },
+    "authority": {
+      "graph_is_derived": true,
+      "graph_may_not_change_scope": true,
+      "graph_may_not_create_product_truth": true
+    },
+    "execution_policy": {
+      "max_active_groups": 1,
+      "require_human_activation": true,
+      "parallel_execution": "explicit_only"
+    },
+    "nodes": {
+      "TG1": {
+        "depends_on": []
+      },
+      "TG2": {
+        "depends_on": []
+      },
+      "TG3": {
+        "depends_on": [
+          "TG1",
+          "TG2"
+        ]
+      },
+      "TG4": {
+        "depends_on": [
+          "TG1",
+          "TG2"
+        ]
+      }
+    },
+    "edges": [
+      {
+        "from": "TG1",
+        "to": "TG3"
+      },
+      {
+        "from": "TG2",
+        "to": "TG3"
+      },
+      {
+        "from": "TG1",
+        "to": "TG4"
+      },
+      {
+        "from": "TG2",
+        "to": "TG4"
+      }
+    ],
+    "runtime_state": {
+      "active": [],
+      "ready": [],
+      "blocked": [],
+      "done": [],
+      "cut": []
+    }
+  },
+  "planning_package": {
+    "product_intent": {
+      "planning_records": [
+        {
+          "uid": "requirement:R1",
+          "status": "accepted"
+        }
+      ]
+    }
+  },
+  "dependency_inventory_complete": true,
+  "interfaces": {
+    "I1": {
+      "owner": "Platform",
+      "stability": "stable",
+      "revision": "1"
+    }
+  },
+  "tasks": {
+    "TG1": {
+      "owner": "Stream A",
+      "work_hours": 5,
+      "review_hours": 2,
+      "cash": 4,
+      "delay_rate": 6,
+      "intent_refs": [
+        "requirement:R1"
+      ],
+      "reads": [
+        "I1"
+      ],
+      "writes": [],
+      "check": "pass"
+    },
+    "TG2": {
+      "owner": "Stream B",
+      "work_hours": 5,
+      "review_hours": 2,
+      "cash": 3,
+      "delay_rate": 5,
+      "intent_refs": [
+        "requirement:R1"
+      ],
+      "reads": [
+        "I1"
+      ],
+      "writes": [],
+      "check": "pass"
+    },
+    "TG3": {
+      "owner": "Stream A",
+      "work_hours": 3,
+      "review_hours": 1,
+      "cash": 2,
+      "delay_rate": 4,
+      "intent_refs": [
+        "requirement:R1"
+      ],
+      "reads": [
+        "I1"
+      ],
+      "writes": [],
+      "check": "pass"
+    },
+    "TG4": {
+      "owner": "Stream B",
+      "work_hours": 4,
+      "review_hours": 1,
+      "cash": 2,
+      "delay_rate": 3,
+      "intent_refs": [
+        "requirement:R1"
+      ],
+      "reads": [
+        "I1"
+      ],
+      "writes": [],
+      "check": "pass"
+    }
+  },
+  "interface_changes": [
+    {
+      "interface": "I1",
+      "revision": "2",
+      "after_verified": [
+        "TG1",
+        "TG2"
+      ]
+    }
+  ],
+  "coordination": {
+    "hours": 1,
+    "cash": 2
+  },
+  "budget": {
+    "workers": 2,
+    "wip": 2,
+    "elapsed_hours": 40,
+    "cash": 40
+  }
+}

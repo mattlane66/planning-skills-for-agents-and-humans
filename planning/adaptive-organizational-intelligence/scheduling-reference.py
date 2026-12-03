@@ -1,56 +1,22 @@
 """Check a bounded single-verifier scheduling model for AOI-003 and AOI-010."""
 
-from functools import cache
 from itertools import combinations, permutations, product
 
 
-def minimum_delay_cost(jobs, dependencies):
-    """Return minimum cost and order for (hours, dollars/hour) integer jobs.
+from pathlib import Path
+import sys
 
-    Each dependency is (predecessor index, successor index). All jobs are
-    available at time zero and one verifier processes them without interruption.
-    The 12-job limit bounds reference computation, regardless of dollar inputs.
-    """
-    count = len(jobs)
-    if count > 12:
-        raise ValueError("reference model supports at most 12 jobs")
-    for hours, rate in jobs:
-        if type(hours) is not int or type(rate) is not int or hours <= 0 or rate < 0:
-            raise ValueError("use positive integer hours and nonnegative integer rates")
-
-    prerequisites = [0] * count
-    for predecessor, successor in dependencies:
-        endpoints = (predecessor, successor)
-        if any(type(index) is not int or not 0 <= index < count for index in endpoints):
-            raise ValueError("dependency refers to an unknown job")
-        prerequisites[successor] |= 1 << predecessor
-
-    @cache
-    def solve(remaining):
-        if remaining == 0:
-            return 0, ()
-
-        unfinished = [index for index in range(count) if remaining & (1 << index)]
-        ready = [index for index in unfinished if not (remaining & prerequisites[index])]
-        if not ready:
-            raise ValueError("dependencies contain a cycle")
-
-        delay_rate = sum(jobs[index][1] for index in unfinished)
-        options = []
-        for index in ready:
-            next_cost, next_order = solve(remaining ^ (1 << index))
-            options.append((jobs[index][0] * delay_rate + next_cost, (index,) + next_order))
-        return min(options)
-
-    return solve((1 << count) - 1)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from aoi_flow import minimum_delay_cost
 
 
 def exhaustive_schedule(jobs, dependencies):
     """Independent calculation by feasible permutations and completion times."""
+    dependencies = tuple(dependencies)
     options = []
     for order in permutations(range(len(jobs))):
         positions = {index: position for position, index in enumerate(order)}
-        if any(positions[before] > positions[after] for before, after in dependencies):
+        if any(positions[before] >= positions[after] for before, after in dependencies):
             continue
         completion_time = 0
         cost = 0
@@ -59,6 +25,8 @@ def exhaustive_schedule(jobs, dependencies):
             completion_time += hours
             cost += completion_time * rate
         options.append((cost, order))
+    if not options:
+        raise ValueError("dependencies contain a cycle")
     return min(options)
 
 
@@ -93,6 +61,8 @@ def check_reference():
     )
     for jobs, dependencies, expected in known_cases:
         assert minimum_delay_cost(jobs, dependencies) == expected, (jobs, dependencies, expected)
+        if len(jobs) < 12:
+            assert exhaustive_schedule(jobs, iter(dependencies)) == expected
 
     invalid_cases = (
         (((0, 1),), (), "positive integer hours"),
@@ -105,12 +75,14 @@ def check_reference():
         (((1, 1),) * 13, (), "at most 12 jobs"),
     )
     for jobs, dependencies, expected in invalid_cases:
-        try:
-            minimum_delay_cost(jobs, dependencies)
-        except ValueError as error:
-            assert expected in str(error), error
-        else:
-            raise AssertionError((jobs, dependencies, expected))
+        checks = (minimum_delay_cost, exhaustive_schedule) if expected == "cycle" else (minimum_delay_cost,)
+        for check in checks:
+            try:
+                check(jobs, dependencies)
+            except ValueError as error:
+                assert expected in str(error), error
+            else:
+                raise AssertionError((check.__name__, jobs, dependencies, expected))
 
     print(f"{cases} oracle comparisons, {len(known_cases)} known cases, {len(invalid_cases)} invalid cases passed")
 

@@ -4,24 +4,11 @@ from fractions import Fraction
 from itertools import accumulate, product
 
 
-def waiting_times(arrivals, services):
-    """Return waits in input order for a nonpreemptive FIFO queue, initially empty."""
-    arrivals = tuple(arrivals)
-    services = tuple(services)
-    if len(arrivals) != len(services):
-        raise ValueError("each arrival requires one service duration")
-    if any(type(time) is not int or time < 0 for time in arrivals) or any(
-        left > right for left, right in zip(arrivals, arrivals[1:])
-    ):
-        raise ValueError("arrival times must be nondecreasing nonnegative integers")
-    if any(type(duration) is not int or duration <= 0 for duration in services):
-        raise ValueError("service durations must be positive integers")
+from pathlib import Path
+import sys
 
-    waits = [0] if arrivals else []
-    for index, next_arrival in enumerate(arrivals[1:]):
-        interval = next_arrival - arrivals[index]
-        waits.append(max(0, waits[-1] + services[index] - interval))
-    return tuple(waits)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from aoi_flow import waiting_times
 
 
 def event_waits(arrivals, services):
