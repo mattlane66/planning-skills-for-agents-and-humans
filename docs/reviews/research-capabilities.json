@@ -4114,6 +4114,37 @@
       "limitation": "Standardized OLS score comparison, not source PLS refitting, bootstrapping or predictive validation. Model-specific scores supplied externally.",
       "empirical_validation": "Orthogonal factorial and failure controls committed; CI pending. No source-data reproduction.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_two_stage_pls",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_two_stage.py::paulus_two_stage_pls",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Authorized complete respondent indicator and external score rows, declared full/short blocks and fixed antecedent/outcome nodes, seed and draw count; NumPy"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_two_stage.py"
+      ],
+      "limitation": "Local explicit two-stage composite fit with complete-row refit bootstrap. Not original SmartPLS project or predictive validation.",
+      "empirical_validation": "Orthogonal factorial and failure controls committed; CI pending. No source-data reproduction.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

@@ -817,20 +817,25 @@
       "outputs": "Outer loadings/weights, path uncertainty, VIF and outcome R².",
       "assumptions": "Distinct full and six-indicator short structures.",
       "stability_and_boundaries": "Rank deficiency, formative collinearity, score signs and indicator reuse.",
-      "implementation": [],
-      "publication_reference_local_difference": "Published weights are fitted estimates. L4-06 and L4-07 now exercise the full and short repeated-indicator null models under named local conventions. SmartPLS project settings and structural/bootstrapped results remain separate.",
-      "independent_numerical_verification": null,
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_two_stage.py::paulus_two_stage_pls"
+        }
+      ],
+      "publication_reference_local_difference": "Explicit local repeated-indicator null fit followed by disjoint HLU Mode B fit with single-score external nodes; both stages refitted in complete respondent bootstrap. Not original SmartPLS project or preprocessing.",
+      "independent_numerical_verification": "Symmetric factorial exact covariance and structural path oracle, deterministic complete-row refit and rejection tests committed. CI pending.",
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
-        "route": null,
-        "actual_execution": "No execution established."
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py (manual dispatch)",
+        "actual_execution": "Exact-head CI pending."
       },
       "unresolved": {
-        "work": "Implement the disclosed two-stage structural model and respondent-level bootstrap/sign handling on controls. Obtain the original project and tables for exact replication.",
+        "work": "Validate both source forms, bootstrap failure handling and exact-head CLI, original project and data replay. No source-specific item keys or structural preprocessing available.",
         "external_dependency": "AUTHOR_REQUEST",
         "accessible_implementation_or_verification_remains": true
       },
-      "review": "SOURCE_OR_GAP_ONLY"
+      "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
     },
     {
       "id": "CONTEXT-LU86",
