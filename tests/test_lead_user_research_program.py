@@ -89,6 +89,13 @@ class ResearchProgramTests(unittest.TestCase):
         self.assertNotIn("E1", body["records"])
         self.assertNotIn("T1", body["records"])
 
+    def test_synthetic_live_link_rejected(self):
+        program = new_program()
+        a = import_study(program, "a", self.study("a"))
+        b = import_study(program, "b", self.study("b", fixture="SYNTHETIC_REFERENCE"))
+        with self.assertRaises(ValueError):
+            add_link(program, "GENERALIZES", ("a", a, "T1"), ("b", b, "T1"))
+
     def test_cli_and_synthetic_reference(self):
         path = self.root / "program.json"
         script = LEAD / "scripts" / "research_program.py"
@@ -105,6 +112,12 @@ class ResearchProgramTests(unittest.TestCase):
         lock.touch()
         self.assertNotEqual(0, run("import", "reference", LEAD / "examples" / "reference-study",
                                    check=False).returncode)
+        lock.unlink()
+        corrupt = json.loads(path.read_text())
+        study = corrupt["studies"]["reference"]
+        study["revisions"][study["current"]]["scope"] = "LIVE_STUDY"
+        path.write_text(json.dumps(corrupt))
+        self.assertNotEqual(0, run("view", check=False).returncode)
 
 
 if __name__ == "__main__":

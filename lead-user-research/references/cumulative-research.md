@@ -38,7 +38,12 @@ URL across live studies as a duplicate-source candidate. Different URLs do not
 establish independent origins; matching URLs do not establish identical
 observations. Synthetic studies are excluded from cross-study source groups.
 Generated/dependent live records are excluded by the existing frontier
-projection. The existing multi-workspace research_frontier.py can separately
+projection. Mixed synthetic/live cross-study links are rejected. Companion
+run IDs and nonstandard structural identifiers are omitted. A live scope is
+only the declared fixture type, not a claim that the study is valid or empirical.
+The structural projection is not a replacement for validate_study.py; it can
+inspect incomplete studies. Historical revision digests and candidate links are
+checked on load, but these checks are not signatures or authorization. The existing multi-workspace research_frontier.py can separately
 render human-readable study records using its established privacy controls.
 
 This prototype is local, single-writer, with atomic index replacement and an
