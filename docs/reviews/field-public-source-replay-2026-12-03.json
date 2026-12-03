@@ -1,0 +1,123 @@
+{
+  "contract": "lur-public-operational-pilot-v1",
+  "case_id": "field-offline-dec03",
+  "study_kind": "UNBLINDED_PUBLIC_SOURCE_REPLAY",
+  "reviewer_kind": "MODEL",
+  "source_access": "host web discovery and opened public originals; four selected excerpts, not a random sample",
+  "external_acquisition_effort": "UNKNOWN",
+  "situation": "Field naturalists capture structured observations in places with intermittent mobile connectivity.",
+  "decision": "What remaining failure should a field observation product investigate?",
+  "question": "What remaining failure should a field observation product investigate?",
+  "rounds": [
+    {
+      "hypothesis": "Ordinary field observations cannot be recorded without mobile connectivity.",
+      "query": "offline field observation capture projects",
+      "purpose": "NEED_SOLUTION",
+      "capture": {
+        "contract": "lur-public-snapshot-v1",
+        "acquisition_basis": "PUBLIC_SOURCE_CAPTURE",
+        "captured_at": "2026-12-03T21:10:22Z",
+        "records": [
+          {
+            "source_ref": "https://forum.inaturalist.org/t/adding-to-a-project-from-offline-observations/32736",
+            "origin_ref": "https://forum.inaturalist.org/t/adding-to-a-project-from-offline-observations/32736",
+            "title": "Offline observation and project assignment",
+            "excerpt": "I made several observations on a GPS-enabled, non-data device yesterday, and the observations correctly captured my geo-coordinates.",
+            "locator": "Post 1, June 13 2022"
+          },
+          {
+            "source_ref": "https://forum.inaturalist.org/t/allow-projects-to-add-observation-fields-offline/42801",
+            "origin_ref": "https://forum.inaturalist.org/t/allow-projects-to-add-observation-fields-offline/42801",
+            "title": "Offline project observation fields",
+            "excerpt": "The iPhone works well: just make sure projects are showing before one switches to airplane mode",
+            "locator": "Post 4, June 26 2023"
+          }
+        ],
+        "routes": [
+          {
+            "query": "offline field observation capture projects",
+            "source_refs": [
+              "https://forum.inaturalist.org/t/adding-to-a-project-from-offline-observations/32736",
+              "https://forum.inaturalist.org/t/allow-projects-to-add-observation-fields-offline/42801"
+            ]
+          }
+        ]
+      },
+      "judgments": [
+        {
+          "source_ref": "https://forum.inaturalist.org/t/adding-to-a-project-from-offline-observations/32736",
+          "stance": "CONTRADICTS",
+          "observed_episode": true,
+          "reason": "The author reports successful observations and GPS capture without mobile data. Later project assignment was a separate issue.",
+          "decision_implication": "Do not invest in generic offline capture without testing the remaining constraint."
+        },
+        {
+          "source_ref": "https://forum.inaturalist.org/t/allow-projects-to-add-observation-fields-offline/42801",
+          "stance": "CONTRADICTS",
+          "observed_episode": true,
+          "reason": "The author describes an existing iPhone workflow using preloaded projects in airplane mode, contrasting it with Android limitations.",
+          "decision_implication": "Separate project-specific metadata and preparation from basic recording."
+        }
+      ],
+      "expected_move": "REASSESS_HYPOTHESIS"
+    },
+    {
+      "hypothesis": "Ordinary offline capture is possible, but synchronization can fail even with connectivity.",
+      "query": "field observation synchronization failure good connection",
+      "purpose": "REFUTATION",
+      "capture": {
+        "contract": "lur-public-snapshot-v1",
+        "acquisition_basis": "PUBLIC_SOURCE_CAPTURE",
+        "captured_at": "2026-12-03T21:10:22Z",
+        "records": [
+          {
+            "source_ref": "https://forum.inaturalist.org/t/uploads-failing-id-offline/66261",
+            "origin_ref": "https://forum.inaturalist.org/t/uploads-failing-id-offline/66261",
+            "title": "Upload failures with functioning WiFi",
+            "excerpt": "My wifi service is fine; all other apps working normally. ... They spin for a long time and then fail.",
+            "locator": "Post 1, June 11 2025, steps 1 and 2"
+          },
+          {
+            "source_ref": "https://support.ebird.org/en/support/solutions/articles/48000957940-enter-sightings-with-ebird-mobile",
+            "origin_ref": "https://support.ebird.org/en/support/solutions/articles/48000957940-enter-sightings-with-ebird-mobile",
+            "title": "eBird mobile checklist storage instructions",
+            "excerpt": "press the X in the upper left corner instead of \"Submit\" to store the checklist on your phone",
+            "locator": "Save and Submit section"
+          }
+        ],
+        "routes": [
+          {
+            "query": "field observation synchronization failure good connection",
+            "source_refs": [
+              "https://forum.inaturalist.org/t/uploads-failing-id-offline/66261",
+              "https://support.ebird.org/en/support/solutions/articles/48000957940-enter-sightings-with-ebird-mobile"
+            ]
+          }
+        ]
+      },
+      "judgments": [
+        {
+          "source_ref": "https://forum.inaturalist.org/t/uploads-failing-id-offline/66261",
+          "stance": "SUPPORTS",
+          "observed_episode": true,
+          "reason": "The reported upload failed despite the author's stated working WiFi. This is a reported episode, not an independently measured network diagnosis.",
+          "decision_implication": "Investigate synchronization reliability separately from network coverage."
+        },
+        {
+          "source_ref": "https://support.ebird.org/en/support/solutions/articles/48000957940-enter-sightings-with-ebird-mobile",
+          "stance": "CONTEXT_ONLY",
+          "observed_episode": false,
+          "reason": "Product instructions describe local checklist storage until connectivity returns. This is a documented mechanism, not an observed user's outcome."
+        }
+      ],
+      "expected_move": "SEEK_CONTEXTUAL_REFUTATION"
+    }
+  ],
+  "limitations": [
+    "Convenience sources selected and judged by the same model.",
+    "Two forum threads in round one, one forum thread and one product documentation page in round two.",
+    "No independent human adjudication, prevalence, LU1/LU2 qualification, matched baseline, or measured actual user impact.",
+    "Only excerpt integrity is machine checked; original source authenticity and entailment remain reviewer responsibilities.",
+    "These are real-source replay inputs, not prospective effectiveness results."
+  ]
+}
