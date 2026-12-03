@@ -1,6 +1,6 @@
 # Cross-repository mathematical audit
 
-**As of 2026-12-03. Status open.** The equation and procedure registry records 88 dispositions from 35 sources and nine operational acceptance requirements. The registry tracks accessible unfinished work separately from missing original data, permissions, and configuration. It is an inventory of identified procedures, with explicit gaps where a source or supplement still requires a finer audit. [Equation and procedure registry](equation-procedure-registry.json) · [Master ledger](research-completion-ledger.md)
+**As of 2026-12-03. Status open.** The equation and procedure registry records 89 dispositions from 35 sources and nine operational acceptance requirements. The registry tracks accessible unfinished work separately from missing original data, permissions, and configuration. It is an inventory of identified procedures, with explicit gaps where a source or supplement still requires a finer audit. [Equation and procedure registry](equation-procedure-registry.json) · [Master ledger](research-completion-ledger.md)
 
 ## Findings from the source comparisons
 
@@ -38,3 +38,5 @@ The current [procedure registry](equation-procedure-registry.json) links the app
 ## December 3 publication-to-code recheck
 
 The [source recheck](paulus-and-ppi-source-recheck-2026-12-03.md) distinguishes three additionally inventoried Paulus procedures from the measurement hierarchy. Aggregate arithmetic for Table 2 and §7.3 is reviewable through the [standalone calculation](paulus-published-aggregate-oracle.mjs) and [receipt](paulus-published-aggregate-receipt-2026-12-03.json). The PPI++ Figure 6 delta interval and the public package notebook's two-interval construction use different procedures. Full original-data reproduction and independent review of the pending local two-stage fitting and bootstrap require separate evidence.
+
+The [SocSci210 recheck](socsci210-parity-source-recheck-2026-12-03.md) adds a separate subgroup gap procedure and records the discrepancy between Figure 5 and the published Table 4 aggregation. It verifies rounded aggregate arithmetic across both source editions. Verification of original model predictions and Figure 5 remains open.

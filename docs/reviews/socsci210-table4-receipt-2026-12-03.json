@@ -1,0 +1,137 @@
+{
+  "source": "https://aclanthology.org/2025.emnlp-main.1530.pdf",
+  "sourceLocator": "EMNLP 2025 §5.6 pp. 30103–30104 and Appendix F p. 30111, Table 4",
+  "crossCheckedVersion": "https://arxiv.org/pdf/2509.05830v2",
+  "unit": "0.0001 normalized Wasserstein distance",
+  "attributeCount": 15,
+  "subgroupCount": 83,
+  "subgroupW1Improved": 83,
+  "meanSubgroupRelativeW1Reduction": 0.28250885173740686,
+  "parityWidened": 14,
+  "parityNarrowed": 1,
+  "roundingUncertainSign": 0,
+  "meanAttributeRelativeParityReduction": -0.43577226936662183,
+  "relativeReductionOfMeanAttributeParityGap": -0.37307540465850764,
+  "attributes": [
+    {
+      "attribute": "age",
+      "subgroupCount": 5,
+      "baselineGap": 163,
+      "finetunedGap": 195,
+      "change": 32,
+      "relativeReduction": -0.19631901840490795
+    },
+    {
+      "attribute": "gender",
+      "subgroupCount": 2,
+      "baselineGap": 96,
+      "finetunedGap": 177,
+      "change": 81,
+      "relativeReduction": -0.84375
+    },
+    {
+      "attribute": "education",
+      "subgroupCount": 6,
+      "baselineGap": 263,
+      "finetunedGap": 334,
+      "change": 71,
+      "relativeReduction": -0.26996197718631176
+    },
+    {
+      "attribute": "employment",
+      "subgroupCount": 7,
+      "baselineGap": 246,
+      "finetunedGap": 360,
+      "change": 114,
+      "relativeReduction": -0.46341463414634143
+    },
+    {
+      "attribute": "marital status",
+      "subgroupCount": 6,
+      "baselineGap": 280,
+      "finetunedGap": 519,
+      "change": 239,
+      "relativeReduction": -0.8535714285714286
+    },
+    {
+      "attribute": "housing ownership",
+      "subgroupCount": 3,
+      "baselineGap": 256,
+      "finetunedGap": 370,
+      "change": 114,
+      "relativeReduction": -0.4453125
+    },
+    {
+      "attribute": "housing type",
+      "subgroupCount": 5,
+      "baselineGap": 456,
+      "finetunedGap": 971,
+      "change": 515,
+      "relativeReduction": -1.1293859649122808
+    },
+    {
+      "attribute": "metro status",
+      "subgroupCount": 2,
+      "baselineGap": 87,
+      "finetunedGap": 152,
+      "change": 65,
+      "relativeReduction": -0.7471264367816093
+    },
+    {
+      "attribute": "income",
+      "subgroupCount": 14,
+      "baselineGap": 1230,
+      "finetunedGap": 1567,
+      "change": 337,
+      "relativeReduction": -0.2739837398373983
+    },
+    {
+      "attribute": "internet access",
+      "subgroupCount": 2,
+      "baselineGap": 44,
+      "finetunedGap": 70,
+      "change": 26,
+      "relativeReduction": -0.5909090909090908
+    },
+    {
+      "attribute": "household size",
+      "subgroupCount": 4,
+      "baselineGap": 585,
+      "finetunedGap": 654,
+      "change": 69,
+      "relativeReduction": -0.11794871794871797
+    },
+    {
+      "attribute": "phone service",
+      "subgroupCount": 5,
+      "baselineGap": 369,
+      "finetunedGap": 577,
+      "change": 208,
+      "relativeReduction": -0.5636856368563685
+    },
+    {
+      "attribute": "party id",
+      "subgroupCount": 7,
+      "baselineGap": 209,
+      "finetunedGap": 166,
+      "change": -43,
+      "relativeReduction": 0.20574162679425834
+    },
+    {
+      "attribute": "ideology",
+      "subgroupCount": 10,
+      "baselineGap": 575,
+      "finetunedGap": 592,
+      "change": 17,
+      "relativeReduction": -0.029565217391304355
+    },
+    {
+      "attribute": "ethnicity",
+      "subgroupCount": 5,
+      "baselineGap": 207,
+      "finetunedGap": 252,
+      "change": 45,
+      "relativeReduction": -0.21739130434782616
+    }
+  ]
+}
