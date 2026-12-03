@@ -11,9 +11,20 @@ import random
 
 ARMS = ("A", "B", "C")
 ASSIGNMENTS = tuple(permutations(ARMS))
+DESIGNS = {"software-v1": (ARMS, "C", "A", (("B", "A"), ("C", "B"))),
+           "expert-v2": (("A", "B", "C", "D"), "D", "A",
+                         (("B", "A"), ("C", "B"), ("D", "C"), ("D", "B")))}
+
+
+def design(value):
+    name = value.get("design", "software-v1")
+    if name not in DESIGNS:
+        raise ValueError("unknown registered trial design")
+    return DESIGNS[name]
 
 
 def registration(value):
+    arms, _, _, _ = design(value)
     blocks = value["blocks"]
     if not value["registration_receipt"] or not value["minimum_worthwhile_difference"] > 0:
         raise ValueError("the sealed registration must specify a positive minimum worthwhile difference")
@@ -23,15 +34,17 @@ def registration(value):
         raise ValueError("expected the declared nonempty block roster")
     names = set()
     for block in blocks:
-        if (block["id"] in names or not block["domain"] or len(block["slots"]) != 3
-                or len(set(block["slots"])) != 3 or not all(isinstance(slot, str) and slot for slot in block["slots"])):
-            raise ValueError("each distinct block needs a domain and three independent operator slots")
+        if (block["id"] in names or not block["domain"] or len(block["slots"]) != len(arms)
+                or len(set(block["slots"])) != len(arms) or not all(isinstance(slot, str) and slot for slot in block["slots"])):
+            raise ValueError("each distinct block needs a domain and independent operator slots for all arms")
         names.add(block["id"])
     return blocks
 
 
 def allocate(value, secret):
     blocks = registration(value)
+    labels, _, _, _ = design(value)
+    assignments = tuple(permutations(labels))
     if len(secret) < 32:
         raise ValueError("custodian secret must be at least 32 bytes")
     private, blind = [], []
@@ -40,7 +53,7 @@ def allocate(value, secret):
     for block in blocks:
         message = (registration_hash + "/" + block["id"]).encode()
         seed = int.from_bytes(hmac.digest(secret, b"allocation/" + message, "sha256"), "big")
-        arms = random.Random(seed).choice(ASSIGNMENTS)
+        arms = random.Random(seed).choice(assignments)
         for slot, arm in zip(block["slots"], arms, strict=True):
             token = hmac.new(secret, b"blind/" + message + b"/" + slot.encode(), "sha256").hexdigest()[:32]
             private.append({"blind_id": token, "block": block["id"], "domain": block["domain"], "slot": slot, "arm": arm})
@@ -50,6 +63,7 @@ def allocate(value, secret):
 
 def analyze(value, roster, judgments):
     registered = registration(value)
+    arms, treatment, control, secondary = design(value)
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     if roster["registration_sha256"] != hashlib.sha256(encoded).hexdigest():
         raise ValueError("allocation does not match the sealed registration")
@@ -60,10 +74,10 @@ def analyze(value, roster, judgments):
     by_block = {block["id"]: {} for block in registered}
     recorded_slots = {block["id"]: set() for block in registered}
     recorded_ids = set()
-    missing, counts = dict.fromkeys(ARMS, 0), dict.fromkeys(ARMS, 0)
+    missing, counts = dict.fromkeys(arms, 0), dict.fromkeys(arms, 0)
     for row in roster["private_assignment"]:
         blind_id, block, slot, arm = (row[key] for key in ("blind_id", "block", "slot", "arm"))
-        if (block not in slots or slot not in slots[block] or slot in recorded_slots[block] or arm not in ARMS
+        if (block not in slots or slot not in slots[block] or slot in recorded_slots[block] or arm not in arms
                 or arm in by_block[block] or blind_id in recorded_ids):
             raise ValueError("allocation does not contain one registered operator per arm per block")
         recorded_ids.add(blind_id)
@@ -79,12 +93,30 @@ def analyze(value, roster, judgments):
             missing[arm] += 1
         counts[arm] += success
         by_block[block][arm] = success
-    if ratings.keys() - recorded_ids or any(set(row) != set(ARMS) for row in by_block.values()):
+    if ratings.keys() - recorded_ids or any(set(row) != set(arms) for row in by_block.values()):
         raise ValueError("registered and adjudicated slots do not reconcile")
-    vectors = [tuple(row[arm] for arm in ARMS) for row in by_block.values()]
+    vectors = [tuple(row[arm] for arm in arms) for row in by_block.values()]
     n = len(vectors)
-    difference = counts["C"] - counts["A"]
-    if n <= 6:
+    difference = counts[treatment] - counts[control]
+    if value.get("design") == "expert-v2":
+        # Condition on assignments of the two intermediate arms. Under the
+        # pairwise sharp null, D/A may be exchanged independently within blocks.
+        deltas = [row[treatment] - row[control] for row in by_block.values()]
+        nonzero = [d for d in deltas if d]
+        k = len(nonzero)
+        if k <= 16:
+            hits = sum(abs(sum(sign * d for sign, d in zip(signs, nonzero, strict=True))) >= abs(difference)
+                       for signs in product((-1, 1), repeat=k))
+            p = hits / (2 ** k)
+            procedure = "EXACT_CONDITIONAL_PAIR"
+        else:
+            rng = random.Random(value["analysis_seed"])
+            draws = value["permutation_draws"]
+            hits = sum(abs(sum(rng.choice((-1, 1)) * d for d in nonzero)) >= abs(difference)
+                       for _ in range(draws))
+            p = (hits + 1) / (draws + 1)
+            procedure = "MONTE_CARLO_CONDITIONAL_PAIR_PLUS_ONE"
+    elif n <= 6:
         test = product(ASSIGNMENTS, repeat=n)
         hits = sum(abs(statistic(vectors, assignments)) >= abs(difference) for assignments in test)
         p = hits / (len(ASSIGNMENTS) ** n)
@@ -98,10 +130,11 @@ def analyze(value, roster, judgments):
             hits += int(abs(statistic(vectors, choices)) >= abs(difference))
         p = (hits + 1) / (draws + 1)
         procedure = "MONTE_CARLO_PLUS_ONE"
+    primary = treatment + "-" + control
+    contrasts = ((treatment, control),) + secondary
     return {"blocks": n, "pass_count": counts, "unassessable_or_missing": missing,
-            "paired_differences": {"C-A": difference / n, "B-A": (counts["B"] - counts["A"]) / n,
-                                   "C-B": (counts["C"] - counts["B"]) / n},
-            "missingness_bounds_C-A": [(difference - missing["A"]) / n, (difference + missing["C"]) / n],
+            "paired_differences": {a + "-" + b: (counts[a] - counts[b]) / n for a, b in contrasts},
+            "missingness_bounds_" + primary: [(difference - missing[control]) / n, (difference + missing[treatment]) / n],
             "primary_randomization_test": {"two_sided_p": p, "procedure": procedure},
             "minimum_worthwhile_difference": value["minimum_worthwhile_difference"],
             "analysis_population": "ALL_ASSIGNED_BLOCKS; UNASSESSABLE OR MISSING COUNTS AS NO CREDIT"}
