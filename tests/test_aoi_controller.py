@@ -109,6 +109,33 @@ class ControllerTests(unittest.TestCase):
         self.fixture["budget"]["wip"] = 1
         self.assertTrue(all(len(item["tasks"]) == 1 for item in self.simulate()["adaptive"]["receipts"]))
 
+    def test_adaptive_checks_non_greedy_compatible_batches(self):
+        graph = self.fixture["graph"]
+        for node in graph["nodes"].values():
+            node["depends_on"] = []
+        graph["edges"] = []
+        self.fixture["interface_changes"] = []
+        self.fixture["interfaces"]["I2"] = {
+            "owner": "Shared platform", "stability": "stable", "revision": "1",
+        }
+        for index, (key, task) in enumerate(self.fixture["tasks"].items()):
+            task.update(owner=key, work_hours=5, review_hours=2, cash=1,
+                        delay_rate=6 - index, reads=[], writes=[])
+        self.fixture["tasks"]["TG2"]["writes"] = ["I2"]
+        for key in ("TG3", "TG4"):
+            self.fixture["tasks"][key]["reads"] = ["I2"]
+        self.fixture["budget"].update(workers=3, wip=3, cash=40, elapsed_hours=40)
+        outcomes = self.simulate()
+        fixed, adaptive = outcomes["fixed_parallel"], outcomes["adaptive"]
+        self.assertEqual(fixed["receipts"][0]["tasks"], ["TG1", "TG2"])
+        self.assertEqual(adaptive["receipts"][0]["tasks"], ["TG1", "TG3", "TG4"])
+        self.assertEqual(fixed["receipts"][0]["incremental_modeled_value"], 40)
+        self.assertEqual(adaptive["receipts"][0]["incremental_modeled_value"], 80)
+        self.assertEqual(adaptive["status"], "COMPLETE")
+        self.assertCountEqual(adaptive["verified_tasks"], self.fixture["tasks"])
+        self.assertTrue(all(len(item["tasks"]) <= 3 for item in adaptive["receipts"]))
+        self.assertEqual(self.run_state(), adaptive)
+
     def test_unknown_dependency_inventory_and_write_conflict_keep_work_serial(self):
         self.fixture["dependency_inventory_complete"] = False
         for outcome in self.simulate().values():

@@ -4,6 +4,7 @@
 import argparse
 from contextlib import closing
 import hashlib
+from itertools import combinations
 import json
 from pathlib import Path
 import sqlite3
@@ -113,7 +114,23 @@ def plan_batch(fixture, state, pending, ready):
     candidates = []
     limit = min(fixture.budget["workers"], fixture.budget["wip"])
     compatible = single["tasks"].copy()
-    if fixture.knowledge_complete and limit > 1 and state["policy"] != "single":
+    if fixture.knowledge_complete and limit > 1 and state["policy"] == "adaptive":
+        # Search compatible subsets anchored at the highest-ranked feasible
+        # single task. The fixture's 12-task bound keeps this search finite.
+        # This optimizes the local modeled gain, not the global schedule.
+        anchor = single["tasks"][0]
+        additional = [key for key in ready if key != anchor
+                      and fixture.may_overlap(anchor, key, changing)]
+        for size in range(1, min(len(additional), limit - 1) + 1):
+            for others in combinations(additional, size):
+                if not all(fixture.may_overlap(a, b, changing)
+                           for a, b in combinations(others, 2)):
+                    continue
+                batch = estimate_batch(fixture, [anchor, *others])
+                if fits(fixture, state, batch):
+                    candidates.append((incremental_value(fixture, pending, batch), batch))
+    elif fixture.knowledge_complete and limit > 1 and state["policy"] == "fixed_parallel":
+        # Keep the existing greedy compatible-fill policy as the comparator.
         for key in ready:
             if key in compatible or not all(fixture.may_overlap(key, other, changing) for other in compatible):
                 continue
