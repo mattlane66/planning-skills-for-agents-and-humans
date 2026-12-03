@@ -1,0 +1,71 @@
+name: Resolve patched DOMPurify and rebuild portal (temporary)
+on:
+  push:
+    branches: [lead-user-review-driven-continuation]
+    paths: ['.github/workflows/temporary-lur-release-repair.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Resolve exact patched package
+        run: |
+          set -euo pipefail
+          cd site
+          npm pkg set 'dependencies.dompurify=^3.4.18' 'overrides.dompurify=$dompurify'
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm ci
+          npm audit --audit-level=moderate
+          npm run check
+          cd ../visualizer
+          npm pkg set overrides.dompurify=3.4.18
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm ci
+          npm audit --audit-level=moderate
+          npm run check
+          cd ..
+          python3 scripts/release.py preflight --tag v1.9.0 --notes-output /tmp/release-notes.md
+          git status --short
+          git diff --stat
+          git diff --exit-code -- . ':!site/package.json' ':!site/package-lock.json' ':!site/index.html' ':!visualizer/package.json' ':!visualizer/package-lock.json'
+          mkdir -p /tmp/repaired/site /tmp/repaired/visualizer
+          cp site/package.json site/package-lock.json site/index.html /tmp/repaired/site/
+          cp visualizer/package.json visualizer/package-lock.json /tmp/repaired/visualizer/
+          git hash-object site/index.html
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: repaired-release-files
+          path: /tmp/repaired/
+          if-no-files-found: error
+  commit:
+    needs: resolve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: repaired-release-files
+          path: /tmp/repaired
+      - name: Commit only audited build outputs to candidate branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/lead-user-review-driven-continuation
+          cp /tmp/repaired/site/package.json /tmp/repaired/site/package-lock.json /tmp/repaired/site/index.html site/
+          cp /tmp/repaired/visualizer/package.json /tmp/repaired/visualizer/package-lock.json visualizer/
+          git add site/package.json site/package-lock.json site/index.html visualizer/package.json visualizer/package-lock.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Resolve patched DOMPurify and regenerate portal'
+          git push origin HEAD:refs/heads/lead-user-review-driven-continuation
