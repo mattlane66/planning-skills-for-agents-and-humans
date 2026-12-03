@@ -1,0 +1,100 @@
+{
+  "FULL_30": {
+    "iterations_native": 294,
+    "iterations_oracle": 396,
+    "maximum_weight_movement_from_initial": 0.030812101979506346,
+    "max_abs_errors": {
+      "weight": 1.8328386724997259e-09,
+      "loading": 9.322973504310994e-10,
+      "indicator_vif": 8.881784197001252e-16,
+      "path": 6.344393399526638e-09,
+      "antecedent_vif": 2.4446222823826247e-11,
+      "r2": 1.3955503419538218e-13,
+      "construct_correlation": 1.11053877205336e-09
+    },
+    "paths": {
+      "AOT": [
+        {
+          "antecedent": "ideas",
+          "coefficient": 0.3892751274472008,
+          "antecedent_vif": 1.6616408720995621
+        },
+        {
+          "antecedent": "information",
+          "coefficient": 0.39694622058761986,
+          "antecedent_vif": 1.6646854015301529
+        },
+        {
+          "antecedent": "experience",
+          "coefficient": 0.40470334677385694,
+          "antecedent_vif": 1.6661262015421163
+        }
+      ],
+      "HBE": [
+        {
+          "antecedent": "problems",
+          "coefficient": 0.32599514029576393,
+          "antecedent_vif": 4.1158489005301035
+        },
+        {
+          "antecedent": "needs",
+          "coefficient": 0.353539036935172,
+          "antecedent_vif": 4.124860440433617
+        },
+        {
+          "antecedent": "gains",
+          "coefficient": 0.380992792846717,
+          "antecedent_vif": 4.123964074605463
+        }
+      ],
+      "LEAD_USERNESS": [
+        {
+          "antecedent": "AOT",
+          "coefficient": 0.5064187336085517,
+          "antecedent_vif": 1.0844312460755696
+        },
+        {
+          "antecedent": "HBE",
+          "coefficient": 0.7324832033664276,
+          "antecedent_vif": 1.084431246075569
+        }
+      ]
+    },
+    "r_squared": {
+      "AOT": 0.9999501948322159,
+      "HBE": 0.9999000249143768,
+      "LEAD_USERNESS": 1.0
+    }
+  },
+  "SHORT_6": {
+    "iterations_native": 276,
+    "iterations_oracle": 346,
+    "maximum_weight_movement_from_initial": 0.9074345628757045,
+    "max_abs_errors": {
+      "weight": 9.136003759069311e-10,
+      "loading": 1.1595125970487175e-09,
+      "indicator_vif": 4.440892098500626e-16,
+      "path": 1.965094753586527e-14,
+      "antecedent_vif": 2.220446049250313e-16,
+      "r2": 1.1102230246251565e-16,
+      "construct_correlation": 1.3655743202889425e-14
+    },
+    "paths": {
+      "LEAD_USERNESS": [
+        {
+          "antecedent": "AOT",
+          "coefficient": 0.5410734658185344,
+          "antecedent_vif": 1.1194253422985587
+        },
+        {
+          "antecedent": "HBE",
+          "coefficient": 0.682615602494954,
+          "antecedent_vif": 1.1194253422985585
+        }
+      ]
+    },
+    "r_squared": {
+      "LEAD_USERNESS": 0.9999999999999999
+    }
+  }
+}

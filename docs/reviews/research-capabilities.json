@@ -3929,6 +3929,68 @@
       "limitation": "Gaussian Wishart ML adaptation for reflective first-order submodel only. Missing raw data, source software settings and formative hierarchy require separate review.",
       "empirical_validation": "Analytical known covariance and misspecification controls. Original 149-person CFA not reproduced.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_discriminant_validity",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_diagnostics.py::paulus_discriminant_validity",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "The same complete-case covariance, facet order and sample size as the reflective CFA"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_cfa.py"
+      ],
+      "limitation": "Reports distinct signed and absolute HTMT conventions and squared-factor-correlation comparisons. No bootstrap or instrument-validation claim.",
+      "empirical_validation": "Analytical controls only.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "paulus_repeated_indicator_pls",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_pls.py::paulus_repeated_indicator_pls",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Complete-case correlation, declared AOT and HBE facets and exact FULL_30 or SHORT_6 keyed indicator blocks"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_pls.py"
+      ],
+      "limitation": "Explicit repeated-indicator measurement null model with keyed orientation. Two-stage structural fit and original SmartPLS bootstrap remain separate.",
+      "empirical_validation": "Analytical controls only.",
+      "integration_status": "executable_requires_agent_dispatch"
     }
   ]
 }

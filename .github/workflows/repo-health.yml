@@ -215,5 +215,5 @@ jobs:
           LUR_BEHAVIORAL_CHECKOUT: ${{ runner.temp }}/behavioral
           LUR_SIDA_CHECKOUT: ${{ runner.temp }}/sida
         run: python -m unittest discover -s tests -p test_lead_user_companion_methods.py -v
-      - name: Fit the reflective CFA covariance controls
-        run: OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p test_lead_user_paulus_cfa.py -v
+      - name: Exercise the reflective and repeated-indicator measurement controls
+        run: OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v

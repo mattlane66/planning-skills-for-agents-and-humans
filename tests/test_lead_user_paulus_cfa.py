@@ -5,7 +5,31 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"))
+from paulus_diagnostics import pair_diagnostics
 from quantitative_methods import run
+
+
+class DiscriminantDiagnosticsTests(unittest.TestCase):
+    def test_signed_cancellation_and_absolute_score_above_one(self):
+        # Means within the two blocks are .05, so |cross|=.10 gives HTMT+=2.
+        # The signed cross-block correlations sum to zero. A squared factor
+        # correlation of .25 must be below both AVEs, including at the boundary.
+        correlation = [[1., .05, .1, -.1], [.05, 1., -.1, .1],
+                       [.1, -.1, 1., .05], [-.1, .1, .05, 1.]]
+        [result] = pair_diagnostics([[0, 1], [2, 3]], correlation, [.3, .25], [[1, -.5], [-.5, 1]], .85)
+        self.assertEqual(result["signed_htmt_2015"], 0.)
+        self.assertAlmostEqual(result["absolute_htmt_plus"], 2.)
+        self.assertFalse(result["htmt_plus_below_threshold"])
+        self.assertFalse(result["fornell_larcker_pass"])
+        correlation[0][1] = correlation[1][0] = -.05
+        [negative] = pair_diagnostics([[0, 1], [2, 3]], correlation, [.3, .26], [[1, -.5], [-.5, 1]], .85)
+        self.assertIsNone(negative["signed_htmt_2015"])
+        self.assertAlmostEqual(negative["absolute_htmt_plus"], 2.)
+        self.assertTrue(negative["fornell_larcker_pass"])
+        correlation[0][1] = correlation[1][0] = 0.
+        [zero] = pair_diagnostics([[0, 1], [2, 3]], correlation, [.3, .26], [[1, -.5], [-.5, 1]], .85)
+        self.assertIsNone(zero["absolute_htmt_plus"])
+        self.assertIsNone(zero["htmt_plus_below_threshold"])
 
 
 class ReflectiveCFATests(unittest.TestCase):
@@ -64,3 +88,20 @@ class ReflectiveCFATests(unittest.TestCase):
         self.assertGreater(result["fit"]["chi_square"], 390)
         self.assertGreater(result["fit"]["rmsea"], 0.)
         self.assertLess(result["fit"]["cfi"], 1.)
+
+    def test_native_discriminant_diagnostics_use_independent_covariance(self):
+        # With one positive loading .7 per indicator, a negative factor
+        # correlation -.12 produces every cross-item value -.0588.
+        covariance = [[1. if i == j else .49 * self.factor[i//5][j//5] for j in range(30)]
+                      for i in range(30)]
+        out = run({**self.request, "operation": "paulus_discriminant_validity", "covariance": covariance})
+        self.assertFalse(out["grade_promotion"])
+        result = out["result"]
+        self.assertEqual(len(result["pairs"]), 15)
+        for pair in result["pairs"]:
+            i, j = (list(self.facets).index(label) for label in pair["facets"])
+            expected = self.factor[i][j]
+            self.assertAlmostEqual(pair["signed_htmt_2015"], expected)
+            self.assertAlmostEqual(pair["absolute_htmt_plus"], abs(expected))
+            self.assertTrue(pair["htmt_plus_below_threshold"])
+            self.assertTrue(pair["fornell_larcker_pass"])

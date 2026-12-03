@@ -1,0 +1,617 @@
+{
+  "FULL_30": {
+    "facets": {
+      "ideas": [
+        "ideas_1",
+        "ideas_2",
+        "ideas_3",
+        "ideas_4",
+        "ideas_5"
+      ],
+      "information": [
+        "information_1",
+        "information_2",
+        "information_3",
+        "information_4",
+        "information_5"
+      ],
+      "experience": [
+        "experience_1",
+        "experience_2",
+        "experience_3",
+        "experience_4",
+        "experience_5"
+      ],
+      "problems": [
+        "problems_1",
+        "problems_2",
+        "problems_3",
+        "problems_4",
+        "problems_5"
+      ],
+      "needs": [
+        "needs_1",
+        "needs_2",
+        "needs_3",
+        "needs_4",
+        "needs_5"
+      ],
+      "gains": [
+        "gains_1",
+        "gains_2",
+        "gains_3",
+        "gains_4",
+        "gains_5"
+      ]
+    },
+    "blocks": {
+      "ideas": [
+        "ideas_1",
+        "ideas_2",
+        "ideas_3",
+        "ideas_4",
+        "ideas_5"
+      ],
+      "information": [
+        "information_1",
+        "information_2",
+        "information_3",
+        "information_4",
+        "information_5"
+      ],
+      "experience": [
+        "experience_1",
+        "experience_2",
+        "experience_3",
+        "experience_4",
+        "experience_5"
+      ],
+      "problems": [
+        "problems_1",
+        "problems_2",
+        "problems_3",
+        "problems_4",
+        "problems_5"
+      ],
+      "needs": [
+        "needs_1",
+        "needs_2",
+        "needs_3",
+        "needs_4",
+        "needs_5"
+      ],
+      "gains": [
+        "gains_1",
+        "gains_2",
+        "gains_3",
+        "gains_4",
+        "gains_5"
+      ],
+      "AoT": [
+        "ideas_1",
+        "ideas_2",
+        "ideas_3",
+        "ideas_4",
+        "ideas_5",
+        "information_1",
+        "information_2",
+        "information_3",
+        "information_4",
+        "information_5",
+        "experience_1",
+        "experience_2",
+        "experience_3",
+        "experience_4",
+        "experience_5"
+      ],
+      "HBE": [
+        "problems_1",
+        "problems_2",
+        "problems_3",
+        "problems_4",
+        "problems_5",
+        "needs_1",
+        "needs_2",
+        "needs_3",
+        "needs_4",
+        "needs_5",
+        "gains_1",
+        "gains_2",
+        "gains_3",
+        "gains_4",
+        "gains_5"
+      ],
+      "Lead userness": [
+        "ideas_1",
+        "ideas_2",
+        "ideas_3",
+        "ideas_4",
+        "ideas_5",
+        "information_1",
+        "information_2",
+        "information_3",
+        "information_4",
+        "information_5",
+        "experience_1",
+        "experience_2",
+        "experience_3",
+        "experience_4",
+        "experience_5",
+        "problems_1",
+        "problems_2",
+        "problems_3",
+        "problems_4",
+        "problems_5",
+        "needs_1",
+        "needs_2",
+        "needs_3",
+        "needs_4",
+        "needs_5",
+        "gains_1",
+        "gains_2",
+        "gains_3",
+        "gains_4",
+        "gains_5"
+      ]
+    },
+    "weights": {
+      "ideas": {
+        "ideas_1": 0.3333333333333333,
+        "ideas_2": 0.3333333333333333,
+        "ideas_3": 0.3333333333333333,
+        "ideas_4": 0.3333333333333333,
+        "ideas_5": 0.3333333333333333
+      },
+      "information": {
+        "information_1": 0.3333333333333333,
+        "information_2": 0.3333333333333333,
+        "information_3": 0.3333333333333333,
+        "information_4": 0.3333333333333333,
+        "information_5": 0.3333333333333333
+      },
+      "experience": {
+        "experience_1": 0.3333333333333333,
+        "experience_2": 0.3333333333333333,
+        "experience_3": 0.3333333333333333,
+        "experience_4": 0.3333333333333333,
+        "experience_5": 0.3333333333333333
+      },
+      "problems": {
+        "problems_1": 0.2581988897471611,
+        "problems_2": 0.2581988897471611,
+        "problems_3": 0.2581988897471611,
+        "problems_4": 0.2581988897471611,
+        "problems_5": 0.2581988897471611
+      },
+      "needs": {
+        "needs_1": 0.2581988897471611,
+        "needs_2": 0.2581988897471611,
+        "needs_3": 0.2581988897471611,
+        "needs_4": 0.2581988897471611,
+        "needs_5": 0.2581988897471611
+      },
+      "gains": {
+        "gains_1": 0.2581988897471611,
+        "gains_2": 0.2581988897471611,
+        "gains_3": 0.2581988897471611,
+        "gains_4": 0.2581988897471611,
+        "gains_5": 0.2581988897471611
+      },
+      "AoT": {
+        "ideas_1": 0.13245323570650439,
+        "ideas_2": 0.13245323570650439,
+        "ideas_3": 0.13245323570650439,
+        "ideas_4": 0.13245323570650439,
+        "ideas_5": 0.13245323570650439,
+        "information_1": 0.13245323570650439,
+        "information_2": 0.13245323570650439,
+        "information_3": 0.13245323570650439,
+        "information_4": 0.13245323570650439,
+        "information_5": 0.13245323570650439,
+        "experience_1": 0.13245323570650439,
+        "experience_2": 0.13245323570650439,
+        "experience_3": 0.13245323570650439,
+        "experience_4": 0.13245323570650439,
+        "experience_5": 0.13245323570650439
+      },
+      "HBE": {
+        "problems_1": 0.09128709291752768,
+        "problems_2": 0.09128709291752768,
+        "problems_3": 0.09128709291752768,
+        "problems_4": 0.09128709291752768,
+        "problems_5": 0.09128709291752768,
+        "needs_1": 0.09128709291752768,
+        "needs_2": 0.09128709291752768,
+        "needs_3": 0.09128709291752768,
+        "needs_4": 0.09128709291752768,
+        "needs_5": 0.09128709291752768,
+        "gains_1": 0.09128709291752768,
+        "gains_2": 0.09128709291752768,
+        "gains_3": 0.09128709291752768,
+        "gains_4": 0.09128709291752768,
+        "gains_5": 0.09128709291752768
+      },
+      "Lead userness": {
+        "ideas_1": 0.06711560552140243,
+        "ideas_2": 0.06711560552140243,
+        "ideas_3": 0.06711560552140243,
+        "ideas_4": 0.06711560552140243,
+        "ideas_5": 0.06711560552140243,
+        "information_1": 0.06711560552140243,
+        "information_2": 0.06711560552140243,
+        "information_3": 0.06711560552140243,
+        "information_4": 0.06711560552140243,
+        "information_5": 0.06711560552140243,
+        "experience_1": 0.06711560552140243,
+        "experience_2": 0.06711560552140243,
+        "experience_3": 0.06711560552140243,
+        "experience_4": 0.06711560552140243,
+        "experience_5": 0.06711560552140243,
+        "problems_1": 0.06711560552140243,
+        "problems_2": 0.06711560552140243,
+        "problems_3": 0.06711560552140243,
+        "problems_4": 0.06711560552140243,
+        "problems_5": 0.06711560552140243,
+        "needs_1": 0.06711560552140243,
+        "needs_2": 0.06711560552140243,
+        "needs_3": 0.06711560552140243,
+        "needs_4": 0.06711560552140243,
+        "needs_5": 0.06711560552140243,
+        "gains_1": 0.06711560552140243,
+        "gains_2": 0.06711560552140243,
+        "gains_3": 0.06711560552140243,
+        "gains_4": 0.06711560552140243,
+        "gains_5": 0.06711560552140243
+      }
+    },
+    "loadings": {
+      "ideas": {
+        "ideas_1": 0.6,
+        "ideas_2": 0.6,
+        "ideas_3": 0.6,
+        "ideas_4": 0.6,
+        "ideas_5": 0.6
+      },
+      "information": {
+        "information_1": 0.6,
+        "information_2": 0.6,
+        "information_3": 0.6,
+        "information_4": 0.6,
+        "information_5": 0.6
+      },
+      "experience": {
+        "experience_1": 0.6,
+        "experience_2": 0.6,
+        "experience_3": 0.6,
+        "experience_4": 0.6,
+        "experience_5": 0.6
+      },
+      "problems": {
+        "problems_1": 0.7745966692414834,
+        "problems_2": 0.7745966692414834,
+        "problems_3": 0.7745966692414834,
+        "problems_4": 0.7745966692414834,
+        "problems_5": 0.7745966692414834
+      },
+      "needs": {
+        "needs_1": 0.7745966692414834,
+        "needs_2": 0.7745966692414834,
+        "needs_3": 0.7745966692414834,
+        "needs_4": 0.7745966692414834,
+        "needs_5": 0.7745966692414834
+      },
+      "gains": {
+        "gains_1": 0.7745966692414834,
+        "gains_2": 0.7745966692414834,
+        "gains_3": 0.7745966692414834,
+        "gains_4": 0.7745966692414834,
+        "gains_5": 0.7745966692414834
+      },
+      "AoT": {
+        "ideas_1": 0.5033222956847166,
+        "ideas_2": 0.5033222956847166,
+        "ideas_3": 0.5033222956847166,
+        "ideas_4": 0.5033222956847166,
+        "ideas_5": 0.5033222956847166,
+        "information_1": 0.5033222956847166,
+        "information_2": 0.5033222956847166,
+        "information_3": 0.5033222956847166,
+        "information_4": 0.5033222956847166,
+        "information_5": 0.5033222956847166,
+        "experience_1": 0.5033222956847166,
+        "experience_2": 0.5033222956847166,
+        "experience_3": 0.5033222956847166,
+        "experience_4": 0.5033222956847166,
+        "experience_5": 0.5033222956847166
+      },
+      "HBE": {
+        "problems_1": 0.7302967433402214,
+        "problems_2": 0.7302967433402214,
+        "problems_3": 0.7302967433402214,
+        "problems_4": 0.7302967433402214,
+        "problems_5": 0.7302967433402214,
+        "needs_1": 0.7302967433402214,
+        "needs_2": 0.7302967433402214,
+        "needs_3": 0.7302967433402214,
+        "needs_4": 0.7302967433402214,
+        "needs_5": 0.7302967433402214,
+        "gains_1": 0.7302967433402214,
+        "gains_2": 0.7302967433402214,
+        "gains_3": 0.7302967433402214,
+        "gains_4": 0.7302967433402214,
+        "gains_5": 0.7302967433402214
+      },
+      "Lead userness": {
+        "ideas_1": 0.3557127092634329,
+        "ideas_2": 0.3557127092634329,
+        "ideas_3": 0.3557127092634329,
+        "ideas_4": 0.3557127092634329,
+        "ideas_5": 0.3557127092634329,
+        "information_1": 0.3557127092634329,
+        "information_2": 0.3557127092634329,
+        "information_3": 0.3557127092634329,
+        "information_4": 0.3557127092634329,
+        "information_5": 0.3557127092634329,
+        "experience_1": 0.3557127092634329,
+        "experience_2": 0.3557127092634329,
+        "experience_3": 0.3557127092634329,
+        "experience_4": 0.3557127092634329,
+        "experience_5": 0.3557127092634329,
+        "problems_1": 0.6375982524533231,
+        "problems_2": 0.6375982524533231,
+        "problems_3": 0.6375982524533231,
+        "problems_4": 0.6375982524533231,
+        "problems_5": 0.6375982524533231,
+        "needs_1": 0.6375982524533231,
+        "needs_2": 0.6375982524533231,
+        "needs_3": 0.6375982524533231,
+        "needs_4": 0.6375982524533231,
+        "needs_5": 0.6375982524533231,
+        "gains_1": 0.6375982524533231,
+        "gains_2": 0.6375982524533231,
+        "gains_3": 0.6375982524533231,
+        "gains_4": 0.6375982524533231,
+        "gains_5": 0.6375982524533231
+      }
+    },
+    "paths": {
+      "Lead userness": {
+        "AoT": 0.5067117097095317,
+        "HBE": 0.7352146220938077
+      },
+      "AoT": {
+        "ideas": 0.39735970711951313,
+        "information": 0.39735970711951313,
+        "experience": 0.39735970711951313
+      },
+      "HBE": {
+        "problems": 0.3535533905932738,
+        "needs": 0.3535533905932738,
+        "gains": 0.3535533905932738
+      }
+    },
+    "r_squared": {
+      "Lead userness": 1.0,
+      "AoT": 1.0,
+      "HBE": 1.0
+    },
+    "vif_incoming": {
+      "Lead userness": {
+        "AoT": 1.0799289520426287,
+        "HBE": 1.0799289520426287
+      },
+      "AoT": {
+        "ideas": 1.6578947368421053,
+        "information": 1.6578947368421053,
+        "experience": 1.6578947368421053
+      },
+      "HBE": {
+        "problems": 4.124999999999998,
+        "needs": 4.124999999999998,
+        "gains": 4.124999999999998
+      }
+    },
+    "vif_items": {
+      "AoT": {
+        "ideas_1": 1.1842105263157894,
+        "ideas_2": 1.1842105263157894,
+        "ideas_3": 1.1842105263157894,
+        "ideas_4": 1.1842105263157894,
+        "ideas_5": 1.1842105263157894,
+        "information_1": 1.1842105263157894,
+        "information_2": 1.1842105263157894,
+        "information_3": 1.1842105263157894,
+        "information_4": 1.1842105263157894,
+        "information_5": 1.1842105263157894,
+        "experience_1": 1.1842105263157894,
+        "experience_2": 1.1842105263157894,
+        "experience_3": 1.1842105263157894,
+        "experience_4": 1.1842105263157894,
+        "experience_5": 1.1842105263157894
+      },
+      "HBE": {
+        "problems_1": 1.875,
+        "problems_2": 1.875,
+        "problems_3": 1.875,
+        "problems_4": 1.875,
+        "problems_5": 1.875,
+        "needs_1": 1.875,
+        "needs_2": 1.875,
+        "needs_3": 1.875,
+        "needs_4": 1.875,
+        "needs_5": 1.875,
+        "gains_1": 1.875,
+        "gains_2": 1.875,
+        "gains_3": 1.875,
+        "gains_4": 1.875,
+        "gains_5": 1.875
+      },
+      "Lead userness": {
+        "ideas_1": 1.1856127886323267,
+        "ideas_2": 1.1856127886323267,
+        "ideas_3": 1.1856127886323267,
+        "ideas_4": 1.1856127886323267,
+        "ideas_5": 1.1856127886323267,
+        "information_1": 1.1856127886323267,
+        "information_2": 1.1856127886323267,
+        "information_3": 1.1856127886323267,
+        "information_4": 1.1856127886323267,
+        "information_5": 1.1856127886323267,
+        "experience_1": 1.1856127886323267,
+        "experience_2": 1.1856127886323267,
+        "experience_3": 1.1856127886323267,
+        "experience_4": 1.1856127886323267,
+        "experience_5": 1.1856127886323267,
+        "problems_1": 1.8756660746003553,
+        "problems_2": 1.8756660746003553,
+        "problems_3": 1.8756660746003553,
+        "problems_4": 1.8756660746003553,
+        "problems_5": 1.8756660746003553,
+        "needs_1": 1.8756660746003553,
+        "needs_2": 1.8756660746003553,
+        "needs_3": 1.8756660746003553,
+        "needs_4": 1.8756660746003553,
+        "needs_5": 1.8756660746003553,
+        "gains_1": 1.8756660746003553,
+        "gains_2": 1.8756660746003553,
+        "gains_3": 1.8756660746003553,
+        "gains_4": 1.8756660746003553,
+        "gains_5": 1.8756660746003553
+      }
+    },
+    "quality": {
+      "ideas": {
+        "ave": 0.36,
+        "composite_reliability": 0.7377049180327869
+      },
+      "information": {
+        "ave": 0.36,
+        "composite_reliability": 0.7377049180327869
+      },
+      "experience": {
+        "ave": 0.36,
+        "composite_reliability": 0.7377049180327869
+      },
+      "problems": {
+        "ave": 0.6000000000000001,
+        "composite_reliability": 0.8823529411764707
+      },
+      "needs": {
+        "ave": 0.6000000000000001,
+        "composite_reliability": 0.8823529411764707
+      },
+      "gains": {
+        "ave": 0.6000000000000001,
+        "composite_reliability": 0.8823529411764707
+      }
+    }
+  },
+  "SHORT_6": {
+    "facets": {
+      "ideas": [
+        "ideas_1"
+      ],
+      "information": [
+        "information_1"
+      ],
+      "experience": [
+        "experience_1"
+      ],
+      "problems": [
+        "problems_1"
+      ],
+      "needs": [
+        "needs_1"
+      ],
+      "gains": [
+        "gains_1"
+      ]
+    },
+    "blocks": {
+      "AoT": [
+        "ideas_1",
+        "information_1",
+        "experience_1"
+      ],
+      "HBE": [
+        "problems_1",
+        "needs_1",
+        "gains_1"
+      ],
+      "Lead userness": [
+        "ideas_1",
+        "information_1",
+        "experience_1",
+        "problems_1",
+        "needs_1",
+        "gains_1"
+      ]
+    },
+    "weights": {
+      "AoT": {
+        "ideas_1": 0.48795003647426655,
+        "information_1": 0.48795003647426655,
+        "experience_1": 0.48795003647426655
+      },
+      "HBE": {
+        "problems_1": 0.4082482904638631,
+        "needs_1": 0.4082482904638631,
+        "gains_1": 0.4082482904638631
+      },
+      "Lead userness": {
+        "ideas_1": 0.2886751345948129,
+        "information_1": 0.2886751345948129,
+        "experience_1": 0.2886751345948129,
+        "problems_1": 0.2886751345948129,
+        "needs_1": 0.2886751345948129,
+        "gains_1": 0.2886751345948129
+      }
+    },
+    "loadings": {
+      "AoT": {
+        "ideas_1": 0.6831300510639732,
+        "information_1": 0.6831300510639732,
+        "experience_1": 0.6831300510639732
+      },
+      "HBE": {
+        "problems_1": 0.8164965809277261,
+        "needs_1": 0.8164965809277261,
+        "gains_1": 0.8164965809277261
+      },
+      "Lead userness": {
+        "ideas_1": 0.4907477288111819,
+        "information_1": 0.4907477288111819,
+        "experience_1": 0.4907477288111819,
+        "problems_1": 0.6639528095680696,
+        "needs_1": 0.6639528095680696,
+        "gains_1": 0.6639528095680696
+      }
+    },
+    "paths": {
+      "Lead userness": {
+        "AoT": 0.5916079783099617,
+        "HBE": 0.7071067811865475
+      }
+    },
+    "r_squared": {
+      "Lead userness": 1.0
+    },
+    "vif_incoming": {
+      "Lead userness": {
+        "AoT": 1.033210332103321,
+        "HBE": 1.033210332103321
+      }
+    },
+    "vif_items": {
+      "Lead userness": {
+        "ideas_1": 1.0793357933579335,
+        "information_1": 1.0793357933579335,
+        "experience_1": 1.0793357933579335,
+        "problems_1": 1.5055350553505535,
+        "needs_1": 1.5055350553505535,
+        "gains_1": 1.5055350553505535
+      }
+    },
+    "quality": {}
+  }
+}

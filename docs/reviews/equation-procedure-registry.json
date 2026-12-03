@@ -9,7 +9,7 @@
   "verified_base_and_companion_revisions": {
     "lead-user-research": {
       "repository": "https://github.com/mattlane66/planning-skills-for-agents-and-humans",
-      "sha": "2fca2fd513dbe60dcd05572e33b95ecc9309bda6"
+      "sha": "354f5e010579bdd0071fb4261e02ac2edbb6837a"
     },
     "behavioral-simulation": {
       "repository": "https://github.com/mattlane66/behavioral-simulation-for-agents-and-humans",
@@ -22,9 +22,9 @@
   },
   "disposition_counts": {
     "EXACT": 8,
-    "ADAPTED": 25,
-    "PARTIAL": 20,
-    "MISSING": 5,
+    "ADAPTED": 28,
+    "PARTIAL": 21,
+    "MISSING": 4,
     "CONCEPTUAL": 15,
     "BLOCKED": 8,
     "OUT_OF_SCOPE": 1
@@ -796,7 +796,7 @@
         "actual_execution": "Fixture."
       },
       "unresolved": {
-        "work": "Verify Table A5/A6/A9 on original data and retrieve EFA extraction and rotation settings. HTMT and Fornell–Larcker require independently verified local output.",
+        "work": "Verify Tables A5/A6/A9 on original data and retrieve EFA extraction and rotation settings. Local discrimination metrics are covered separately in L4-05.",
         "external_dependency": "AUTHOR_REQUEST",
         "accessible_implementation_or_verification_remains": true
       },
@@ -806,7 +806,7 @@
       "id": "L4-03",
       "source_id": "PAULUS",
       "name": "Mixed formative hierarchy and nomological bootstrap",
-      "disposition": "MISSING",
+      "disposition": "PARTIAL",
       "source_locator": "§§5.3–5.5 pp. 951–954, Fig. 1, Tables A6–A12; §6 and Table 2",
       "expression_and_variables": "Reflective facets → formative AoT/HBE → formative lead-userness; VIF_j=1/(1−R²_j); path-weighted PLS and 5,000 bootstrap replications.",
       "inputs": "Full/short authorized item sets plus model/weights, complete responses and bootstrap conventions.",
@@ -814,7 +814,7 @@
       "assumptions": "Distinct full and six-indicator short structures.",
       "stability_and_boundaries": "Rank deficiency, formative collinearity, score signs and indicator reuse.",
       "implementation": [],
-      "publication_reference_local_difference": "Published weights .53 and .47 are fitted results, not universal scoring keys.",
+      "publication_reference_local_difference": "Published weights are fitted estimates. L4-06 and L4-07 now exercise the full and short repeated-indicator null models under named local conventions. SmartPLS project settings and structural/bootstrapped results remain separate.",
       "independent_numerical_verification": null,
       "original_data_reproduction": "No original-data reproduction confirmed for this row.",
       "controller": {
@@ -822,7 +822,7 @@
         "actual_execution": "No execution established."
       },
       "unresolved": {
-        "work": "Implement and check the disclosed hierarchy on controls. Refit using original respondent data and SmartPLS project settings.",
+        "work": "Implement the disclosed two-stage structural model and respondent-level bootstrap/sign handling on controls. Obtain the original project and tables for exact replication.",
         "external_dependency": "AUTHOR_REQUEST",
         "accessible_implementation_or_verification_remains": true
       },
@@ -2786,6 +2786,99 @@
         "accessible_implementation_or_verification_remains": false
       },
       "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "L4-06",
+      "source_id": "PAULUS",
+      "name": "Full repeated-indicator measurement null model",
+      "disposition": "ADAPTED",
+      "source_locator": "2025 VoR §5.4 pp. 952–953, Fig. 1, Tables A6–A9; Tenenhaus et al. (2005) §1.3.2.2 pp. 170–171, path inner weighting and Modes A/B.",
+      "expression_and_variables": "For standardized indicator correlation R and unit-variance score weights W, use C=WᵀRW. Incoming E weights solve C_pp⁻¹C_pj, outgoing use C_jk. Update Mode A with the block of RWE, Mode B with R_jj⁻¹ times that block. Normalize every score to unit variance and positive keyed orientation. VIF is diag(R_block⁻¹) or the analogous antecedent score inverse diagonal.",
+      "inputs": "Explicit FULL_30 indicator blocks and order, complete-case correlation and sample size, three facets each in AOT and HBE.",
+      "outputs": "Indicator weights/loadings, construct correlations, structural links within the null measurement hierarchy, VIFs and mechanical in-sample R².",
+      "assumptions": "Positive definite complete-case correlation. Full scheme uses six Mode A blocks; short scheme uses two three-indicator Mode B dimensional blocks. Higher constructs in each reuse manifests in Mode B.",
+      "stability_and_boundaries": "Rank and condition thresholds, score orientation, explicit variance and convergence guards. Indicator-reuse R² is descriptive.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_pls.py::paulus_repeated_indicator_pls"
+        }
+      ],
+      "publication_reference_local_difference": "Explicit null-model adaptation with unit-score-variance, positive keyed sum and max-weight-difference stopping conventions. Exact SmartPLS options and source data are absent. No two-stage structural inference. Cross-checked inner/outer update definitions against gastonstat/plspm bd21cb153021aed6ac6ea51ecbd0b856495b2a16 R/get_path_scheme.r and R/get_weights.r. The R code uses a different convergence test and n-based score scale. No R runtime comparison was run.",
+      "independent_numerical_verification": "Closed-form exchangeable table weights/VIFs and independent raw respondent-row OLS path iterations, tests/test_lead_user_paulus_pls.py. Separate reviewer reproduced stationary controls and nonstationary respondent-level QR controls. See independent-2026-12-03/paulus-pls-native-retest.md.",
+      "original_data_reproduction": "Original source rows and project missing.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py",
+        "actual_execution": "Synthetic native controls for both measurement forms."
+      },
+      "unresolved": {
+        "work": "Reproduce original null fits and compare source weighting/stop rules. Structural and bootstrap methods remain open in L4-03.",
+        "external_dependency": "Keyed original cases, supplement and SmartPLS project.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "L4-07",
+      "source_id": "PAULUS",
+      "name": "Short formative repeated-indicator measurement null model",
+      "disposition": "ADAPTED",
+      "source_locator": "2025 VoR §5.5 p. 953, Tables A3 and A11–A12; Tenenhaus et al. (2005) §1.3.2.2 pp. 170–171, path inner weighting and Modes A/B.",
+      "expression_and_variables": "For standardized indicator correlation R and unit-variance score weights W, use C=WᵀRW. Incoming E weights solve C_pp⁻¹C_pj, outgoing use C_jk. Update Mode A with the block of RWE, Mode B with R_jj⁻¹ times that block. Normalize every score to unit variance and positive keyed orientation. VIF is diag(R_block⁻¹) or the analogous antecedent score inverse diagonal.",
+      "inputs": "Explicit SHORT_6 indicator blocks and order, complete-case correlation and sample size, three facets each in AOT and HBE.",
+      "outputs": "Indicator weights/loadings, construct correlations, structural links within the null measurement hierarchy, VIFs and mechanical in-sample R².",
+      "assumptions": "Positive definite complete-case correlation. Full scheme uses six Mode A blocks; short scheme uses two three-indicator Mode B dimensional blocks. Higher constructs in each reuse manifests in Mode B.",
+      "stability_and_boundaries": "Rank and condition thresholds, score orientation, explicit variance and convergence guards. Indicator-reuse R² is descriptive.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_pls.py::paulus_repeated_indicator_pls"
+        }
+      ],
+      "publication_reference_local_difference": "Explicit null-model adaptation with unit-score-variance, positive keyed sum and max-weight-difference stopping conventions. Exact SmartPLS options and source data are absent. No two-stage structural inference. Cross-checked inner/outer update definitions against gastonstat/plspm bd21cb153021aed6ac6ea51ecbd0b856495b2a16 R/get_path_scheme.r and R/get_weights.r. The R code uses a different convergence test and n-based score scale. No R runtime comparison was run.",
+      "independent_numerical_verification": "Closed-form exchangeable table weights/VIFs and independent raw respondent-row OLS path iterations, tests/test_lead_user_paulus_pls.py. Separate reviewer reproduced stationary controls and nonstationary respondent-level QR controls. See independent-2026-12-03/paulus-pls-native-retest.md.",
+      "original_data_reproduction": "Original source rows and project missing.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py",
+        "actual_execution": "Synthetic native controls for both measurement forms."
+      },
+      "unresolved": {
+        "work": "Reproduce original null fits and compare source weighting/stop rules. Structural and bootstrap methods remain open in L4-03.",
+        "external_dependency": "Keyed original cases, supplement and SmartPLS project.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "INDEPENDENT_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "L4-05",
+      "source_id": "PAULUS",
+      "name": "Reflective discriminant diagnostics",
+      "disposition": "ADAPTED",
+      "source_locator": "2025 VoR §4.3 pp. 949–950 and Table A9; Henseler et al. (2015) Eq. (6); Fornell and Larcker (1981) shared-variance criterion.",
+      "expression_and_variables": "HTMT_ij=mean crossed r / sqrt(mean within_i r × mean within_j r), excluding within self pairs. HTMT+ uses item correlation magnitudes. Both AVE_i and AVE_j must exceed squared fitted factor correlation.",
+      "inputs": "Complete-case item covariance, fitted six-factor reflective solution and associated memberships.",
+      "outputs": "Signed HTMT, HTMT+, below .85 screening flag, squared common variance and Fornell–Larcker comparison for every pair.",
+      "assumptions": "Disjoint reflective blocks, consistent item polarity and a calibrated covariance sample.",
+      "stability_and_boundaries": "Nonpositive within-block signed means or zero absolute denominator yield null. Above-one ratios are retained. The .85 cutoff is strict.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_diagnostics.py::paulus_discriminant_validity"
+        }
+      ],
+      "publication_reference_local_difference": "Preserves original signed arithmetic and separately named SmartPLS-style absolute arithmetic. Source Table A9 settings and raw bootstrap rows are not available.",
+      "independent_numerical_verification": "Closed-form signs, cancellation, strict AVE boundary, above-one ratio and repeated-measure covariance controls in tests/test_lead_user_paulus_cfa.py.",
+      "original_data_reproduction": "Original diagnostic table not replayed.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py",
+        "actual_execution": "Synthetic native diagnostic control."
+      },
+      "unresolved": {
+        "work": "Reproduce the original diagnostics after recovering the keyed data and exact settings.",
+        "external_dependency": "Item correlations, fitted source construct correlations, keys and appendix.",
+        "accessible_implementation_or_verification_remains": false
+      },
+      "review": "SOURCE_AND_ORACLE"
     }
   ],
   "operational_requirements": [
@@ -2798,7 +2891,8 @@
         "tests/test_lead_user_public_investigation.py; tests/test_lead_user_run_research.py",
         "run_research.py investigate --adaptive",
         "Final adaptive independent fixture retest",
-        "public-investigation-receipt-2026-12-02.json"
+        "public-investigation-receipt-2026-12-02.json",
+        "public-investigation-receipt-2026-12-03.json"
       ],
       "remaining": "Improve cross-domain relevance and implement source-bound semantic synthesis and decision reassessment under review.",
       "external_dependency": null,
@@ -2869,7 +2963,8 @@
       "evidence": [
         "Frozen queue comparison and bounded public BuildMap arms; prior public cross-domain study",
         "public-investigation-receipt-2026-12-02.json",
-        "independent-2026-12-02/public-screening-adjudication.json"
+        "independent-2026-12-02/public-screening-adjudication.json",
+        "public-investigation-receipt-2026-12-03.json"
       ],
       "remaining": "Prespecify independent judges, exact matched analyst/compute cost, separate development and prospective holdout, and compare false negatives, valid evidence, decision utility and stopping quality.",
       "external_dependency": "Independent raters, permissioned follow-up and observed outcomes",
@@ -2880,7 +2975,8 @@
       "status": "PARTIAL",
       "requirement": "Evidence frontier and BuildMap decision proof",
       "evidence": [
-        "Evidence-linked frontier export and public decision study"
+        "Evidence-linked frontier export and public decision study",
+        "public-investigation-receipt-2026-12-03.json"
       ],
       "remaining": "Trace product-intent divergence after apparently clean merges via observed team evidence. Check adoption and willingness to pay prospectively.",
       "external_dependency": "Observed BuildMap partner team work and outcome data",
@@ -2911,6 +3007,8 @@
     "independent-2026-12-02/ppi-joint-native-retest.md",
     "independent-2026-12-02/public-screening-notes.md",
     "independent-2026-12-03/ppi-multiclass-native-retest.md",
-    "independent-2026-12-03/paulus-cfa-native-retest.md"
+    "independent-2026-12-03/paulus-cfa-native-retest.md",
+    "independent-2026-12-03/public-dec03-adjudication-notes.md",
+    "independent-2026-12-03/paulus-pls-native-retest.md"
   ]
 }

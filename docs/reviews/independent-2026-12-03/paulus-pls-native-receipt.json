@@ -1,0 +1,116 @@
+{
+  "FULL_30_analytic": {
+    "max_abs_errors": {
+      "weight": 3.0531133177191805e-16,
+      "loading": 3.3306690738754696e-16,
+      "indicator_vif": 1.3322676295501878e-15,
+      "path": 5.551115123125783e-16,
+      "antecedent_vif": 2.6645352591003757e-15,
+      "r2": 4.440892098500626e-16,
+      "construct_correlation": 4.440892098500626e-16
+    },
+    "iterations": 1,
+    "max_weight_change": 3.0531133177191805e-16,
+    "paths": {
+      "AOT": [
+        {
+          "antecedent": "ideas",
+          "coefficient": 0.39735970711951285,
+          "antecedent_vif": 1.6578947368421049
+        },
+        {
+          "antecedent": "information",
+          "coefficient": 0.39735970711951335,
+          "antecedent_vif": 1.6578947368421046
+        },
+        {
+          "antecedent": "experience",
+          "coefficient": 0.3973597071195133,
+          "antecedent_vif": 1.6578947368421044
+        }
+      ],
+      "HBE": [
+        {
+          "antecedent": "problems",
+          "coefficient": 0.3535533905932743,
+          "antecedent_vif": 4.124999999999996
+        },
+        {
+          "antecedent": "needs",
+          "coefficient": 0.35355339059327384,
+          "antecedent_vif": 4.124999999999998
+        },
+        {
+          "antecedent": "gains",
+          "coefficient": 0.35355339059327323,
+          "antecedent_vif": 4.124999999999998
+        }
+      ],
+      "LEAD_USERNESS": [
+        {
+          "antecedent": "AOT",
+          "coefficient": 0.5067117097095323,
+          "antecedent_vif": 1.079928952042629
+        },
+        {
+          "antecedent": "HBE",
+          "coefficient": 0.7352146220938073,
+          "antecedent_vif": 1.0799289520426287
+        }
+      ]
+    },
+    "r_squared": {
+      "AOT": 1.0000000000000004,
+      "HBE": 1.0000000000000002,
+      "LEAD_USERNESS": 1.0000000000000004
+    },
+    "normalization": "UNIT_SAMPLE_SCORE_VARIANCE_AND_POSITIVE_KEYED_SUM"
+  },
+  "SHORT_6_analytic": {
+    "max_abs_errors": {
+      "weight": 1.6653345369377348e-16,
+      "loading": 2.220446049250313e-16,
+      "indicator_vif": 2.220446049250313e-16,
+      "path": 0.0,
+      "antecedent_vif": 2.220446049250313e-16,
+      "r2": 4.440892098500626e-16,
+      "construct_correlation": 4.440892098500626e-16
+    },
+    "iterations": 1,
+    "max_weight_change": 1.6653345369377348e-16,
+    "paths": {
+      "LEAD_USERNESS": [
+        {
+          "antecedent": "AOT",
+          "coefficient": 0.5916079783099617,
+          "antecedent_vif": 1.0332103321033208
+        },
+        {
+          "antecedent": "HBE",
+          "coefficient": 0.7071067811865475,
+          "antecedent_vif": 1.033210332103321
+        }
+      ]
+    },
+    "r_squared": {
+      "LEAD_USERNESS": 1.0000000000000004
+    },
+    "normalization": "UNIT_SAMPLE_SCORE_VARIANCE_AND_POSITIVE_KEYED_SUM"
+  },
+  "singular": {
+    "rejection": "ValueError: Indicator correlation is singular or ill-conditioned",
+    "exit_code": 1
+  },
+  "positive_but_ill_conditioned": {
+    "rejection": "ValueError: Indicator correlation is singular or ill-conditioned",
+    "exit_code": 1
+  },
+  "zero_variance_ineligible": {
+    "rejection": "ValueError: Indicator correlations must be symmetric with a unit diagonal",
+    "exit_code": 1
+  },
+  "unattested": {
+    "rejection": "ValueError: Attest an eligible complete-case sample larger than the indicator count",
+    "exit_code": 1
+  }
+}
