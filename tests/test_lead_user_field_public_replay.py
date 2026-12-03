@@ -1,0 +1,82 @@
+"""Run a two-round operational replay on short cited public source captures.
+
+The same model selected and judged these sources. This is not a blinded
+comparison, human adjudication, or proof of lead-user qualification.
+"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "lead-user-research" / "scripts" / "run_research.py"
+sys.path.insert(0, str(SCRIPT.parent))
+from study_fingerprint import canonical_digest
+
+
+class PublicFieldReplay(unittest.TestCase):
+    def test_real_source_capture_reassessment_and_followup(self):
+        case = json.loads((ROOT / "docs" / "reviews" / "field-public-source-replay-2026-12-03.json").read_text())
+        self.assertEqual(case["study_kind"], "UNBLINDED_PUBLIC_SOURCE_REPLAY")
+        with TemporaryDirectory() as temp:
+            directory = Path(temp)
+            study = directory / "study"
+            base = [sys.executable, str(SCRIPT), "--workspace", str(study)]
+
+            def run(*args):
+                result = subprocess.run(base + list(map(str, args)), capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout) if result.stdout.strip().startswith("{") else None
+
+            run("start", "--situation", case["situation"], "--decision", case["decision"])
+            fingerprint = (study / "evidence.json").read_bytes()
+            first_summary = None
+            for number, stage in enumerate(case["rounds"], 1):
+                capture = directory / f"capture-{number}.json"
+                plan = directory / f"plan-{number}.json"
+                capture.write_text(json.dumps(stage["capture"]))
+                plan.write_text(json.dumps({"problem": case["situation"], "routes": [
+                    {"query": stage["query"], "purpose": stage["purpose"]}]}))
+                args = ["investigate", "--round", number, "--plan", plan, "--public-snapshot", capture,
+                        "--max-calls", 1, "--max-results", 2, "--per-call", 2,
+                        "--inspection-budget", 2, "--audit-count", 1]
+                if number > 1:
+                    args += ["--after-review", f"RV{number - 1}", "--revised-hypothesis", stage["hypothesis"]]
+                preview = run(*args, "--preview")
+                result = run(*args, "--allow-public-search", "--approve-plan-digest", preview["approval_digest"])
+                self.assertEqual(result["stop_reason"], "REVIEW_ORIGINALS")
+                self.assertEqual(sum(op.get("provider_attempts", 0) for op in result["operations"]), 3)
+                self.assertTrue(all(op.get("paid_provider_calls", 0) == 0 for op in result["operations"]))
+                basis = run("review-public", "--round", number)
+                records = {row["source_ref"]: row for row in stage["capture"]["records"]}
+                self.assertEqual({row["source_ref"] for row in basis["originals"]}, set(records))
+                judgments = []
+                for declared in stage["judgments"]:
+                    original = records[declared["source_ref"]]
+                    judgments.append({**declared, "content_sha256": canonical_digest(original["excerpt"]),
+                                      "locator": original["locator"]})
+                request = directory / f"review-{number}.json"
+                request.write_text(json.dumps({"basis_sha256": basis["basis_sha256"],
+                                    "reviewer_kind": "MODEL", "question": case["question"],
+                                    "hypothesis": stage["hypothesis"], "rows": judgments}))
+                review = run("review-public", "--round", number, "--request", request, "--review-id", f"RV{number}")
+                self.assertEqual(review["next_move"], stage["expected_move"])
+                self.assertFalse(review["grade_promotion"])
+                self.assertFalse(review["human_approval"])
+                self.assertEqual((study / "evidence.json").read_bytes(), fingerprint)
+                summary = study / "public-investigation" / "summary.json"
+                if number == 1:
+                    self.assertEqual(len(review["contradicting_origins"]), 2)
+                    first_summary = summary.read_bytes()
+                else:
+                    self.assertEqual(len(review["supporting_origins"]), 1)
+                    self.assertEqual(summary.read_bytes(), first_summary)
+                    self.assertEqual(preview["plan"]["continuation"]["next_move"], "REASSESS_HYPOTHESIS")
+            self.assertEqual(json.loads((study / "evidence.json").read_text()), [])
+            self.assertEqual(json.loads((study / "lu_episodes.json").read_text()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
