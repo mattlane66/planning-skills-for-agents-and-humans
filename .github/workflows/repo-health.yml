@@ -254,11 +254,18 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends r-base r-cran-flexclust
+          sudo apt-get install -y --no-install-recommends r-base r-base-dev
+          mkdir -p "$RUNNER_TEMP/r-library"
+          export R_LIBS_USER="$RUNNER_TEMP/r-library"
+          git clone --quiet https://github.com/cran/modeltools.git "$RUNNER_TEMP/modeltools"
+          git -C "$RUNNER_TEMP/modeltools" checkout --quiet --detach 6c4cc6660af3b46859807fb4da0f46532cf7f43f
+          R CMD INSTALL --library="$R_LIBS_USER" "$RUNNER_TEMP/modeltools"
+          git clone --quiet https://github.com/cran/flexclust.git "$RUNNER_TEMP/flexclust"
+          git -C "$RUNNER_TEMP/flexclust" checkout --quiet --detach 05bd8bd5379352d8d3dbe930a0523527eab46b83
+          R CMD INSTALL --library="$R_LIBS_USER" "$RUNNER_TEMP/flexclust"
           git clone --quiet https://github.com/cran/RSKC.git "$RUNNER_TEMP/rskc"
           git -C "$RUNNER_TEMP/rskc" checkout --quiet --detach d2937c0f910d31731c8784eeee7da92f0911dfd7
-          mkdir -p "$RUNNER_TEMP/r-library"
-          R CMD INSTALL --library="$RUNNER_TEMP/r-library" "$RUNNER_TEMP/rskc"
+          R CMD INSTALL --library="$R_LIBS_USER" "$RUNNER_TEMP/rskc"
       - name: Exercise native reference and both shipped interfaces
         run: |
           set -euo pipefail
