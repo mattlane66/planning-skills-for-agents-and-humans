@@ -9,7 +9,8 @@ concurrency:
   group: lur-portal-reconcile-once
   cancel-in-progress: false
 env:
-  LUR_PARENT: fa98e491767999bac08fcabd49d3ccd0494026a2
+  LUR_PARENT: c2089c1c46a2699b27d47e95a322bdf3376db5f8
+  ORIGINAL_LUR_HEAD: fa98e491767999bac08fcabd49d3ccd0494026a2
   PLANNING_MAIN: eb01e410caa8297fdf522c3ba94e0c3653b45ee8
 jobs:
   build:
@@ -27,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD^)" = "$LUR_PARENT"
+          test "$(git rev-parse HEAD^^)" = "$ORIGINAL_LUR_HEAD"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/lur-portal-reconcile-once.yml"
           git fetch --no-tags origin refs/heads/main
@@ -54,7 +56,7 @@ jobs:
           cp site/index.html "$RUNNER_TEMP/lur-portal/index.html"
           cd "$RUNNER_TEMP/lur-portal"
           sha256sum index.html > SHA256SUMS
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d6a0a
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: lur-reconciled-portal
           path: ${{ runner.temp }}/lur-portal/
@@ -82,6 +84,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/lead-user-quantitative-methods
           test "$(git rev-parse HEAD^)" = "$LUR_PARENT"
+          test "$(git rev-parse HEAD^^)" = "$ORIGINAL_LUR_HEAD"
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           git fetch --no-tags origin refs/heads/main
           test "$(git rev-parse FETCH_HEAD)" = "$PLANNING_MAIN"
