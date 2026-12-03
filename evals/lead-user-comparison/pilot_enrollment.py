@@ -9,12 +9,13 @@ import argparse
 from collections import Counter
 import itertools
 import json
+import os
 from pathlib import Path
 import random
 import secrets
 
 from compare import (PROSPECTIVE_ARMS, fingerprint, is_digest, load_case,
-                     nonempty, read_json, require, save_json, valid_id)
+                     read_json, require, save_json, source_text, valid_id)
 
 DOMAINS = ("software-coordination", "industrial-operations", "physical-repair",
            "agriculture-environment", "accessibility", "logistics-services")
@@ -82,13 +83,14 @@ def allocate(plan, seed):
                      "primary_reviewers": task["reviewers"][:2], "reserve_reviewer": task["reviewers"][2]})
     return {"schema": "lur-pilot-allocation-v1", "execution_basis": plan["execution_basis"],
             "protocol_sha256": plan["protocol_sha256"], "enrollment_plan_sha256": fingerprint(plan),
-            "seed_commitment": fingerprint(seed), "tasks": rows,
+            "private_seed": seed, "seed_commitment": fingerprint(seed), "tasks": rows,
             "status": "ALLOCATION_PREPARED_NOT_RESEARCH_EXECUTION"}
 
 
 def finalize(plan, allocation, case_paths):
     """Check twelve actual frozen-case manifests against the private allocation."""
-    require(allocation.get("enrollment_plan_sha256") == fingerprint(plan), "enrollment plan changed")
+    require(type(allocation.get("private_seed")) is int and allocation == allocate(plan, allocation["private_seed"]),
+            "allocation differs from reproducible private draw or enrollment plan")
     by_case = {row["case_id"]: row for row in allocation["tasks"]}
     require(len(by_case) == 12, "allocation has duplicate or missing task IDs")
     tasks = []
@@ -105,9 +107,16 @@ def finalize(plan, allocation, case_paths):
                 and contract["execution_basis"] == plan["execution_basis"], "case not bound to allocation")
         require({arm["arm_id"]: arm["revision"] for arm in contract["arms"] if arm["arm_id"] in PINS}
                 == PINS, "case release revisions differ from published pins")
-        require(case.get("brief_sha256") == row["brief_sha256"], "case brief digest differs")
+        brief = case.get("brief")
+        require(isinstance(brief, dict) and set(brief) == {"situation", "decision"}
+                and all(isinstance(value, str) and value.strip() for value in brief.values())
+                and case["decision_question"] == brief["decision"]
+                and fingerprint(brief) == case.get("brief_sha256") == row["brief_sha256"],
+                "case brief content differs from frozen brief digest")
         corpus_digest = fingerprint([records[k] for k in sorted(records)])
         require(corpus_digest == row["corpus_sha256"], "case corpus digest differs")
+        for record in records.values():
+            source_text(path.resolve().parent, record)
         configurations.add(fingerprint(contract["arms"]))
         budgets.add(fingerprint(case["budgets"]))
         tasks.append({"case_id": key, "case_sha256": fingerprint(case),
@@ -122,6 +131,7 @@ def finalize(plan, allocation, case_paths):
 
 
 def main():
+    os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)

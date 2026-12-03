@@ -29,7 +29,7 @@ python evals/lead-user-comparison/pilot_enrollment.py --plan private-enrollment.
 python evals/lead-user-comparison/pilot_enrollment.py --plan private-enrollment.json --allocation private-allocation.json --cases private-cases/*/case.json --out private-analysis-manifest.json
 ```
 
-The allocation balances positions (three runs per arm in each ordinal position) and randomizes operators. The resulting analysis manifest binds the twelve case manifests, allocation and common arm configuration and budgets. The custodian retains the original inputs and independently verifies signatures, actual participation, permissions, source access, and human review. The script does not prove that the declared independence receipts are genuine. A closed-corpus pilot still requires an independent broker/runtime acceptance check before enrollment. Do not copy private files into this repository.
+The allocation balances positions (three runs per arm in each ordinal position) and randomizes operators. It retains the private random seed and its commitment in the custodian-only file; do not disclose the file to arm operators or reviewers. Each case must contain the two-sentence brief object (situation, decision) and its canonical digest, with decision_question equal to decision. Finalization checks the reproducible allocation, source bytes, frozen brief and common budgets/configuration. The resulting analysis manifest binds the twelve case manifests, allocation and common arm configuration and budgets. The custodian retains the original inputs and independently verifies signatures, actual participation, permissions, source access, and human review. The script does not prove that the declared independence receipts are genuine. A closed-corpus pilot still requires an independent broker/runtime acceptance check before enrollment. Do not copy private files into this repository.
 
 ## Recruitment and budget
 
@@ -38,3 +38,5 @@ Suggested contacts for a method review and potential collaboration, not enrolled
 Illustrative effort: 48 runs x 1 hour = 48 operator-hours (including AI supervision); 12 blocks x 2 reviews x 45–60 minutes = 18–24 reviewer-hours; reserve adjudication, corpus curation, custody, method review and statistics additional. Compensation rates and provider spend must be agreed before enrollment. Do not incur charges or send outreach on the owner's behalf without approved message/terms.
 
 **Status:** enrollment tooling and synthetic tests are engineering assurance. No research participant, custodian, task, reviewer or field project has been enrolled. No real scientific effect has been measured.
+
+The test suite includes a complete fictional 12-block, 48-run rehearsal through the existing freeze/open/lock/review/analysis primitives. It tests enrollment mechanics, not the four research methods, participants or their scientific effectiveness. Keep actual research cases and reviews independent.
