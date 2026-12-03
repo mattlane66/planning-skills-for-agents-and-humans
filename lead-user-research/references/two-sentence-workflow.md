@@ -58,3 +58,27 @@ capture rival explanations, and complete the decision. The exporter validates
 structured state, writes the interactive frontier and renders the canonical
 Decision Brief when the controller reaches delivery. Reserve human gates for
 the stated approvals and real-evidence judgments.
+
+## Continue after contextual review
+
+After a bounded `investigate`, use `review-public` to preview the exact source
+basis and record a contextual review. A contradiction requires a revised local
+hypothesis. Use an explicit minimized query plan and preview the next round:
+
+```sh
+python lead-user-research/scripts/run_research.py --workspace study investigate --round 2 --after-review RV1 --plan next.json --preview
+```
+
+For reassessment pass `--revised-hypothesis` as well. Execute only the exact
+previewed plan with `--allow-public-search --approve-plan-digest DIGEST`.
+Review that round with `review-public --round 2`. Each continuation preserves
+previous receipts and canonical evidence; cumulative ceilings remain in force.
+
+For non-software domains, prepare an authorized minimized public source capture
+and pass `--public-snapshot capture.json` with the explicit query plan. Preview
+and approve its exact digest. This local replay does not search the web or verify
+source authenticity. Record external acquisition effort separately. The capture
+schema is `lur-public-snapshot-v1`: acquisition_basis, captured_at, records
+(source_ref, origin_ref, title, excerpt, locator) and routes (query, source_refs).
+Use PUBLIC_SOURCE_CAPTURE only for actually retrieved sources; SYNTHETIC_FIXTURE
+cannot attest observed episodes. Review the original and retain uncertainty.

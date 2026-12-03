@@ -1,0 +1,108 @@
+"""Exercise non-software source capture through the actual public investigation runner."""
+from argparse import Namespace
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+from run_research import investigate
+from public_review import run_review
+from study_fingerprint import canonical_digest
+
+REF = "https://example.org/field-reports/1"
+EXCERPT = "The grower repaired a grain storage lid and recorded moisture before and after."
+LOCATOR = "Report paragraph 2"
+
+
+class PublicSnapshotTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "study"
+        subprocess.run([sys.executable, str(SCRIPTS / "run_research.py"), "--workspace", str(self.root),
+                        "start", "--situation", "Growers store grain during humid weather.",
+                        "--decision", "What storage problem needs further investigation?"], check=True, capture_output=True)
+        self.plan = Path(temp.name) / "plan.json"
+        self.plan.write_text(json.dumps({"problem": "Grain storage", "routes": [{"query": "grain storage moisture"}]}))
+        self.snapshot = Path(temp.name) / "capture.json"
+        self.data = {"contract": "lur-public-snapshot-v1", "acquisition_basis": "SYNTHETIC_FIXTURE",
+                     "captured_at": "2025-01-01T00:00:00Z",
+                     "records": [{"source_ref": REF, "origin_ref": REF, "title": "Grain storage report",
+                                  "excerpt": EXCERPT, "locator": LOCATOR}],
+                     "routes": [{"query": "grain storage moisture", "source_refs": [REF]}]}
+        self.snapshot.write_text(json.dumps(self.data))
+        self.args = Namespace(workspace=self.root, plan=self.plan, provider=None, preview=True,
+                              allow_public_search=True, resume=False, max_calls=2, max_results=12,
+                              per_call=6, inspection_budget=2, audit_count=1, seed=1, local_corpus=None,
+                              research_round=1, after_review=None, revised_hypothesis=None,
+                              approve_plan_digest=None, public_snapshot=self.snapshot)
+
+    def invoke(self):
+        with redirect_stdout(StringIO()) as output:
+            investigate(self.args)
+        return json.loads(output.getvalue())
+
+    def test_exact_capture_replay_no_network_and_bound_review(self):
+        with patch("social_providers.request_json") as network:
+            preview = self.invoke()
+            self.assertEqual(preview["plan"]["providers"], ["public-snapshot"])
+            self.assertEqual(preview["plan"]["snapshot"]["external_acquisition_cost"], "UNKNOWN")
+            self.assertNotIn(EXCERPT, json.dumps(preview))
+            self.args.preview = False
+            with self.assertRaises(ValueError):
+                self.invoke()
+            self.args.approve_plan_digest = preview["approval_digest"]
+            summary = self.invoke()
+            self.assertEqual(summary["stop_reason"], "REVIEW_ORIGINALS")
+            self.assertEqual(summary["operations"][0]["execution"], "LOCAL_SNAPSHOT_REPLAY")
+            self.assertNotIn(EXCERPT, json.dumps(summary))
+            basis = run_review(self.root)
+            self.assertEqual(basis["originals"][0]["snapshot_capture"]["excerpt_sha256"], canonical_digest(EXCERPT))
+            packet = {"basis_sha256": basis["basis_sha256"], "question": "What failed?",
+                      "hypothesis": "Humidity damages storage", "reviewer_kind": "MODEL",
+                      "rows": [{"source_ref": REF, "stance": "CONTEXT_ONLY", "observed_episode": False,
+                                "reason": "Synthetic fixture only", "locator": LOCATOR,
+                                "content_sha256": "sha256:" + "a" * 64}]}
+            request = self.root / "review-input.json"
+            request.write_text(json.dumps(packet))
+            with self.assertRaises(ValueError):
+                run_review(self.root, request, "RV1")
+            packet["rows"][0]["content_sha256"] = canonical_digest(EXCERPT)
+            packet["rows"][0]["observed_episode"] = True
+            request.write_text(json.dumps(packet))
+            with self.assertRaises(ValueError):
+                run_review(self.root, request, "RV1")
+            packet["rows"][0]["observed_episode"] = False
+            request.write_text(json.dumps(packet))
+            review = run_review(self.root, request, "RV1")
+            self.assertEqual(review["judgments"][0]["content_basis"], "MATCHED_IMPORTED_EXCERPT")
+            self.assertFalse(review["grade_promotion"])
+            self.assertEqual(json.loads((self.root / "evidence.json").read_text()), [])
+            self.args.resume = True
+            self.invoke()
+            self.assertEqual(run_review(self.root), basis)
+            self.data["records"][0]["excerpt"] += " Another sentence."
+            self.snapshot.write_text(json.dumps(self.data))
+            with self.assertRaises(ValueError):
+                self.invoke()
+            network.assert_not_called()
+
+    def test_rejects_mixed_providers_and_uncaptured_query(self):
+        self.args.provider = ["github"]
+        with self.assertRaises(ValueError):
+            self.invoke()
+        self.args.provider = None
+        self.plan.write_text(json.dumps({"problem": "Grain storage", "routes": [{"query": "uncaptured query"}]}))
+        with self.assertRaises(ValueError):
+            self.invoke()
+
+
+if __name__ == "__main__":
+    unittest.main()

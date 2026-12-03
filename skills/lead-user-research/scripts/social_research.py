@@ -39,7 +39,7 @@ JEV_RATIONALES = {
     "OUT_OF_SCOPE": "The model judged this preview outside the bounded study question.",
     "UNASSESSED": "The model could not classify the preview.",
 }
-RETRIEVAL_KINDS = {"NATIVE_SEARCH", "PUBLIC_WEB_SEARCH", "CONNECTOR_SEARCH", "FIXTURE", "SEARCH_SNIPPET",
+RETRIEVAL_KINDS = {"NATIVE_SEARCH", "PUBLIC_WEB_SEARCH", "CONNECTOR_SEARCH", "IMPORTED_SNAPSHOT", "FIXTURE", "SEARCH_SNIPPET",
                    "native_x_search_semantic", "native_x_search_keyword", "native_x_search_user",
                    "native_x_search_thread", "native_x_search_public_post", "issue_search", "issue_comment", "post_search",
                    "video_description", "comment", "algolia_item"}
