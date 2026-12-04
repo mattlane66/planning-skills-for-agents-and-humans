@@ -30,6 +30,14 @@ function buildPlayback(BB,src,spec,limit=1000){
    // to perform the next human action. Keep intervening visible steps as
    // separate states/events, consistent with the interaction projection.
    if(p.slice(0,-1).some(e=>["place","ui"].includes(by.get(e.to).kind)))fail("Playback path hides intervening visible interaction");
+   // As in the visual projection, one event cannot select opposite branches
+   // of the same decision. Model a later re-evaluation as a separate event
+   // and state, rather than silently collapsing contradictory outcomes.
+   const branches=new Map();
+   for(const e of p)if(e.kind==="yes"||e.kind==="no"){
+     if(branches.has(e.from)&&branches.get(e.from)!==e.kind)fail("Playback path contradicts decision branch: "+e.from);
+     branches.set(e.from,e.kind);
+   }
    const end=p[p.length-1].to;
    if(!states.get(t.to).source.includes(end))fail("Transition endpoint must support destination");
    const key=JSON.stringify([t.from,t.event,t.to,t.path]);if(seen.has(key))fail("Duplicate transition");seen.add(key);
