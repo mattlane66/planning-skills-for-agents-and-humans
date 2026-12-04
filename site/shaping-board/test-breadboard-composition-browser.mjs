@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import BB from "./breadboard-core.cjs";
-const plans=["composition-example.json","composition-queue-candidate.json","composition-import-lifecycle.json","composition-invite-interaction.json"].map(file=>JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8")));
+const plans=["composition-example.json","composition-queue-candidate.json","composition-import-lifecycle.json","composition-invite-interaction.json","composition-purchase-review.json"].map(file=>JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8")));
 const out=resolve(process.argv[2]);mkdirSync(out,{recursive:true});
 const chrome=process.env.CHROME_BIN||"google-chrome";
 const boardSource=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -25,7 +25,8 @@ for(const plan of plans)for(const v of plan.views){
     const nodeBounds=all.map(g=>{const b=g.getBBox();return {id:g.dataset.node,x:b.x,y:b.y,w:b.width,h:b.height};});
     const labelBounds=[...svg.querySelectorAll("[data-wire-label]")].map(g=>{const b=g.getBBox();return {key:g.dataset.wireLabel,x:b.x,y:b.y,w:b.width,h:b.height};});
     const wirePaths=paths.map(g=>({key:g.dataset.wire,points:g.querySelector("path").getAttribute("d").match(/-?\d+(?:\.\d+)?/g).map(Number)}));
-    const result={systemDisclosure:!!document.querySelector(".bb-system-language"),paths:wirePaths,labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
+    const cards=[...svg.querySelectorAll("[data-canvas-card]")].map(g=>{const b=g.getBBox(),r=g.querySelector("rect").getBBox();return {x:b.x,y:b.y,w:b.width,h:b.height,rx:r.x,ry:r.y,rw:r.width,rh:r.height};});
+    const result={cards,partials:all.filter(g=>g.textContent.includes("_Back to queue")).length,sketch:!!document.querySelector("[data-focal-sketch=SK1]"),systemDisclosure:!!document.querySelector(".bb-system-language"),paths:wirePaths,labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
     const b=document.querySelector("[data-bb-step]");b.click();result.step=b.getAttribute("aria-pressed")==="true"&&!!svg.querySelector("g[data-wire][opacity='.2']");document.querySelector("[data-bb-reset]").click();result.reset=b.getAttribute("aria-pressed")==="false";const p=document.createElement("pre");p.id="browser-result";p.textContent=JSON.stringify(result);document.body.appendChild(p);})();
    </script>`;
   const testFile=resolve(out,v.id+"-check.html");writeFileSync(testFile,source.replace("</html>",oracle+"</html>"));
@@ -38,10 +39,11 @@ for(const plan of plans)for(const v of plan.views){
   assert.deepEqual(actual.nodes,c.nodes.map(n=>n.id).sort());
   assert.deepEqual(actual.wires,c.routes.map(r=>r.key).sort());
   assert.ok(actual.step&&actual.reset,"actual trace highlight or reset failed");
-  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,8);assert.ok(result.html.includes("data-alternative-separator"));}
+  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,BB.parse(plan.base_dsl).edges.length);assert.ok(result.html.includes("data-alternative-separator"));}
   assert.deepEqual(actual.labels.map(l=>l.key).sort(),actual.wires,"each rendered wire needs a label or keyed effect");
+  if(v.id==="purchase-review"){assert.equal(actual.cards.length,1);assert.equal(actual.partials,2);assert.ok(actual.sketch);for(const b of actual.cards)assert.ok(b.x>=b.rx-1&&b.y>=b.ry-1&&b.x+b.w<=b.rx+b.rw+1&&b.y+b.h<=b.ry+b.rh+1,"system card text overflows");}
   const overlaps=(a,b)=>a.x<b.x+b.w-1&&a.x+a.w>b.x+1&&a.y<b.y+b.h-1&&a.y+a.h>b.y+1;
-  row.labelCollisions=actual.labels.flatMap((l,i)=>[...actual.nodeBounds,...actual.labels.slice(i+1)].filter(b=>overlaps(l,b)).map(b=>[l.key,b.id||b.key]));
+  row.labelCollisions=actual.labels.flatMap((l,i)=>[...actual.nodeBounds,...actual.cards,...actual.labels.slice(i+1)].filter(b=>overlaps(l,b)).map(b=>[l.key,b.id||b.key]));
   assert.deepEqual(row.labelCollisions,[],"rendered labels collide");
   // Independently decode the actual orthogonal SVG wire paths, not the router's
   // own metrics. Compare endpoint attachment and shared segments.
@@ -57,12 +59,13 @@ for(const plan of plans)for(const v of plan.views){
   const shared=(a,b)=>a[0]===a[2]&&b[0]===b[2]&&a[0]===b[0]&&span(a[1],a[3],b[1],b[3])>0||a[1]===a[3]&&b[1]===b[3]&&a[1]===b[1]&&span(a[0],a[2],b[0],b[2])>0;
   const perpendicularCross=(a,b)=>a[0]===a[2]&&b[1]===b[3]&&a[0]>Math.min(b[0],b[2])&&a[0]<Math.max(b[0],b[2])&&b[1]>Math.min(a[1],a[3])&&b[1]<Math.max(a[1],a[3])||a[1]===a[3]&&b[0]===b[2]&&b[0]>Math.min(a[0],a[2])&&b[0]<Math.max(a[0],a[2])&&a[1]>Math.min(b[1],b[3])&&a[1]<Math.max(b[1],b[3]);
   row.crossings=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>perpendicularCross(x,y)))).map(b=>[a.key,b.key]));
-  if(v.mode==="interaction")assert.deepEqual(row.crossings,[],"interaction circuit should have no crossing wires in the invitation fixture");
+  if(v.id==="invite-interaction")assert.deepEqual(row.crossings,[],"interaction circuit should have no crossing wires in the invitation fixture");
   row.sharedSegments=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>shared(x,y)))).map(b=>[a.key,b.key]));
   assert.deepEqual(row.sharedSegments,[],"rendered wires share a segment");
   const intrudes=(s,r)=>s[0]===s[2]?s[0]>r.x&&s[0]<r.x+r.w&&span(s[1],s[3],r.y,r.y+r.h)>0:s[1]===s[3]&&s[1]>r.y&&s[1]<r.y+r.h&&span(s[0],s[2],r.x,r.x+r.w)>0;
   row.intrusions=segments.flatMap(a=>actual.nodeBounds.filter(r=>!a.key.startsWith(r.id+" ")&&!a.key.endsWith(" "+r.id)&&a.parts.some(s=>intrudes(s,r))).map(r=>[a.key,r.id]));
   assert.deepEqual(row.intrusions,[],"wire enters unrelated visible element");
+  assert.ok(!segments.some(a=>a.parts.some(s=>actual.cards.some(r=>intrudes(s,r)))),"wire enters system card");
   const textOverflow=actual.nodeBounds.filter(b=>{const r=c.rects.get(b.id);return b.x<r.x-2||b.y<r.y-2||b.x+b.w>r.x+r.w+2||b.y+b.h>r.y+r.h+2;});
   row.textOverflow=textOverflow;row.width=c.width;row.height=c.height;row.fonts=actual.fonts;
   row.nodes=actual.nodes.length;row.wires=actual.wires.length;

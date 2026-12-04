@@ -1,0 +1,225 @@
+{
+  "kind": "BreadboardComposition",
+  "version": 1,
+  "base_dsl": "version: breadboard/v1\nP1 | place | Review queue | Pending purchase requests | app\nU1 | ui | Open request | Select pending request | app | in=P1\nP2 | place | Request details | Inspect amount and choose an action | app\nU2 | ui | Back to queue | Return without approval | app | in=P2\nU3 | ui | Approve request | Approve the selected request | app | in=P2\nP3 | place | Approved | Terminal success state | app\nU4 | ui | Approval recorded | Show approved status | app | in=P3\nU5 | ui | Back to queue | Return to the updated queue | app | in=P3\nP4 | place | Approval denied | Permission failure state | app\nU6 | ui | Permission message | Explain denial | app | in=P4\nU7 | ui | Review again | Return to request details | app | in=P4\nQ1 | decision | can_approve? | Check permission | permission service (proposed)\nN1 | nonui | approveRequest() | Update request status | API (proposed)\nS1 | store | Request.status | pending to approved | request record (proposed)\nU1 -> P2 : navigate\nU2 -> P1 : navigate\nU3 -> Q1 : control\nQ1 -> N1 : yes\nN1 -> P3 : navigate\nN1 -> S1 : write\nS1 -> U4 : return\nQ1 -> P4 : no\nP4 -> U6 : show\nU5 -> P1 : navigate\nU7 -> P2 : navigate\n",
+  "views": [
+    {
+      "id": "purchase-review",
+      "mode": "interaction",
+      "title": "Purchase request review — interaction schematic",
+      "purpose": "Illustrative candidate for evaluating the notation. Review a request, approve if authorized, or see a denial and return. System identifiers are hypothetical, not verified implementation.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 40,
+          "y": 40,
+          "w": 216
+        },
+        {
+          "id": "U1",
+          "x": 40,
+          "y": 120,
+          "w": 216
+        },
+        {
+          "id": "P2",
+          "x": 400,
+          "y": 40,
+          "w": 240
+        },
+        {
+          "id": "U2",
+          "x": 400,
+          "y": 120,
+          "w": 240
+        },
+        {
+          "id": "U3",
+          "x": 400,
+          "y": 228,
+          "w": 240
+        },
+        {
+          "id": "P3",
+          "x": 820,
+          "y": 40,
+          "w": 248
+        },
+        {
+          "id": "U4",
+          "x": 820,
+          "y": 120,
+          "w": 248
+        },
+        {
+          "id": "U5",
+          "x": 820,
+          "y": 204,
+          "w": 248
+        },
+        {
+          "id": "P4",
+          "x": 820,
+          "y": 336,
+          "w": 248
+        },
+        {
+          "id": "U6",
+          "x": 820,
+          "y": 416,
+          "w": 248
+        },
+        {
+          "id": "U7",
+          "x": 820,
+          "y": 500,
+          "w": 248
+        }
+      ],
+      "transitions": [
+        {
+          "from": "U1",
+          "to": "P2",
+          "effect": "Request opens",
+          "path": [
+            "U1 navigate P2"
+          ],
+          "fromPort": "R",
+          "toPort": "L"
+        },
+        {
+          "from": "U2",
+          "to": "P1",
+          "effect": "No approval made",
+          "path": [
+            "U2 navigate P1"
+          ]
+        },
+        {
+          "from": "U3",
+          "to": "P3",
+          "effect": "Approval recorded",
+          "condition": "Authorized",
+          "path": [
+            "U3 control Q1",
+            "Q1 yes N1",
+            "N1 navigate P3"
+          ],
+          "support": [
+            [
+              "N1 write S1",
+              "S1 return U4"
+            ]
+          ]
+        },
+        {
+          "from": "U3",
+          "to": "P4",
+          "effect": "Approval blocked",
+          "condition": "Not authorized",
+          "path": [
+            "U3 control Q1",
+            "Q1 no P4"
+          ],
+          "support": [
+            [
+              "P4 show U6"
+            ]
+          ]
+        },
+        {
+          "from": "U5",
+          "to": "P1",
+          "effect": "Updated queue opens",
+          "path": [
+            "U5 navigate P1"
+          ]
+        },
+        {
+          "from": "U7",
+          "to": "P2",
+          "effect": "Review details again",
+          "path": [
+            "U7 navigate P2"
+          ]
+        }
+      ],
+      "partials": [
+        {
+          "name": "_queueNavigation",
+          "instances": [
+            {
+              "place": "P2",
+              "actions": [
+                "U2"
+              ]
+            },
+            {
+              "place": "P3",
+              "actions": [
+                "U5"
+              ]
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "place": "P2",
+          "actions": [
+            "U2",
+            "U3"
+          ]
+        }
+      ],
+      "systemCards": [
+        {
+          "at": "U3",
+          "nodes": [
+            "Q1",
+            "N1",
+            "S1"
+          ],
+          "x": 400,
+          "y": 336,
+          "w": 284
+        }
+      ],
+      "annotations": [
+        {
+          "at": "P3",
+          "kind": "focal-sketch",
+          "name": "SK1",
+          "text": "The state indicator changes in the existing request row; the sketch explains the change, not the screen layout.",
+          "comparison": [
+            {
+              "title": "Before approval",
+              "rows": [
+                "Purchase request · $ amount",
+                "[ Pending ]"
+              ]
+            },
+            {
+              "title": "After approval",
+              "rows": [
+                "Purchase request · $ amount",
+                "[ Approved ]"
+              ]
+            }
+          ]
+        },
+        {
+          "at": "U5",
+          "kind": "reference",
+          "target": "P1",
+          "text": "Return to the same review queue; P1 is the existing place, not a duplicated page."
+        },
+        {
+          "at": "U3",
+          "kind": "note",
+          "text": "A permission rule, API contract and state update are proposed technical language; verify them against real code before committing to implementation."
+        }
+      ]
+    }
+  ]
+}

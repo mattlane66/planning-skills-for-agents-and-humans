@@ -36,3 +36,20 @@ assert.throws(()=>BB.wireProposal(src,"project-1","A","U4","P2","navigate"),/alr
 assert.throws(()=>BB.wireProposal(src,"project-1","A","P1","P2","navigate"),/source affordance/);
 assert.throws(()=>BB.wireProposal(src,"project-1","A","U4","S1","navigate"),/visible/);
 console.log("Interaction projection: path fidelity, conditions, system disclosure, annotations and reviewed wire proposals passed");
+
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-purchase-review.json",import.meta.url),"utf8"));
+ const source=p.base_dsl,res=BB.renderView(source,p);
+ assert.equal(res.interaction.covered.length,11);
+ assert.equal(res.composition.routes.length,6);
+ assert.equal(res.composition.cards.length,1);
+ assert.equal((res.html.match(/>_Back to queue</g)||[]).length,2);
+ assert.match(res.html,/data-focal-sketch="SK1"/);
+ assert.match(res.html,/data-alternative-separator="P2"/);
+ assert.equal(BB.canonical(source),source);
+ const reject=(edit,expected)=>{const copy=JSON.parse(JSON.stringify(p));edit(copy.views[0]);assert.throws(()=>BB.renderView(source,copy),expected);};
+ reject(v=>v.partials[0].instances[1].actions=["U4"],/same ordered/);
+ reject(v=>v.systemCards[0].nodes.push("P3"),/unrelated or non-system/);
+ reject(v=>{v.systemCards[0].y=228;},/Overlapping/);
+ console.log("Comprehensive interaction fixture: shared partials, visible system card, alternate actions and focal comparison sketch passed");
+}

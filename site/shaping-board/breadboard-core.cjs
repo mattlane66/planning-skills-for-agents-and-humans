@@ -176,7 +176,15 @@ const BreadboardCore = (() => {
       rects.set(n.id,{x:n.x,y:n.y,w,h,title,detail,font,source});
     }
     const nodes=graph.nodes.filter(n=>rects.has(n.id));
-    const list=[...rects.values()];
+    const cards=[];
+    const cardSpecs=view.cards??[];
+    if(!Array.isArray(cardSpecs)||cardSpecs.length>24)throw Error("Invalid canvas cards");
+    for(const card of cardSpecs){
+      if(!card||!rects.has(card.at)||!["system","reference"].includes(card.kind)||typeof card.title!=="string"||!card.title.trim()||card.title.length>140||!Array.isArray(card.body)||!card.body.length||card.body.length>16||card.body.some(t=>typeof t!=="string"||!t.trim()||t.length>500)||![card.x,card.y,card.w].every(Number.isInteger)||card.x<28||card.y<28||card.x>2400||card.y>1600||card.w<128||card.w>300)throw Error("Invalid attached canvas card");
+      const titleLines=lines(card.title,Math.floor((card.w-20)/8)),bodyLines=card.body.flatMap(t=>lines(t,Math.floor((card.w-20)/7)));
+      cards.push({...card,titleLines,bodyLines,h:24+titleLines.length*17+bodyLines.length*16,source:{id:"card "+card.at}});
+    }
+    const list=[...rects.values(),...cards];
     const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)if(overlap(list[i],list[j]))throw Error("Overlapping elements: "+list[i].source.id+" and "+list[j].source.id);
     for(const n of nodes.filter(n=>n.kind==="ui")){
@@ -258,7 +266,7 @@ const BreadboardCore = (() => {
     });
     const traceWires=new Set(traces.flatMap(t=>t.steps));
     if(routes.some(r=>!traceWires.has(r.key)))throw Error("Every displayed wire needs a trace (parallel data paths may be separate traces)");
-    return {graph,view,nodes,rects,routes,traces,width,height,omittedNodes:graph.nodes.length-nodes.length,omittedWires:graph.edges.length-routes.length};
+    return {graph,view,nodes,rects,cards,routes,traces,width,height,omittedNodes:graph.nodes.length-nodes.length,omittedWires:graph.edges.length-routes.length};
   }
   function renderComposition(src,plan,viewID=null,highlight=null,uid="composition"){
     const c=composition(src,plan,viewID),id=/^[a-zA-Z0-9_-]{1,40}$/.test(uid)?uid:"composition";
@@ -273,7 +281,7 @@ const BreadboardCore = (() => {
       const segments=r.points.slice(1).map((b,i)=>({a:r.points[i],b,len:Math.abs(b.x-r.points[i].x)+Math.abs(b.y-r.points[i].y)})).sort((a,b)=>b.len-a.len);
       const collision=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
       const lineHits=(a,b,r)=>a.x===b.x?a.x>=r.x&&a.x<=r.x+r.w&&Math.max(a.y,b.y)>r.y&&Math.min(a.y,b.y)<r.y+r.h:a.y>=r.y&&a.y<=r.y+r.h&&Math.max(a.x,b.x)>r.x&&Math.min(a.x,b.x)<r.x+r.w;
-      const free=rect=>rect.x>=2&&rect.y>=2&&rect.x+rect.w<=c.width-2&&rect.y+rect.h<=c.height-2&&![...c.rects.values(),...labelRects].some(a=>collision(a,rect))&&!c.routes.some(route=>route.points.slice(1).some((b,i)=>lineHits(route.points[i],b,rect)));
+      const free=rect=>rect.x>=2&&rect.y>=2&&rect.x+rect.w<=c.width-2&&rect.y+rect.h<=c.height-2&&![...c.rects.values(),...c.cards,...labelRects].some(a=>collision(a,rect))&&!c.routes.some(route=>route.points.slice(1).some((b,i)=>lineHits(route.points[i],b,rect)));
       let annotation=null;
       function choose(w,h,mode){
         for(const s of segments)for(const frac of [.5,.3,.7,.15,.85]){
@@ -298,10 +306,14 @@ const BreadboardCore = (() => {
       const detail=r.detail.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+(r.title.length-1)*19+17+i*16)+'" fill="'+fg+'" font-size="12">'+esc(line)+'</text>').join("");
       return '<g data-node="'+esc(n.id)+'" data-kind="'+n.kind+'" data-parent="'+esc(n.parent||"")+'" opacity="'+opacity+'"><title>'+esc(n.id+" — "+n.title+": "+n.detail+" ("+n.system+")")+'</title>'+shape+label+title+detail+'</g>';
     }).join("");
+    const cardMarkup=c.cards.map(card=>{
+      const system=card.kind==="system",bg=system?"#fbe8e5":"#f1f5f9",fg=system?"#8b3e34":"#465466";
+      return '<g data-canvas-card="'+esc(card.kind)+'" data-at="'+esc(card.at)+'"><title>'+esc(card.title+" — "+card.body.join("; "))+'</title><rect x="'+card.x+'" y="'+card.y+'" width="'+card.w+'" height="'+card.h+'" rx="3" fill="'+bg+'" stroke="'+fg+'" stroke-opacity=".35" stroke-dasharray="'+(system?"none":"4 3")+'"/>'+card.titleLines.map((s,i)=>'<text x="'+(card.x+10)+'" y="'+(card.y+19+i*17)+'" font-size="12" font-weight="650" fill="'+fg+'">'+esc(s)+'</text>').join("")+card.bodyLines.map((s,i)=>'<text x="'+(card.x+10)+'" y="'+(card.y+19+card.titleLines.length*17+i*16)+'" font-size="12" fill="'+fg+'">'+esc(s)+'</text>').join("")+'</g>';
+    }).join("");
     const markers=[["control","#364152"],["data","#8b4b42"]].map(([k,color])=>'<marker id="'+id+'-'+k+'" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="'+color+'"/></marker>').join("");
     const effectList=c.routes.map((r,i)=>'<li><b>'+(i+1)+'. '+esc(r.edge.from+" → "+r.edge.to)+'</b>: '+esc(r.effect)+' <small>('+esc(r.edge.kind)+')</small></li>').join("");
     const traces=c.traces.map((t,i)=>'<li><b>'+esc(t.title)+'</b><ol>'+t.steps.map((k,j)=>{const e=c.routes.find(r=>r.key===k);return '<li><button type="button" data-bb-step="'+esc(k)+'" aria-pressed="false">'+esc(e.edge.from+" → "+e.edge.to+" · "+e.effect)+'</button></li>';}).join("")+'</ol></li>').join("");
-    const html='<section class="bb-composition" style="min-width:0"><h3>'+esc(c.view.title)+'</h3><p class="mu">'+esc(c.view.purpose)+'</p><p class="mu">Projection only · '+c.omittedNodes+' nodes and '+c.omittedWires+' wires omitted. Canonical model unchanged.</p><div tabindex="0" aria-label="Scrollable interaction schematic" style="overflow:auto;max-height:75vh;background:white;border:1px solid #e1e4e9;border-radius:4px"><svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+c.width+' '+c.height+'" style="display:block;max-width:none;font-family:system-ui,sans-serif" role="img" aria-label="'+esc(c.view.title)+'"><defs>'+markers+'</defs>'+markup+nodes+'</svg></div><p class="mu">Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence</p><details open><summary>Wire effects</summary><ol style="list-style:none;padding-left:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:5px 16px;font-size:12px">'+effectList+'</ol></details><details><summary>Play through a behavior</summary><button type="button" data-bb-reset="1">Show whole view</button><ol>'+traces+'</ol></details></section>';
+    const html='<section class="bb-composition" style="min-width:0"><h3>'+esc(c.view.title)+'</h3><p class="mu">'+esc(c.view.purpose)+'</p><p class="mu">Projection only · '+c.omittedNodes+' nodes and '+c.omittedWires+' wires omitted. Canonical model unchanged.</p><div tabindex="0" aria-label="Scrollable interaction schematic" style="overflow:auto;max-height:75vh;background:white;border:1px solid #e1e4e9;border-radius:4px"><svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+c.width+' '+c.height+'" style="display:block;max-width:none;font-family:system-ui,sans-serif" role="img" aria-label="'+esc(c.view.title)+'"><defs>'+markers+'</defs>'+markup+nodes+cardMarkup+'</svg></div><p class="mu">Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence</p><details open><summary>Wire effects</summary><ol style="list-style:none;padding-left:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:5px 16px;font-size:12px">'+effectList+'</ol></details><details><summary>Play through a behavior</summary><button type="button" data-bb-reset="1">Show whole view</button><ol>'+traces+'</ol></details></section>';
     return {err:[],html,composition:c};
   }
 
@@ -357,9 +369,32 @@ const BreadboardCore = (() => {
       // yes/no polarity are always displayed for review.
       mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.condition?t.condition+" · "+t.effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
     }
-    const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
+    const partials=view.partials??[],partialOf=new Map();
+    if(!Array.isArray(partials)||partials.length>12)throw Error("Invalid partials");
+    const partialNames=new Set();
+    for(const p of partials){
+      if(!p||!/^_[a-zA-Z0-9_-]{1,48}$/.test(p.name||"")||partialNames.has(p.name)||!Array.isArray(p.instances)||p.instances.length<2||p.instances.length>12)throw Error("Partial requires a unique underscore name and repeated instances");
+      partialNames.add(p.name);let pattern=null;const places=new Set();
+      for(const instance of p.instances){
+        if(!instance||!visible.has(instance.place)||by.get(instance.place)?.kind!=="place"||places.has(instance.place)||!Array.isArray(instance.actions)||!instance.actions.length||instance.actions.length>12||instance.actions.some(id=>!visible.has(id)||by.get(id)?.kind!=="ui"||by.get(id)?.parent!==instance.place||partialOf.has(id))||new Set(instance.actions).size!==instance.actions.length)throw Error("Partial instance must reference unique affordances in its own place");
+        places.add(instance.place);
+        const titles=instance.actions.map(id=>by.get(id).title);
+        if(pattern&&JSON.stringify(pattern)!==JSON.stringify(titles))throw Error("Partial instances must share the same ordered affordance pattern");
+        pattern=titles;
+        for(const id of instance.actions)partialOf.set(id,p.name);
+      }
+    }
+    const cardSpecs=view.systemCards??[],cards=[];
+    if(!Array.isArray(cardSpecs)||cardSpecs.length>12)throw Error("Invalid system cards");
+    for(const card of cardSpecs){
+      if(!card||by.get(card.at)?.kind!=="ui"||!visible.has(card.at)||!Array.isArray(card.nodes)||!card.nodes.length||new Set(card.nodes).size!==card.nodes.length)throw Error("System card must attach to a visible affordance and cite system nodes");
+      const associated=new Set(mapped.filter(t=>t.from===card.at).flatMap(t=>[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])]));
+      if(card.nodes.some(id=>!associated.has(id)||!["nonui","decision","store"].includes(by.get(id)?.kind)))throw Error("System card contains unrelated or non-system node");
+      cards.push({kind:"system",at:card.at,x:card.x,y:card.y,w:card.w,title:card.at+" · System language",body:card.nodes.map(id=>{const n=by.get(id);return id+" · "+n.title+": "+n.detail+" ["+n.system+"]";})});
+    }
+    const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)).map(n=>partialOf.has(n.id)?{...n,title:"_"+n.title}:n),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
     const display=serialize(projected);
-    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,wires:mapped.map(t=>t.route),traces:mapped.map(t=>({title:t.effect,steps:[t.key]}))}]};
+    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,wires:mapped.map(t=>t.route),traces:mapped.map(t=>({title:t.effect,steps:[t.key]}))}]};
     const result=renderComposition(display,derived,view.id,highlight,uid);
     const covered=new Set(mapped.flatMap(t=>[...t.es,...t.extra.flat()].map(wireKey)));
     const disclosed=new Set(mapped.flatMap(t=>[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])]));
@@ -373,7 +408,7 @@ const BreadboardCore = (() => {
     // No synthetic navigate relation is presented as canonical. The interaction
     // arrows are explanatory summaries, with real canonical path keys below.
     let html=result.html.replace(/Projection only · \d+ nodes and \d+ wires omitted\. Canonical model unchanged\./,"Interaction circuit · "+visible.size+" visible elements · "+covered.size+" of "+graph.edges.length+" canonical wires explained. "+(graph.edges.length-covered.size)+" wires outside this view. Canonical model unchanged.")
-      .replace("Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence","Orange underline: place · yellow: affordance · arrows: explained transitions; expand system language for exact paths.")
+      .replace("Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence","Orange underline: place · yellow: affordance · underscore: shared partial · red: system language · arrows: explained transitions.")
       .replace("<summary>Wire effects</summary>","<summary>Transition effects</summary>")
       .replaceAll("<small>(navigate)</small>","<small>(projected transition)</small>");
     for(const t of mapped){
@@ -391,7 +426,12 @@ const BreadboardCore = (() => {
       if(a.kind==="reference"&&by.get(a.target)?.kind!=="place")throw Error("Detached reference must name an existing place");
       if(a.kind==="partial"&&!/^_[a-zA-Z0-9_-]{1,48}$/.test(a.name||""))throw Error("Partial annotation requires underscore name");
       if(a.kind==="focal-sketch"&&!/^SK[1-9]\d*$/.test(a.name||""))throw Error("Focal sketch needs a stable SK ID");
-      return '<details><summary>'+esc(a.at+" · "+(a.name||a.kind)+(a.target?" → "+a.target:""))+'</summary>'+ (a.kind==="focal-sketch"?'<pre style="white-space:pre-wrap">'+esc(a.text)+'</pre>':'<p>'+esc(a.text)+'</p>')+'</details>';
+      let sketch="";
+      if(a.comparison!==undefined){
+        if(a.kind!=="focal-sketch"||!Array.isArray(a.comparison)||a.comparison.length!==2||a.comparison.some(p=>!p||typeof p.title!=="string"||p.title.length>32||!Array.isArray(p.rows)||p.rows.length<1||p.rows.length>3||p.rows.some(s=>typeof s!=="string"||s.length>30)))throw Error("Invalid focal comparison sketch");
+        sketch='<svg data-focal-sketch="'+esc(a.name)+'" viewBox="0 0 480 126" width="480" height="126" style="position:static;max-width:100%;height:auto;display:block;background:white" role="img" aria-label="'+esc(a.name+" — "+a.comparison.map(p=>p.title+": "+p.rows.join(", ")).join(" to "))+'">'+a.comparison.map((p,i)=>{const x=i?270:10;return '<g fill="none" stroke="#64748b"><rect x="'+x+'" y="24" width="200" height="92" rx="3"/><path d="M'+(x+10)+' 56 H'+(x+190)+'"/></g><text x="'+x+'" y="15" font-size="11" fill="#64748b">'+esc(p.title)+'</text>'+p.rows.map((s,j)=>'<text x="'+(x+10)+'" y="'+(46+j*23)+'" font-size="12" fill="#334155">'+esc(s)+'</text>').join("");}).join("")+'<path d="M220 70 H255 l-6 -5 M255 70 l-6 5" stroke="#64748b" fill="none"/></svg>';
+      }
+      return '<details'+(sketch?' open':'')+'><summary>'+esc(a.at+" · "+(a.name||a.kind)+(a.target?" → "+a.target:""))+'</summary>'+sketch+ (a.kind==="focal-sketch"?'<p>'+esc(a.text)+'</p>':'<p>'+esc(a.text)+'</p>')+'</details>';
     }).join("");
     const alternatives=view.alternatives??[];
     if(!Array.isArray(alternatives)||alternatives.length>16)throw Error("Invalid alternative actions");
@@ -401,12 +441,14 @@ const BreadboardCore = (() => {
       const rows=a.actions.map(id=>result.composition.rects.get(id)).sort((a,b)=>a.y-b.y);
       for(let i=1;i<rows.length;i++){
         const upper=rows[i-1],lower=rows[i],y=(upper.y+upper.h+lower.y)/2,x1=Math.max(upper.x,lower.x)+8,x2=Math.min(upper.x+upper.w,lower.x+lower.w)-8;
-        const blocked=[...result.composition.rects.values()].some(r=>r.x<x2&&r.x+r.w>x1&&r.y<y+8&&r.y+r.h>y-8)||result.composition.routes.some(r=>r.points.slice(1).some((b,j)=>{const a=r.points[j];return a.x===b.x&&a.x>x1&&a.x<x2&&Math.min(a.y,b.y)<y+8&&Math.max(a.y,b.y)>y-8||a.y===b.y&&Math.abs(a.y-y)<8&&Math.min(a.x,b.x)<x2&&Math.max(a.x,b.x)>x1;}));
+        const blocked=[...result.composition.rects.values(),...result.composition.cards].some(r=>r.x<x2&&r.x+r.w>x1&&r.y<y+8&&r.y+r.h>y-8)||result.composition.routes.some(r=>r.points.slice(1).some((b,j)=>{const a=r.points[j];return a.x===b.x&&a.x>x1&&a.x<x2&&Math.min(a.y,b.y)<y+8&&Math.max(a.y,b.y)>y-8||a.y===b.y&&Math.abs(a.y-y)<8&&Math.min(a.x,b.x)<x2&&Math.max(a.x,b.x)>x1;}));
         if(lower.y-upper.y-upper.h>=28&&x2-x1>=70&&!blocked)separators.push('<g data-alternative-separator="'+esc(a.place)+'"><path d="M'+x1+' '+y+' H'+x2+'" stroke="#8b8064" stroke-width="1"/><text x="'+((x1+x2)/2)+'" y="'+(y+3)+'" font-size="10" text-anchor="middle" fill="#655b45" paint-order="stroke" stroke="white" stroke-width="6">OR</text></g>');
       }
       return '<li>'+esc(by.get(a.place).title)+': '+a.actions.map(id=>esc(by.get(id).title)).join(' <strong> / </strong> ')+' (alternatives, not sequential steps)</li>';
     }).join("");
     if(separators.length)html=html.replace("</svg>",separators.join("")+"</svg>");
+    const partialDetails=partials.map(p=>'<li><strong>'+esc(p.name)+'</strong>: '+p.instances.map(i=>esc(i.place+" ("+i.actions.join(", ")+")")).join(" · ")+'</li>').join("");
+    if(partialDetails)html=html.replace("</section>",'<details open><summary>Shared partials</summary><ul>'+partialDetails+'</ul><p class="mu">Underscore-marked instances retain independent canonical IDs and connections.</p></details></section>');
     html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
     return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
   }
