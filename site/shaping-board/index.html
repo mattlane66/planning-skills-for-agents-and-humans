@@ -328,6 +328,7 @@ const BreadboardCore = (() => {
     const c=composition(src,plan,viewID),id=/^[a-zA-Z0-9_-]{1,40}$/.test(uid)?uid:"composition";
     const h=highlight instanceof Set?highlight:null;
     const labelRects=[];
+    const primary=new Set(c.view.primaryTrace===true?(c.traces[0]?.steps??[]):[]);
     const markup=c.routes.map((r,index)=>{
       const e=r.edge,d=r.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
       const data=dataWire(e.kind),color=data?"#8b4b42":"#364152",opacity=!h||h.has(e.from)&&h.has(e.to)?1:.18;
@@ -351,7 +352,7 @@ const BreadboardCore = (() => {
       if(!choose(r.effect.length*7+12,17,"text")&&!choose(20,20,"index"))throw Error("No unobstructed effect label for "+r.key+"; allow more whitespace");
       const q=annotation.rect,cx=q.x+q.w/2,cy=q.y+q.h/2;
       const label=annotation.mode==="text"?'<text data-wire-label="'+esc(r.key)+'" data-effect-mode="text" x="'+cx+'" y="'+(cy+4.1)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="4">'+esc(r.effect)+'</text>':'<g data-wire-label="'+esc(r.key)+'" data-effect-mode="index"><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#fff" stroke="'+color+'" stroke-width="1"/><text x="'+cx+'" y="'+(cy+3.4)+'" text-anchor="middle" font-size="10" font-weight="650" fill="'+color+'">'+(index+1)+'</text></g>';
-      return '<g data-wire="'+esc(r.key)+'"'+(r.reference?' data-wire-reference="'+esc(r.reference)+'"':"")+' opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+label+'</g>';
+      return '<g data-wire="'+esc(r.key)+'"'+(r.reference?' data-wire-reference="'+esc(r.reference)+'"':"")+' opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="'+(primary.has(r.key)?"2.5":"1.7")+'" data-path-role="'+(primary.has(r.key)?"representative":"other")+'" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+label+'</g>';
     }).join("");
     const nodes=c.nodes.map(n=>{
       const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
@@ -551,7 +552,7 @@ const BreadboardCore = (() => {
     });
     const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)).map(n=>partialOf.has(n.id)?{...n,title:"_"+n.title}:n),edges:mapped.map(t=>({from:t.from,to:t.to,kind:t.relation}))};
     const display=serialize(projected);
-    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,wires:mapped.map(t=>t.route),traces:scenarios.map(t=>({title:t.title,steps:t.steps}))}]};
+    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,primaryTrace:true,wires:mapped.map(t=>t.route),traces:scenarios.map(t=>({title:t.title,steps:t.steps}))}]};
     const selected=t=>highlight instanceof Set&&(highlightMode==="requirement"?[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])].some(id=>highlight.has(id)):t.ids.every(id=>highlight.has(id)));
     const projectedHighlight=highlight instanceof Set?new Set([...highlight,...mapped.filter(selected).flatMap(t=>[t.from,t.to])]):highlight;
     const result=renderComposition(display,derived,view.id,projectedHighlight,uid);
@@ -567,7 +568,9 @@ const BreadboardCore = (() => {
     // arrows are explanatory summaries, with real canonical path keys below.
     let html=result.html.replace(/Projection only · \d+ nodes and \d+ wires omitted\. Canonical model unchanged\./,"Interaction circuit · "+visible.size+" visible elements · "+covered.size+" of "+graph.edges.length+" canonical wires explained. "+(graph.edges.length-covered.size)+" wires outside this view. Canonical model unchanged.")
       .replace("Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence","Orange underline: place · yellow: affordance · underscore: shared partial · red: system language · arrows: explained transitions.")
-      .replace("<summary>Wire effects</summary>","<summary>Transition effects</summary>")
+      .replace("<details open><summary>Wire effects</summary>","<details><summary>Transition effects</summary>")
+      .replace("<details><summary>Play through a behavior</summary>","<details open><summary>Play through a behavior</summary>")
+      .replace("Orange underline: place · yellow: affordance · underscore: shared partial · red: system language · arrows: explained transitions.","Orange underline: place · yellow: affordance · underscore: shared partial · red: system language · thicker arrows: representative scenario.")
       .replaceAll("<small>(navigate)</small>","<small>(projected transition)</small>");
     for(const t of mapped){
       // A selected story must contain the entire backing path, not merely
@@ -587,7 +590,20 @@ const BreadboardCore = (() => {
       let sketch="";
       if(a.comparison!==undefined){
         if(a.kind!=="focal-sketch"||!Array.isArray(a.comparison)||a.comparison.length!==2||a.comparison.some(p=>!p||typeof p.title!=="string"||p.title.length>32||!Array.isArray(p.rows)||p.rows.length<1||p.rows.length>3||p.rows.some(s=>!s||!a.refs.includes(s.id)||!["title","detail"].includes(s.field)||typeof by.get(s.id)?.[s.field]!=="string"||by.get(s.id)[s.field].length>40)))throw Error("Invalid focal comparison sketch");
-        sketch='<svg data-focal-sketch="'+esc(a.name)+'" viewBox="0 0 480 126" width="480" height="126" style="position:static;max-width:100%;height:auto;display:block;background:white" role="img" aria-label="'+esc(a.name+" — "+a.comparison.map(p=>p.title+": "+p.rows.map(r=>by.get(r.id)[r.field]).join(", ")).join(" to "))+'">'+a.comparison.map((p,i)=>{const x=i?270:10;return '<g fill="none" stroke="#64748b"><rect x="'+x+'" y="24" width="200" height="92" rx="3"/><path d="M'+(x+10)+' 56 H'+(x+190)+'"/></g><text x="'+x+'" y="15" font-size="11" fill="#64748b">'+esc(p.title)+'</text>'+p.rows.map((s,j)=>'<text x="'+(x+10)+'" y="'+(46+j*23)+'" font-size="12" fill="#334155">'+esc(by.get(s.id)[s.field])+'</text>').join("");}).join("")+'<path d="M220 70 H255 l-6 -5 M255 70 l-6 5" stroke="#64748b" fill="none"/></svg>';
+        // Stable rows retain their vertical positions; a border distinguishes
+        // elements shown on only one side, not inferred persistence or effects.
+        const rowKey=r=>r.id+"."+r.field;
+        const slots=[...new Set(a.comparison.flatMap(p=>p.rows.map(rowKey)))];
+        if(a.comparison.some(p=>new Set(p.rows.map(rowKey)).size!==p.rows.length))throw Error("Invalid focal comparison sketch: duplicate row");
+        const height=58+slots.length*34;
+        sketch='<svg data-focal-sketch="'+esc(a.name)+'" viewBox="0 0 640 '+height+'" width="640" height="'+height+'" style="position:static;max-width:100%;height:auto;display:block;background:white" role="img" aria-label="'+esc(a.name+" — "+a.comparison.map(p=>p.title+": "+p.rows.map(r=>by.get(r.id)[r.field]).join(", ")).join(" to "))+'">'+a.comparison.map((p,i)=>{
+          const x=i?350:10,other=new Set(a.comparison[1-i].rows.map(rowKey));
+          return '<rect x="'+x+'" y="24" width="280" height="'+(height-34)+'" rx="3" fill="none" stroke="#64748b"/><text x="'+x+'" y="15" font-size="12" font-weight="600" fill="#334155">'+esc(p.title)+'</text>'+p.rows.map(s=>{
+            const key=rowKey(s),y=32+slots.indexOf(key)*34,shared=other.has(key),value=by.get(s.id)[s.field];
+            return '<g data-sketch-row="'+esc(key)+'" data-sketch-panel="'+i+'" data-sketch-presence="'+(shared?"both":"one")+'"><rect x="'+(x+6)+'" y="'+y+'" width="268" height="30" rx="2" fill="'+(shared?"#f8fafc":"#fff1c7")+'" stroke="'+(shared?"#cbd5e1":"#b65c24")+'"/><text x="'+(x+12)+'" y="'+(y+10)+'" font-size="9" fill="#64748b">'+esc(s.id)+'</text><text x="'+(x+12)+'" y="'+(y+24)+'" font-size="11" fill="#334155">'+esc(value)+'</text></g>';
+          }).join("");
+        }).join("")+'<path d="M302 '+(height/2)+' H338 l-6 -5 M338 '+(height/2)+' l-6 5" stroke="#64748b" fill="none"/></svg><p class="mu">Aligned rows show the same canonical field. Highlighted rows appear in one panel only; absence is not evidence of deletion or persistence.</p>';
+
       }
       return '<details'+(sketch?' open':'')+'><summary>'+esc(a.at+" · "+(a.name||a.kind)+(a.target?" → "+a.target:"")+(a.refs?" · "+a.refs.join(", "):""))+'</summary>'+sketch+ (a.kind==="focal-sketch"?'<p>'+esc(a.text)+'</p>':'<p>'+esc(a.text)+'</p>')+'</details>';
     }).join("");
@@ -606,11 +622,14 @@ const BreadboardCore = (() => {
     }).join("");
     if(separators.length)html=html.replace("</svg>",separators.join("")+"</svg>");
     const partialDetails=partials.map(p=>'<li><strong>'+esc(p.name)+'</strong>: '+p.instances.map(i=>esc(i.place+" ("+i.actions.join(", ")+")")).join(" · ")+'</li>').join("");
-    if(partialDetails)html=html.replace("</section>",'<details open><summary>Shared partials</summary><ul>'+partialDetails+'</ul><p class="mu">Underscore-marked instances retain independent canonical IDs and connections.</p></details></section>');
-    const verification='<details open><summary>Scenario and reverse-trace review</summary><p><strong>Declared mode:</strong> '+esc(review.mode)+' · '+esc(review.source)+' · requirements '+esc(review.requirements)+' · Appetite '+esc(review.appetite)+'. This is a declared review context, not acceptance.</p><p>'+esc(review.question)+'</p><ul>'+scenarios.map(s=>'<li><strong>'+esc(s.title)+'</strong>: '+esc(s.steps.join(" → "))+' · outcomes '+esc(s.outcomes.join(", "))+(s.systemWires.length?' · effects '+esc(s.systemWires.join("; ")):'')+'</li>').join("")+'</ul><details><summary>Reverse scan of canonical predecessors</summary><ul>'+reverse.map(r=>'<li>'+esc(r.id+': direct '+(r.direct.join("; ")||"none")+" · entries "+(r.roots.join(", ")||"none")+" · gaps "+(r.gaps.join(", ")||"none"))+'</li>').join("")+'</ul></details>'+(gaps.size?'<p><strong>Unresolved questions</strong></p><ul>'+[...gaps].map(([id,q])=>'<li>'+esc(id+" — "+q)+'</li>').join("")+'</ul>':'')+(omitted.length?'<p><strong>Scope exclusions</strong></p><ul>'+view.omissions.map(o=>'<li>'+esc(o.wire+" — "+o.reason)+'</li>').join("")+'</ul>':'')+'<p class="mu">Structural checks only. Source fidelity, causal order, effect interpretation and independent finger-trace review remain human review obligations.</p></details>';
+    if(partialDetails)html=html.replace("</section>",'<details><summary>Shared partials</summary><ul>'+partialDetails+'</ul><p class="mu">Underscore-marked instances retain independent canonical IDs and connections.</p></details></section>');
+    const verification='<details><summary>Scenario and reverse-trace review</summary><p><strong>Declared mode:</strong> '+esc(review.mode)+' · '+esc(review.source)+' · requirements '+esc(review.requirements)+' · Appetite '+esc(review.appetite)+'. This is a declared review context, not acceptance.</p><p>'+esc(review.question)+'</p><ul>'+scenarios.map(s=>'<li><strong>'+esc(s.title)+'</strong>: '+esc(s.steps.join(" → "))+' · outcomes '+esc(s.outcomes.join(", "))+(s.systemWires.length?' · effects '+esc(s.systemWires.join("; ")):'')+'</li>').join("")+'</ul><details><summary>Reverse scan of canonical predecessors</summary><ul>'+reverse.map(r=>'<li>'+esc(r.id+': direct '+(r.direct.join("; ")||"none")+" · entries "+(r.roots.join(", ")||"none")+" · gaps "+(r.gaps.join(", ")||"none"))+'</li>').join("")+'</ul></details>'+(gaps.size?'<p><strong>Unresolved questions</strong></p><ul>'+[...gaps].map(([id,q])=>'<li>'+esc(id+" — "+q)+'</li>').join("")+'</ul>':'')+(omitted.length?'<p><strong>Scope exclusions</strong></p><ul>'+view.omissions.map(o=>'<li>'+esc(o.wire+" — "+o.reason)+'</li>').join("")+'</ul>':'')+'<p class="mu">Structural checks only. Source fidelity, causal order, effect interpretation and independent finger-trace review remain human review obligations.</p></details>';
+    // Keep scope and unresolved questions discoverable without opening the audit ledger.
+    const caveats='<div data-bb-review-caveats><p class="mu"><strong>Review context:</strong> '+esc(review.mode)+' · '+esc(review.requirements)+' requirements · Appetite '+esc(review.appetite)+'. Not acceptance.</p>'+(gaps.size?'<details><summary>'+gaps.size+' unresolved question'+(gaps.size===1?'':'s')+'</summary><ul>'+[...gaps].map(([id,q])=>'<li>'+esc(id+" — "+q)+'</li>').join("")+'</ul></details>':'')+(omitted.length?'<details><summary>'+omitted.length+' canonical wires outside this view</summary><ul>'+view.omissions.map(o=>'<li>'+esc(o.wire+" — "+o.reason)+'</li>').join("")+'</ul></details>':'')+'</div>';
+    html=html.replace('<details open><summary>Play through a behavior</summary>',caveats+'<details open><summary>Play through a behavior</summary>');
     html=html.replace("</section>",verification+"</section>");
-    if(references.length)html=html.replace("</section>",'<details open><summary>Detached place references</summary><ul>'+references.map(r=>'<li>'+esc(r.name+" → "+r.target+" · "+by.get(r.target).title+" ("+r.transition+")")+'</li>').join("")+'</ul><p class="mu">These are repeated destination markers, not additional canonical places.</p></details></section>');
-    if(chunkDetails.length)html=html.replace("</section>",'<details open><summary>Chunks and detailed views</summary><ul>'+chunkDetails.map(ch=>'<li>'+esc(ch.name+" · "+ch.ids.join(", ")+" · "+ch.entry+" / "+ch.exit+" · expand view: "+ch.title)+'</li>').join("")+'</ul></details></section>');
+    if(references.length)html=html.replace("</section>",'<details><summary>Detached place references</summary><ul>'+references.map(r=>'<li>'+esc(r.name+" → "+r.target+" · "+by.get(r.target).title+" ("+r.transition+")")+'</li>').join("")+'</ul><p class="mu">These are repeated destination markers, not additional canonical places.</p></details></section>');
+    if(chunkDetails.length)html=html.replace("</section>",'<details><summary>Chunks and detailed views</summary><ul>'+chunkDetails.map(ch=>'<li>'+esc(ch.name+" · "+ch.ids.join(", ")+" · "+ch.entry+" / "+ch.exit+" · expand view: "+ch.title)+'</li>').join("")+'</ul></details></section>');
     html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
     return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size,scenarios,reverse,review,references,chunkDetails}};
   }
