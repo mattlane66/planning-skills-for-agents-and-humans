@@ -17,8 +17,8 @@ from study_fingerprint import canonical_digest, evidence_fingerprint
 
 CONTRACT = "lur-companion-run-v1"
 PINS = {
-    "behavioral-simulation": "e6c3b6736266ce257b945b38dcd56cb79a9a11c3",
-    "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f",
+    "behavioral-simulation": "64c923cbadd9245c315ea99e1747c2f980bb3a74",
+    "scaled-interview-data-assistant": "dfc19d9cc45b9f076929a5c67c02242bbe1849fe",
 }
 BS = "behavioral-simulation"
 SIDA = "scaled-interview-data-assistant"
@@ -26,10 +26,10 @@ LOCAL = "lead-user-research"
 # Old approved receipts remain inspectable after updating an executable pin.
 # These revisions are accepted only by the reader and can never be executed.
 PREVIOUS_PINS = {
-    BS: {"715e7867f407268af515ddf50ec0ea0a23e2c8ae", "c47f4878818c0ae6eca8c7fb95510b8952292144", "87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
+    BS: {"e6c3b6736266ce257b945b38dcd56cb79a9a11c3", "715e7867f407268af515ddf50ec0ea0a23e2c8ae", "c47f4878818c0ae6eca8c7fb95510b8952292144", "87fbdaf63159466c5d39064ec1c8d3ad2657186f", "38596c2360638ac669a83dab62c4aaf2e836561b", "1136431e0ab2701f398a213509fa1a06a23ab16e",
          "59458ebd5563f12160d79c84b79960063bf95cbf", "9d6a885f4ad9bbdec5746336298ebd5bcf6fc68e",
          "c4f1a735e98ae3f7de7a801972656044064ed069", "4f2d7b978773f012687aab50261f850338b88233"},
-    SIDA: {"93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
+    SIDA: {"956f1d81eba47375c09d372153859ce9ff2f3f6f", "93ef4566f3e56edd1593abd0fff0394e71390861", "b191f9d4280060ac35d50dffdf76e6ca24e11434",
            "0d00ab18683d4264f404aeac2301f685aa26d969"},
 }
 # Each operation has one owner and a declared research phase. Numerical operations
@@ -115,6 +115,7 @@ LOCAL_METHODS = {
     "paulus_extreme_groups": ("KEYED_MEASUREMENT", "C"),
     "paulus_wtp_ancova": ("KEYED_MEASUREMENT", "C"),
     "paulus_inventory_comparison": ("KEYED_MEASUREMENT", "C"),
+    "paulus_proxy_structural": ("KEYED_MEASUREMENT", "C"),
     "paulus_two_stage_pls": ("KEYED_MEASUREMENT", "C"),
     "robust_sparse_need_clusters": ("QUANTITATIVE_CLUSTERING", "E"),
     "fang_candidate_screening": ("QUANTITATIVE_SCREENING", "BC"),

@@ -59,6 +59,17 @@ structured state, writes the interactive frontier and renders the canonical
 Decision Brief when the controller reaches delivery. Reserve human gates for
 the stated approvals and real-evidence judgments.
 
+## Prepare Phase B or C evidence work
+
+Run `prepare-evidence --review-id RV1` after recording a contextual review.
+For later rounds, pass `--round N`. The queue rechecks the exact original
+receipts, review, and current evidence state. It preserves opposing findings
+and tells you which canonical phase is open. Use the existing Phase B and C
+prompts to review discovery, original-source coverage, lineage, LU1
+advancement, and LU2 benefit. The queue stays provisional and local.
+Record the normal phase artifacts, and use the existing sufficiency, freeze,
+and planning approval gates.
+
 ## Continue after contextual review
 
 After a bounded `investigate`, use `review-public` to preview the exact source

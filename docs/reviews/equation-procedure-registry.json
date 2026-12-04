@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "status": "OPEN_INCOMPLETE",
   "scope": "Known adopted procedures and operational acceptance across the three review candidates. Some original empirical analyses and source-specific procedures remain to be inventoried individually.",
   "companion_capability_registry": "research-capabilities.json",
@@ -21,13 +21,13 @@
     }
   },
   "disposition_counts": {
-    "EXACT": 8,
-    "ADAPTED": 30,
-    "PARTIAL": 29,
-    "MISSING": 0,
-    "CONCEPTUAL": 15,
+    "ADAPTED": 32,
     "BLOCKED": 6,
-    "OUT_OF_SCOPE": 1
+    "CONCEPTUAL": 15,
+    "EXACT": 8,
+    "MISSING": 0,
+    "OUT_OF_SCOPE": 1,
+    "PARTIAL": 29
   },
   "sources": {
     "WARD": {
@@ -3067,6 +3067,68 @@
         "accessible_implementation_or_verification_remains": true
       },
       "review": "LOCAL_NUMERICAL_CONTROL_PENDING_INTEGRATION"
+    },
+    {
+      "id": "L4-08",
+      "source_id": "PAULUS",
+      "name": "Two-stage observed-proxy structural paths",
+      "disposition": "ADAPTED",
+      "source_locator": "Paulus et al. 2025 VoR §5.4 pp. 950–951; the structural model after the repeated-indicator fit.",
+      "expression_and_variables": "Keyed standardized row x yields latent score z=xw after unit-variance PLS normalization. Fit z on declared antecedent and control columns, and each standardized outcome on z and those controls by least squares.",
+      "inputs": "Independent complete keyed rows on the 1–7 item scale, declared AOT and HBE measurement blocks, external pre-scored construct proxies and controls.",
+      "outputs": "Standardized structural coefficients, complete-case count and score provenance.",
+      "assumptions": "Prescored external constructs, full rank, sufficient degrees of freedom, comparable keyed items and independently sampled respondents for bootstrap.",
+      "stability_and_boundaries": "1–7 keyed entries, explicit numeric bounds, skip no rows silently, reject near collinearity and constant columns.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_structural.py::paulus_proxy_structural"
+        }
+      ],
+      "publication_reference_local_difference": "Source SmartPLS jointly estimates external latent outer models. Local second stage uses pre-scored standardized proxies and documents preprocessing. This is a declared adaptation.",
+      "independent_numerical_verification": "Native CLI analytical SHORT_6 fixture: symmetric known score correlation sqrt(96/97), upstream adjusted coefficient sqrt(2)*sqrt(96/97), outcome path sqrt(96/97)/sqrt(5), reordered inputs and invalid scale controls.",
+      "original_data_reproduction": "No author respondent dataset, score intermediates or SmartPLS project.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py, manual from Phase C",
+        "actual_execution": "Tests and native CLI, synthetic fixture only."
+      },
+      "unresolved": {
+        "work": "Verify external latent Stage 2 outer weights against independently available inputs.",
+        "external_dependency": "Source model project, raw item keys, preprocessing and response records.",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "LOCAL_NUMERICAL_CONTROL"
+    },
+    {
+      "id": "L4-09",
+      "source_id": "PAULUS",
+      "name": "Complete-case respondent bootstrap for the two-stage proxy fit",
+      "disposition": "ADAPTED",
+      "source_locator": "Paulus et al. 2025 VoR §5.4 p. 950, 5000 nonparametric replications.",
+      "expression_and_variables": "Sample n complete respondent rows with replacement and refit both stages. Report SD of coefficient draws and percentile endpoints when every requested fit completed.",
+      "inputs": "Complete analytical data, explicit seed and 0–5000 replications, independence attestation.",
+      "outputs": "Successful and rejected draw counts, coefficient standard errors and percentile endpoints when available.",
+      "assumptions": "Independent respondent sampling and declared item normalization. Cohort, cluster and complex survey sampling require a different resampling rule.",
+      "stability_and_boundaries": "Bounded draw-by-row cost. Invalid draws are accounted for. A result with invalid refits suppresses interval output.",
+      "implementation": [
+        {
+          "repository": "lead-user-research",
+          "file_and_symbol": "lead-user-research/scripts/paulus_structural.py::paulus_proxy_structural"
+        }
+      ],
+      "publication_reference_local_difference": "Local keyed orientation and complete-case percentile intervals. Source individual-level sign-change preprocessing and specific inferential settings still require the original project.",
+      "independent_numerical_verification": "Seeded native Python controls verify repeatability and nonzero path uncertainty, independence attestation, and numeric range handling.",
+      "original_data_reproduction": "No original respondent rows, phase-specific exclusions, resampling indices or SmartPLS options.",
+      "controller": {
+        "route": "KEYED_MEASUREMENT / quantitative_methods.py bootstrap_draws, manual",
+        "actual_execution": "Seeded synthetic test via local kernel and CLI."
+      },
+      "unresolved": {
+        "work": "Replicate source sign and inference convention only when documented.",
+        "external_dependency": "Original data and SmartPLS project/options.",
+        "accessible_implementation_or_verification_remains": true
+      },
+      "review": "LOCAL_NUMERICAL_CONTROL"
     }
   ],
   "operational_requirements": [

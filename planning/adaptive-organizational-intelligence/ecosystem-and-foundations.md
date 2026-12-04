@@ -132,3 +132,99 @@ Actual reference calculations used Python exact rational arithmetic for occupanc
 | BuildMap decision reconstruction | Preserve study mode, evidence lineage and the uncertainty that would change the decision | A conventional workflow preserves the same evidence and proposes the same discriminating comparison with less review. |
 
 Test each applicable task against current Planning Skills, a capable agent using the same raw task information, fixed parallel, fixed hierarchy, conventional workflow and adaptive organization. Use a protected rubric and equivalent tools and time/token ceilings within a task block. Count aggregate tokens and spend across all child agents plus coordination and verification. Count overlapping wall time once, record verifier and owner minutes separately, and include failed attempts in cost per accepted outcome. Report zero-acceptance runs with their actual spend/time and undefined cost per accepted outcome. Repeat matched task blocks under a preregistered assignment/ordering plan. Determine meaningful quality and economic thresholds with the owner and verifier before opening results. A single observed unauthorized start fails the governance criterion for the tested configuration even if its mean scores are better. The first experiment remains DEC-004. These comparative trials await a separately scoped decision, protected fixtures and verified execution.
+
+
+## AOI-003 / AOI-010 continuation — 2026-12-03, post-merge reference calculations
+
+Base reviewed: `bdc0555543a332a05a65f510ab2148a65661a26d`. This is a mathematical reference audit, not a runtime implementation, calibrated policy, V1 selection or experimental authority. The first operational experiment remains blocked on independent custody. Local workspace has no repository checkout, GitHub DNS resolution failed, and Bubblewrap was absent; the calculations below ran in a standalone Python process, not against repository code.
+
+| Model | Source and disposition | Assumptions, units and application boundary | Reference check |
+|---|---|---|---|
+| Stationary M/M/1 queue | Weiss, *Scheduling and Control of Queueing Networks*, §1.3, Example 1.2, Eq. 1.7 and Theorem 1.3, p. 9 ([publisher excerpt](https://assets.cambridge.org/97811084/15323/excerpt/9781108415323_excerpt.pdf#page=9)). EXACT reference model; ADAPTED hypothesis for Reinertsen ch. 3. | Independent Poisson arrivals at rate λ jobs/hour, exponential service at μ jobs/hour, one server, infinite buffer, stationary load 0 ≤ ρ=λ/μ < 1. L=ρ/(1−ρ) jobs includes service; Lq=ρ²/(1−ρ) excludes service. No stationary formula for ρ≥1. No inference that agent work meets these assumptions or that 80% is a universal cap. | 7/7 stationary probability recurrence checks; Lq at ρ=.8,.9,.95 is 3.2, 8.1, 18.05 jobs respectively. |
+| Economic review batch size | Reinertsen ch. 5 and [author's principle index](https://lpd2.com/sample-page/the-principles-of-flow/); **ADAPTED** illustrative model independently derived, not a transcription of his book's equation. | Constant interarrival time Δ hours, instantaneous periodic batch release, fixed setup K dollars/batch, delay rate d dollars/(item·hour), h=dΔ dollars/item. Per-item cost K/b+h(b−1)/2 for integer b≥1. With h>0 and K≥0, continuous minimizer √(2K/h), clipped to admissible interval; check adjacent integer candidates. For h=0, K>0 choose largest allowed batch; if both zero all admissible sizes tie. Nonzero service times, stochastic arrivals, failed integration, heterogeneous urgency and resource ceilings require another model. | 280/280 exact rational comparisons of candidates against every admissible batch. K=8, h=1 yields b=4. |
+| Expected value of sample information (EVSI) | [Estimating the Expected Value of Sample Information Using the Probabilistic Sensitivity Analysis Sample](https://pmc.ncbi.nlm.nih.gov/articles/PMC4471064/), expected net-benefit formulation (search extract accessible; full-page request challenged). ADAPTED finite decision problem. | Prior p(s), conditional sample likelihood p(z|s), payoff U(a,s) in dollars. Gross EVSI=Σ_z max_a Σ_s p(s)p(z|s)U(a,s) − max_a Σ_s p(s)U(a,s). Subtract incremental experiment cost and delay exactly once. No invented priors; if inputs are unavailable or sensitive, keep a bounded scenario/unknown instead of assigning numerical authority. | 1,331/1,331 exact rational comparisons to exhaustive contingent policies, with 0≤EVSI≤EVPI. Example baseline $2, EVSI $16.40, EVPI $28. |
+
+Reproducible reference calculation executed in Python 3 (standard library only):
+
+```python
+from fractions import Fraction as F
+from itertools import product
+from math import sqrt, floor, ceil
+
+for rho in [0,.25,.5,.8,.9,.95,.99]:
+    p=1-rho; norm=mean=waiting=0.0
+    for n in range(10000):
+        norm+=p; mean+=n*p; waiting+=max(n-1,0)*p; p*=rho
+    assert abs(norm-1)<1e-10
+    assert abs(mean-rho/(1-rho))<1e-8
+    assert abs(waiting-rho*rho/(1-rho))<1e-8
+print('queue checks 7/7; at rho=.8, .9, .95: Lq=', [round(r*r/(1-r),4) for r in [.8,.9,.95]])
+
+count=0
+for k,h,cap in product([0,1,2,4,8,16,32,64],[1,2,3,4,7,10,20],[1,2,5,20,100]):
+    cost=lambda b:F(k,b)+F(h*(b-1),2)
+    x=sqrt(2*k/h)
+    cand={max(1,min(cap,n)) for n in [floor(x),ceil(x)]}
+    assert min(map(cost,cand))==min(cost(b) for b in range(1,cap+1))
+    count+=1
+print('batch checks',count,'/280; example K=8, h=1, optimal b=', min(range(1,101),key=lambda b:F(8,b)+F(b-1,2)))
+
+prior=[F(7,10),F(3,10)]; payoff=[[0,0],[-40,100]]
+def evsi(prior,payoff,likelihood):
+    joint=[[prior[s]*likelihood[s][z] for s in range(2)] for z in range(2)]
+    base=max(sum(prior[s]*a[s] for s in range(2)) for a in payoff)
+    evsi=sum(max(sum(joint[z][s]*a[s] for s in range(2)) for a in payoff) for z in range(2))-base
+    oracle=max(sum(joint[z][s]*payoff[policy[z]][s] for z in range(2) for s in range(2)) for policy in product(range(2),repeat=2))-base
+    evpi=sum(prior[s]*max(a[s] for a in payoff) for s in range(2))-base
+    assert evsi==oracle and 0<=evsi<=evpi
+    return base,evsi,evpi
+count=0
+for p,q,t in product([F(i,10) for i in range(11)],repeat=3):
+    evsi([1-p,p],payoff,[[1-q,q],[1-t,t]])
+    count+=1
+print('EVSI checks',count,'/1331; example imperfect signal:',evsi(prior,payoff,[[F(4,5),F(1,5)],[F(1,5),F(4,5)]]))
+```
+
+Actual exit 0; stdout:
+
+```text
+queue checks 7/7; at rho=.8, .9, .95: Lq= [3.2, 8.1, 18.05]
+batch checks 280 /280; example K=8, h=1, optimal b= 4
+EVSI checks 1331 /1331; example imperfect signal: (Fraction(2, 1), Fraction(82, 5), Fraction(28, 1))
+```
+
+Total 1,618 reference cases, not independent human review and not production tests. The queue calculation checks formula consistency within a specified model, not applicability; batch grid excludes h=0, whose boundary behavior is analytical only; EVSI cases use one fixed payoff table and a binary signal. No empirical model fitting, observed effects, budget calibration, controller route, or implementation symbol is claimed. AOI-003 and AOI-010 remain PARTIAL. Next: verify further original Reinertsen chapter-level principles and boundary tests, obtain actual review-arrival/service/cost measurements within an authorized experiment, and only then implement and test the policies in the selected architecture. Keep DEC-004's independent authority and verification requirements intact.
+
+## Dependency-aware verifier scheduling reference — 2026-12-03
+
+**AOI-003 / AOI-010, ADAPTED.** Lawler (1978), *Annals of Discrete Mathematics* 2, pp. 75–90, publisher abstract, establishes the single-machine total weighted completion problem with arbitrary precedence constraints and distinguishes its computational difficulty from the series-parallel case. The bounded subset recurrence below is independently derived for this audit. [Lawler publisher record](https://doi.org/10.1016/S0167-5060(08)70323-6) · [Reinertsen chapter 7 themes](https://lpd2.com/wp-content/uploads/2013/06/ReinertsenFLOWChap1.pdf#page=4)
+
+- **Inputs and objective.** One shared verifier, all jobs available initially, deterministic positive integer processing times `p_i` in hours, nonnegative integer delay rates `w_i` in dollars/hour, hard precedence edges, and no value from idle time. Minimize `Σ_i w_i C_i` dollars, with completion time `C_i` in hours from the common start. Release dates, switching costs, shared delay penalties, uncertain precedence, preemption, and parallel resources are outside the model. The reference rejects cycles and caps computation at 12 jobs.
+- **Recurrence.** For unfinished set `S`, choose only a job `i` whose predecessors have all finished. Its `p_i` hours accrue `p_i × Σ_{j∈S} w_j` dollars across jobs unfinished during that interval. Minimize this charge plus the optimum for `S − {i}`. The empty set costs zero. Enumerating all ready choices covers every feasible no-idle schedule, and the interval charges sum to the same cost as charging each job's rate until its completion. Equal-cost orders are resolved by input index for reproducibility.
+- **Reference and oracle.** [The scheduling reference](scheduling-reference.py) computes costs by interval charges in `minimum_delay_cost` and independently by feasible permutations with explicit completion times in `exhaustive_schedule`. Wayfinding and the runtime controller have no invocation. An authorized production policy needs explicit treatment of uncertainty and unsupported assumptions alongside an integrated check against this reference.
+- **Counterexample.** With A `(2 h, $1/h)`, B `(1 h, $20/h)`, C `(3 h, $5/h)`, and A required before B, a greedy ready-job ratio chooses `C,A,B` for `$140`. Dependency-aware ordering chooses `A,B,C` for `$92`. Removing the A→B condition changes the optimum to `B,C,A` at `$46`. The ranking of currently ready jobs can miss the value of unlocking a successor.
+
+Executed with Python 3.12.16 on the draft checkout based on `b24a5c95d3c2da6ef8e48d28d1f03b0393383434`:
+
+```text
+$ python3 planning/adaptive-organizational-intelligence/scheduling-reference.py
+1629 oracle comparisons, 6 known cases, 8 invalid cases passed
+```
+
+The 1,629 comparisons cover every labeled four-job DAG with three duration/rate profiles. The known cases also exercise no jobs, ties at the job limit, and large integers. Invalid cases exercise out-of-range references, cycles, bounds, and invalid times or rates. The preceding 1,618 queue, batch and information-value reference checks were rerun from this file and passed unchanged. Production integration, empirical calibration, and independent reviewer custody are still open.
+
+## Short review queues under bursty arrivals — 2026-12-03
+
+**AOI-003 / AOI-010, EXACT for a specified finite trace, ADAPTED as an AOI diagnostic.** Lindley (1952), *Proceedings of the Cambridge Philosophical Society* 48(2), pp. 277–289, treats a single queue and server. The first-come, first-served sample-path recurrence here is derived directly from service starts. For ordered arrival times `a_i` in hours and positive service durations `s_i` in hours, an initially empty server gives `W_0 = 0` and `W_(i+1) = max(0, W_i + s_i − (a_(i+1) − a_i))`. The output is waiting time excluding service. Simultaneous arrivals use input order. The checked interface accepts nonnegative integer arrival times and positive integer service durations. [Lindley, publisher extract](https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/theory-of-queues-with-a-single-server/53E80E039A02BCCC909E5C1D3BBC1AD1) · [Reinertsen on queues and variability](https://lpd2.com/wp-content/uploads/2013/06/ReinertsenFLOWChap1.pdf#page=23)
+
+The [trace reference](queue-trace-reference.py) compares `waiting_times` with `event_waits`, which constructs service start and finish timestamps and subtracts each arrival. On an eight-hour window, four one-hour reviews give a busy fraction of 1/2 for both traces. Arrivals at hours `0,2,4,6` yield zero wait, while `0,0,4,4` yields mean wait of 1/2 hour. This isolates an arrival-pattern effect at a fixed busy fraction. Neither trace estimates an equilibrium distribution, selects a WIP limit, or justifies a staffing policy.
+
+Python 3.12.16 on the draft checkout based on `b24a5c95d3c2da6ef8e48d28d1f03b0393383434`:
+
+```text
+$ python3 planning/adaptive-organizational-intelligence/queue-trace-reference.py
+19683 oracle comparisons passed
+At busy fraction 1/2, even mean wait=0 h, burst mean wait=1/2 h
+```
+
+The check covers all five-job traces with the configured arrival gaps and service durations, including empty windows, bundled arrivals, full service overlap at arrival, and idle periods. A later authorized runtime policy can derive queue observations from actual review arrivals and service starts. No controller invocation, runtime schedule, or calibrated threshold is established here.
