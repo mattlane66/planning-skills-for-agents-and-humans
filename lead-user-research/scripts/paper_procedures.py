@@ -9,6 +9,7 @@ from need_ensemble import huang_need_vote
 from paulus_cfa import paulus_reflective_cfa
 from paulus_diagnostics import paulus_discriminant_validity
 from paulus_pls import paulus_repeated_indicator_pls
+from paulus_structural import paulus_proxy_structural
 from paulus_extreme_groups import paulus_extreme_groups
 from paulus_ancova import paulus_wtp_ancova
 from quantitative_extensions import num
@@ -135,6 +136,7 @@ OPERATIONS={"pyramiding_replay":pyramiding_replay, "huang_need_vote":huang_need_
             "paulus_reflective_cfa":paulus_reflective_cfa,
             "paulus_discriminant_validity":paulus_discriminant_validity,
             "paulus_repeated_indicator_pls":paulus_repeated_indicator_pls,
+            "paulus_proxy_structural":paulus_proxy_structural,
             "paulus_extreme_groups":paulus_extreme_groups,
             "paulus_wtp_ancova":paulus_wtp_ancova,
             "pyramiding_policy_comparison":pyramiding_policy_comparison,

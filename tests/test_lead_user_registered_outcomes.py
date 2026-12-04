@@ -10,7 +10,7 @@ import unittest
 
 EVAL = Path(__file__).resolve().parents[1] / "evals" / "lead-user-cumulative"
 sys.path.insert(0, str(EVAL))
-from trial import allocate, analyze, binary_pair_p_value
+from trial import allocate, analyze, binary_pair_p_value, make_masked_packets
 from trial_outcomes import COSTS, COUNTS, holm
 
 
@@ -24,6 +24,19 @@ class RegisteredOutcomesTests(unittest.TestCase):
                 self.assertEqual(oracle, binary_pair_p_value([1] * wins + [-1] * (size - wins) + [0]))
         self.assertEqual(2 ** -99, binary_pair_p_value([1] * 100))
         self.assertEqual({"x": .03, "y": .08, "z": .08}, holm({"x": .01, "y": .04, "z": .06}))
+
+    def test_mask_reconciles_slots_and_hides_allocation_metadata(self):
+        spec = json.loads((EVAL / "registration.expert.example.json").read_text())
+        secret = b"synthetic assay only; thirty two bytes"
+        roster, _ = allocate(spec, secret)
+        selected = roster["private_assignment"][0]
+        submission = {"block": selected["block"], "slot": selected["slot"], "decision": "Pause",
+                      "claims": [{"claim": "No decisive observation", "source_locators": []}]}
+        rows, receipt = make_masked_packets(spec, secret, roster, [submission])
+        self.assertEqual({"blind_id", "decision", "claims"}, set(rows[0]))
+        self.assertEqual(len(roster["private_assignment"]) - 1, len(receipt["missing_blind_ids"]))
+        with self.assertRaisesRegex(ValueError, "unapproved field"):
+            make_masked_packets(spec, secret, roster, [{**submission, "arm": selected["arm"]}])
 
     def test_native_cli_registration_integrity_and_missing_measurements(self):
         spec = json.loads((EVAL / "registration.expert.example.json").read_text())

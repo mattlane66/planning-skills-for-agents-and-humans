@@ -6,6 +6,7 @@ import hashlib
 import hmac
 from itertools import permutations, product
 import json
+import os
 from pathlib import Path
 import random
 
@@ -179,12 +180,48 @@ def statistic(vectors, assignments):
     return sum(row[choice.index("C")] - row[choice.index("A")] for row, choice in zip(vectors, assignments, strict=True))
 
 
+def make_masked_packets(value, secret, roster, submissions):
+    """Emit blinded contents and a private receipt after exact allocation attestation."""
+    expected, _ = allocate(value, secret)
+    if roster != expected:
+        raise ValueError("assignment does not match the sequestered allocation seed")
+    if not isinstance(submissions, list):
+        raise ValueError("submit a list of operator packets")
+    by_slot = {(row["block"], row["slot"]): row for row in roster["private_assignment"]}
+    filled = set()
+    rows = []
+    for item in submissions:
+        if set(item) != {"block", "slot", "decision", "claims"}:
+            raise ValueError("unapproved field in operator packet")
+        slot = item["block"], item["slot"]
+        if slot not in by_slot or slot in filled:
+            raise ValueError("operator packet must belong to one unique allocated slot")
+        filled.add(slot)
+        if not isinstance(item["decision"], str) or not item["decision"].strip() or not isinstance(item["claims"], list):
+            raise ValueError("supply a bounded decision and structured claims")
+        claims = []
+        for claim in item["claims"]:
+            if set(claim) != {"claim", "source_locators"} or not isinstance(claim["claim"], str) or not claim["claim"].strip():
+                raise ValueError("use a claim with original-source locators")
+            refs = claim["source_locators"]
+            if not isinstance(refs, list) or not all(isinstance(ref, str) and ref.strip() for ref in refs):
+                raise ValueError("source locators must be nonempty strings")
+            claims.append({"claim": claim["claim"], "source_locators": refs})
+        rows.append({"blind_id": by_slot[slot]["blind_id"], "decision": item["decision"], "claims": claims})
+    rows.sort(key=lambda row: row["blind_id"])
+    sealed = json.dumps(rows, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return rows, {"packet_sha256": hashlib.sha256(sealed).hexdigest(),
+                  "registration_sha256": roster["registration_sha256"],
+                  "missing_blind_ids": sorted(row["blind_id"] for slot, row in by_slot.items() if slot not in filled)}
+
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_new(path, value):
-    with path.open("x", encoding="utf-8") as file:
+    descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
         json.dump(value, file, indent=2, allow_nan=False)
         file.write("\n")
 
@@ -195,6 +232,9 @@ def main():
     allocation = tasks.add_parser("allocate")
     for field in ("registration", "custodian_secret", "private_assignment", "blind_roster"):
         allocation.add_argument(field, type=Path)
+    mask = tasks.add_parser("mask")
+    for field in ("registration", "custodian_secret", "private_assignment", "submissions", "masked", "packet_receipt"):
+        mask.add_argument(field, type=Path)
     analysis = tasks.add_parser("analyze")
     for field in ("registration", "private_assignment", "judgments", "analysis"):
         analysis.add_argument(field, type=Path)
@@ -209,6 +249,13 @@ def main():
             private, blind = allocate(value, args.custodian_secret.read_bytes())
             write_new(args.private_assignment, private)
             write_new(args.blind_roster, blind)
+        elif args.action == "mask":
+            if args.masked.exists() or args.packet_receipt.exists() or args.masked.resolve() == args.packet_receipt.resolve():
+                raise ValueError("use distinct new output files for the masked packet and receipt")
+            packet, receipt = make_masked_packets(value, args.custodian_secret.read_bytes(),
+                                                  read(args.private_assignment), read(args.submissions))
+            write_new(args.masked, packet)
+            write_new(args.packet_receipt, receipt)
         else:
             report = analyze(value, read(args.private_assignment), read(args.judgments),
                              secret=args.verify_secret.read_bytes() if args.verify_secret else None,

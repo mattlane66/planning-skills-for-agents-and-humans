@@ -6,8 +6,8 @@
     "../../lead-user-research/references/simulation-source-coverage.md"
   ],
   "companion_pins": {
-    "behavioral-simulation": "87fbdaf63159466c5d39064ec1c8d3ad2657186f",
-    "scaled-interview-data-assistant": "956f1d81eba47375c09d372153859ce9ff2f3f6f"
+    "behavioral-simulation": "64c923cbadd9245c315ea99e1747c2f980bb3a74",
+    "scaled-interview-data-assistant": "dfc19d9cc45b9f076929a5c67c02242bbe1849fe"
   },
   "capabilities": [
     {
@@ -1109,6 +1109,7 @@
         "item_distortion",
         "retest_accuracy",
         "joint_distortion",
+        "socsci210_subgroup_parity",
         "association_distortion",
         "dimensional_distortion",
         "coefficient_distortion",
@@ -2892,7 +2893,7 @@
       },
       "required_inputs": [
         "operation",
-        "Matched ordinal distributions or labeled concept data; LightGBM optional dependency for Appendix D.",
+        "Disjoint train/test concepts, frozen features, fixed ridge penalty, and optional feature-matched baseline set.",
         "trusted pinned checkout",
         "exact local approval",
         "current evidence freeze for E/F/G"
@@ -2910,7 +2911,7 @@
         "scaled-interview-data-assistant/tests/test_ssr_comparison.py",
         "tests/test_lead_user_companion_methods.py"
       ],
-      "limitation": "Original ratings, stimuli and splits unavailable. Software fixtures only.",
+      "limitation": "Original ratings, stimuli and splits unavailable. Feature-ablation controls are synthetic; prediction accuracy varies when the relationship reverses.",
       "empirical_validation": "No prospective Lead User outcome validation.",
       "integration_status": "executable_requires_approved_packet"
     },
@@ -4082,6 +4083,78 @@
       ],
       "limitation": "Fixed complete-case classical ANCOVA; separate one-df group effect and omnibus F. No author model reproduction or causal/clustered generalization.",
       "empirical_validation": "Local synthetic exact sums-of-squares and confounding controls passed. Exact-head CLI and independent reviewer pending.",
+      "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "socsci210_subgroup_parity",
+      "kind": "companion_operation",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2509.05830v1",
+      "implementation": "behavioral-simulation/scripts/socsci210_subgroup.py",
+      "entry_point": "run_research.py companion --request FILE --run-id ID --basis BASIS --checkout PIN",
+      "controller": {
+        "methods": [
+          "FIDELITY"
+        ],
+        "phases": [
+          "E",
+          "G"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Unique matched unit and cell IDs, observed outcome, baseline and candidate prediction, frozen group labels and common support",
+        "trusted pinned checkout",
+        "exact local approval",
+        "eligible study basis"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "No automatic promotion. Request basis and actual paired evidence determine admissible claims.",
+      "validation_tests": [
+        "behavioral-simulation/tests/test_socsci210_subgroup.py",
+        "tests/test_lead_user_companion_methods.py"
+      ],
+      "limitation": "Declared common-support and pooled-range adaptation. Report individual MAE with subgroup spread.",
+      "empirical_validation": "Figure 5 predictions and original group weights unavailable.",
+      "integration_status": "executable_requires_approved_packet"
+    },
+    {
+      "id": "paulus_proxy_structural",
+      "kind": "local_quantitative_operation",
+      "owner": "lead-user-research",
+      "primary_source": "https://doi.org/10.1111/caim.70006",
+      "implementation": "lead-user-research/scripts/paulus_structural.py::paulus_proxy_structural",
+      "entry_point": "quantitative_methods.py INPUT OUTPUT",
+      "controller": {
+        "method": "KEYED_MEASUREMENT",
+        "invocation": "manual_after_recommendation"
+      },
+      "required_inputs": [
+        "Complete-case keyed responses 1–7, declared PLS scoring model, external pre-scored proxies, specified antecedents, outcomes and controls.",
+        "Optional independently sampled rows and seed for bounded complete-case bootstrap."
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "operation",
+          "evidence_role",
+          "grade_promotion",
+          "result"
+        ]
+      },
+      "evidence_semantics": "Exploratory analysis. No lead-user qualification or authority change.",
+      "validation_tests": [
+        "tests/test_lead_user_paulus_structural.py"
+      ],
+      "limitation": "Observed-proxy two-stage adaptation. Author outer models, preprocessing, score conventions and inferential settings require source data.",
+      "empirical_validation": "Analytical controls only.",
       "integration_status": "executable_requires_agent_dispatch"
     }
   ]
