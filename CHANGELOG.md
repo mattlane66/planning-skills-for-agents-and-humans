@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add native scientific synthesis HTML and a revision-bound evidence index to Lead User Research export. Preserve the private original brief and show recorded decisions, cases, uncertainty, evidence and research-local design.
+
 ## v1.9.0 — Bounded adaptive research continuation
 
 - Continue an evidence-reviewed public investigation in separately approved rounds, with revision-bound hypothesis lineage, cumulative budgets and stable recovery receipts.

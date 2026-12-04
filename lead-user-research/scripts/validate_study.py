@@ -12,6 +12,7 @@ from typing import Any
 
 from counterfactuals import inspect as inspect_counterfactuals
 from need_solution import validate_need_solution
+from original_research_input import read_original, validate_revisions
 from research_refinements import (
     claim_can_support_decision, pivotal_claim_blockers, validate_analog, validate_claim_audit,
     validate_conditional_mechanism, validate_generation, validate_hypothesis_contrast,
@@ -302,6 +303,13 @@ def main() -> int:
             errors.append(f"{owner} has invalid phase {row.get('phase')!r}")
         for field in ["change", "reason"]:
             require_nonempty_string(row, field, owner, errors)
+
+    if isinstance(manifest, dict) and isinstance(decision, dict):
+        try:
+            original = read_original(root, manifest)
+            validate_revisions(change_log, original, decision, hypotheses, evidence_ids, errors)
+        except (OSError, ValueError):
+            errors.append("Original research input failed provenance validation")
 
     source_by_id = {
         row.get("source_id"): row
@@ -842,6 +850,12 @@ def main() -> int:
         if label not in EPISTEMIC:
             errors.append(f"{fid} has invalid epistemic_label {label!r}")
         refs_exist(row.get("evidence_refs", []), evidence_ids, "evidence", fid, errors)
+        if "context_evidence_refs" in row:
+            context_refs = require_string_list(row, "context_evidence_refs", fid, errors)
+            refs_exist(context_refs, evidence_ids, "context evidence", fid, errors)
+            if set(context_refs) & set(as_string_list(row.get("evidence_refs"))):
+                errors.append(f"{fid} contextual evidence cannot also be its direct support")
+
         refs_exist(row.get("lu_refs", []), lu_ids, "LU", fid, errors)
         refs_exist(row.get("trace_refs", []), trace_ref_ids, "trace ref", fid, errors)
         refs_exist(
@@ -1664,6 +1678,15 @@ def main() -> int:
             errors.append("Decision Brief claims simulation without structured simulation state")
     if any(result["status"] == "QUARANTINED" for result in inspect_simulation(root)):
         warnings.append("Simulation return quarantined; ordinary research continues independently.")
+
+    if len(sys.argv) == 2 and not errors:
+        from render_research_synthesis import paths, verify_output
+
+        try:
+            if any(path.exists() for path in paths(root)):
+                verify_output(root)
+        except (OSError, ValueError, TypeError, KeyError):
+            errors.append("Research synthesis is stale, incomplete or invalid; rerun native export")
 
     for warning in warnings:
         print(f"WARNING: {warning}", file=sys.stderr)

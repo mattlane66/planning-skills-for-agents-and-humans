@@ -11,6 +11,7 @@ from typing import Any
 
 STATE_FILES = (
     "manifest.json",
+    "original-input.json",
     "decision.json",
     "coverage.json",
     "sufficiency.json",
