@@ -401,7 +401,7 @@ const BreadboardCore = (() => {
       });
       // Conditions are human-authored language; the canonical branch IDs and
       // yes/no polarity are always displayed for review.
-      mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
+      mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.condition?t.condition+" · "+t.effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
     }
     const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
     const display=serialize(projected);
@@ -441,12 +441,20 @@ const BreadboardCore = (() => {
     }).join("");
     const alternatives=view.alternatives??[];
     if(!Array.isArray(alternatives)||alternatives.length>16)throw Error("Invalid alternative actions");
+    const separators=[];
     const groups=alternatives.map(a=>{
       if(!a||!visible.has(a.place)||by.get(a.place)?.kind!=="place"||!Array.isArray(a.actions)||a.actions.length<2||new Set(a.actions).size!==a.actions.length||a.actions.some(id=>!visible.has(id)||by.get(id)?.parent!==a.place))throw Error("Alternatives must be distinct affordances in the same visible place");
+      const rows=a.actions.map(id=>result.composition.rects.get(id)).sort((a,b)=>a.y-b.y);
+      for(let i=1;i<rows.length;i++){
+        const upper=rows[i-1],lower=rows[i],y=(upper.y+upper.h+lower.y)/2,x1=Math.max(upper.x,lower.x)+8,x2=Math.min(upper.x+upper.w,lower.x+lower.w)-8;
+        const blocked=[...result.composition.rects.values()].some(r=>r.x<x2&&r.x+r.w>x1&&r.y<y+8&&r.y+r.h>y-8)||result.composition.routes.some(r=>r.points.slice(1).some((b,j)=>{const a=r.points[j];return a.x===b.x&&a.x>x1&&a.x<x2&&Math.min(a.y,b.y)<y+8&&Math.max(a.y,b.y)>y-8||a.y===b.y&&Math.abs(a.y-y)<8&&Math.min(a.x,b.x)<x2&&Math.max(a.x,b.x)>x1;}));
+        if(lower.y-upper.y-upper.h>=28&&x2-x1>=70&&!blocked)separators.push('<g data-alternative-separator="'+esc(a.place)+'"><path d="M'+x1+' '+y+' H'+x2+'" stroke="#8b8064" stroke-width="1"/><text x="'+((x1+x2)/2)+'" y="'+(y+3)+'" font-size="10" text-anchor="middle" fill="#655b45" paint-order="stroke" stroke="white" stroke-width="6">OR</text></g>');
+      }
       return '<li>'+esc(by.get(a.place).title)+': '+a.actions.map(id=>esc(by.get(id).title)).join(' <strong> / </strong> ')+' (alternatives, not sequential steps)</li>';
     }).join("");
+    if(separators.length)html=html.replace("</svg>",separators.join("")+"</svg>");
     html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
-    return {...result,html,interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
+    return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
   }
   function renderView(src,plan,viewID=null,highlight=null,uid="composition"){
     const selected=Array.isArray(plan?.views)?plan.views.find(v=>v?.id===(viewID||plan.views[0]?.id)):null;
@@ -585,7 +593,7 @@ function lay(g){const by={};g.nodes.forEach(n=>by[n.i]=n);
 function wireEditor(o){
  if(!BB.isV1(o.dsl)||BB.parse(o.dsl).err.length)return "";
  const g=BB.parse(o.dsl),opts=(list)=>list.map(n=>'<option value="'+esc(n.id)+'">'+esc(n.id+' · '+n.title)+'</option>').join("");
- return '<details id="bb-wire-editor"><summary>Draw a connection</summary><p class="mu">Select a source affordance and destination, or turn on canvas picking and click their labels. A new connection is a proposed semantic change, not an accepted edit.</p><label>From <select id="bb-wire-from"><option value="">Choose affordance</option>'+opts(g.nodes.filter(n=>n.kind==="ui"))+'</select></label> <label>To <select id="bb-wire-to"><option value="">Choose destination</option>'+opts(g.nodes)+'</select></label> <label>Relationship <select id="bb-wire-kind"><option value="navigate">Navigate to place/state</option><option value="control">Control</option><option value="write">Write</option><option value="read">Read</option><option value="return">Return</option><option value="show">Show</option></select></label><div class="row"><button type="button" id="bb-pick-wire" aria-pressed="false">Pick endpoints on canvas</button><button type="button" id="bb-review-wire">Review new wire</button></div><p id="bb-wire-status" role="status"></p></details>';
+ return '<details id="bb-wire-editor"><summary>Draw a connection</summary><p class="mu">Select a source affordance and destination, or turn on canvas picking and click or drag between their labels. A new connection is a proposed semantic change, not an accepted edit.</p><label>From <select id="bb-wire-from"><option value="">Choose affordance</option>'+opts(g.nodes.filter(n=>n.kind==="ui"))+'</select></label> <label>To <select id="bb-wire-to"><option value="">Choose destination</option>'+opts(g.nodes)+'</select></label> <label>Relationship <select id="bb-wire-kind"><option value="navigate">Navigate to place/state</option><option value="control">Control</option><option value="write">Write</option><option value="read">Read</option><option value="return">Return</option><option value="show">Show</option></select></label><div class="row"><button type="button" id="bb-pick-wire" aria-pressed="false">Connect on canvas</button><button type="button" id="bb-review-wire">Review new wire</button></div><p id="bb-wire-status" role="status"></p></details>';
 }
 function pickWireNode(node){
  const from=$("#bb-wire-from"),to=$("#bb-wire-to"),status=$("#bb-wire-status");
@@ -1311,8 +1319,40 @@ function act(a){const k=M.options.findIndex(o=>o.id===M.pick);
  if(a==="seed"&&k<0)T.msg="Select a direction first";
  if(a==="sync")[...M.reqs].sort((x,y)=>y.star-x.star).forEach(r=>{if(!M.rel.some(x=>x.req===r.text))M.rel.push({req:r.text,check:r.chk||"",status:"not verified",evidence:""})});
  return true}
+
+let wireDrag=null,ignoreWireClick=false;
+function wireCanvasPoint(svg,clientX,clientY){return new DOMPoint(clientX,clientY).matrixTransform(svg.getScreenCTM().inverse())}
+function wireAnchor(node){const b=node.getBBox();return {x:b.x+b.width,y:b.y+b.height/2}}
+function showWirePreview(svg,source,x,y){
+ let path=svg.querySelector("[data-wire-draft]");
+ if(!path){path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("data-wire-draft","1");path.setAttribute("fill","none");path.setAttribute("stroke","#147d78");path.setAttribute("stroke-width","2");path.setAttribute("stroke-dasharray","5 4");path.style.pointerEvents="none";svg.appendChild(path)}
+ path.setAttribute("d","M"+source.x+" "+source.y+" L"+x+" "+y);
+}
+function clearWireDraft(){document.querySelectorAll("#dia [data-wire-draft]").forEach(n=>n.remove());wireDrag=null}
+document.addEventListener("pointerdown",e=>{
+ const node=e.target.closest("#dia g[data-node][data-kind=ui]"),button=$("#bb-pick-wire");
+ if(!node||button?.getAttribute("aria-pressed")!=="true"||e.button!==0)return;
+ const svg=node.ownerSVGElement;if(!svg?.getScreenCTM())return;
+ wireDrag={node,svg,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,anchor:wireAnchor(node)};
+});
+document.addEventListener("pointermove",e=>{
+ const d=wireDrag;if(!d||d.id!==e.pointerId||!d.svg.isConnected){if(d&&!d.svg.isConnected)clearWireDraft();return}
+ if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;
+ d.moved=true;const p=wireCanvasPoint(d.svg,e.clientX,e.clientY);showWirePreview(d.svg,d.anchor,p.x,p.y);
+});
+document.addEventListener("pointerup",e=>{
+ const d=wireDrag;if(!d||d.id!==e.pointerId)return;wireDrag=null;if(!d.moved)return;
+ ignoreWireClick=true;setTimeout(()=>{ignoreWireClick=false},0);
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("#dia g[data-node]");
+ if(!target||target===d.node||target.ownerSVGElement!==d.svg){clearWireDraft();$("#bb-wire-status").textContent="Drop on another element to propose a connection.";return}
+ $("#bb-wire-from").value=d.node.dataset.node;$("#bb-wire-to").value=target.dataset.node;
+ const b=target.getBBox();showWirePreview(d.svg,d.anchor,b.x,b.y+b.height/2);
+ $("#bb-wire-status").textContent="Draft connection selected. Review the proposed wire.";
+});
+document.addEventListener("pointercancel",clearWireDraft);
+
 function playCompositionStep(section,key){const groups=[...section.querySelectorAll("g[data-wire],g[data-node]")],wire=groups.find(g=>g.dataset.wire===key);if(!wire&&key!==null)return;const ids=key===null?[]:[key.split(" ")[0],key.split(" ")[2]];for(const g of groups){if(!g.hasAttribute("data-initial-opacity"))g.setAttribute("data-initial-opacity",g.getAttribute("opacity")||"1");g.setAttribute("opacity",key===null?g.getAttribute("data-initial-opacity"):(g===wire||ids.includes(g.dataset.node)?"1":".2"));}section.querySelectorAll("[data-bb-step]").forEach(b=>b.setAttribute("aria-pressed",String(key!==null&&b.dataset.bbStep===key)));}
-document.addEventListener("click",e=>{const pick=e.target.closest("#bb-pick-wire");if(pick){const active=pick.getAttribute("aria-pressed")!=="true";pick.setAttribute("aria-pressed",String(active));$("#bb-wire-status").textContent=active?"Click a source affordance and a destination.":"Canvas picking off.";return}if(e.target.closest("#bb-review-wire")){reviewNewWire();return}const node=e.target.closest("#dia g[data-node]");if(node&&$("#bb-pick-wire")?.getAttribute("aria-pressed")==="true"){pickWireNode(node);return}const step=e.target.closest("[data-bb-step],[data-bb-reset]");if(step){const section=step.closest(".bb-composition");if(section)playCompositionStep(section,step.dataset.bbReset!==undefined?null:step.dataset.bbStep);return}const t=e.target.closest("[data-top],[data-sub],[data-view],[data-opt],[data-addopt],[data-delopt],[data-story],[data-dot],[data-star],[data-rq],[data-rate],[data-pick],[data-add],[data-del],[data-z],[data-act],[data-addreq],[data-accept],[data-impact-rq],[data-ontology-rq]");if(!t)return;const d=t.dataset;T.msg="";
+document.addEventListener("click",e=>{if(ignoreWireClick){ignoreWireClick=false;return}const pick=e.target.closest("#bb-pick-wire");if(pick){const active=pick.getAttribute("aria-pressed")!=="true";pick.setAttribute("aria-pressed",String(active));if(!active)clearWireDraft();$("#bb-wire-status").textContent=active?"Click endpoints or drag from an affordance to a destination.":"Canvas picking off.";return}if(e.target.closest("#bb-review-wire")){reviewNewWire();return}const node=e.target.closest("#dia g[data-node]");if(node&&$("#bb-pick-wire")?.getAttribute("aria-pressed")==="true"){pickWireNode(node);return}const step=e.target.closest("[data-bb-step],[data-bb-reset]");if(step){const section=step.closest(".bb-composition");if(section)playCompositionStep(section,step.dataset.bbReset!==undefined?null:step.dataset.bbStep);return}const t=e.target.closest("[data-top],[data-sub],[data-view],[data-opt],[data-addopt],[data-delopt],[data-story],[data-dot],[data-star],[data-rq],[data-rate],[data-pick],[data-add],[data-del],[data-z],[data-act],[data-addreq],[data-accept],[data-impact-rq],[data-ontology-rq]");if(!t)return;const d=t.dataset;T.msg="";
  if(d.top)T.top=d.top;if(d.ontologyRq!==undefined){T.top="shape";T.sub="board";T.view="fit";T.rq=+d.ontologyRq;}if(d.sub)T.sub=d.sub;if(d.view)T.view=d.view;if(d.opt!==undefined)T.opt=+d.opt;
  if(d.addopt!==undefined){addOpt();M.selectionAuthority="Working"}if(d.delopt!==undefined){delOpt();M.selectionAuthority="Working"}
  if(d.story!==undefined)T.story=T.story===+d.story?null:+d.story;

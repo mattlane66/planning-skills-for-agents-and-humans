@@ -8,7 +8,7 @@ const plans=["composition-example.json","composition-queue-candidate.json","comp
 const out=resolve(process.argv[2]);mkdirSync(out,{recursive:true});
 const chrome=process.env.CHROME_BIN||"google-chrome";
 const boardSource=readFileSync(new URL("./index.html",import.meta.url),"utf8");
-const stepHandler=boardSource.slice(boardSource.indexOf("function playCompositionStep("),boardSource.indexOf('document.addEventListener("click",e=>{const step='));
+const stepHandler=boardSource.slice(boardSource.indexOf("function playCompositionStep("),boardSource.indexOf('document.addEventListener("click",e=>{if(ignoreWireClick)'));
 assert.ok(stepHandler.includes("function playCompositionStep("));
 const style='body{margin:28px;background:#fff;color:#293544;font:14px system-ui,sans-serif;max-width:1260px}h3{font-size:24px;line-height:1.2;margin:0 0 8px}p{margin:6px 0 12px}.mu{color:#596474}summary{cursor:pointer;font-weight:650}button{font:inherit;margin:3px;padding:4px 8px}li{line-height:1.5}details{margin-top:12px}pre{white-space:pre-wrap}';
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -38,7 +38,7 @@ for(const plan of plans)for(const v of plan.views){
   assert.deepEqual(actual.nodes,c.nodes.map(n=>n.id).sort());
   assert.deepEqual(actual.wires,c.routes.map(r=>r.key).sort());
   assert.ok(actual.step&&actual.reset,"actual trace highlight or reset failed");
-  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,8);}
+  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,8);assert.ok(result.html.includes("data-alternative-separator"));}
   assert.deepEqual(actual.labels.map(l=>l.key).sort(),actual.wires,"each rendered wire needs a label or keyed effect");
   const overlaps=(a,b)=>a.x<b.x+b.w-1&&a.x+a.w>b.x+1&&a.y<b.y+b.h-1&&a.y+a.h>b.y+1;
   row.labelCollisions=actual.labels.flatMap((l,i)=>[...actual.nodeBounds,...actual.labels.slice(i+1)].filter(b=>overlaps(l,b)).map(b=>[l.key,b.id||b.key]));

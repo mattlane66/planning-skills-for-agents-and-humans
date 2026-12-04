@@ -350,7 +350,7 @@ const BreadboardCore = (() => {
       });
       // Conditions are human-authored language; the canonical branch IDs and
       // yes/no polarity are always displayed for review.
-      mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
+      mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.condition?t.condition+" · "+t.effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
     }
     const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
     const display=serialize(projected);
@@ -390,12 +390,20 @@ const BreadboardCore = (() => {
     }).join("");
     const alternatives=view.alternatives??[];
     if(!Array.isArray(alternatives)||alternatives.length>16)throw Error("Invalid alternative actions");
+    const separators=[];
     const groups=alternatives.map(a=>{
       if(!a||!visible.has(a.place)||by.get(a.place)?.kind!=="place"||!Array.isArray(a.actions)||a.actions.length<2||new Set(a.actions).size!==a.actions.length||a.actions.some(id=>!visible.has(id)||by.get(id)?.parent!==a.place))throw Error("Alternatives must be distinct affordances in the same visible place");
+      const rows=a.actions.map(id=>result.composition.rects.get(id)).sort((a,b)=>a.y-b.y);
+      for(let i=1;i<rows.length;i++){
+        const upper=rows[i-1],lower=rows[i],y=(upper.y+upper.h+lower.y)/2,x1=Math.max(upper.x,lower.x)+8,x2=Math.min(upper.x+upper.w,lower.x+lower.w)-8;
+        const blocked=[...result.composition.rects.values()].some(r=>r.x<x2&&r.x+r.w>x1&&r.y<y+8&&r.y+r.h>y-8)||result.composition.routes.some(r=>r.points.slice(1).some((b,j)=>{const a=r.points[j];return a.x===b.x&&a.x>x1&&a.x<x2&&Math.min(a.y,b.y)<y+8&&Math.max(a.y,b.y)>y-8||a.y===b.y&&Math.abs(a.y-y)<8&&Math.min(a.x,b.x)<x2&&Math.max(a.x,b.x)>x1;}));
+        if(lower.y-upper.y-upper.h>=28&&x2-x1>=70&&!blocked)separators.push('<g data-alternative-separator="'+esc(a.place)+'"><path d="M'+x1+' '+y+' H'+x2+'" stroke="#8b8064" stroke-width="1"/><text x="'+((x1+x2)/2)+'" y="'+(y+3)+'" font-size="10" text-anchor="middle" fill="#655b45" paint-order="stroke" stroke="white" stroke-width="6">OR</text></g>');
+      }
       return '<li>'+esc(by.get(a.place).title)+': '+a.actions.map(id=>esc(by.get(id).title)).join(' <strong> / </strong> ')+' (alternatives, not sequential steps)</li>';
     }).join("");
+    if(separators.length)html=html.replace("</svg>",separators.join("")+"</svg>");
     html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
-    return {...result,html,interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
+    return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
   }
   function renderView(src,plan,viewID=null,highlight=null,uid="composition"){
     const selected=Array.isArray(plan?.views)?plan.views.find(v=>v?.id===(viewID||plan.views[0]?.id)):null;

@@ -18,13 +18,13 @@
         {
           "id": "U1",
           "x": 48,
-          "y": 132,
+          "y": 228,
           "w": 248
         },
         {
           "id": "U4",
           "x": 48,
-          "y": 228,
+          "y": 132,
           "w": 248
         },
         {
@@ -70,7 +70,7 @@
             ]
           ],
           "fromPort": "R",
-          "toPort": "L"
+          "toPort": "R"
         },
         {
           "from": "U1",
@@ -97,7 +97,7 @@
             "U4 navigate P2"
           ],
           "fromPort": "R",
-          "toPort": "T"
+          "toPort": "L"
         }
       ],
       "alternatives": [
