@@ -4,7 +4,8 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import BB from './breadboard-core.cjs';
 import adapter from './breadboard-spytial.cjs';
-import {repositoryFixtures} from './breadboard-spytial-fixtures.mjs';
+import {repositoryFixtures,scenarioFixtures} from './breadboard-spytial-fixtures.mjs';
+import {projectScenario} from './breadboard-spytial-scope.mjs';
 import {makePreview} from './breadboard-spytial-preview.mjs';
 
 const depsRoot=resolve(process.argv[2]),out=resolve(process.argv[3]);
@@ -14,7 +15,7 @@ mkdirSync(out,{recursive:true});
 const src=readFileSync(new URL('../../examples/visual-breadboard/spatial-pilot.dsl',import.meta.url),'utf8');
 const intent=JSON.parse(readFileSync(new URL('../../examples/visual-breadboard/spatial-pilot.intent.json',import.meta.url),'utf8'));
 const reverse=src.split('\n').filter(Boolean).slice(1).reverse().reduce((s,l)=>s+l+'\n',BB.VERSION+'\n');
-const cases=[{name:'retry-cycle',src,intent},{name:'reverse-declaration',src:reverse,intent},{name:'rail-disabled',src,intent:{...intent,systemRail:false}},...repositoryFixtures.map(x=>({name:x.name,src:x.source,intent:x.intent}))];
+const cases=[{name:'retry-cycle',src,intent},{name:'reverse-declaration',src:reverse,intent},{name:'rail-disabled',src,intent:{...intent,systemRail:false}},...repositoryFixtures.map(x=>({name:x.name,src:x.source,intent:x.intent})),...scenarioFixtures.map(x=>({name:x.name,src:x.source,intent:x.intent,scenario:x}))];
 const board=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const css=[...board.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join('\n');
 assert.ok(css.includes('.bx'),'baseline styling unavailable');
@@ -50,8 +51,11 @@ function metrics(data,graph,intent){
   // Alignment tolerance is 2 screen px. Relative order must exceed 1 px.
   function rule(a,b,dir){
     const p=nodes.get(a),q=nodes.get(b),dx=q.x-p.x,dy=q.y-p.y;
-    const pass={right:dx>1,left:dx< -1,below:dy>1,above:dy< -1,directlyRight:dx>1&&Math.abs(dy)<=2,directlyLeft:dx< -1&&Math.abs(dy)<=2,directlyBelow:dy>1&&Math.abs(dx)<=2,directlyAbove:dy< -1&&Math.abs(dx)<=2}[dir];
-    if(!pass)violations.push({a,b,dir,dx,dy});
+    // Spytial 6.8.4 defines alignment as equal leading edges, not centers.
+    // Verify that documented invariant at the original 2px tolerance.
+    const leftDelta=(q.x-q.w/2)-(p.x-p.w/2),topDelta=(q.y-q.h/2)-(p.y-p.h/2);
+    const pass={right:dx>1,left:dx< -1,below:dy>1,above:dy< -1,directlyRight:dx>1&&Math.abs(topDelta)<=2,directlyLeft:dx< -1&&Math.abs(topDelta)<=2,directlyBelow:dy>1&&Math.abs(leftDelta)<=2,directlyAbove:dy< -1&&Math.abs(leftDelta)<=2}[dir];
+    if(!pass)violations.push({a,b,dir,dx,dy,leftDelta,topDelta});
   }
   for(let i=1;i<(intent.journey||[]).length;i++)rule(intent.journey[i-1],intent.journey[i],'directlyRight');
   for(const p of graph.nodes.filter(n=>n.kind==='place')){
@@ -81,15 +85,17 @@ try{
     const row={name:item.name,status:'FAIL'};report.cases.push(row);
     let baseline,spatial;
     try{
-      const graph=BB.parse(item.src),view=adapter.exportSpytial(item.src,item.intent);
+      const full=BB.parse(item.src),projection=item.scenario?projectScenario(item.src,item.scenario):null;
+      const model=projection?.source??item.src,graph=BB.parse(model),view=adapter.exportSpytial(model,item.intent);
+      row.scope=projection?.scope??null;
       baseline=await browser.newPage({viewport:{width:1400,height:1000}});
-      await baseline.setContent('<!doctype html><meta charset="utf-8"><style>'+css+'</style><main>'+BB.render(item.src).html+'</main>');
+      await baseline.setContent('<!doctype html><meta charset="utf-8"><style>'+css+'</style><main>'+BB.render(model).html+'</main>');
       await baseline.evaluate(()=>document.fonts.ready);
       const oldGeometry=await baseline.evaluate(collectBaseline,{nodes:graph.nodes,edges:graph.edges.map(({from,to,kind})=>({from,to,kind}))});
       row.baseline=metrics(oldGeometry,graph,item.intent);
       await baseline.screenshot({path:resolve(out,item.name+'-baseline.png'),fullPage:true});
       spatial=await browser.newPage({viewport:{width:1400,height:1000}});
-      const html=await makePreview(depsRoot,item.src,item.intent);
+      const html=await makePreview(depsRoot,item.src,item.intent,item.scenario??null);
       const htmlPath=resolve(out,item.name+'-preview.html');
       writeFileSync(htmlPath,html);
       await spatial.route(/^https?:\/\//,route=>route.abort());
@@ -99,10 +105,11 @@ try{
       const viewport=await spatial.locator('#diagram').boundingBox();
       assert.ok(viewport.height>=740,'diagram canvas is too short');
       const detailRows=await spatial.locator('#details tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.textContent)));
-      assert.deepEqual(detailRows,graph.nodes.map(n=>[n.id,n.kind,n.title,n.detail,n.system,n.parent||'—']));
+      assert.deepEqual(detailRows,full.nodes.map(n=>[n.id,n.kind,n.title,n.detail,n.system,n.parent||'—']));
       const wireRows=await spatial.locator('#wires tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.textContent)));
-      assert.deepEqual(wireRows,graph.edges.map(e=>[e.from,e.kind,e.to]));
+      assert.deepEqual(wireRows,full.edges.map(e=>[e.from,e.kind,e.to]));
       row.detailRows=detailRows.length;row.wireRows=wireRows.length;
+      if(projection)assert.ok((await spatial.locator('#scope').textContent()).includes('omits '+projection.scope.omittedNodes+' nodes and '+projection.scope.omittedWires+' wires'));
       await spatial.locator('#filter').fill(graph.nodes[0].id);
       assert.ok(await spatial.locator('#details tbody tr:visible').count()>=1);
       await spatial.locator('#filter').fill('');

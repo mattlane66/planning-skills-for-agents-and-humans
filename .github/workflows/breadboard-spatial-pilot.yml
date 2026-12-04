@@ -32,6 +32,7 @@ jobs:
       - name: Verify canonical export and real solver
         run: |
           node site/shaping-board/test-breadboard-spytial.mjs
+          node site/shaping-board/test-breadboard-spytial-scope.mjs
           node site/shaping-board/test-breadboard-spytial-engine.mjs "$RUNNER_TEMP/spatial-pilot" "$RUNNER_TEMP/spatial-results"
       - name: Compare actual browser geometry
         run: |

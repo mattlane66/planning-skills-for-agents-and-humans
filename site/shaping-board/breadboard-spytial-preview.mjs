@@ -3,20 +3,24 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import BB from './breadboard-core.cjs';
 import adapter from './breadboard-spytial.cjs';
+import {projectScenario} from './breadboard-spytial-scope.mjs';
 
 // Local/offline review artifact. Bundled code is from the isolated pinned install;
 // the canonical model is inert JSON, not executable script or HTML.
-export async function makePreview(depsRoot,source,intent={}){
+export async function makePreview(depsRoot,source,intent={},scenario=null){
   const deps=createRequire(resolve(depsRoot,'package.json'));
   const {build}=deps('esbuild');
   const graph=BB.parse(source);
   if(graph.err.length)throw Error(graph.err.join('; '));
-  const view=adapter.exportSpytial(source,intent);
-  const payload={gdl:view.gdl,nodes:graph.nodes.map(({id,kind,title,detail,system,parent})=>({id,kind,title,detail,system,parent})),edges:graph.edges.map(({from,to,kind})=>({from,to,kind}))};
+  const projected=scenario?projectScenario(source,scenario):null;
+  const view=adapter.exportSpytial(projected?.source??source,intent);
+  const payload={scope:projected?.scope??null,gdl:view.gdl,nodes:graph.nodes.map(({id,kind,title,detail,system,parent})=>({id,kind,title,detail,system,parent})),edges:graph.edges.map(({from,to,kind})=>({from,to,kind}))};
   const sourceJs=`
 import {mountGraph,renderSpytialGdl} from 'spytial-gdl';
 const model=JSON.parse(document.getElementById('model').textContent);
 const status=document.getElementById('status');
+if(model.scope){document.getElementById('heading').textContent=model.scope.name;document.getElementById('scope').textContent=model.scope.summary+' This focused view omits '+model.scope.omittedNodes+' nodes and '+model.scope.omittedWires+' wires; the complete canonical model is below.';}
+else document.getElementById('scope').textContent='Full model view. Dense flows may require a focused scenario.';
 const table=document.querySelector('#details tbody');
 for(const n of model.nodes){
  const tr=table.insertRow();tr.dataset.id=n.id;
@@ -42,14 +46,14 @@ try{
  graph.resetViewToFitContent();
  // The camera fits over 300ms. Do not mark the review surface ready mid-transition.
  await new Promise(resolve=>setTimeout(resolve,450));
- status.textContent='Experimental layout · zoom to inspect dense flows · canonical details below';
+ status.textContent='Experimental layout · zoom to inspect · canonical details below';
  status.dataset.state='ready';
 }catch(e){status.textContent='Layout failed: '+e.message;status.dataset.state='error';}
 `;
   const line=sourceJs.indexOf('\nconst model');
   const bundle=await build({stdin:{contents:sourceJs.slice(0,line)+'\n(async()=>{'+sourceJs.slice(line)+'\n})().catch(console.error);',resolveDir:depsRoot},bundle:true,format:'iife',write:false});
   const script=bytes=>'<script src="data:text/javascript;base64,'+Buffer.from(bytes).toString('base64')+'"></script>';
-  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Breadboard spatial review</title><style>body{font:15px system-ui,sans-serif;color:#17212c;margin:18px;background:#fff}h1{font-size:22px;margin:0 0 6px}h2{font-size:17px}p{margin:0 0 10px}#diagram{width:100%;height:max(740px,80vh)}webcola-cnd-graph{display:block;width:100%;height:100%}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;overflow-wrap:anywhere}input{font:inherit;padding:6px;margin:4px 0 12px}#status[data-state=error]{color:#a12020}section{margin-top:24px;overflow-x:auto}</style><main><h1>Breadboard spatial review</h1><p id="status" role="status">Solving layout…</p><div id="diagram"></div><section aria-labelledby="details-title"><h2 id="details-title">Canonical node details</h2><label for="filter">Find an ID or detail </label><input id="filter" type="search"><table id="details"><thead><tr><th>ID</th><th>Kind</th><th>Title</th><th>Detail</th><th>System</th><th>Parent</th></tr></thead><tbody></tbody></table></section><section aria-labelledby="wire-title"><h2 id="wire-title">Canonical wires</h2><table id="wires"><thead><tr><th>From</th><th>Relationship</th><th>To</th></tr></thead><tbody></tbody></table></section></main><script type="application/json" id="model">'+JSON.stringify(payload).replaceAll('<','\\u003c')+'</script>'+script(readFileSync(deps.resolve('spytial-core/global')))+script(bundle.outputFiles[0].contents)+'</html>';
+  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Breadboard spatial review</title><style>body{font:15px system-ui,sans-serif;color:#17212c;margin:18px;background:#fff}h1{font-size:22px;margin:0 0 6px}h2{font-size:17px}p{margin:0 0 10px}#diagram{width:100%;height:max(740px,80vh)}webcola-cnd-graph{display:block;width:100%;height:100%}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;overflow-wrap:anywhere}input{font:inherit;padding:6px;margin:4px 0 12px}#status[data-state=error]{color:#a12020}section{margin-top:24px;overflow-x:auto}</style><main><h1 id="heading">Breadboard spatial review</h1><p id="scope"></p><p id="status" role="status">Solving layout…</p><div id="diagram"></div><section aria-labelledby="details-title"><h2 id="details-title">Canonical node details</h2><label for="filter">Find an ID or detail </label><input id="filter" type="search"><table id="details"><thead><tr><th>ID</th><th>Kind</th><th>Title</th><th>Detail</th><th>System</th><th>Parent</th></tr></thead><tbody></tbody></table></section><section aria-labelledby="wire-title"><h2 id="wire-title">Canonical wires</h2><table id="wires"><thead><tr><th>From</th><th>Relationship</th><th>To</th></tr></thead><tbody></tbody></table></section></main><script type="application/json" id="model">'+JSON.stringify(payload).replaceAll('<','\\u003c')+'</script>'+script(readFileSync(deps.resolve('spytial-core/global')))+script(bundle.outputFiles[0].contents)+'</html>';
 }
 if(process.argv[1]&&resolve(process.argv[1])===new URL(import.meta.url).pathname){
  const [deps,model,intent,out]=process.argv.slice(2);
