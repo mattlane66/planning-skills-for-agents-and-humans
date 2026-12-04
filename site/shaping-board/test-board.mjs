@@ -345,8 +345,27 @@ console.log('Shaping Board smoke: passed parser, per-candidate trace, gate, sche
  assert.equal(run("M.options[0].dsl"),p.base_dsl);
  assert.equal(run("M.selectionAuthority"),"Accepted");
  assert.equal(run("T.top"),"workspace");
+ // Bind actual canonical paths and requirements to the current option.
+ // The visual projection and pending proposal must not overwrite those
+ // mappings. Applying the semantic patch must make reconciliation explicit.
+ run('M.reqs[0].l[0]="U4";M.reqs[0].f="y"+M.reqs[0].f.slice(1);M.stories[0].paths.A="U4 P2";M.stories[0].fit="1"+M.stories[0].fit.slice(1);M.stories[0].anti=false');
+ assert.equal(run("traceInfo(M.stories[0],M.options[0]).valid"),true);
+ assert.equal(run("M.reqs[0].l[0]"),"U4");
+ const reqId=run("M.reqs[0].id"),storyId=run("M.stories[0].id");
  run("applyBreadboardPatch()");
  assert.equal(run("M.selectionAuthority"),"Working");
  assert.ok(run("M.options[0].dsl").includes("U4 -> P3 : navigate"));
+ assert.equal(run("M.reqs[0].l[0]"),"");
+ assert.equal(run("M.reqs[0].f[0]"),"u");
+ assert.equal(run("M.stories[0].paths.A"),undefined);
+ assert.equal(run("M.stories[0].fit[0]"),"0");
+ assert.ok(run("M.reconciliation.requirements").includes(reqId));
+ assert.ok(run("M.reconciliation.stories").includes(storyId));
+ const exported=run('bridgePackageFiles()').find(([name])=>name==='planning/breadboard-A.dsl')[1];
+ assert.equal(exported,run("M.options[0].dsl"));
+ assert.equal(run("BB.parse(M.options[0].dsl).err.length"),0);
+ run('T.top="shape";T.sub="board";T.view="paths";T.opt=0;T.rq=T.story=null;render()');
+ assert.match(w.document.querySelector("#dia").textContent,/Composition not applied: Stale/);
+ assert.equal(run("M.selectionAuthority"),"Working");
  console.log("Interaction Board: direct visual arrows and endpoint picking feed the existing explicit Working-patch review");
 }
