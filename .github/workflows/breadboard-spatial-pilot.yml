@@ -1,0 +1,45 @@
+name: Breadboard spatial pilot
+
+on:
+  pull_request:
+    paths:
+      - 'site/shaping-board/**'
+      - 'examples/visual-breadboard/**'
+      - '.github/workflows/breadboard-spatial-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Install isolated pinned solver
+        run: |
+          mkdir -p "$RUNNER_TEMP/spatial-pilot"
+          cd "$RUNNER_TEMP/spatial-pilot"
+          npm init -y
+          npm install --ignore-scripts --save-exact spytial-gdl@0.7.2 spytial-core@6.8.4
+          npm ls --all
+      - name: Verify canonical export and real solver
+        run: |
+          node site/shaping-board/test-breadboard-spytial.mjs
+          node site/shaping-board/test-breadboard-spytial-engine.mjs "$RUNNER_TEMP/spatial-pilot" "$RUNNER_TEMP/spatial-results"
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: breadboard-spatial-results
+          path: |
+            ${{ runner.temp }}/spatial-results
+            ${{ runner.temp }}/spatial-pilot/package-lock.json
+          if-no-files-found: error
+          retention-days: 7

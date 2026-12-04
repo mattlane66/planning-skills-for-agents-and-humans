@@ -47,3 +47,6 @@ Review [Spytial notation](https://www.siddharthaprasad.com/spytial-gdl/docs/nota
 
 ## Current evidence
 Adapter checks executed against the pinned existing canonical parser in the connector JavaScript runtime: 34 assertions passed. The committed Node test is also wired into the existing board test entrypoint. No actual Spytial solve, browser render, comparison or human study was executed. Local environment cannot resolve GitHub for installing the dependency. Status remains UNSOLVED until a real solver run; the default is unchanged.
+
+## Follow-up verification
+The first repository health run detected a generated portal drift caused by placing this experimental report under top-level docs. Move it under docs/reviews to keep the pilot out of the published guide inventory. The dedicated headless test uses exact top-level npm versions in an isolated install and preserves the resolved lockfile and JSON results. It distinguishes compile fidelity, solver diagnostics and conflict rejection from final browser geometry. This is not a production dependency or a human comprehension result.
