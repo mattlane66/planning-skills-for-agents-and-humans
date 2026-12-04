@@ -236,6 +236,8 @@ const BreadboardCore = (() => {
       const titleLines=lines(card.title,Math.floor((card.w-20)/8)),bodyLines=card.body.flatMap(t=>lines(t,Math.floor((card.w-20)/7)));
       cards.push({...card,titleLines,bodyLines,h:24+titleLines.length*17+bodyLines.length*16,source:{id:"card "+card.at}});
     }
+    const referenceCards=new Map();
+    for(const card of cards.filter(c=>c.kind==="reference")){if(!/^_[a-zA-Z0-9_-]{1,48}$/.test(card.refId||"")||referenceCards.has(card.refId)||allNodes.get(card.at)?.kind!=="place")throw Error("Invalid detached place reference");referenceCards.set(card.refId,card);}
     const list=[...rects.values(),...cards];
     const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)if(overlap(list[i],list[j]))throw Error("Overlapping elements: "+list[i].source.id+" and "+list[j].source.id);
@@ -292,7 +294,9 @@ const BreadboardCore = (() => {
       used.add(w.key);
       if(typeof w.effect!=="string"||!w.effect.trim()||w.effect.length>90||/[\r\n]/.test(w.effect))throw Error("Write a concise effect label for "+w.key);
       if(w.effect.trim().toLowerCase()===allNodes.get(e.from).title.trim().toLowerCase())throw Error("Effect label repeats trigger: "+w.key);
-      const a=rects.get(e.from),b=rects.get(e.to);let best=null,bestScore=Infinity;
+      const a=rects.get(e.from),b=w.reference?referenceCards.get(w.reference):rects.get(e.to);
+      if(!b||w.reference&&(e.kind!=="navigate"||b.at!==e.to))throw Error("Detached wire must end at a reference to its canonical destination");
+      let best=null,bestScore=Infinity;
       const consider=p=>{p=pathClean(p);if(!valid(p)||shares(p))return;const s=score(p);if(s<bestScore){best=p;bestScore=s;}};
       const allowed=["L","R","T","B"];
       const fromPorts=w.fromPort?[w.fromPort]:a.source.kind==="place"?["L","R","B"]:allowed,toPorts=w.toPort?[w.toPort]:b.source.kind==="place"?["L","R","B"]:allowed;
@@ -308,7 +312,7 @@ const BreadboardCore = (() => {
         for(const y of tracksY)consider([start,s,point(s.x,y),point(t.x,y),t,end]);
       }
       if(!best)throw Error("No obstacle-free route for "+w.key+"; move elements or author orthogonal waypoints");
-      routes.push({edge:e,key:w.key,effect:w.effect,points:best});
+      routes.push({edge:e,key:w.key,effect:w.effect,points:best,reference:w.reference||null});
     }
     if(!Array.isArray(view.traces)||!view.traces.length||view.traces.length>12)throw Error("Record at least one named trace");
     const traces=view.traces.map(t=>{
@@ -347,7 +351,7 @@ const BreadboardCore = (() => {
       if(!choose(r.effect.length*7+12,17,"text")&&!choose(20,20,"index"))throw Error("No unobstructed effect label for "+r.key+"; allow more whitespace");
       const q=annotation.rect,cx=q.x+q.w/2,cy=q.y+q.h/2;
       const label=annotation.mode==="text"?'<text data-wire-label="'+esc(r.key)+'" data-effect-mode="text" x="'+cx+'" y="'+(cy+4.1)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="4">'+esc(r.effect)+'</text>':'<g data-wire-label="'+esc(r.key)+'" data-effect-mode="index"><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#fff" stroke="'+color+'" stroke-width="1"/><text x="'+cx+'" y="'+(cy+3.4)+'" text-anchor="middle" font-size="10" font-weight="650" fill="'+color+'">'+(index+1)+'</text></g>';
-      return '<g data-wire="'+esc(r.key)+'" opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+label+'</g>';
+      return '<g data-wire="'+esc(r.key)+'"'+(r.reference?' data-wire-reference="'+esc(r.reference)+'"':"")+' opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+label+'</g>';
     }).join("");
     const nodes=c.nodes.map(n=>{
       const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
@@ -360,7 +364,7 @@ const BreadboardCore = (() => {
     }).join("");
     const cardMarkup=c.cards.map(card=>{
       const system=card.kind==="system",bg=system?"#fbe8e5":"#f1f5f9",fg=system?"#8b3e34":"#465466";
-      return '<g data-canvas-card="'+esc(card.kind)+'" data-at="'+esc(card.at)+'"><title>'+esc(card.title+" — "+card.body.join("; "))+'</title><rect x="'+card.x+'" y="'+card.y+'" width="'+card.w+'" height="'+card.h+'" rx="3" fill="'+bg+'" stroke="'+fg+'" stroke-opacity=".35" stroke-dasharray="'+(system?"none":"4 3")+'"/>'+card.titleLines.map((s,i)=>'<text x="'+(card.x+10)+'" y="'+(card.y+19+i*17)+'" font-size="12" font-weight="650" fill="'+fg+'">'+esc(s)+'</text>').join("")+card.bodyLines.map((s,i)=>'<text x="'+(card.x+10)+'" y="'+(card.y+19+card.titleLines.length*17+i*16)+'" font-size="12" fill="'+fg+'">'+esc(s)+'</text>').join("")+'</g>';
+      return '<g data-canvas-card="'+esc(card.kind)+'" data-at="'+esc(card.at)+'"'+(card.refId?' data-reference-id="'+esc(card.refId)+'"':"")+'><title>'+esc(card.title+" — "+card.body.join("; "))+'</title><rect x="'+card.x+'" y="'+card.y+'" width="'+card.w+'" height="'+card.h+'" rx="3" fill="'+bg+'" stroke="'+fg+'" stroke-opacity=".35" stroke-dasharray="'+(system?"none":"4 3")+'"/>'+card.titleLines.map((s,i)=>'<text x="'+(card.x+10)+'" y="'+(card.y+19+i*17)+'" font-size="12" font-weight="650" fill="'+fg+'">'+esc(s)+'</text>').join("")+card.bodyLines.map((s,i)=>'<text x="'+(card.x+10)+'" y="'+(card.y+19+card.titleLines.length*17+i*16)+'" font-size="12" fill="'+fg+'">'+esc(s)+'</text>').join("")+'</g>';
     }).join("");
     const markers=[["control","#364152"],["data","#8b4b42"]].map(([k,color])=>'<marker id="'+id+'-'+k+'" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="'+color+'"/></marker>').join("");
     const effectList=c.routes.map((r,i)=>'<li><b>'+(i+1)+'. '+esc(r.edge.from+" → "+r.edge.to)+'</b>: '+esc(r.effect)+' <small>('+esc(r.edge.kind)+')</small></li>').join("");
@@ -516,6 +520,35 @@ const BreadboardCore = (() => {
       if(card.nodes.some(id=>!associated.has(id)||!["nonui","decision","store"].includes(by.get(id)?.kind)))throw Error("System card contains unrelated or non-system node");
       cards.push({kind:"system",at:card.at,x:card.x,y:card.y,w:card.w,title:card.at+" · System language",body:card.nodes.map(id=>{const n=by.get(id);return id+" · "+provenance.get(id).status.toUpperCase()+" · "+n.title+": "+n.detail+" ["+n.system+"]";})});
     }
+    const references=view.references??[],refNames=new Set(),refTransitions=new Set();
+    if(!Array.isArray(references)||references.length>12)throw Error("Invalid detached references");
+    for(const ref of references){
+      const t=routeMap.get(ref?.transition);
+      if(!ref||!/^_[a-zA-Z0-9_-]{1,48}$/.test(ref.name||"")||refNames.has(ref.name)||refTransitions.has(ref.transition)||!t||t.relation!=="navigate"||t.to!==ref.target||by.get(ref.target)?.kind!=="place")throw Error("Detached reference must cite one real transition and its canonical place");
+      refNames.add(ref.name);refTransitions.add(ref.transition);
+      cards.push({kind:"reference",at:ref.target,refId:ref.name,x:ref.x,y:ref.y,w:ref.w,title:"_"+by.get(ref.target).title,body:[ref.target+" · same place"]});
+      t.route.reference=ref.name;
+    }
+    const chunks=view.chunks??[],chunkNames=new Set();
+    if(!Array.isArray(chunks)||chunks.length>8)throw Error("Invalid chunks");
+    const chunkDetails=chunks.map(ch=>{
+      if(!ch||!phrase(ch.name)||ch.name.length>80||chunkNames.has(ch.name)||!Array.isArray(ch.ids)||ch.ids.length<2||new Set(ch.ids).size!==ch.ids.length||ch.ids.some(id=>!["nonui","decision","store"].includes(by.get(id)?.kind)))throw Error("Chunk must contain distinct canonical system elements");
+      chunkNames.add(ch.name);
+      const inside=new Set(ch.ids),enter=graph.edges.filter(e=>!inside.has(e.from)&&inside.has(e.to)),leave=graph.edges.filter(e=>inside.has(e.from)&&!inside.has(e.to));
+      if(enter.length!==1||leave.length!==1||wireKey(enter[0])!==ch.entry||wireKey(leave[0])!==ch.exit||enter[0].from!==ch.at||!entrySet.has(ch.at))throw Error("Chunk needs exactly one canonical entry and one output");
+      const internals=graph.edges.filter(e=>inside.has(e.from)&&inside.has(e.to));
+      const reach=(start,reverse=false)=>{const seen=new Set([start]),todo=[start];while(todo.length){const n=todo.pop();for(const e of internals){const a=reverse?e.to:e.from,b=reverse?e.from:e.to;if(a===n&&!seen.has(b)){seen.add(b);todo.push(b);}}}return seen;};
+      if(reach(enter[0].to).size!==inside.size||reach(leave[0].from,true).size!==inside.size)throw Error("Chunk contains an unexplained internal component");
+      const required=[ch.entry,...internals.map(wireKey),ch.exit];
+      const backed=mapped.some(t=>t.from===ch.at&&required.every(k=>[...t.es,...t.extra.flat()].map(wireKey).includes(k)));
+      if(!backed)throw Error("Chunk boundary is not explained by a transition");
+      const detail=plan.views.find(v=>v.id===ch.detailView);
+      if(!detail||detail.id===view.id||detail.mode==="interaction")throw Error("Chunk needs a separate expanded canonical detail view");
+      const detailResult=composition(src,plan,detail.id);
+      if(ch.ids.some(id=>!detailResult.rects.has(id))||required.some(k=>!detailResult.routes.some(r=>r.key===k)))throw Error("Chunk detail must retain all internal and boundary wires");
+      cards.push({kind:"system",at:ch.at,x:ch.x,y:ch.y,w:ch.w,title:"Chunk · "+ch.name,body:[ch.ids.join(", "),enter[0].from+" → "+leave[0].to,"Detail: "+detail.title]});
+      return {name:ch.name,ids:ch.ids,entry:ch.entry,exit:ch.exit,detailView:detail.id,title:detail.title,wires:required};
+    });
     const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)).map(n=>partialOf.has(n.id)?{...n,title:"_"+n.title}:n),edges:mapped.map(t=>({from:t.from,to:t.to,kind:t.relation}))};
     const display=serialize(projected);
     const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,wires:mapped.map(t=>t.route),traces:scenarios.map(t=>({title:t.title,steps:t.steps}))}]};
@@ -576,8 +609,10 @@ const BreadboardCore = (() => {
     if(partialDetails)html=html.replace("</section>",'<details open><summary>Shared partials</summary><ul>'+partialDetails+'</ul><p class="mu">Underscore-marked instances retain independent canonical IDs and connections.</p></details></section>');
     const verification='<details open><summary>Scenario and reverse-trace review</summary><p><strong>Declared mode:</strong> '+esc(review.mode)+' · '+esc(review.source)+' · requirements '+esc(review.requirements)+' · Appetite '+esc(review.appetite)+'. This is a declared review context, not acceptance.</p><p>'+esc(review.question)+'</p><ul>'+scenarios.map(s=>'<li><strong>'+esc(s.title)+'</strong>: '+esc(s.steps.join(" → "))+' · outcomes '+esc(s.outcomes.join(", "))+(s.systemWires.length?' · effects '+esc(s.systemWires.join("; ")):'')+'</li>').join("")+'</ul><details><summary>Reverse scan of canonical predecessors</summary><ul>'+reverse.map(r=>'<li>'+esc(r.id+': direct '+(r.direct.join("; ")||"none")+" · entries "+(r.roots.join(", ")||"none")+" · gaps "+(r.gaps.join(", ")||"none"))+'</li>').join("")+'</ul></details>'+(gaps.size?'<p><strong>Unresolved questions</strong></p><ul>'+[...gaps].map(([id,q])=>'<li>'+esc(id+" — "+q)+'</li>').join("")+'</ul>':'')+(omitted.length?'<p><strong>Scope exclusions</strong></p><ul>'+view.omissions.map(o=>'<li>'+esc(o.wire+" — "+o.reason)+'</li>').join("")+'</ul>':'')+'<p class="mu">Structural checks only. Source fidelity, causal order, effect interpretation and independent finger-trace review remain human review obligations.</p></details>';
     html=html.replace("</section>",verification+"</section>");
+    if(references.length)html=html.replace("</section>",'<details open><summary>Detached place references</summary><ul>'+references.map(r=>'<li>'+esc(r.name+" → "+r.target+" · "+by.get(r.target).title+" ("+r.transition+")")+'</li>').join("")+'</ul><p class="mu">These are repeated destination markers, not additional canonical places.</p></details></section>');
+    if(chunkDetails.length)html=html.replace("</section>",'<details open><summary>Chunks and detailed views</summary><ul>'+chunkDetails.map(ch=>'<li>'+esc(ch.name+" · "+ch.ids.join(", ")+" · "+ch.entry+" / "+ch.exit+" · expand view: "+ch.title)+'</li>').join("")+'</ul></details></section>');
     html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
-    return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size,scenarios,reverse,review}};
+    return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size,scenarios,reverse,review,references,chunkDetails}};
   }
   function renderView(src,plan,viewID=null,highlight=null,uid="composition",highlightMode="story"){
     const selected=Array.isArray(plan?.views)?plan.views.find(v=>v?.id===(viewID||plan.views[0]?.id)):null;
@@ -1474,7 +1509,7 @@ document.addEventListener("pointerup",e=>{
 });
 document.addEventListener("pointercancel",clearWireDraft);
 
-function playCompositionStep(section,key){const groups=[...section.querySelectorAll("g[data-wire],g[data-node]")],wire=groups.find(g=>g.dataset.wire===key);if(!wire&&key!==null)return;const ids=key===null?[]:[key.split(" ")[0],key.split(" ")[2]];for(const g of groups){if(!g.hasAttribute("data-initial-opacity"))g.setAttribute("data-initial-opacity",g.getAttribute("opacity")||"1");g.setAttribute("opacity",key===null?g.getAttribute("data-initial-opacity"):(g===wire||ids.includes(g.dataset.node)?"1":".2"));}section.querySelectorAll("[data-bb-step]").forEach(b=>b.setAttribute("aria-pressed",String(key!==null&&b.dataset.bbStep===key)));}
+function playCompositionStep(section,key){const groups=[...section.querySelectorAll("g[data-wire],g[data-node],g[data-reference-id]")],wire=groups.find(g=>g.dataset.wire===key);if(!wire&&key!==null)return;const ids=key===null?[]:[key.split(" ")[0],key.split(" ")[2]];for(const g of groups){if(!g.hasAttribute("data-initial-opacity"))g.setAttribute("data-initial-opacity",g.getAttribute("opacity")||"1");g.setAttribute("opacity",key===null?g.getAttribute("data-initial-opacity"):(g===wire||ids.includes(g.dataset.node)||wire?.dataset.wireReference&&wire.dataset.wireReference===g.dataset.referenceId?"1":".2"));}section.querySelectorAll("[data-bb-step]").forEach(b=>b.setAttribute("aria-pressed",String(key!==null&&b.dataset.bbStep===key)));}
 document.addEventListener("click",e=>{if(ignoreWireClick){ignoreWireClick=false;return}const pick=e.target.closest("#bb-pick-wire");if(pick){const active=pick.getAttribute("aria-pressed")!=="true";pick.setAttribute("aria-pressed",String(active));if(!active)clearWireDraft();$("#bb-wire-status").textContent=active?"Click endpoints or drag from an affordance to a destination.":"Canvas picking off.";return}if(e.target.closest("#bb-review-wire")){reviewNewWire();return}const node=e.target.closest("#dia g[data-node]");if(node&&$("#bb-pick-wire")?.getAttribute("aria-pressed")==="true"){pickWireNode(node);return}const step=e.target.closest("[data-bb-step],[data-bb-reset]");if(step){const section=step.closest(".bb-composition");if(section)playCompositionStep(section,step.dataset.bbReset!==undefined?null:step.dataset.bbStep);return}const t=e.target.closest("[data-top],[data-sub],[data-view],[data-opt],[data-addopt],[data-delopt],[data-story],[data-dot],[data-star],[data-rq],[data-rate],[data-pick],[data-add],[data-del],[data-z],[data-act],[data-addreq],[data-accept],[data-impact-rq],[data-ontology-rq]");if(!t)return;const d=t.dataset;T.msg="";
  if(d.top)T.top=d.top;if(d.ontologyRq!==undefined){T.top="shape";T.sub="board";T.view="fit";T.rq=+d.ontologyRq;}if(d.sub)T.sub=d.sub;if(d.view)T.view=d.view;if(d.opt!==undefined)T.opt=+d.opt;
  if(d.addopt!==undefined){addOpt();M.selectionAuthority="Working"}if(d.delopt!==undefined){delOpt();M.selectionAuthority="Working"}

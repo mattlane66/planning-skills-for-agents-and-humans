@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import BB from "./breadboard-core.cjs";
-const plans=["composition-example.json","composition-queue-candidate.json","composition-import-lifecycle.json","composition-invite-interaction.json","composition-purchase-review.json"].map(file=>JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8")));
+const plans=["composition-example.json","composition-queue-candidate.json","composition-import-lifecycle.json","composition-invite-interaction.json","composition-purchase-review.json","composition-search-chunk.json"].map(file=>JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8")));
 const out=resolve(process.argv[2]);mkdirSync(out,{recursive:true});
 const chrome=process.env.CHROME_BIN||"google-chrome";
 const boardSource=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -25,9 +25,9 @@ for(const plan of plans)for(const v of plan.views){
     const nodeBounds=all.map(g=>{const b=g.getBBox();return {id:g.dataset.node,x:b.x,y:b.y,w:b.width,h:b.height};});
     const labelBounds=[...svg.querySelectorAll("[data-wire-label]")].map(g=>{const b=g.getBBox();return {key:g.dataset.wireLabel,x:b.x,y:b.y,w:b.width,h:b.height};});
     const wirePaths=paths.map(g=>({key:g.dataset.wire,points:g.querySelector("path").getAttribute("d").match(/-?\d+(?:\.\d+)?/g).map(Number)}));
-    const cards=[...svg.querySelectorAll("[data-canvas-card]")].map(g=>{const b=g.getBBox(),r=g.querySelector("rect").getBBox();return {x:b.x,y:b.y,w:b.width,h:b.height,rx:r.x,ry:r.y,rw:r.width,rh:r.height};});
+    const cards=[...svg.querySelectorAll("[data-canvas-card]")].map(g=>{const b=g.getBBox(),r=g.querySelector("rect").getBBox();return {kind:g.dataset.canvasCard,refId:g.dataset.referenceId||null,x:b.x,y:b.y,w:b.width,h:b.height,rx:r.x,ry:r.y,rw:r.width,rh:r.height};});
     const result={cards,partials:all.filter(g=>g.textContent.includes("_Back to queue")).length,sketch:!!document.querySelector("[data-focal-sketch=SK1]"),systemDisclosure:!!document.querySelector(".bb-system-language"),paths:wirePaths,labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
-    const b=document.querySelector("[data-bb-step]");b.click();result.step=b.getAttribute("aria-pressed")==="true"&&!!svg.querySelector("g[data-wire][opacity='.2']");document.querySelector("[data-bb-reset]").click();result.reset=b.getAttribute("aria-pressed")==="false";const p=document.createElement("pre");p.id="browser-result";p.textContent=JSON.stringify(result);document.body.appendChild(p);})();
+    const b=document.querySelector("[data-bb-step]");b.click();result.step=b.getAttribute("aria-pressed")==="true"&&(paths.length===1||!!svg.querySelector("g[data-wire][opacity='.2']"));document.querySelector("[data-bb-reset]").click();result.reset=b.getAttribute("aria-pressed")==="false";const p=document.createElement("pre");p.id="browser-result";p.textContent=JSON.stringify(result);document.body.appendChild(p);})();
    </script>`;
   const testFile=resolve(out,v.id+"-check.html");writeFileSync(testFile,source.replace("</html>",oracle+"</html>"));
   const common=["--headless=new","--no-sandbox","--disable-gpu","--disable-background-networking","--disable-dev-shm-usage","--window-size=1280,900"];
@@ -39,9 +39,10 @@ for(const plan of plans)for(const v of plan.views){
   assert.deepEqual(actual.nodes,c.nodes.map(n=>n.id).sort());
   assert.deepEqual(actual.wires,c.routes.map(r=>r.key).sort());
   assert.ok(actual.step&&actual.reset,"actual trace highlight or reset failed");
-  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,BB.parse(plan.base_dsl).edges.length);assert.ok(result.html.includes("data-alternative-separator"));}
+  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,BB.parse(plan.base_dsl).edges.length);if(v.alternatives?.length)assert.ok(result.html.includes("data-alternative-separator"));}
   assert.deepEqual(actual.labels.map(l=>l.key).sort(),actual.wires,"each rendered wire needs a label or keyed effect");
-  if(v.id==="purchase-review"){assert.equal(actual.cards.length,1);assert.equal(actual.partials,2);assert.ok(actual.sketch);for(const b of actual.cards)assert.ok(b.x>=b.rx-1&&b.y>=b.ry-1&&b.x+b.w<=b.rx+b.rw+1&&b.y+b.h<=b.ry+b.rh+1,"system card text overflows");}
+  if(v.id==="search-chunk"){assert.equal(result.interaction.chunkDetails.length,1);assert.equal(actual.cards.length,1);assert.ok(result.html.includes("Query processing detail"));}
+  if(v.id==="purchase-review"){assert.equal(actual.cards.filter(c=>c.kind==="system").length,1);assert.equal(actual.cards.filter(c=>c.kind==="reference").length,1);assert.equal(actual.partials,2);assert.ok(actual.sketch);for(const b of actual.cards)assert.ok(b.x>=b.rx-1&&b.y>=b.ry-1&&b.x+b.w<=b.rx+b.rw+1&&b.y+b.h<=b.ry+b.rh+1,"system card text overflows");}
   const overlaps=(a,b)=>a.x<b.x+b.w-1&&a.x+a.w>b.x+1&&a.y<b.y+b.h-1&&a.y+a.h>b.y+1;
   row.labelCollisions=actual.labels.flatMap((l,i)=>[...actual.nodeBounds,...actual.cards,...actual.labels.slice(i+1)].filter(b=>overlaps(l,b)).map(b=>[l.key,b.id||b.key]));
   assert.deepEqual(row.labelCollisions,[],"rendered labels collide");
@@ -53,13 +54,14 @@ for(const plan of plans)for(const v of plan.views){
   for(const p of actual.paths){
     const [from,,to]=p.key.split(" "),xy=p.points;
     assert.ok(boundary(xy[0],xy[1],c.rects.get(from)),p.key+" source not attached");
-    assert.ok(boundary(xy.at(-2),xy.at(-1),c.rects.get(to)),p.key+" target not attached");
+    const route=c.routes.find(r=>r.key===p.key),target=route.reference?c.cards.find(card=>card.refId===route.reference):c.rects.get(to);
+    assert.ok(boundary(xy.at(-2),xy.at(-1),target),p.key+" target not attached");
   }
   const span=(a,b,c,d)=>Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d));
   const shared=(a,b)=>a[0]===a[2]&&b[0]===b[2]&&a[0]===b[0]&&span(a[1],a[3],b[1],b[3])>0||a[1]===a[3]&&b[1]===b[3]&&a[1]===b[1]&&span(a[0],a[2],b[0],b[2])>0;
   const perpendicularCross=(a,b)=>a[0]===a[2]&&b[1]===b[3]&&a[0]>Math.min(b[0],b[2])&&a[0]<Math.max(b[0],b[2])&&b[1]>Math.min(a[1],a[3])&&b[1]<Math.max(a[1],a[3])||a[1]===a[3]&&b[0]===b[2]&&b[0]>Math.min(a[0],a[2])&&b[0]<Math.max(a[0],a[2])&&a[1]>Math.min(b[1],b[3])&&a[1]<Math.max(b[1],b[3]);
   row.crossings=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>perpendicularCross(x,y)))).map(b=>[a.key,b.key]));
-  if(v.id==="invite-interaction")assert.deepEqual(row.crossings,[],"interaction circuit should have no crossing wires in the invitation fixture");
+  if(["invite-interaction","purchase-review","search-chunk"].includes(v.id))assert.deepEqual(row.crossings,[],"interaction circuit should have no crossing wires in the invitation fixture");
   row.sharedSegments=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>shared(x,y)))).map(b=>[a.key,b.key]));
   assert.deepEqual(row.sharedSegments,[],"rendered wires share a segment");
   const intrudes=(s,r)=>s[0]===s[2]?s[0]>r.x&&s[0]<r.x+r.w&&span(s[1],s[3],r.y,r.y+r.h)>0:s[1]===s[3]&&s[1]>r.y&&s[1]<r.y+r.h&&span(s[0],s[2],r.x,r.x+r.w)>0;

@@ -47,7 +47,10 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  const source=p.base_dsl,res=BB.renderView(source,p);
  assert.equal(res.interaction.covered.length,11);
  assert.equal(res.composition.routes.length,6);
- assert.equal(res.composition.cards.length,1);
+ assert.equal(res.composition.cards.filter(c=>c.kind==="system").length,1);
+ assert.equal(res.composition.cards.filter(c=>c.kind==="reference").length,1);
+ assert.equal(res.composition.routes.find(r=>r.key==="U7 navigate P2").reference,"_requestDetails");
+ assert.match(res.html,/data-reference-id="_requestDetails"/);
  assert.equal((res.html.match(/>_Back to queue</g)||[]).length,2);
  assert.match(res.html,/data-focal-sketch="SK1"/);
  assert.match(res.html,/data-alternative-separator="P2"/);
@@ -58,6 +61,7 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  reject(v=>{v.systemCards[0].y=260;},/Overlapping/);
  reject(v=>v.annotations[0].comparison[1].rows=["[ Paid ]"],/Invalid focal/);
  reject(v=>v.annotations[1].target="P4",/actual destination/);
+ reject(v=>v.references[0].target="P4",/canonical place/);
  assert.equal(res.interaction.scenarios[0].steps.length,3);
  assert.ok(res.interaction.reverse.find(x=>x.id==="U4").roots.includes("U3"));
  assert.match(BB.renderView(source,p,null,new Set(["S1"]), "audit","requirement").html,/data-wire="U3 navigate P3" opacity="1"/);
@@ -81,4 +85,15 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  q.review.gaps.push({id:"N2",question:"Source of cycle unknown"});
  assert.ok(BB.renderView(q.base_dsl,q).interaction.reverse[0].gaps.includes("N2"));
  console.log("Typed local consequences and independent upstream cycle checks passed");
+}
+
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-search-chunk.json",import.meta.url),"utf8")),r=BB.renderView(p.base_dsl,p);
+ assert.equal(r.interaction.chunkDetails.length,1);
+ assert.equal(r.interaction.chunkDetails[0].wires.length,3);
+ assert.equal(r.composition.routes[0].edge.kind,"return");
+ assert.equal(BB.renderView(p.base_dsl,p,"search-detail").composition.routes.length,3);
+ const q=clone(p);q.views[0].chunks[0].exit="N1 control N2";assert.throws(()=>BB.renderView(q.base_dsl,q),/exactly one canonical entry/);
+ const z=clone(p);z.views[0].chunks[0].detailView="missing";assert.throws(()=>BB.renderView(z.base_dsl,z),/separate expanded/);
+ console.log("Detached references preserve canonical endpoints; chunks preserve exact boundary and expanded details");
 }

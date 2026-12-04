@@ -1,0 +1,166 @@
+{
+  "kind": "BreadboardComposition",
+  "version": 1,
+  "base_dsl": "version: breadboard/v1\nP1 | place | Search | Query | app\nU1 | ui | Search | Submit query | app | in=P1\nU2 | ui | Results | Returned rows | app | in=P1\nN1 | nonui | Parse query | Normalize the query | proposed\nN2 | nonui | Find rows | Retrieve matching rows | proposed\nU1 -> N1 : control\nN1 -> N2 : control\nN2 -> U2 : return\n",
+  "review": {
+    "mode": "candidate-shape",
+    "source": "Illustrative notation fixture; no accepted shaping artifact",
+    "candidate": "Search candidate",
+    "question": "Can a hidden single-entry/single-output mechanism be collapsed without losing its actual boundary or typed return?",
+    "requirements": "Working",
+    "appetite": "Unset",
+    "entries": [
+      "U1"
+    ],
+    "displays": [
+      "U2"
+    ],
+    "gaps": [],
+    "system": [
+      {
+        "id": "N1",
+        "status": "proposed"
+      },
+      {
+        "id": "N2",
+        "status": "proposed"
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "search-chunk",
+      "mode": "interaction",
+      "scope": "overview",
+      "title": "Search and return results",
+      "purpose": "The local return is a consequence, not another page.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 48,
+          "y": 40,
+          "w": 220
+        },
+        {
+          "id": "U1",
+          "x": 48,
+          "y": 124,
+          "w": 220
+        },
+        {
+          "id": "U2",
+          "x": 48,
+          "y": 260,
+          "w": 220
+        }
+      ],
+      "transitions": [
+        {
+          "from": "U1",
+          "to": "U2",
+          "path": [
+            "U1 control N1",
+            "N1 control N2",
+            "N2 return U2"
+          ],
+          "fromPort": "B",
+          "toPort": "T"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Search",
+          "steps": [
+            "U1 return U2"
+          ],
+          "outcomes": [
+            "U2"
+          ]
+        }
+      ],
+      "chunks": [
+        {
+          "name": "Query processing",
+          "at": "U1",
+          "ids": [
+            "N1",
+            "N2"
+          ],
+          "entry": "U1 control N1",
+          "exit": "N2 return U2",
+          "detailView": "search-detail",
+          "x": 380,
+          "y": 140,
+          "w": 240
+        }
+      ]
+    },
+    {
+      "id": "search-detail",
+      "title": "Query processing detail",
+      "purpose": "Expand the single-entry and single-output chunk with exact canonical internal wires.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 48,
+          "y": 40,
+          "w": 220
+        },
+        {
+          "id": "U1",
+          "x": 48,
+          "y": 124,
+          "w": 220
+        },
+        {
+          "id": "U2",
+          "x": 48,
+          "y": 260,
+          "w": 220
+        },
+        {
+          "id": "N1",
+          "x": 380,
+          "y": 124,
+          "w": 224
+        },
+        {
+          "id": "N2",
+          "x": 380,
+          "y": 260,
+          "w": 224
+        }
+      ],
+      "wires": [
+        {
+          "key": "U1 control N1",
+          "effect": "Query enters",
+          "fromPort": "R",
+          "toPort": "L"
+        },
+        {
+          "key": "N1 control N2",
+          "effect": "Normalized query",
+          "fromPort": "B",
+          "toPort": "T"
+        },
+        {
+          "key": "N2 return U2",
+          "effect": "Matching rows returned",
+          "fromPort": "L",
+          "toPort": "R"
+        }
+      ],
+      "traces": [
+        {
+          "title": "Query processing",
+          "steps": [
+            "U1 control N1",
+            "N1 control N2",
+            "N2 return U2"
+          ]
+        }
+      ]
+    }
+  ]
+}
