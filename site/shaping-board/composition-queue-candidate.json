@@ -1,0 +1,111 @@
+{
+  "kind": "BreadboardComposition",
+  "version": 1,
+  "base_dsl": "version: breadboard/v1\nP1 | place | Queue | Pending requests | app\nP2 | place | Request | Review one request | app\nU1 | ui | Review pending request | Enter request | app | in=P1\nU2 | ui | Confirm | Candidate action | app | in=P2\nN1 | nonui | Mark done | Implementation unknown | unknown\nS1 | store | Pending/done marker | Storage unknown | conceptual\nU3 | ui | Pending list excludes done request | Narrated expected consequence | app | in=P1\nU1 -> P2 : navigate\nU2 -> N1 : control\nN1 -> S1 : write\nN1 -> P1 : navigate\nS1 -> U3 : return\n",
+  "views": [
+    {
+      "id": "queue-review",
+      "title": "Queue review — candidate A",
+      "purpose": "Explore how a pending request becomes visibly done. This is a working candidate: no persistence, permissions, error handling or cancel mechanism is established. Source: repository guided-whiteboard candidate.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 48,
+          "y": 44,
+          "w": 240
+        },
+        {
+          "id": "U1",
+          "x": 48,
+          "y": 112,
+          "w": 240
+        },
+        {
+          "id": "U3",
+          "x": 48,
+          "y": 208,
+          "w": 240
+        },
+        {
+          "id": "P2",
+          "x": 832,
+          "y": 44,
+          "w": 224
+        },
+        {
+          "id": "U2",
+          "x": 832,
+          "y": 120,
+          "w": 224
+        },
+        {
+          "id": "N1",
+          "x": 832,
+          "y": 292,
+          "w": 224
+        },
+        {
+          "id": "S1",
+          "x": 404,
+          "y": 292,
+          "w": 240
+        }
+      ],
+      "wires": [
+        {
+          "key": "U1 navigate P2",
+          "effect": "request opens",
+          "fromPort": "R",
+          "toPort": "L"
+        },
+        {
+          "key": "U2 control N1",
+          "effect": "mark request done",
+          "fromPort": "B",
+          "toPort": "T"
+        },
+        {
+          "key": "N1 write S1",
+          "effect": "pending → done",
+          "fromPort": "L",
+          "toPort": "R"
+        },
+        {
+          "key": "N1 navigate P1",
+          "effect": "return to queue",
+          "fromPort": "T",
+          "toPort": "R"
+        },
+        {
+          "key": "S1 return U3",
+          "effect": "done request excluded",
+          "fromPort": "L",
+          "toPort": "R"
+        }
+      ],
+      "traces": [
+        {
+          "title": "Open pending request",
+          "steps": [
+            "U1 navigate P2"
+          ]
+        },
+        {
+          "title": "Confirm and return",
+          "steps": [
+            "U2 control N1",
+            "N1 navigate P1"
+          ]
+        },
+        {
+          "title": "Expected state effect",
+          "steps": [
+            "U2 control N1",
+            "N1 write S1",
+            "S1 return U3"
+          ]
+        }
+      ]
+    }
+  ]
+}

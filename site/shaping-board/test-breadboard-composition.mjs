@@ -33,4 +33,5 @@ assert.equal(direct.points.length,2,"short aligned routes must not backtrack");
 assert.match(full.html,/Check required fields/);
 assert.match(full.html,/data-bb-step=/);
 assert.match(full.html,/Wire effects/);
+for(const file of ["composition-queue-candidate.json","composition-import-lifecycle.json"]){const p=JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8"));for(const v of p.views){const r=BB.renderComposition(p.base_dsl,p,v.id);assert.equal(r.composition.routes.length,v.wires.length);assert.equal(r.html.match(/data-wire-label=/g).length,v.wires.length);assert.equal(BB.canonical(p.base_dsl),p.base_dsl);}}
 console.log("Interaction composition: canonical fidelity, scopes, effects, traces, routing, stale rejection and escaping passed");

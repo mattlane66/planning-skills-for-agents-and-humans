@@ -40,14 +40,14 @@
         },
         {
           "id": "P2",
-          "x": 936,
+          "x": 916,
           "y": 40,
           "w": 208
         },
         {
           "id": "U3",
-          "x": 936,
-          "y": 112,
+          "x": 916,
+          "y": 132,
           "w": 208
         }
       ],
@@ -80,7 +80,7 @@
           "key": "S1 navigate P2",
           "effect": "saved receipt opens",
           "fromPort": "R",
-          "toPort": "B"
+          "toPort": "L"
         },
         {
           "key": "P2 show U3",

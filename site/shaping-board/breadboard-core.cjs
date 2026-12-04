@@ -205,8 +205,9 @@ const BreadboardCore = (() => {
       return true;
     };
     const port=(r,p)=>{
-      if(p==="L")return [point(r.x,r.y+r.h/2),point(r.x-12,r.y+r.h/2)];
-      if(p==="R")return [point(r.x+r.w,r.y+r.h/2),point(r.x+r.w+12,r.y+r.h/2)];
+      const row=r.source.kind==="place"?r.y+r.h-1:r.y+r.h/2;
+      if(p==="L")return [point(r.x,row),point(r.x-12,row)];
+      if(p==="R")return [point(r.x+r.w,row),point(r.x+r.w+12,row)];
       if(p==="T")return [point(r.x+r.w/2,r.y),point(r.x+r.w/2,r.y-12)];
       if(p==="B")return [point(r.x+r.w/2,r.y+r.h),point(r.x+r.w/2,r.y+r.h+12)];
       throw Error("Unknown port: "+p);
@@ -228,7 +229,7 @@ const BreadboardCore = (() => {
       const a=rects.get(e.from),b=rects.get(e.to);let best=null,bestScore=Infinity;
       const consider=p=>{p=pathClean(p);if(!valid(p))return;const s=score(p);if(s<bestScore){best=p;bestScore=s;}};
       const allowed=["L","R","T","B"];
-      const fromPorts=w.fromPort?[w.fromPort]:allowed,toPorts=w.toPort?[w.toPort]:allowed;
+      const fromPorts=w.fromPort?[w.fromPort]:a.source.kind==="place"?["L","R","B"]:allowed,toPorts=w.toPort?[w.toPort]:b.source.kind==="place"?["L","R","B"]:allowed;
       if(w.via!==undefined&&(!Array.isArray(w.via)||w.via.length>8||!w.fromPort||!w.toPort||w.via.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isInteger))))throw Error("Invalid explicit waypoints for "+w.key);
       for(const fp of fromPorts)for(const tp of toPorts){
         if(!allowed.includes(fp)||!allowed.includes(tp))throw Error("Invalid port for "+w.key);
@@ -260,24 +261,27 @@ const BreadboardCore = (() => {
     const markup=c.routes.map((r,index)=>{
       const e=r.edge,d=r.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
       const data=dataWire(e.kind),color=data?"#8b4b42":"#364152",opacity=!h||h.has(e.from)&&h.has(e.to)?1:.18;
-      const longest=r.points.slice(1).map((b,i)=>({a:r.points[i],b,len:Math.abs(b.x-r.points[i].x)+Math.abs(b.y-r.points[i].y)})).sort((a,b)=>b.len-a.len)[0];
-      // Labels run in a separate keyed effect list when there is no horizontal room.
-      // No tiny type or labels written on top of neighboring affordances.
-      const x=(longest.a.x+longest.b.x)/2,y=(longest.a.y+longest.b.y)/2;
-      const labelWidth=r.effect.length*7+12;
-      const labelRect={x:x-labelWidth/2,y:y-19,w:labelWidth,h:17};
+
+      // Try actual text first, in a free region beside the routed segment.
+      // No label or key may sit on an element or another wire.
+      const segments=r.points.slice(1).map((b,i)=>({a:r.points[i],b,len:Math.abs(b.x-r.points[i].x)+Math.abs(b.y-r.points[i].y)})).sort((a,b)=>b.len-a.len);
       const collision=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-      const occupied=[...c.rects.values(),...labelRects];
-      const label=longest.a.y===longest.b.y&&longest.len>=labelWidth+8&&labelRect.x>=2&&!occupied.some(a=>collision(a,labelRect));
-      if(label)labelRects.push(labelRect);
-      // When the effect doesn't fit on the path, mark the wire with a visible
-      // numbered key and show its text in the compact effect index.
-      let badge="";
-      if(!label){
-        const bx=longest.a.y===longest.b.y?x:x+12,by=longest.a.y===longest.b.y?y-11:y;
-        badge='<circle cx="'+bx+'" cy="'+by+'" r="9" fill="#fff" stroke="'+color+'" stroke-width="1"/><text x="'+bx+'" y="'+(by+3.4)+'" text-anchor="middle" font-size="10" font-weight="650" fill="'+color+'">'+(index+1)+'</text>';
+      const lineHits=(a,b,r)=>a.x===b.x?a.x>=r.x&&a.x<=r.x+r.w&&Math.max(a.y,b.y)>r.y&&Math.min(a.y,b.y)<r.y+r.h:a.y>=r.y&&a.y<=r.y+r.h&&Math.max(a.x,b.x)>r.x&&Math.min(a.x,b.x)<r.x+r.w;
+      const free=rect=>rect.x>=2&&rect.y>=2&&rect.x+rect.w<=c.width-2&&rect.y+rect.h<=c.height-2&&![...c.rects.values(),...labelRects].some(a=>collision(a,rect))&&!c.routes.some(route=>route.points.slice(1).some((b,i)=>lineHits(route.points[i],b,rect)));
+      let annotation=null;
+      function choose(w,h,mode){
+        for(const s of segments)for(const frac of [.5,.3,.7,.15,.85]){
+          const x=s.a.x+(s.b.x-s.a.x)*frac,y=s.a.y+(s.b.y-s.a.y)*frac;
+          const horizontal=s.a.y===s.b.y;
+          const candidates=horizontal?[{x:x-w/2,y:y-h-5,w,h},{x:x-w/2,y:y+5,w,h}]:[{x:x+5,y:y-h/2,w,h},{x:x-w-5,y:y-h/2,w,h}];
+          for(const rect of candidates)if(free(rect)){annotation={rect,mode,point:{x,y}};labelRects.push(rect);return true;}
+        }
+        return false;
       }
-      return '<g data-wire="'+esc(r.key)+'" opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+(label?'<text x="'+x+'" y="'+(y-5)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="5">'+esc(r.effect)+'</text>':badge)+'</g>';
+      if(!choose(r.effect.length*7+12,17,"text")&&!choose(20,20,"index"))throw Error("No unobstructed effect label for "+r.key+"; allow more whitespace");
+      const q=annotation.rect,cx=q.x+q.w/2,cy=q.y+q.h/2;
+      const label=annotation.mode==="text"?'<text data-wire-label="'+esc(r.key)+'" data-effect-mode="text" x="'+cx+'" y="'+(cy+4.1)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="4">'+esc(r.effect)+'</text>':'<g data-wire-label="'+esc(r.key)+'" data-effect-mode="index"><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#fff" stroke="'+color+'" stroke-width="1"/><text x="'+cx+'" y="'+(cy+3.4)+'" text-anchor="middle" font-size="10" font-weight="650" fill="'+color+'">'+(index+1)+'</text></g>';
+      return '<g data-wire="'+esc(r.key)+'" opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+label+'</g>';
     }).join("");
     const nodes=c.nodes.map(n=>{
       const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
