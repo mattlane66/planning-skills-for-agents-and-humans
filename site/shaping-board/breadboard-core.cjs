@@ -151,7 +151,6 @@ const BreadboardCore = (() => {
   // Composition is a disposable, revision-bound visual interpretation, not a second model.
   const wireKey=e=>e.from+" "+e.kind+" "+e.to;
   const dataWire=k=>["read","write","return","show"].includes(k);
-  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   function composition(src,plan,viewID){
     const graph=parse(src);
     if(graph.err.length)throw Error(graph.err.join("; "));
@@ -172,8 +171,9 @@ const BreadboardCore = (() => {
       // Reserve readable text; wrap instead of scale-to-fit.
       const font=source.kind==="place"?19:source.kind==="ui"?16:14;
       const title=lines(source.title,Math.floor((w-20)/(font*.65)));
-      const h=source.kind==="place"?Math.max(46,27+title.length*23):Math.max(44,23+title.length*19);
-      rects.set(n.id,{x:n.x,y:n.y,w,h,title,font,source});
+      const detail=["nonui","decision","store"].includes(source.kind)?lines(source.detail,Math.floor((w-20)/8)):[];
+      const h=source.kind==="place"?Math.max(46,27+title.length*23):Math.max(44,23+title.length*19+detail.length*16);
+      rects.set(n.id,{x:n.x,y:n.y,w,h,title,detail,font,source});
     }
     const nodes=graph.nodes.filter(n=>rects.has(n.id));
     const list=[...rects.values()];
@@ -189,7 +189,15 @@ const BreadboardCore = (() => {
     const point=(x,y)=>({x,y});
     const same=(a,b)=>a.x===b.x&&a.y===b.y;
     const segment=(a,b)=>a.x===b.x||a.y===b.y;
-    const pathClean=p=>p.filter((q,i)=>!i||!same(q,p[i-1]));
+    const pathClean=p=>{
+      const out=[];
+      for(const q of p){if(out.length&&same(q,out[out.length-1]))continue;while(out.length>=2){const a=out[out.length-2],b=out[out.length-1];const collinear=a.x===b.x&&b.x===q.x||a.y===b.y&&b.y===q.y;
+        if(!collinear)break;
+        const forward=(b.x-a.x)*(q.x-b.x)+(b.y-a.y)*(q.y-b.y);
+        if(forward<0)return [];out.pop();}
+        out.push(q);}
+      return out;
+    };
     const hit=(a,b,r)=>{
       // Boundary contacts are allowed, interior crossings are not.
       if(a.x===b.x)return a.x>r.x&&a.x<r.x+r.w&&Math.max(a.y,b.y)>r.y&&Math.min(a.y,b.y)<r.y+r.h;
@@ -225,6 +233,8 @@ const BreadboardCore = (() => {
       for(const fp of fromPorts)for(const tp of toPorts){
         if(!allowed.includes(fp)||!allowed.includes(tp))throw Error("Invalid port for "+w.key);
         const [start,s]=port(a,fp),[end,t]=port(b,tp);
+        // The aligned, face-to-face case needs no 12px doglegs, especially in short gaps.
+        if(!w.via&&segment(start,end)&&(s.x-start.x)*(end.x-start.x)+(s.y-start.y)*(end.y-start.y)>0&&(t.x-end.x)*(start.x-end.x)+(t.y-end.y)*(start.y-end.y)>0)consider([start,end]);
         if(w.via){consider([start,s,...w.via.map(p=>point(...p)),t,end]);continue;}
         consider([start,s,point(t.x,s.y),t,end]);consider([start,s,point(s.x,t.y),t,end]);
         for(const x of tracksX)consider([start,s,point(x,s.y),point(x,t.y),t,end]);
@@ -246,15 +256,28 @@ const BreadboardCore = (() => {
   function renderComposition(src,plan,viewID=null,highlight=null,uid="composition"){
     const c=composition(src,plan,viewID),id=/^[a-zA-Z0-9_-]{1,40}$/.test(uid)?uid:"composition";
     const h=highlight instanceof Set?highlight:null;
-    const markup=c.routes.map(r=>{
+    const labelRects=[];
+    const markup=c.routes.map((r,index)=>{
       const e=r.edge,d=r.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
       const data=dataWire(e.kind),color=data?"#8b4b42":"#364152",opacity=!h||h.has(e.from)&&h.has(e.to)?1:.18;
       const longest=r.points.slice(1).map((b,i)=>({a:r.points[i],b,len:Math.abs(b.x-r.points[i].x)+Math.abs(b.y-r.points[i].y)})).sort((a,b)=>b.len-a.len)[0];
       // Labels run in a separate keyed effect list when there is no horizontal room.
       // No tiny type or labels written on top of neighboring affordances.
       const x=(longest.a.x+longest.b.x)/2,y=(longest.a.y+longest.b.y)/2;
-      const label=longest.a.y===longest.b.y&&longest.len>=r.effect.length*7+18&&!Array.from(c.rects.values()).some(a=>x-r.effect.length*3.5<a.x+a.w&&x+r.effect.length*3.5>a.x&&y-21<a.y+a.h&&y>a.y);
-      return '<g data-wire="'+esc(r.key)+'" opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+(label?'<text x="'+x+'" y="'+(y-5)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="5">'+esc(r.effect)+'</text>':'')+'</g>';
+      const labelWidth=r.effect.length*7+12;
+      const labelRect={x:x-labelWidth/2,y:y-19,w:labelWidth,h:17};
+      const collision=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+      const occupied=[...c.rects.values(),...labelRects];
+      const label=longest.a.y===longest.b.y&&longest.len>=labelWidth+8&&labelRect.x>=2&&!occupied.some(a=>collision(a,labelRect));
+      if(label)labelRects.push(labelRect);
+      // When the effect doesn't fit on the path, mark the wire with a visible
+      // numbered key and show its text in the compact effect index.
+      let badge="";
+      if(!label){
+        const bx=longest.a.y===longest.b.y?x:x+12,by=longest.a.y===longest.b.y?y-11:y;
+        badge='<circle cx="'+bx+'" cy="'+by+'" r="9" fill="#fff" stroke="'+color+'" stroke-width="1"/><text x="'+bx+'" y="'+(by+3.4)+'" text-anchor="middle" font-size="10" font-weight="650" fill="'+color+'">'+(index+1)+'</text>';
+      }
+      return '<g data-wire="'+esc(r.key)+'" opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+(label?'<text x="'+x+'" y="'+(y-5)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="5">'+esc(r.effect)+'</text>':badge)+'</g>';
     }).join("");
     const nodes=c.nodes.map(n=>{
       const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
@@ -262,12 +285,13 @@ const BreadboardCore = (() => {
       const shape=place?'<path d="M'+r.x+' '+(r.y+r.h-1)+' H'+(r.x+r.w)+'" stroke="#b65c24" stroke-width="2.5"/>':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+bg+'" '+(store?'stroke="#8b4b42" stroke-dasharray="3 3"':'')+'/>';
       const label='<text x="'+(r.x+10)+'" y="'+(r.y+13)+'" fill="'+fg+'" font-size="10" font-weight="600">'+esc(n.id+(n.kind==="decision"?" · decision":n.kind==="store"?" · store":""))+'</text>';
       const title=r.title.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+i*(place?23:19))+'" font-size="'+r.font+'" font-weight="'+(place?"700":ui?"550":"450")+'" fill="'+fg+'">'+esc(line)+'</text>').join("");
-      return '<g data-node="'+esc(n.id)+'" data-kind="'+n.kind+'" data-parent="'+esc(n.parent||"")+'" opacity="'+opacity+'"><title>'+esc(n.id+" — "+n.title+": "+n.detail+" ("+n.system+")")+'</title>'+shape+label+title+'</g>';
+      const detail=r.detail.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+(r.title.length-1)*19+17+i*16)+'" fill="'+fg+'" font-size="12">'+esc(line)+'</text>').join("");
+      return '<g data-node="'+esc(n.id)+'" data-kind="'+n.kind+'" data-parent="'+esc(n.parent||"")+'" opacity="'+opacity+'"><title>'+esc(n.id+" — "+n.title+": "+n.detail+" ("+n.system+")")+'</title>'+shape+label+title+detail+'</g>';
     }).join("");
     const markers=[["control","#364152"],["data","#8b4b42"]].map(([k,color])=>'<marker id="'+id+'-'+k+'" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="'+color+'"/></marker>').join("");
-    const effectList=c.routes.map(r=>'<li><b>'+esc(r.edge.from+" → "+r.edge.to)+'</b>: '+esc(r.effect)+' <small>('+esc(r.edge.kind)+')</small></li>').join("");
-    const traces=c.traces.map(t=>'<li><b>'+esc(t.title)+'</b>: '+esc(t.steps.map(k=>{const e=c.routes.find(r=>r.key===k);return e.edge.from+" → "+e.edge.to;}).join("; "))+'</li>').join("");
-    const html='<section class="bb-composition" style="color:#293544"><h3>'+esc(c.view.title)+'</h3><p class="mu">'+esc(c.view.purpose)+'</p><p class="mu">Projection only · '+c.omittedNodes+' nodes and '+c.omittedWires+' wires omitted. Canonical model unchanged.</p><div tabindex="0" aria-label="Scrollable interaction schematic" style="overflow:auto;max-height:75vh;background:white;border:1px solid #e1e4e9;border-radius:4px"><svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+c.width+' '+c.height+'" style="display:block;max-width:none;font-family:system-ui,sans-serif" role="img" aria-label="'+esc(c.view.title)+'"><defs>'+markers+'</defs>'+markup+nodes+'</svg></div><p class="mu">Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence</p><details><summary>Wire effects and behavior traces</summary><ul>'+effectList+'</ul><ol>'+traces+'</ol></details></section>';
+    const effectList=c.routes.map((r,i)=>'<li><b>'+(i+1)+'. '+esc(r.edge.from+" → "+r.edge.to)+'</b>: '+esc(r.effect)+' <small>('+esc(r.edge.kind)+')</small></li>').join("");
+    const traces=c.traces.map((t,i)=>'<li><b>'+esc(t.title)+'</b><ol>'+t.steps.map((k,j)=>{const e=c.routes.find(r=>r.key===k);return '<li><button type="button" data-bb-step="'+esc(k)+'" aria-pressed="false">'+esc(e.edge.from+" → "+e.edge.to+" · "+e.effect)+'</button></li>';}).join("")+'</ol></li>').join("");
+    const html='<section class="bb-composition" style="min-width:0"><h3>'+esc(c.view.title)+'</h3><p class="mu">'+esc(c.view.purpose)+'</p><p class="mu">Projection only · '+c.omittedNodes+' nodes and '+c.omittedWires+' wires omitted. Canonical model unchanged.</p><div tabindex="0" aria-label="Scrollable interaction schematic" style="overflow:auto;max-height:75vh;background:white;border:1px solid #e1e4e9;border-radius:4px"><svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+c.width+' '+c.height+'" style="display:block;max-width:none;font-family:system-ui,sans-serif" role="img" aria-label="'+esc(c.view.title)+'"><defs>'+markers+'</defs>'+markup+nodes+'</svg></div><p class="mu">Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence</p><details open><summary>Wire effects</summary><ol style="list-style:none;padding-left:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:5px 16px;font-size:12px">'+effectList+'</ol></details><details><summary>Play through a behavior</summary><button type="button" data-bb-reset="1">Show whole view</button><ol>'+traces+'</ol></details></section>';
     return {err:[],html,composition:c};
   }
 

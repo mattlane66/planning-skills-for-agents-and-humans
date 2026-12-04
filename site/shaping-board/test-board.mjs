@@ -301,3 +301,27 @@ assert.match(run('reconciliationDraft()'),/Record-level semantic changes/);
 assert.doesNotMatch(run('breadboardPatchReview()'),/<\/div<\/section>/,'closing tags must be valid');
 
 console.log('Shaping Board smoke: passed parser, per-candidate trace, gate, schema draft export and AI bridge validation, inspectability and review');
+
+
+// Interaction schematic sidecars are visual only and preserve behavioral authority.
+{
+ const compositionPlan=JSON.parse(readFileSync(new URL("./composition-example.json",import.meta.url),"utf8"));
+ run("M.options[0].dsl="+JSON.stringify(compositionPlan.base_dsl)+";M.options[0].composition="+JSON.stringify(JSON.stringify(compositionPlan))+";M.options[0].compositionView='overview';M.selectionAuthority='Accepted';T.top='shape';T.sub='board';T.view='paths';T.opt=0;T.rq=T.story=null;render()");
+ assert.equal(w.document.querySelectorAll("#dia g[data-node]").length,7);
+ assert.equal(w.document.querySelectorAll("#dia g[data-wire]").length,6);
+ const selector=w.document.querySelector("[data-composition-view='0']");assert.ok(selector);
+ selector.value="recovery";selector.dispatchEvent(new w.Event("change",{bubbles:true}));
+ assert.equal(w.document.querySelectorAll("#dia g[data-node]").length,4);
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ assert.equal(run("M.options[0].dsl"),compositionPlan.base_dsl);
+ const step=w.document.querySelector("#dia [data-bb-step]");assert.ok(step);step.click();
+ assert.equal(step.getAttribute("aria-pressed"),"true");
+ assert.ok(w.document.querySelector("#dia g[data-wire][opacity='.2']"));
+ w.document.querySelector("#dia [data-bb-reset]").click();
+ assert.equal(step.getAttribute("aria-pressed"),"false");
+ run("M.options[0].dsl=M.options[0].dsl.replace('Click send','Changed');render()");
+ assert.match(w.document.querySelector("#dia").textContent,/Composition not applied: Stale/);
+ assert.equal(w.document.querySelectorAll("#dia .bx").length,1);
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ console.log("Composition UI: view switching, trace playback and stale fallback preserve model and authority");
+}
