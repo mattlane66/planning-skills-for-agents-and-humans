@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
+from program_allocation import ADAPTIVE, choose_wave, previously_opened
 from program_store import a_time, digest, revision_status
 from program_synthesis import DECISIONS, count, entry_by_id, entry_status, refs, require_contract, save_entry, slug, text
 from public_snapshot import PublicSnapshot
@@ -13,8 +14,9 @@ from source_search import pyramiding_policy_comparison
 from study_fingerprint import canonical_digest
 
 ROUTES = {"NEED": "PYRAMID", "SOLUTION": "SOLUTION_LED", "CONSTRAINT": "ANALOG",
-          "ENABLER": "PAIR_LED", "CONTRADICTION": "NEED_SOLUTION"}
-POLICIES = {"SEMANTIC_SEARCH", "SEQUENTIAL_PYRAMID", "PARALLEL_PYRAMID"}
+          "ENABLER": "PAIR_LED", "CONTRADICTION": "NEED_SOLUTION",
+          "NETWORK": "NETWORK", "OBSERVATION": "QUALIFICATION"}
+POLICIES = {"SEMANTIC_SEARCH", "SEQUENTIAL_PYRAMID", "PARALLEL_PYRAMID", ADAPTIVE}
 
 
 def investigation_plan(program, packet, capture_path, *, now=None):
@@ -73,6 +75,10 @@ def investigation_plan(program, packet, capture_path, *, now=None):
                 "capture_sha256": receipt["packet_sha256"], "acquisition_basis": receipt["acquisition_basis"],
                 "captured_at": receipt["captured_at"], "policy": policy, "source_limit": source_limit,
                 "branches": plan, "referrals": referrals, "basis_refs": basis, "previous": previous}
+    if policy == ADAPTIVE:
+        sources, origins = previously_opened(
+            [item for item in history if item["acquisition_basis"] == receipt["acquisition_basis"]])
+        manifest.update(prior_sources=sorted(sources), prior_origins=sorted(origins))
     return manifest, capture
 
 
@@ -107,24 +113,31 @@ def execute_investigation(program, packet, capture_path, approval, *, now=None):
     # Schedule ready routes in bounded waves. Commit outputs in route order
     # regardless of worker completion order, so an exact replay is deterministic.
     opened = 0
+    allocations = []
+    opened_sources, opened_origins = set(plan.get("prior_sources", [])), set(plan.get("prior_origins", []))
     with ThreadPoolExecutor(max_workers=min(8, len(report))) as workers:
         while opened < plan["source_limit"]:
             wave = []
             remaining = plan["source_limit"] - opened
-            for branch in plan["branches"]:
-                identifier = branch["id"]
-                if any(not report[parent]["outputs"] for parent in branch["after"]):
-                    continue
-                queue = pending[identifier]
-                while queue and queue[0][0] in visited[identifier]:
-                    queue.popleft()
-                if not queue:
-                    continue
-                url, arrived_by = queue.popleft()
-                visited[identifier].add(url)
-                wave.append((branch, url, arrived_by))
-                if policy == "SEQUENTIAL_PYRAMID" or len(wave) == remaining:
-                    break
+            if policy == ADAPTIVE:
+                wave, choice = choose_wave(
+                    plan, capture, pending, report, remaining, opened_sources, opened_origins)
+                allocations.append(choice)
+            else:
+                for branch in plan["branches"]:
+                    identifier = branch["id"]
+                    if any(not report[parent]["outputs"] for parent in branch["after"]):
+                        continue
+                    queue = pending[identifier]
+                    while queue and queue[0][0] in visited[identifier]:
+                        queue.popleft()
+                    if not queue:
+                        continue
+                    url, arrived_by = queue.popleft()
+                    visited[identifier].add(url)
+                    wave.append((branch, url, arrived_by))
+                    if policy == "SEQUENTIAL_PYRAMID" or len(wave) == remaining:
+                        break
             if not wave:
                 break
             opened_records = workers.map(lambda item: capture.search("record:" + item[1], 1), wave)
@@ -133,6 +146,8 @@ def execute_investigation(program, packet, capture_path, approval, *, now=None):
                 receipt = report[identifier]
                 key = canonical_digest(url)
                 origin = canonical_digest(hit.original_url or hit.primary_url)
+                opened_sources.add(key)
+                opened_origins.add(origin)
                 overlaps[key].add(identifier)
                 origin_members[origin].add(identifier)
                 receipt["input_refs"] = [report[parent]["outputs"][0]["source"] for parent in branch["after"]]
@@ -146,7 +161,8 @@ def execute_investigation(program, packet, capture_path, approval, *, now=None):
     for branch in report.values():
         if branch["status"] == "NOT_STARTED":
             branch["status"] = ("DEPENDENCY_NOT_MET" if any(not report[parent]["outputs"] for parent in branch["after"])
-                                else "NO_CAPTURED_HITS" if not pending[branch["branch"]] else "BUDGET_EXHAUSTED")
+                                else ("NO_NEW_CAPTURED_ORIGIN" if policy == ADAPTIVE else "NO_CAPTURED_HITS")
+                                if not pending[branch["branch"]] else "BUDGET_EXHAUSTED")
     opens = sum(row["source_opens"] for row in report.values())
     result = {"approval": approval, "request_sha256": canonical_digest(packet), "policy": policy,
               "previous": plan["previous"], "basis_refs": plan["basis_refs"],
@@ -158,6 +174,14 @@ def execute_investigation(program, packet, capture_path, approval, *, now=None):
               "branches": list(report.values()), "evidentiary_role": "DISCOVERY_ONLY",
               "shared_sources": {key: sorted(branches) for key, branches in overlaps.items() if len(branches) > 1},
               "shared_origins": {key: sorted(branches) for key, branches in origin_members.items() if len(branches) > 1}}
+    if policy == ADAPTIVE:
+        result.update(
+            allocation=allocations, declared_distinct_origins=len(origin_members),
+            uninvoked_methods=[
+                {"method": "BEHAVIORAL_SIMULATION", "reason": "No separately approved evidence-bound invocation in replay."},
+                {"method": "SCALED_INTERVIEW", "reason": "No permissioned interview packet and companion approval in replay."},
+            ],
+        )
     return save_entry(program, "INVESTIGATION", result)
 
 

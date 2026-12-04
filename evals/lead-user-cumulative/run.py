@@ -63,7 +63,7 @@ def prepare(case, cap, work):
              "context": case["context"], "window_start": "2025-01-01", "window_end": "2025-12-31"}
     program = new_program()
     set_contract(program, {"program_id": case["id"], "objective": case["brief"], "decision_context": "Plan a test",
-                           "scope": scope, "budget": {"source_opens": cap, "rounds": 1, "branches": 2},
+                           "scope": scope, "budget": {"source_opens": cap, "rounds": 1, "branches": len(case["routes"])},
                            "local_replay": True, "stop_at": "2099-12-31T23:59:59Z",
                            "stop_condition": "Stop on cap or when captured paths are exhausted"})
     synthetic = []

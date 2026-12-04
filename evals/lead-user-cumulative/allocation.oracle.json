@@ -1,0 +1,5 @@
+{
+  "ceramic-firing": {"lead": ["c"], "refutation": ["d"], "supports_transfer": true},
+  "food-pantry": {"lead": ["c"], "refutation": ["d"], "supports_transfer": true},
+  "instrument-care": {"lead": [], "refutation": ["a", "b"], "supports_transfer": false}
+}
