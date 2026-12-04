@@ -343,9 +343,6 @@ const BreadboardCore = (() => {
     const seen=new Set(),mapped=[];
     for(const t of view.transitions){
       if(!t||by.get(t.from)?.kind!=="ui"||!["place","ui"].includes(by.get(t.to)?.kind)||!visible.has(t.from)||!visible.has(t.to))throw Error("Transition must connect a visible affordance to a visible place or affordance");
-      const key=t.from+" navigate "+t.to;
-      if(seen.has(key))throw Error("Duplicate projected endpoints; combine their explanation or use separate scenario views");
-      seen.add(key);
       const es=path(t.path),ids=[es[0].from,...es.map(e=>e.to)];
       if(ids[0]!==t.from||ids.at(-1)!==t.to)throw Error("Transition endpoints do not match canonical path");
       if(ids.slice(1,-1).some(id=>["place","ui"].includes(by.get(id)?.kind)))throw Error("Cannot hide an intervening visible interaction");
@@ -353,6 +350,10 @@ const BreadboardCore = (() => {
       const last=es.at(-1),target=by.get(t.to);
       if(target.kind==="place"&&!["navigate","yes","no"].includes(last.kind))throw Error("Place transition needs a canonical navigation or decision outcome");
       if(target.kind==="ui"&&!["control","return","show","yes","no"].includes(last.kind))throw Error("Affordance transition needs a canonical control or visible consequence");
+      const relation=target.kind==="place"?"navigate":["return","show"].includes(last.kind)?last.kind:"control";
+      const key=t.from+" "+relation+" "+t.to;
+      if(seen.has(key))throw Error("Duplicate projected relation; combine the explanation or use separate scenario views");
+      seen.add(key);
       const effect=t.effect??target.title;
       if(![target.title,target.detail].includes(effect)||!effect.trim()||effect.length>90)throw Error("Effect must quote the canonical destination title or detail; revise canonical behavior first");
       const branches=es.filter(e=>e.kind==="yes"||e.kind==="no");
@@ -375,7 +376,7 @@ const BreadboardCore = (() => {
       }
       // Conditions are human-authored language; the canonical branch IDs and
       // yes/no polarity are always displayed for review.
-      mapped.push({key,from:t.from,to:t.to,condition,effect,es,ids,extra,route:{key,effect:label,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
+      mapped.push({key,from:t.from,to:t.to,relation,condition,effect,es,ids,extra,route:{key,effect:label,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
     }
     // The audit envelope is an author declaration, not a grant of authority.
     // The renderer checks structural correspondence, not the truth of prose.
@@ -402,7 +403,7 @@ const BreadboardCore = (() => {
     const covered=new Set(mapped.flatMap(t=>[...t.es,...t.extra.flat()].map(wireKey)));
     const omitted=graph.edges.map(wireKey).filter(k=>!covered.has(k));
     if(!["overview","focused"].includes(view.scope))throw Error("Declare overview or focused scope");
-    if(view.scope==="overview"&&omitted.length)throw Error("Overview omits canonical wires; compose a complete overview or declare a focused view");
+    if(view.scope==="overview"&&(omitted.length||graph.nodes.some(n=>["place","ui"].includes(n.kind)&&!visible.has(n.id))))throw Error("Overview omits canonical wires or visible elements; compose a complete overview or declare a focused view");
     if(view.scope==="focused"){
       const entries=view.omissions;
       if(!Array.isArray(entries)||entries.length!==omitted.length||new Set(entries.map(o=>o?.wire)).size!==entries.length||entries.some(o=>!o||!omitted.includes(o.wire)||!phrase(o.reason)))throw Error("Focused omissions must enumerate every omitted canonical wire with a reason");
@@ -433,7 +434,10 @@ const BreadboardCore = (() => {
         if(!ins.length&&!entrySet.has(n)&&!gaps.has(n))unresolved.add(n);
         for(const e of ins){wires.add(wireKey(e));todo.push(e.from);}
       }
-      const unexplained=[...unresolved].filter(n=>!gaps.has(n));
+      const explained=new Set([...roots,...[...unresolved].filter(n=>gaps.has(n))]);
+      let changed=true;
+      while(changed){changed=false;for(const e of graph.edges)if(visited.has(e.to)&&explained.has(e.from)&&!explained.has(e.to)){explained.add(e.to);changed=true;}}
+      const unexplained=[...visited].filter(n=>!explained.has(n));
       if(unexplained.length||(!roots.size&&!unresolved.size))throw Error("Reverse trace has unexplained predecessors or rootless cycle: "+id+" "+unexplained.join(", "));
       return {id,direct:incoming.get(id).map(wireKey),roots:[...roots],gaps:[...unresolved],wires:[...wires]};
     });
@@ -460,7 +464,7 @@ const BreadboardCore = (() => {
       if(card.nodes.some(id=>!associated.has(id)||!["nonui","decision","store"].includes(by.get(id)?.kind)))throw Error("System card contains unrelated or non-system node");
       cards.push({kind:"system",at:card.at,x:card.x,y:card.y,w:card.w,title:card.at+" · System language",body:card.nodes.map(id=>{const n=by.get(id);return id+" · "+provenance.get(id).status.toUpperCase()+" · "+n.title+": "+n.detail+" ["+n.system+"]";})});
     }
-    const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)).map(n=>partialOf.has(n.id)?{...n,title:"_"+n.title}:n),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
+    const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)).map(n=>partialOf.has(n.id)?{...n,title:"_"+n.title}:n),edges:mapped.map(t=>({from:t.from,to:t.to,kind:t.relation}))};
     const display=serialize(projected);
     const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,wires:mapped.map(t=>t.route),traces:scenarios.map(t=>({title:t.title,steps:t.steps}))}]};
     const selected=t=>highlight instanceof Set&&(highlightMode==="requirement"?[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])].some(id=>highlight.has(id)):t.ids.every(id=>highlight.has(id)));

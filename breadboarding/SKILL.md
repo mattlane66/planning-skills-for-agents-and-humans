@@ -136,6 +136,10 @@ Use the canonical tables to determine what exists, then arrange the visual delib
 - annotate consequential unknowns, cuts, and decisions beside the relevant part of the flow
 - preserve the canonical breadboard IDs in labels so every visual object can be traced back to the tables
 
+The interaction schematic is the visible interaction circuit of this same model, not an alternative authority. Wire from an affordance to the destination place when the action navigates; keep local consequences in their place and preserve data-return notation. Label transitions with the resulting effect and actual branch condition. A summarized arrow must trace to exact canonical wires; do not hide an intervening user action. Keep consequential state effects and unknowns visible in attached system language or an explicit detail view. Mark existing technical language with evidence, proposed mechanisms as proposed, and unresolved links as gaps.
+
+Partials denote recurring affordance patterns, not necessarily reused software components. Chunks collapse a subsystem with a clear input and output; detached references point back to the same canonical place. None creates a new behavioral identity. Use these only when they improve understanding, not to make every board exercise every feature. For composition, trace and review rules, use the existing notation reference.
+
 Use this quality test:
 
 > **Finger-trace test:** can a reviewer follow the primary scenario through the board with a finger, understand what changes, and see why, without reading every table row?

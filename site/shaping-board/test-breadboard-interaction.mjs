@@ -66,3 +66,19 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  const sourceLess=clone(p);sourceLess.base_dsl=source.replace("P2 | place","U8 | ui | Pending rows | Display | app | in=P1\nP2 | place");sourceLess.review.displays.push("U8");assert.throws(()=>BB.renderView(sourceLess.base_dsl,sourceLess),/Source-less display/);
  console.log("Comprehensive interaction fixture: shared partials, visible system card, alternate actions and focal comparison sketch passed");
 }
+
+{
+ const dsl=["version: breadboard/v1","P1 | place | Search | Query | app","U1 | ui | Search | Submit query | app | in=P1","U2 | ui | Results | Returned rows | app | in=P1","N1 | nonui | Search rows | Query | proposed","U1 -> N1 : control","N1 -> U2 : return",""].join("\n");
+ const p={kind:"BreadboardComposition",version:1,base_dsl:dsl,review:{mode:"candidate-shape",source:"Synthetic",candidate:"Search candidate",question:"Can results be returned locally?",requirements:"Working",appetite:"Unset",entries:["U1"],displays:["U2"],gaps:[],system:[{id:"N1",status:"proposed"}]},views:[{id:"search",mode:"interaction",scope:"overview",title:"Search",purpose:"A local consequence, not navigation.",nodes:[{id:"P1",x:48,y:40,w:220},{id:"U1",x:48,y:124,w:220},{id:"U2",x:48,y:260,w:220}],transitions:[{from:"U1",to:"U2",path:["U1 control N1","N1 return U2"],fromPort:"B",toPort:"T"}],scenarios:[{title:"Search",steps:["U1 return U2"],outcomes:["U2"]}]}]};
+ const r=BB.renderView(dsl,p);
+ assert.equal(r.composition.routes[0].edge.kind,"return");
+ assert.match(r.html,/stroke-dasharray="5 4"/);
+ const q=clone(p);
+ q.base_dsl=dsl.replace("N1 | nonui","N2 | nonui | Hidden cycle A | No entry | unknown\nN3 | nonui | Hidden cycle B | No entry | unknown\nN1 | nonui").replace("N1 -> U2 : return\n","N1 -> U2 : return\nN2 -> N3 : control\nN3 -> N2 : control\nN3 -> U2 : return\n");
+ q.review.system.push({id:"N2",status:"proposed"},{id:"N3",status:"proposed"});
+ q.views[0].scope="focused";q.views[0].omissions=["N2 control N3","N3 control N2","N3 return U2"].map(wire=>({wire,reason:"Outside focused forward route; must still reverse scan"}));
+ assert.throws(()=>BB.renderView(q.base_dsl,q),/rootless cycle/);
+ q.review.gaps.push({id:"N2",question:"Source of cycle unknown"});
+ assert.ok(BB.renderView(q.base_dsl,q).interaction.reverse[0].gaps.includes("N2"));
+ console.log("Typed local consequences and independent upstream cycle checks passed");
+}
