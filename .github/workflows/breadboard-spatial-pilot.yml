@@ -27,12 +27,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/spatial-pilot"
           cd "$RUNNER_TEMP/spatial-pilot"
           npm init -y
-          npm install --ignore-scripts --save-exact spytial-gdl@0.7.2 spytial-core@6.8.4
+          npm install --ignore-scripts --save-exact spytial-gdl@0.7.2 spytial-core@6.8.4 esbuild@0.25.0 playwright-core@1.58.0
           npm ls --all
       - name: Verify canonical export and real solver
         run: |
           node site/shaping-board/test-breadboard-spytial.mjs
           node site/shaping-board/test-breadboard-spytial-engine.mjs "$RUNNER_TEMP/spatial-pilot" "$RUNNER_TEMP/spatial-results"
+      - name: Compare actual browser geometry
+        run: |
+          google-chrome --version
+          node site/shaping-board/test-breadboard-spytial-browser.mjs "$RUNNER_TEMP/spatial-pilot" "$RUNNER_TEMP/spatial-results"
       - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
