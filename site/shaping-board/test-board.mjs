@@ -1,6 +1,7 @@
 import './test-agent-bridge.mjs';
 import './test-breadboard-core.mjs';
 import './test-breadboard-composition.mjs';
+import './test-breadboard-interaction.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -324,4 +325,28 @@ console.log('Shaping Board smoke: passed parser, per-candidate trace, gate, sche
  assert.equal(w.document.querySelectorAll("#dia .bx").length,1);
  assert.equal(run("M.selectionAuthority"),"Accepted");
  console.log("Composition UI: view switching, trace playback and stale fallback preserve model and authority");
+}
+
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-invite-interaction.json",import.meta.url),"utf8"));
+ run("M.options[0].dsl="+JSON.stringify(p.base_dsl)+";M.options[0].composition="+JSON.stringify(JSON.stringify(p))+";delete M.options[0].compositionView;B.patch=null;M.selectionAuthority='Accepted';T.top='shape';T.sub='board';T.view='paths';T.opt=0;T.rq=T.story=null;render()");
+ assert.equal(w.document.querySelectorAll("#dia g[data-wire]").length,3);
+ assert.equal(w.document.querySelectorAll("#dia g[data-node][data-kind=decision]").length,0);
+ assert.ok(w.document.querySelector("#dia .bb-system-language"));
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ w.document.querySelector("#bb-pick-wire").click();
+ w.document.querySelector('#dia g[data-node="U4"]').dispatchEvent(new w.MouseEvent("click",{bubbles:true}));
+ w.document.querySelector('#dia g[data-node="P3"]').dispatchEvent(new w.MouseEvent("click",{bubbles:true}));
+ assert.equal(w.document.querySelector("#bb-wire-from").value,"U4");
+ assert.equal(w.document.querySelector("#bb-wire-to").value,"P3");
+ w.document.querySelector("#bb-review-wire").click();
+ assert.equal(run("B.patch.operations[0].from"),"U4");
+ assert.equal(run("B.patch.operations[0].to"),"P3");
+ assert.equal(run("M.options[0].dsl"),p.base_dsl);
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ assert.equal(run("T.top"),"workspace");
+ run("applyBreadboardPatch()");
+ assert.equal(run("M.selectionAuthority"),"Working");
+ assert.ok(run("M.options[0].dsl").includes("U4 -> P3 : navigate"));
+ console.log("Interaction Board: direct visual arrows and endpoint picking feed the existing explicit Working-patch review");
 }

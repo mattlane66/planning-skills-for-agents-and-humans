@@ -1,0 +1,127 @@
+{
+  "kind": "BreadboardComposition",
+  "version": 1,
+  "base_dsl": "version: breadboard/v1\nP1 | place | Invite collaborator | Invite someone to the project | app\nU1 | ui | Send invitation | Submit the entered email | app | in=P1\nU4 | ui | Cancel | Leave without sending | app | in=P1\nP2 | place | Project members | Show project membership | app\nU3 | ui | Pending invitation | Show the invited email as pending | app | in=P2\nP3 | place | Permission denied | Invitation cannot be sent | app\nU2 | ui | Error message | Show why the invitation cannot be sent | app | in=P3\nQ1 | decision | Can invite? | Check project permission | backend\nN1 | nonui | Create invitation | Create pending invitation | backend\nS1 | store | Invitations | Store pending invitation | db\nU1 -> Q1 : control\nQ1 -> P3 : no\nQ1 -> N1 : yes\nN1 -> S1 : write\nN1 -> P2 : navigate\nS1 -> U3 : return\nP3 -> U2 : show\nU4 -> P2 : navigate\n",
+  "views": [
+    {
+      "id": "invite-interaction",
+      "mode": "interaction",
+      "title": "Invite a collaborator",
+      "purpose": "Illustrative candidate, not an accepted design. Sending branches by permission; cancel leaves without creating an invitation.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 48,
+          "y": 40,
+          "w": 248
+        },
+        {
+          "id": "U1",
+          "x": 48,
+          "y": 132,
+          "w": 248
+        },
+        {
+          "id": "U4",
+          "x": 48,
+          "y": 228,
+          "w": 248
+        },
+        {
+          "id": "P2",
+          "x": 696,
+          "y": 40,
+          "w": 248
+        },
+        {
+          "id": "U3",
+          "x": 696,
+          "y": 132,
+          "w": 248
+        },
+        {
+          "id": "P3",
+          "x": 696,
+          "y": 268,
+          "w": 248
+        },
+        {
+          "id": "U2",
+          "x": 696,
+          "y": 360,
+          "w": 248
+        }
+      ],
+      "transitions": [
+        {
+          "from": "U1",
+          "to": "P2",
+          "effect": "Invitation created",
+          "condition": "Permission granted",
+          "path": [
+            "U1 control Q1",
+            "Q1 yes N1",
+            "N1 navigate P2"
+          ],
+          "support": [
+            [
+              "N1 write S1",
+              "S1 return U3"
+            ]
+          ],
+          "fromPort": "R",
+          "toPort": "L"
+        },
+        {
+          "from": "U1",
+          "to": "P3",
+          "effect": "Invitation rejected",
+          "condition": "Permission denied",
+          "path": [
+            "U1 control Q1",
+            "Q1 no P3"
+          ],
+          "support": [
+            [
+              "P3 show U2"
+            ]
+          ],
+          "fromPort": "B",
+          "toPort": "L"
+        },
+        {
+          "from": "U4",
+          "to": "P2",
+          "effect": "Return without sending",
+          "path": [
+            "U4 navigate P2"
+          ],
+          "fromPort": "R",
+          "toPort": "T"
+        }
+      ],
+      "alternatives": [
+        {
+          "place": "P1",
+          "actions": [
+            "U1",
+            "U4"
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "at": "U1",
+          "kind": "note",
+          "text": "Actual permission rule, API and delivery are not established."
+        },
+        {
+          "at": "P2",
+          "kind": "focal-sketch",
+          "name": "SK1",
+          "text": "Members list\n─────────────\nExisting member\nInvited email   [Pending]\n\nConceptual state only; no layout specification."
+        }
+      ]
+    }
+  ]
+}

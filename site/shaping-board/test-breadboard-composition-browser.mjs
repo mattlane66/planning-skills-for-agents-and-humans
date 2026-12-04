@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import BB from "./breadboard-core.cjs";
-const plans=["composition-example.json","composition-queue-candidate.json","composition-import-lifecycle.json"].map(file=>JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8")));
+const plans=["composition-example.json","composition-queue-candidate.json","composition-import-lifecycle.json","composition-invite-interaction.json"].map(file=>JSON.parse(readFileSync(new URL("./"+file,import.meta.url),"utf8")));
 const out=resolve(process.argv[2]);mkdirSync(out,{recursive:true});
 const chrome=process.env.CHROME_BIN||"google-chrome";
 const boardSource=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -16,7 +16,7 @@ const report=[];
 for(const plan of plans)for(const v of plan.views){
  const row={view:v.id,status:"FAIL"};report.push(row);
  try{
-  const result=BB.renderComposition(plan.base_dsl,plan,v.id),c=result.composition;
+  const result=BB.renderView(plan.base_dsl,plan,v.id),c=result.composition;
   const source='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(v.title)+'</title><style>'+style+'</style>'+result.html+'<details><summary>Full canonical model</summary><pre>'+esc(plan.base_dsl)+'</pre></details><script>'+stepHandler+'document.addEventListener("click",e=>{const b=e.target.closest("[data-bb-step],[data-bb-reset]");if(b)playCompositionStep(b.closest(".bb-composition"),b.dataset.bbReset?null:b.dataset.bbStep);});</script></html>';
   const file=resolve(out,v.id+".html");writeFileSync(file,source);
   // Separate test copy reports the actual rendered DOM and SVG bounds.
@@ -25,7 +25,7 @@ for(const plan of plans)for(const v of plan.views){
     const nodeBounds=all.map(g=>{const b=g.getBBox();return {id:g.dataset.node,x:b.x,y:b.y,w:b.width,h:b.height};});
     const labelBounds=[...svg.querySelectorAll("[data-wire-label]")].map(g=>{const b=g.getBBox();return {key:g.dataset.wireLabel,x:b.x,y:b.y,w:b.width,h:b.height};});
     const wirePaths=paths.map(g=>({key:g.dataset.wire,points:g.querySelector("path").getAttribute("d").match(/-?\d+(?:\.\d+)?/g).map(Number)}));
-    const result={paths:wirePaths,labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
+    const result={systemDisclosure:!!document.querySelector(".bb-system-language"),paths:wirePaths,labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
     const b=document.querySelector("[data-bb-step]");b.click();result.step=b.getAttribute("aria-pressed")==="true"&&!!svg.querySelector("g[data-wire][opacity='.2']");document.querySelector("[data-bb-reset]").click();result.reset=b.getAttribute("aria-pressed")==="false";const p=document.createElement("pre");p.id="browser-result";p.textContent=JSON.stringify(result);document.body.appendChild(p);})();
    </script>`;
   const testFile=resolve(out,v.id+"-check.html");writeFileSync(testFile,source.replace("</html>",oracle+"</html>"));
@@ -38,6 +38,7 @@ for(const plan of plans)for(const v of plan.views){
   assert.deepEqual(actual.nodes,c.nodes.map(n=>n.id).sort());
   assert.deepEqual(actual.wires,c.routes.map(r=>r.key).sort());
   assert.ok(actual.step&&actual.reset,"actual trace highlight or reset failed");
+  if(v.mode==="interaction"){assert.ok(actual.systemDisclosure);assert.ok(c.nodes.every(n=>["place","ui"].includes(n.kind)));assert.equal(result.interaction.covered.length,8);}
   assert.deepEqual(actual.labels.map(l=>l.key).sort(),actual.wires,"each rendered wire needs a label or keyed effect");
   const overlaps=(a,b)=>a.x<b.x+b.w-1&&a.x+a.w>b.x+1&&a.y<b.y+b.h-1&&a.y+a.h>b.y+1;
   row.labelCollisions=actual.labels.flatMap((l,i)=>[...actual.nodeBounds,...actual.labels.slice(i+1)].filter(b=>overlaps(l,b)).map(b=>[l.key,b.id||b.key]));

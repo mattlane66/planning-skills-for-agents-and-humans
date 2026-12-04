@@ -305,6 +305,115 @@ const BreadboardCore = (() => {
     return {err:[],html,composition:c};
   }
 
-  return Object.freeze({VERSION,KINDS,isV1,parse,serialize,canonical,validate,render,patch,diff,composition,renderComposition});
+
+  // An interaction circuit is a projection, never a set of new canonical wires.
+  // Route the projected arrows with the existing native renderer, retaining a
+  // separate mapping to exact canonical paths and their supporting system paths.
+  function interactionView(src,plan,viewID,highlight=null,uid="composition"){
+    const graph=parse(src);
+    if(graph.err.length)throw Error(graph.err.join("; "));
+    if(!plan||plan.kind!=="BreadboardComposition"||plan.version!==1||plan.base_dsl!==serialize(graph))throw Error("Stale or invalid composition; use the complete current canonical DSL");
+    if(!Array.isArray(plan.views)||!plan.views.length||plan.views.length>12)throw Error("Expected 1–12 named views");
+    const names=plan.views.map(v=>v?.id);
+    if(names.some(v=>typeof v!=="string"||!/^[a-zA-Z0-9_-]{1,48}$/.test(v))||new Set(names).size!==names.length)throw Error("Invalid or duplicate view ID");
+    const view=plan.views.find(v=>v.id===(viewID||names[0]));
+    if(view?.mode!=="interaction")throw Error("Not an interaction view");
+    const by=new Map(graph.nodes.map(n=>[n.id,n])),edges=new Map(graph.edges.map(e=>[wireKey(e),e]));
+    if(!Array.isArray(view.nodes)||!view.nodes.length||view.nodes.length>32||!Array.isArray(view.transitions)||!view.transitions.length||view.transitions.length>40)throw Error("Expected visible elements and 1–40 transitions");
+    const visible=new Set(view.nodes.map(n=>n?.id));
+    if(visible.size!==view.nodes.length||[...visible].some(id=>!["place","ui"].includes(by.get(id)?.kind)))throw Error("Interaction view contains only places and visible affordances");
+    const path=(steps)=>{
+      if(!Array.isArray(steps)||!steps.length||steps.length>80||steps.some(k=>!edges.has(k)))throw Error("Transition references missing canonical wire");
+      const es=steps.map(k=>edges.get(k));
+      if(es.some((e,i)=>i>0&&es[i-1].to!==e.from))throw Error("Disconnected canonical path");
+      return es;
+    };
+    const seen=new Set(),mapped=[];
+    for(const t of view.transitions){
+      if(!t||by.get(t.from)?.kind!=="ui"||!["place","ui"].includes(by.get(t.to)?.kind)||!visible.has(t.from)||!visible.has(t.to))throw Error("Transition must connect a visible affordance to a visible place or affordance");
+      const key=t.from+" navigate "+t.to;
+      if(seen.has(key))throw Error("Duplicate projected endpoints; combine their explanation or use separate scenario views");
+      seen.add(key);
+      const es=path(t.path),ids=[es[0].from,...es.map(e=>e.to)];
+      if(ids[0]!==t.from||ids.at(-1)!==t.to)throw Error("Transition endpoints do not match canonical path");
+      if(ids.slice(1,-1).some(id=>["place","ui"].includes(by.get(id)?.kind)))throw Error("Cannot hide an intervening visible interaction");
+      if(es.some(e=>["read","write"].includes(e.kind)))throw Error("State reads/writes belong in supporting paths, not a navigation summary");
+      const branches=es.filter(e=>e.kind==="yes"||e.kind==="no");
+      if(branches.length&& (typeof t.condition!=="string"||!t.condition.trim()||t.condition.length>120))throw Error("Name the condition for a projected decision branch");
+      if(t.condition!==undefined&&(typeof t.condition!=="string"||t.condition.length>120||/[\r\n]/.test(t.condition)))throw Error("Invalid condition");
+      const support=t.support??[];
+      if(!Array.isArray(support)||support.length>12)throw Error("Invalid supporting paths");
+      const extra=support.map(s=>{
+        const ss=path(s);
+        if(!ids.includes(ss[0].from))throw Error("Supporting path must originate on the transition path");
+        return ss;
+      });
+      // Conditions are human-authored language; the canonical branch IDs and
+      // yes/no polarity are always displayed for review.
+      mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
+    }
+    const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
+    const display=serialize(projected);
+    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,wires:mapped.map(t=>t.route),traces:mapped.map(t=>({title:t.effect,steps:[t.key]}))}]};
+    const result=renderComposition(display,derived,view.id,highlight,uid);
+    const covered=new Set(mapped.flatMap(t=>[...t.es,...t.extra.flat()].map(wireKey)));
+    const disclosed=new Set(mapped.flatMap(t=>[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])]));
+    const detail=mapped.map(t=>{
+      const all=[...new Set([...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])])].map(id=>by.get(id));
+      const system=all.filter(n=>!["place","ui"].includes(n.kind));
+      const main=t.es.map(e=>esc(wireKey(e))).join(" → ");
+      const extra=t.extra.map(es=>'<li>'+es.map(e=>esc(wireKey(e))).join(" → ")+'</li>').join("");
+      return '<details data-transition-detail="'+esc(t.key)+'"><summary>'+esc(by.get(t.from).title+" → "+by.get(t.to).title+" · "+t.effect)+(t.condition?' · '+esc(t.condition):'')+'</summary><p><strong>Canonical path</strong>: '+main+'</p>'+ (system.length?'<dl>'+system.map(n=>'<dt><strong>'+esc(n.id+' · '+n.title)+'</strong></dt><dd>'+esc(n.detail)+' <small>('+esc(n.system)+')</small></dd>').join("")+'</dl>':'')+(extra?'<p>Related system paths</p><ul>'+extra+'</ul>':'')+'</details>';
+    }).join("");
+    // No synthetic navigate relation is presented as canonical. The interaction
+    // arrows are explanatory summaries, with real canonical path keys below.
+    let html=result.html.replace(/Projection only · \d+ nodes and \d+ wires omitted\. Canonical model unchanged\./,"Interaction circuit · "+visible.size+" visible elements · "+covered.size+" of "+graph.edges.length+" canonical wires explained. "+(graph.edges.length-covered.size)+" wires outside this view. Canonical model unchanged.")
+      .replace("Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence","Orange underline: place · yellow: affordance · arrows: explained transitions; expand system language for exact paths.")
+      .replace("<summary>Wire effects</summary>","<summary>Transition effects</summary>")
+      .replaceAll("<small>(navigate)</small>","<small>(projected transition)</small>");
+    for(const t of mapped){
+      // A selected story must contain the entire backing path, not merely
+      // the two visible endpoints.
+      if(highlight instanceof Set&&!t.ids.every(id=>highlight.has(id))){
+        const token='data-wire="'+esc(t.key)+'" opacity="1"';
+        html=html.replace(token,'data-wire="'+esc(t.key)+'" opacity="0.18"');
+      }
+    }
+    const annotations=(view.annotations??[]);
+    if(!Array.isArray(annotations)||annotations.length>24)throw Error("Invalid interaction annotations");
+    const notes=annotations.map(a=>{
+      if(!a||!visible.has(a.at)||!["note","partial","focal-sketch","reference"].includes(a.kind)||typeof a.text!=="string"||!a.text.trim()||a.text.length>1500)throw Error("Invalid attached annotation");
+      if(a.kind==="reference"&&by.get(a.target)?.kind!=="place")throw Error("Detached reference must name an existing place");
+      if(a.kind==="partial"&&!/^_[a-zA-Z0-9_-]{1,48}$/.test(a.name||""))throw Error("Partial annotation requires underscore name");
+      if(a.kind==="focal-sketch"&&!/^SK[1-9]\d*$/.test(a.name||""))throw Error("Focal sketch needs a stable SK ID");
+      return '<details><summary>'+esc(a.at+" · "+(a.name||a.kind)+(a.target?" → "+a.target:""))+'</summary>'+ (a.kind==="focal-sketch"?'<pre style="white-space:pre-wrap">'+esc(a.text)+'</pre>':'<p>'+esc(a.text)+'</p>')+'</details>';
+    }).join("");
+    const alternatives=view.alternatives??[];
+    if(!Array.isArray(alternatives)||alternatives.length>16)throw Error("Invalid alternative actions");
+    const groups=alternatives.map(a=>{
+      if(!a||!visible.has(a.place)||by.get(a.place)?.kind!=="place"||!Array.isArray(a.actions)||a.actions.length<2||new Set(a.actions).size!==a.actions.length||a.actions.some(id=>!visible.has(id)||by.get(id)?.parent!==a.place))throw Error("Alternatives must be distinct affordances in the same visible place");
+      return '<li>'+esc(by.get(a.place).title)+': '+a.actions.map(id=>esc(by.get(id).title)).join(' <strong> / </strong> ')+' (alternatives, not sequential steps)</li>';
+    }).join("");
+    html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
+    return {...result,html,interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
+  }
+  function renderView(src,plan,viewID=null,highlight=null,uid="composition"){
+    const selected=Array.isArray(plan?.views)?plan.views.find(v=>v?.id===(viewID||plan.views[0]?.id)):null;
+    return selected?.mode==="interaction"?interactionView(src,plan,viewID,highlight,uid):renderComposition(src,plan,viewID,highlight,uid);
+  }
+  // Creating a direct transition is a proposal, not a graph mutation.
+  function wireProposal(src,projectID,optionID,from,to,kind){
+    const graph=parse(src);
+    if(graph.err.length)throw Error(graph.err.join("; "));
+    const by=new Map(graph.nodes.map(n=>[n.id,n]));
+    if(by.get(from)?.kind!=="ui"||!["place","ui","nonui","decision","store"].includes(by.get(to)?.kind)||from===to)throw Error("Choose a source affordance and a different destination");
+    if(kind==="navigate"&&!["place","ui"].includes(by.get(to)?.kind))throw Error("Navigation must target a visible place or affordance");
+    if(!["navigate","control","read","write","show","return"].includes(kind))throw Error("Unsupported proposed wire");
+    const proposal={kind:"BreadboardPatch",schema_version:1,project_id:projectID,option_id:optionID,base_dsl:serialize(graph),operations:[{op:"add_edge",from,to,kind}]};
+    patch(src,proposal); // validate against exact current revision, including duplicate rejection
+    return proposal;
+  }
+
+  return Object.freeze({VERSION,KINDS,isV1,parse,serialize,canonical,validate,render,patch,diff,composition,renderComposition,renderView,interactionView,wireProposal});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BreadboardCore;
