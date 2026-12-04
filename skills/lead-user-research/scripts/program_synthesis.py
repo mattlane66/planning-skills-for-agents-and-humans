@@ -149,11 +149,21 @@ def origin_groups(program, atoms):
     """Report known dependence components. Singletons have unresolved independence."""
     source_keys = {}
     groups = []
-    explicit = defaultdict(set)
-    for identifier, item in program["entries"].items():
+    reviewed_links = defaultdict(set)
+    for item in program["entries"].values():
         if item["kind"] == "ORIGIN" and entry_status(program, item) == "CURRENT":
-            for source in item["data"]["sources"]:
-                explicit[ref_key(source)].add(identifier)
+            anchor, *others = map(ref_key, item["data"]["sources"])
+            for other in others:
+                reviewed_links[anchor].add(other)
+                reviewed_links[other].add(anchor)
+    reviewed_components = {}
+    for anchor in reviewed_links:
+        pending = [anchor]
+        while pending:
+            key = pending.pop()
+            if key not in reviewed_components:
+                reviewed_components[key] = anchor
+                pending.extend(reviewed_links[key])
     urls = defaultdict(set)
     for ref, (_body, record) in atoms:
         sources = set(record["refs"].get("source_id", []))
@@ -169,7 +179,7 @@ def origin_groups(program, atoms):
         keys = source_keys.get(ref_key(atom), set())
         labels = {("source", key) for key in keys}
         labels |= {("public_url_candidate", url_keys[key]) for key in keys if key in url_keys}
-        labels |= {("reviewed_origin", identifier) for key in keys for identifier in explicit[key]}
+        labels |= {("reviewed_origin", reviewed_components[key]) for key in keys if key in reviewed_components}
         members = [atom]
         remaining = []
         # Existing groups are disjoint by label. The new row may bridge groups.

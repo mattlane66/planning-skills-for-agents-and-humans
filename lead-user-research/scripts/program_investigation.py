@@ -39,6 +39,7 @@ def investigation_plan(program, packet, capture_path, *, now=None):
     if scopes - {expected_scope}:
         raise ValueError("investigation mixes empirical and synthetic inputs")
     previous = packet.get("previous")
+    prior = None
     if previous is not None:
         prior = entry_by_id(program, previous, "INVESTIGATION")
         if prior["acquisition_basis"] != receipt["acquisition_basis"]:
@@ -79,6 +80,27 @@ def investigation_plan(program, packet, capture_path, *, now=None):
         sources, origins = previously_opened(
             [item for item in history if item["acquisition_basis"] == receipt["acquisition_basis"]])
         manifest.update(prior_sources=sorted(sources), prior_origins=sorted(origins))
+        if prior is not None and prior["capture_sha256"] == manifest["capture_sha256"]:
+            prior_branches = {row["branch"]: row for row in prior["branches"]}
+            source_urls = {canonical_digest(url): url for url in capture.records}
+            resumed = {}
+            for branch in plan:
+                old = prior_branches.get(branch["id"])
+                if (old is None or old["direction"] != branch["direction"]
+                        or old["after"] != branch["after"] or old["question"] != branch["question"]
+                        or old["route_sha256"] != canonical_digest(branch["query"])):
+                    continue
+                # Resume only from actually opened records, using the newly approved
+                # referral map and the same frozen capture. No source open is charged.
+                pending_referrals = {}
+                for output in reversed(old["outputs"]):
+                    target = referrals.get(source_urls[output["source"]])
+                    if target is not None and canonical_digest(target) not in sources:
+                        pending_referrals.setdefault(target, output["source"])
+                if pending_referrals:
+                    resumed[branch["id"]] = list(pending_referrals.items())
+            if resumed:
+                manifest["resumed_referrals"] = resumed
     return manifest, capture
 
 
@@ -108,7 +130,10 @@ def execute_investigation(program, packet, capture_path, approval, *, now=None):
         hits = capture.search(branch["query"], len(capture.records))
         scores = ExcerptIndex({hit.primary_url: hit.snippet for hit in hits}).similarities(branch["question"])
         ordered = sorted(hits, key=lambda hit: (-scores.get(hit.primary_url, 0), hit.primary_url))
-        pending[identifier] = deque((hit.primary_url, "CAPTURED_QUERY") for hit in ordered)
+        resumed = dict(plan.get("resumed_referrals", {}).get(identifier, []))
+        pending[identifier] = deque(resumed.items())
+        pending[identifier].extend((hit.primary_url, "CAPTURED_QUERY") for hit in ordered
+                                   if hit.primary_url not in resumed)
         visited[identifier] = set()
     # Schedule ready routes in bounded waves. Commit outputs in route order
     # regardless of worker completion order, so an exact replay is deterministic.

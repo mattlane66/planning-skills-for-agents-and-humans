@@ -32,10 +32,10 @@ def ref(study, revision, record):
     return {"study": study, "revision": revision, "record": record}
 
 
-def contract(budget=8):
+def contract(budget=8, rounds=2):
     return {"program_id": "test-program", "objective": "Evaluate linked handoffs",
             "decision_context": "Decide what to investigate", "scope": SCOPE,
-            "budget": {"source_opens": budget, "branches": 5, "rounds": 2},
+            "budget": {"source_opens": budget, "branches": 5, "rounds": rounds},
             "local_replay": True, "stop_at": "2099-12-31T23:59:59Z",
             "stop_condition": "Stop on budget or a decisive counterexample"}
 
@@ -219,6 +219,64 @@ class CumulativeWorkflow(unittest.TestCase):
         self.assertIsNone(changed["current"]["clocks"]["event_time"])
         with self.assertRaisesRegex(ValueError, "older"):
             changes(self.program, "a", new, a)
+
+    def test_reviewed_origin_bridge_need_not_be_in_hypothesis(self):
+        revisions = {name: self.add_study(name, name * 32, live=True,
+                                         url=f"https://example.net/{name}")[1] for name in "abc"}
+        atoms = {name: ref(name, revision, "E1") for name, revision in revisions.items()}
+        for left, right in ("ab", "bc"):
+            confirmed_shared_origin(self.program, {
+                "sources": [ref(name, revisions[name], "SRC1") for name in (left, right)],
+                "basis_refs": [atoms[left], atoms[right]], "basis": "COMMON_PRIMARY",
+                "reason": "Both records cite the same event", "review_receipt": "Fixture",
+            })
+        selected = [(atoms[name], resolve(self.program, atoms[name])) for name in "ac"]
+        group, = origin_groups(self.program, selected)
+        self.assertEqual([atoms["a"], atoms["c"]], group["members"])
+        self.assertEqual("SHARED_OR_POSSIBLY_DERIVATIVE", group["dependence"])
+        withdraw(self.program, ref("b", revisions["b"], "SRC1"), "SOURCE_WITHDRAWN")
+        self.assertEqual(2, len(origin_groups(self.program, selected)))
+
+    def test_adaptive_continuation_keeps_unvisited_referrals_without_reopening(self):
+        path = self.root / "program.json"
+        program = new_program()
+        set_contract(program, contract(rounds=3))
+        write_program(path, program)
+        a, b = "https://example.net/a", "https://example.net/b"
+        packet_data = {
+            "contract": "lur-public-snapshot-v1", "acquisition_basis": "SYNTHETIC_FIXTURE",
+            "captured_at": "2025-12-01T10:00:00Z",
+            "records": [
+                {"source_ref": source, "origin_ref": source, "title": f"Report {number}",
+                 "excerpt": f"Example of a handoff, report {number}.", "locator": "Paragraph 1"}
+                for number, source in enumerate((a, b), 1)],
+            "routes": [{"query": "handoff records", "source_refs": [a]}],
+        }
+        capture = write(self.root / "capture.json", packet_data)
+        approved = {
+            "capture_sha256": canonical_digest(packet_data), "policy": "ADAPTIVE_ORDINAL_V1",
+            "source_opens": 1, "basis_refs": [], "referrals": {a: b, b: a},
+            "branches": [{"id": "lead", "direction": "NEED", "query": "handoff records",
+                          "question": "Find a fresh handoff report."}],
+        }
+        def invoke(request, name):
+            packet = write(self.root / name, request)
+            preview = json.loads(self.cli(path, "preview", packet, capture).stdout)
+            args = ("investigate", packet, capture, "--approve", preview["approval_digest"])
+            identifier = json.loads(self.cli(path, *args).stdout)["id"]
+            self.assertEqual(identifier, json.loads(self.cli(path, *args).stdout)["id"])
+            return identifier, load_program(path)["entries"][identifier]["data"]
+        first, run = invoke(approved, "round1.json")
+        self.assertEqual(canonical_digest(a), run["branches"][0]["outputs"][0]["source"])
+        second, run = invoke({**approved, "previous": first}, "round2.json")
+        output, = run["branches"][0]["outputs"]
+        self.assertEqual(canonical_digest(b), output["source"])
+        self.assertEqual(canonical_digest(a), output["arrived_by"])
+        self.assertEqual(1, run["source_opens"])
+        self.assertEqual("SEQUENTIAL_PYRAMID", run["allocation"][0]["choice"])
+        _, run = invoke({**approved, "previous": second}, "round3.json")
+        self.assertEqual(0, run["source_opens"])
+        self.assertEqual("NO_RUNNABLE_HITS", run["stop_reason"])
 
     def test_replay_native_digest_budget_dependency_and_retry(self):
         path = self.root / "program.json"
