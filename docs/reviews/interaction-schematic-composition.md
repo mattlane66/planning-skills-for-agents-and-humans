@@ -1,0 +1,5 @@
+# Interaction schematic composition: acceptance slice
+
+Start from main, not the rejected external graph engine experiment. Preserve the canonical behavior grammar and patch authority. This first slice implements revision-bound visual compositions, named focused views, local system/visible typography, effect labels, trace validation, route selection and the optional Board editor. No new runtime dependency.
+
+Verify the existing compiler and board tests, actual browser rendering at readable natural scale, exact rendered node/wire identity, absence of overlapping elements and routes through unrelated elements, no semantic or authority mutation on visual-only edits, stale composition fallback, and source-informed inspection. The reference document informed the design but its private contents and URL are not included here. Do not claim human comprehension or automatic design intelligence from structural tests. Remaining work: candidate and larger workflow corpus, source-blind reverse reconstruction, focal sketch linking and more complete interactive step walkthrough. Review visual quality before any default change.

@@ -1,5 +1,6 @@
 import './test-agent-bridge.mjs';
 import './test-breadboard-core.mjs';
+import './test-breadboard-composition.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole } from 'jsdom';

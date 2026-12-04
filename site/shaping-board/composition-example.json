@@ -1,0 +1,174 @@
+{
+  "kind": "BreadboardComposition",
+  "version": 1,
+  "base_dsl": "version: breadboard/v1\nP1 | place | Request form | Enter request | app\nU1 | ui | Send request | Click send | app | in=P1\nU2 | ui | Error message | Shows invalid fields | app | in=P1\nP2 | place | Receipt | Accepted request | app\nU3 | ui | Confirmation | Shows saved request | app | in=P2\nQ1 | decision | Valid request? | Check required fields | backend\nS1 | store | Requests | Save accepted request | db\nU1 -> Q1 : control\nQ1 -> U2 : no\nU2 -> U1 : control\nQ1 -> S1 : yes\nS1 -> P2 : navigate\nP2 -> U3 : show\n",
+  "views": [
+    {
+      "id": "overview",
+      "title": "Submit a request",
+      "purpose": "Show the successful outcome and the local correction loop without specifying screen design.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 48,
+          "y": 40,
+          "w": 208
+        },
+        {
+          "id": "U1",
+          "x": 48,
+          "y": 112,
+          "w": 208
+        },
+        {
+          "id": "U2",
+          "x": 48,
+          "y": 224,
+          "w": 208
+        },
+        {
+          "id": "Q1",
+          "x": 344,
+          "y": 192,
+          "w": 208
+        },
+        {
+          "id": "S1",
+          "x": 640,
+          "y": 192,
+          "w": 208
+        },
+        {
+          "id": "P2",
+          "x": 936,
+          "y": 40,
+          "w": 208
+        },
+        {
+          "id": "U3",
+          "x": 936,
+          "y": 112,
+          "w": 208
+        }
+      ],
+      "wires": [
+        {
+          "key": "U1 control Q1",
+          "effect": "check required fields",
+          "fromPort": "R",
+          "toPort": "T"
+        },
+        {
+          "key": "Q1 no U2",
+          "effect": "invalid fields shown",
+          "fromPort": "L",
+          "toPort": "R"
+        },
+        {
+          "key": "U2 control U1",
+          "effect": "correct and retry",
+          "fromPort": "L",
+          "toPort": "L"
+        },
+        {
+          "key": "Q1 yes S1",
+          "effect": "accepted request",
+          "fromPort": "R",
+          "toPort": "L"
+        },
+        {
+          "key": "S1 navigate P2",
+          "effect": "saved receipt opens",
+          "fromPort": "R",
+          "toPort": "B"
+        },
+        {
+          "key": "P2 show U3",
+          "effect": "confirmation visible",
+          "fromPort": "B",
+          "toPort": "T"
+        }
+      ],
+      "traces": [
+        {
+          "title": "Accepted request",
+          "steps": [
+            "U1 control Q1",
+            "Q1 yes S1",
+            "S1 navigate P2",
+            "P2 show U3"
+          ]
+        },
+        {
+          "title": "Correct invalid input",
+          "steps": [
+            "U1 control Q1",
+            "Q1 no U2",
+            "U2 control U1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "title": "Correct and retry",
+      "purpose": "Only the invalid-input branch; no success or persistence behavior is implied in this view.",
+      "nodes": [
+        {
+          "id": "P1",
+          "x": 48,
+          "y": 40,
+          "w": 208
+        },
+        {
+          "id": "U1",
+          "x": 48,
+          "y": 112,
+          "w": 208
+        },
+        {
+          "id": "U2",
+          "x": 48,
+          "y": 240,
+          "w": 208
+        },
+        {
+          "id": "Q1",
+          "x": 400,
+          "y": 192,
+          "w": 208
+        }
+      ],
+      "wires": [
+        {
+          "key": "U1 control Q1",
+          "effect": "check required fields",
+          "fromPort": "R",
+          "toPort": "T"
+        },
+        {
+          "key": "Q1 no U2",
+          "effect": "invalid fields shown",
+          "fromPort": "L",
+          "toPort": "R"
+        },
+        {
+          "key": "U2 control U1",
+          "effect": "correct and retry",
+          "fromPort": "L",
+          "toPort": "L"
+        }
+      ],
+      "traces": [
+        {
+          "title": "Correction loop",
+          "steps": [
+            "U1 control Q1",
+            "Q1 no U2",
+            "U2 control U1"
+          ]
+        }
+      ]
+    }
+  ]
+}

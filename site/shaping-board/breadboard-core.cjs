@@ -147,6 +147,130 @@ const BreadboardCore = (() => {
     }
     return items;
   }
-  return Object.freeze({VERSION,KINDS,isV1,parse,serialize,canonical,validate,render,patch,diff});
+
+  // Composition is a disposable, revision-bound visual interpretation, not a second model.
+  const wireKey=e=>e.from+" "+e.kind+" "+e.to;
+  const dataWire=k=>["read","write","return","show"].includes(k);
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  function composition(src,plan,viewID){
+    const graph=parse(src);
+    if(graph.err.length)throw Error(graph.err.join("; "));
+    if(!plan||plan.kind!=="BreadboardComposition"||plan.version!==1||plan.base_dsl!==serialize(graph))throw Error("Stale or invalid composition; use the complete current canonical DSL");
+    if(!Array.isArray(plan.views)||!plan.views.length||plan.views.length>12)throw Error("Expected 1–12 named views");
+    const names=plan.views.map(v=>v?.id);
+    if(names.some(v=>typeof v!=="string"||!/^[a-zA-Z0-9_-]{1,48}$/.test(v))||new Set(names).size!==names.length)throw Error("Invalid or duplicate view ID");
+    const view=plan.views.find(v=>v.id===(viewID||names[0]));
+    if(!view||typeof view.title!=="string"||!view.title.trim()||view.title.length>140||typeof view.purpose!=="string"||!view.purpose.trim()||view.purpose.length>500)throw Error("View requires a title and an explanatory purpose");
+    const allNodes=new Map(graph.nodes.map(n=>[n.id,n])),allWires=new Map(graph.edges.map(e=>[wireKey(e),e]));
+    if(!Array.isArray(view.nodes)||!view.nodes.length||view.nodes.length>32||!Array.isArray(view.wires)||view.wires.length>80)throw Error("Use a focused view (maximum 32 elements and 80 wires)");
+    const rects=new Map();
+    const lines=(s,max)=>{const a=[];let row="";for(const word of s.split(/\s+/)){for(let i=0;i<word.length;i+=max){const w=word.slice(i,i+max);if(row&&(row+" "+w).length>max){a.push(row);row="";}row+=(row?" ":"")+w;}}if(row)a.push(row);return a;};
+    for(const n of view.nodes){
+      if(!n||!allNodes.has(n.id)||rects.has(n.id)||!Number.isInteger(n.x)||!Number.isInteger(n.y)||n.x<28||n.y<28||n.x>2400||n.y>1600||n.x%4||n.y%4)throw Error("Unknown, duplicate or invalid position: "+n?.id);
+      const source=allNodes.get(n.id),w=n.w??184;
+      if(!Number.isInteger(w)||w<128||w>300||w%4)throw Error("Invalid reserved width: "+n.id);
+      // Reserve readable text; wrap instead of scale-to-fit.
+      const font=source.kind==="place"?19:source.kind==="ui"?16:14;
+      const title=lines(source.title,Math.floor((w-20)/(font*.65)));
+      const h=source.kind==="place"?Math.max(46,27+title.length*23):Math.max(44,23+title.length*19);
+      rects.set(n.id,{x:n.x,y:n.y,w,h,title,font,source});
+    }
+    const nodes=graph.nodes.filter(n=>rects.has(n.id));
+    const list=[...rects.values()];
+    const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)if(overlap(list[i],list[j]))throw Error("Overlapping elements: "+list[i].source.id+" and "+list[j].source.id);
+    for(const n of nodes.filter(n=>n.kind==="ui")){
+      const a=rects.get(n.id),p=rects.get(n.parent);
+      if(!p)throw Error("Include place context: "+n.parent);
+      if(a.y<p.y+p.h||a.x<p.x-12||a.x+a.w>p.x+p.w+12)throw Error("Affordance must sit beneath its place: "+n.id);
+    }
+    const used=new Set(),routes=[];
+    const width=Math.max(...list.map(r=>r.x+r.w))+32,height=Math.max(...list.map(r=>r.y+r.h))+32;
+    const point=(x,y)=>({x,y});
+    const same=(a,b)=>a.x===b.x&&a.y===b.y;
+    const segment=(a,b)=>a.x===b.x||a.y===b.y;
+    const pathClean=p=>p.filter((q,i)=>!i||!same(q,p[i-1]));
+    const hit=(a,b,r)=>{
+      // Boundary contacts are allowed, interior crossings are not.
+      if(a.x===b.x)return a.x>r.x&&a.x<r.x+r.w&&Math.max(a.y,b.y)>r.y&&Math.min(a.y,b.y)<r.y+r.h;
+      if(a.y===b.y)return a.y>r.y&&a.y<r.y+r.h&&Math.max(a.x,b.x)>r.x&&Math.min(a.x,b.x)<r.x+r.w;
+      return true;
+    };
+    const port=(r,p)=>{
+      if(p==="L")return [point(r.x,r.y+r.h/2),point(r.x-12,r.y+r.h/2)];
+      if(p==="R")return [point(r.x+r.w,r.y+r.h/2),point(r.x+r.w+12,r.y+r.h/2)];
+      if(p==="T")return [point(r.x+r.w/2,r.y),point(r.x+r.w/2,r.y-12)];
+      if(p==="B")return [point(r.x+r.w/2,r.y+r.h),point(r.x+r.w/2,r.y+r.h+12)];
+      throw Error("Unknown port: "+p);
+    };
+    const valid=p=>p.length>1&&p.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=8&&q.y>=8&&q.x<=width-8&&q.y<=height-8)&&p.slice(1).every((b,i)=>segment(p[i],b)&&!list.some(r=>hit(p[i],b,r)));
+    const crosses=(a,b,c,d)=>{
+      if(a.x===b.x&&c.y===d.y)return Math.min(a.y,b.y)<c.y&&c.y<Math.max(a.y,b.y)&&Math.min(c.x,d.x)<a.x&&a.x<Math.max(c.x,d.x);
+      if(a.y===b.y&&c.x===d.x)return Math.min(a.x,b.x)<c.x&&c.x<Math.max(a.x,b.x)&&Math.min(c.y,d.y)<a.y&&a.y<Math.max(c.y,d.y);
+      return false;
+    };
+    const score=p=>{let distance=0,cross=0;for(let i=1;i<p.length;i++){distance+=Math.abs(p[i].x-p[i-1].x)+Math.abs(p[i].y-p[i-1].y);for(const r of routes)for(let j=1;j<r.points.length;j++)if(crosses(p[i-1],p[i],r.points[j-1],r.points[j]))cross++;}return distance+18*(p.length-2)+120*cross;};
+    const tracksX=[...new Set(list.flatMap(r=>[r.x-16,r.x+r.w+16]).concat([12,width-12]))],tracksY=[...new Set(list.flatMap(r=>[r.y-16,r.y+r.h+16]).concat([12,height-12]))];
+    for(const w of view.wires){
+      const e=allWires.get(w?.key);
+      if(!e||used.has(w.key)||!rects.has(e.from)||!rects.has(e.to))throw Error("Unknown, duplicate or out-of-view wire: "+w?.key);
+      used.add(w.key);
+      if(typeof w.effect!=="string"||!w.effect.trim()||w.effect.length>90||/[\r\n]/.test(w.effect))throw Error("Write a concise effect label for "+w.key);
+      if(w.effect.trim().toLowerCase()===allNodes.get(e.from).title.trim().toLowerCase())throw Error("Effect label repeats trigger: "+w.key);
+      const a=rects.get(e.from),b=rects.get(e.to);let best=null,bestScore=Infinity;
+      const consider=p=>{p=pathClean(p);if(!valid(p))return;const s=score(p);if(s<bestScore){best=p;bestScore=s;}};
+      const allowed=["L","R","T","B"];
+      const fromPorts=w.fromPort?[w.fromPort]:allowed,toPorts=w.toPort?[w.toPort]:allowed;
+      if(w.via!==undefined&&(!Array.isArray(w.via)||w.via.length>8||!w.fromPort||!w.toPort||w.via.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isInteger))))throw Error("Invalid explicit waypoints for "+w.key);
+      for(const fp of fromPorts)for(const tp of toPorts){
+        if(!allowed.includes(fp)||!allowed.includes(tp))throw Error("Invalid port for "+w.key);
+        const [start,s]=port(a,fp),[end,t]=port(b,tp);
+        if(w.via){consider([start,s,...w.via.map(p=>point(...p)),t,end]);continue;}
+        consider([start,s,point(t.x,s.y),t,end]);consider([start,s,point(s.x,t.y),t,end]);
+        for(const x of tracksX)consider([start,s,point(x,s.y),point(x,t.y),t,end]);
+        for(const y of tracksY)consider([start,s,point(s.x,y),point(t.x,y),t,end]);
+      }
+      if(!best)throw Error("No obstacle-free route for "+w.key+"; move elements or author orthogonal waypoints");
+      routes.push({edge:e,key:w.key,effect:w.effect,points:best});
+    }
+    if(!Array.isArray(view.traces)||!view.traces.length||view.traces.length>12)throw Error("Record at least one named trace");
+    const traces=view.traces.map(t=>{
+      if(!t||typeof t.title!=="string"||!t.title.trim()||t.title.length>140||!Array.isArray(t.steps)||!t.steps.length||t.steps.length>80||t.steps.some(k=>!used.has(k)))throw Error("Trace references absent wires");
+      for(let i=1;i<t.steps.length;i++)if(allWires.get(t.steps[i-1]).to!==allWires.get(t.steps[i]).from)throw Error("Disconnected trace: "+t.title);
+      return {title:t.title,steps:t.steps};
+    });
+    const traceWires=new Set(traces.flatMap(t=>t.steps));
+    if(routes.some(r=>!traceWires.has(r.key)))throw Error("Every displayed wire needs a trace (parallel data paths may be separate traces)");
+    return {graph,view,nodes,rects,routes,traces,width,height,omittedNodes:graph.nodes.length-nodes.length,omittedWires:graph.edges.length-routes.length};
+  }
+  function renderComposition(src,plan,viewID=null,highlight=null,uid="composition"){
+    const c=composition(src,plan,viewID),id=/^[a-zA-Z0-9_-]{1,40}$/.test(uid)?uid:"composition";
+    const h=highlight instanceof Set?highlight:null;
+    const markup=c.routes.map(r=>{
+      const e=r.edge,d=r.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
+      const data=dataWire(e.kind),color=data?"#8b4b42":"#364152",opacity=!h||h.has(e.from)&&h.has(e.to)?1:.18;
+      const longest=r.points.slice(1).map((b,i)=>({a:r.points[i],b,len:Math.abs(b.x-r.points[i].x)+Math.abs(b.y-r.points[i].y)})).sort((a,b)=>b.len-a.len)[0];
+      // Labels run in a separate keyed effect list when there is no horizontal room.
+      // No tiny type or labels written on top of neighboring affordances.
+      const x=(longest.a.x+longest.b.x)/2,y=(longest.a.y+longest.b.y)/2;
+      const label=longest.a.y===longest.b.y&&longest.len>=r.effect.length*7+18&&!Array.from(c.rects.values()).some(a=>x-r.effect.length*3.5<a.x+a.w&&x+r.effect.length*3.5>a.x&&y-21<a.y+a.h&&y>a.y);
+      return '<g data-wire="'+esc(r.key)+'" opacity="'+opacity+'"><title>'+esc(r.effect+" ("+r.key+")")+'</title><path d="'+d+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(data?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+(data?"-data":"-control")+')"/>'+(label?'<text x="'+x+'" y="'+(y-5)+'" text-anchor="middle" font-size="12" fill="'+color+'" paint-order="stroke" stroke="white" stroke-width="5">'+esc(r.effect)+'</text>':'')+'</g>';
+    }).join("");
+    const nodes=c.nodes.map(n=>{
+      const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
+      const bg=place?"#fbe4cf":ui?"#fff1c7":store?"#f6f7f9":"#fbe8e5",fg=place?"#793b15":ui?"#433a21":"#8b3e34";
+      const shape=place?'<path d="M'+r.x+' '+(r.y+r.h-1)+' H'+(r.x+r.w)+'" stroke="#b65c24" stroke-width="2.5"/>':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+bg+'" '+(store?'stroke="#8b4b42" stroke-dasharray="3 3"':'')+'/>';
+      const label='<text x="'+(r.x+10)+'" y="'+(r.y+13)+'" fill="'+fg+'" font-size="10" font-weight="600">'+esc(n.id+(n.kind==="decision"?" · decision":n.kind==="store"?" · store":""))+'</text>';
+      const title=r.title.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+i*(place?23:19))+'" font-size="'+r.font+'" font-weight="'+(place?"700":ui?"550":"450")+'" fill="'+fg+'">'+esc(line)+'</text>').join("");
+      return '<g data-node="'+esc(n.id)+'" data-kind="'+n.kind+'" data-parent="'+esc(n.parent||"")+'" opacity="'+opacity+'"><title>'+esc(n.id+" — "+n.title+": "+n.detail+" ("+n.system+")")+'</title>'+shape+label+title+'</g>';
+    }).join("");
+    const markers=[["control","#364152"],["data","#8b4b42"]].map(([k,color])=>'<marker id="'+id+'-'+k+'" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="'+color+'"/></marker>').join("");
+    const effectList=c.routes.map(r=>'<li><b>'+esc(r.edge.from+" → "+r.edge.to)+'</b>: '+esc(r.effect)+' <small>('+esc(r.edge.kind)+')</small></li>').join("");
+    const traces=c.traces.map(t=>'<li><b>'+esc(t.title)+'</b>: '+esc(t.steps.map(k=>{const e=c.routes.find(r=>r.key===k);return e.edge.from+" → "+e.edge.to;}).join("; "))+'</li>').join("");
+    const html='<section class="bb-composition" style="color:#293544"><h3>'+esc(c.view.title)+'</h3><p class="mu">'+esc(c.view.purpose)+'</p><p class="mu">Projection only · '+c.omittedNodes+' nodes and '+c.omittedWires+' wires omitted. Canonical model unchanged.</p><div tabindex="0" aria-label="Scrollable interaction schematic" style="overflow:auto;max-height:75vh;background:white;border:1px solid #e1e4e9;border-radius:4px"><svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+c.width+' '+c.height+'" style="display:block;max-width:none;font-family:system-ui,sans-serif" role="img" aria-label="'+esc(c.view.title)+'"><defs>'+markers+'</defs>'+markup+nodes+'</svg></div><p class="mu">Orange underline: place · yellow: user affordance · red: system · dashed wire: data / consequence</p><details><summary>Wire effects and behavior traces</summary><ul>'+effectList+'</ul><ol>'+traces+'</ol></details></section>';
+    return {err:[],html,composition:c};
+  }
+
+  return Object.freeze({VERSION,KINDS,isV1,parse,serialize,canonical,validate,render,patch,diff,composition,renderComposition});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BreadboardCore;
