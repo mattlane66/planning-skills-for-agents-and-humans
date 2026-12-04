@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {gradeStudy}=require("./breadboard-study.cjs");
+const study={arms:{A:"a".repeat(40),B:"b".repeat(40),C:"c".repeat(40)},cases:[{id:"fixture",facts:[{id:"R1",expected:"A",source:"brief",critical:true},{id:"R2",expected:"B",source:"brief",critical:false}]}],trials:1,reviewerType:"model"};
+const rows=["A","B","C"].map((arm,i)=>({case:"fixture",trial:1,arm,reviewerType:"model",reviewer:"reviewer-"+arm,blind:true,outputHash:String(i).repeat(64),seconds:10+i,tokens:null,invented:i===0?1:0,criticalViolations:0,facts:[{id:"R1",status:i===0?"missing":"correct",evidence:"review record"},{id:"R2",status:"correct",evidence:"review record"}]}));
+const result=gradeStudy(study,rows);
+assert.equal(result.perArm.A.critical,1);
+assert.equal(result.perArm.C.coverage,1);
+assert.equal(result.deltas["C-A"].meanCoverage,.5);
+assert.equal(result.perArm.B.tokens,null);
+assert.throws(()=>gradeStudy(study,rows.slice(0,2)),/Missing paired/);
+assert.throws(()=>gradeStudy(study,[...rows,rows[0]]),/Duplicate/);
+assert.throws(()=>gradeStudy(study,rows.map(x=>({...x,blind:false}))),/unblinded/);
+assert.throws(()=>gradeStudy(study,rows.map(x=>({...x,reviewer:"same"}))),/exposure/);
+assert.throws(()=>gradeStudy(study,rows.map(x=>({...x,facts:x.facts.slice(0,1)}))),/Incomplete/);
+console.log("Breadboard study scorer fixtures passed; no model or human trials");

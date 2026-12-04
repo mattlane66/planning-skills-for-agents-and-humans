@@ -57,3 +57,5 @@ assert.equal(embedded,source,"standalone HTML and canonical compiler must stay b
 console.log("Breadboard core: strict grammar, deterministic view, semantic patches, stale protection and offline inline sync passed");
 
 await import("./test-breadboard-playback.mjs");
+
+await import("../../evals/test-breadboard-study.mjs");
