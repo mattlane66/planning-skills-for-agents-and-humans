@@ -38,6 +38,10 @@ Trace forward while mapping. Before acceptance, reverse-trace each observable co
 
 For a nontrivial existing flow, a cross-place or cross-system design, branching behavior, or final selected-design verification, read [behavior tracing and verification](references/behavior-tracing-and-verification.md).
 
+## Adaptive interaction reasoning
+
+For nontrivial or uncertain interactions, use [adaptive interaction reasoning](references/adaptive-interaction-reasoning.md) to select object-first modeling, alternatives, cognitive walkthroughs, state reasoning, counterexamples, pattern retrieval, bounded playback, and independent reconstruction as applicable. Record the triggers and findings; keep trivial mapping lightweight. No derived analysis changes the mode, authority, canonical language, or acceptance gates.
+
 ## Operating modes
 
 Choose one mode before mapping. Do not let current evidence or an exploratory candidate silently become accepted future behavior.

@@ -55,3 +55,5 @@ const embedded=html.split(markerStart)[1].split(markerEnd)[0].trim();
 const source=readFileSync(new URL("./breadboard-core.cjs",import.meta.url),"utf8").trim();
 assert.equal(embedded,source,"standalone HTML and canonical compiler must stay byte-identical");
 console.log("Breadboard core: strict grammar, deterministic view, semantic patches, stale protection and offline inline sync passed");
+
+await import("./test-breadboard-playback.mjs");
