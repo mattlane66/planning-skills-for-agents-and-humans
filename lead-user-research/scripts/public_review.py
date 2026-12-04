@@ -148,7 +148,7 @@ def round_folder(root, number=1, *, existing=True):
     return folder
 
 
-def review_basis(root, number=1):
+def review_basis(root, number=1, *, historical_evidence=None):
     from companion_methods import load
     from social_research import load_checkpoint
     from study_fingerprint import canonical_digest, evidence_fingerprint
@@ -168,7 +168,10 @@ def review_basis(root, number=1):
         if not isinstance(prior_id, str) or not re.fullmatch(r"RV[1-9][0-9]{0,8}", prior_id):
             raise ValueError("Invalid continuation review ID")
         previous_review = load(previous / f"review-{prior_id}.json")
-        previous_basis = review_basis(root, number - 1)
+        prior_evidence = previous_review["basis"]["evidence_sha256"]
+        if not isinstance(prior_evidence, str) or not DIGEST.fullmatch(prior_evidence):
+            raise ValueError("Invalid predecessor evidence fingerprint")
+        previous_basis = review_basis(root, number - 1, historical_evidence=prior_evidence)
         if (continuation["prior_plan_sha256"] != previous_plan["plan_sha256"]
                 or continuation["prior_review_sha256"] != canonical_digest(previous_review)
                 or continuation["prior_basis_sha256"] != previous_basis["basis_sha256"]
@@ -221,7 +224,8 @@ def review_basis(root, number=1):
                                        "locator_sha256": meta["locator_sha256"],
                                        "acquisition_basis": capture["acquisition_basis"]}
     value = {"contract": "lur-public-review-v1", "plan_sha256": identity,
-             "summary_sha256": canonical_digest(summary), "evidence_sha256": evidence_fingerprint(root),
+             "summary_sha256": canonical_digest(summary),
+             "evidence_sha256": historical_evidence or evidence_fingerprint(root),
              "originals": [originals[ref] for ref in sorted(originals)]}
     if continuation is not None:
         value["continuation"] = {key: continuation[key] for key in ("round", "prior_review_sha256",
@@ -251,6 +255,69 @@ def run_review(root, request_path=None, review_id=None, number=1):
         return result
 
 
+def verified_review(root, number, review_id):
+    from companion_methods import load
+
+    if not isinstance(review_id, str) or not re.fullmatch(r"RV[1-9][0-9]{0,8}", review_id):
+        raise ValueError("Use an existing RV<number> review ID")
+    folder = round_folder(root, number)
+    receipt = load(folder / f"review-{review_id}.json")
+    basis = review_basis(root, number)
+    request = {key: receipt[key] for key in ("basis_sha256", "question", "hypothesis", "reviewer_kind")}
+    request["rows"] = receipt["judgments"]
+    expected = {**review_outcome(basis, request), "review_id": review_id, "basis": basis}
+    if expected != receipt:
+        raise ValueError("Prior review is stale or differs from its validated judgment")
+    return expected
+
+
+def evidence_queue(root, number, review_id):
+    """Prepare a qualification queue without modifying canonical study records."""
+    from next_research_move import recommend
+    from study_fingerprint import canonical_digest
+
+    review = verified_review(root, number, review_id)
+    originals = {row["source_ref"]: row for row in review["basis"]["originals"]}
+    candidates, excluded = [], []
+    for judgment in review["judgments"]:
+        ref = judgment["source_ref"]
+        if judgment["stance"] not in {"SUPPORTS", "CONTRADICTS"} or not judgment["observed_episode"]:
+            excluded.append({"source_ref": ref, "reason": judgment["stance"]})
+            continue
+        capture = originals[ref].get("snapshot_capture")
+        candidates.append({
+            "source_ref": ref, "declared_origin_ref": judgment["origin_ref"],
+            "reviewed_locator": judgment["locator"], "content_sha256": judgment["content_sha256"],
+            "content_basis": ("EXCERPT_MATCHED" if capture is not None else "REVIEWER_ATTESTED"),
+            "stance": judgment["stance"], "qualification": "PENDING",
+        })
+    phase = recommend(root)
+    if review["unreviewed_refs"]:
+        action = "COMPLETE_CONTEXTUAL_REVIEW"
+    elif phase["state"] != "READY" or phase["next_phase"] not in {"B", "C"}:
+        action = "FOLLOW_CANONICAL_CONTROLLER"
+    elif candidates and phase["next_phase"] == "B":
+        action = "REVIEW_DISCOVERY_PROVENANCE"
+    elif candidates:
+        action = "CHECK_SOURCE_AND_QUALIFY_EPISODES"
+    else:
+        action = review["next_move"]
+    return {
+        "contract": "lur-public-evidence-queue-v1", "round": number,
+        "review_id": review_id, "review_sha256": canonical_digest(review),
+        "reviewer_kind": review["reviewer_kind"], "basis_sha256": review["basis_sha256"],
+        "evidence_sha256": review["basis"]["evidence_sha256"],
+        "supported_next_action": action, "contextual_next_move": review["next_move"],
+        "canonical_next_move": {key: phase[key] for key in ("state", "next_phase", "reason", "blockers", "human_gate")},
+        "candidates": candidates, "excluded": excluded,
+        "unreviewed_refs": review["unreviewed_refs"], "unavailable_refs": review["unavailable_refs"],
+        "required_qualification_checks": ["Confirm exact original, coverage and permitted use.",
+                                           "Record LU1 advancement and LU2 benefit separately.",
+                                           "Check common origin, alternatives and contradictory behavior."],
+        "evidence_role": "PROVISIONAL_REVIEW_QUEUE", "grade_promotion": False, "decision_authority": "HUMAN",
+    }
+
+
 def continuation_context(root, number, review_id, revised_hypothesis, routes, args):
     """Bind the next bounded round to the exact previous contextual review.
 
@@ -263,8 +330,6 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
 
     if type(number) is not int or not 2 <= number <= 8:
         raise ValueError("Continuation requires round 2 through 8")
-    if not isinstance(review_id, str) or not re.fullmatch(r"RV[1-9][0-9]{0,8}", review_id):
-        raise ValueError("Provide the preceding round's review ID")
     plans = []
     for index in range(1, number):
         previous = round_folder(root, index)
@@ -272,22 +337,15 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
         if saved["plan_sha256"] != canonical_digest(saved["plan"]):
             raise ValueError("Prior plan differs from its digest")
         plans.append(saved)
-    prior = round_folder(root, number - 1)
-    basis = review_basis(root, number - 1)
-    receipt = load(prior / f"review-{review_id}.json")
-    # Replay validation from its declared inputs, not its asserted next move.
-    request = {key: receipt[key] for key in ("basis_sha256", "question", "hypothesis", "reviewer_kind")}
-    request["rows"] = receipt["judgments"]
-    expected = {**review_outcome(basis, request), "review_id": review_id, "basis": basis}
-    if expected != receipt:
-        raise ValueError("Prior review is stale or differs from its validated judgment")
+    expected = verified_review(root, number - 1, review_id)
+    basis = expected["basis"]
     move = expected["next_move"]
     if move == "REVIEW_REMAINING_ORIGINALS":
         raise ValueError("Finish the original-source review before starting a new round")
     revision = None
     if move == "REASSESS_HYPOTHESIS":
         revision = _text(revised_hypothesis, "revised hypothesis")
-        if revision.casefold() == receipt["hypothesis"].strip().casefold():
+        if revision.casefold() == expected["hypothesis"].strip().casefold():
             raise ValueError("A contextual contradiction requires a revised hypothesis")
     elif revised_hypothesis is not None:
         raise ValueError("Declare a revised hypothesis only for reassessment")
@@ -306,10 +364,10 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
         raise ValueError("Cumulative continuation allocations exceed the public study limits")
     return {"contract": "lur-public-continuation-v1", "round": number,
             "prior_plan_sha256": plans[-1]["plan_sha256"],
-            "prior_review_id": review_id, "prior_review_sha256": canonical_digest(receipt),
+            "prior_review_id": review_id, "prior_review_sha256": canonical_digest(expected),
             "prior_basis_sha256": basis["basis_sha256"], "next_move": move,
-            "question_sha256": canonical_digest(receipt["question"]),
-            "hypothesis_sha256": canonical_digest(revision or receipt["hypothesis"]),
+            "question_sha256": canonical_digest(expected["question"]),
+            "hypothesis_sha256": canonical_digest(revision or expected["hypothesis"]),
             "revised_hypothesis_sha256": canonical_digest(revision) if revision else None,
             "allocated_calls_including_round": used_calls + next_calls,
             "allocated_results_including_round": used_results + next_results,

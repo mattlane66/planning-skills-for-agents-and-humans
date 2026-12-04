@@ -208,12 +208,74 @@ jobs:
           git -C "$RUNNER_TEMP/behavioral" checkout --quiet --detach 64c923cbadd9245c315ea99e1747c2f980bb3a74
           git clone --quiet https://github.com/mattlane66/scaled-interview-data-assistant.git "$RUNNER_TEMP/sida"
           git -C "$RUNNER_TEMP/sida" checkout --quiet --detach dfc19d9cc45b9f076929a5c67c02242bbe1849fe
-          python -m pip install "$RUNNER_TEMP/sida"
+          python -m pip install "$RUNNER_TEMP/sida" "lightgbm==4.6.0"
           git -C "$RUNNER_TEMP/sida" clean -fdx
       - name: Execute both companions on synthetic assurance fixtures
         env:
           LUR_BEHAVIORAL_CHECKOUT: ${{ runner.temp }}/behavioral
           LUR_SIDA_CHECKOUT: ${{ runner.temp }}/sida
         run: python -m unittest discover -s tests -p test_lead_user_companion_methods.py -v
-      - name: Exercise the reflective and repeated-indicator measurement controls
-        run: OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v
+      - name: Exercise numerical measurement controls with science dependencies
+        run: |
+          set -euo pipefail
+          python -c "import numpy, scipy; print(numpy.__version__, scipy.__version__)"
+          OPENBLAS_NUM_THREADS=1 python -m unittest discover -s tests -p 'test_lead_user_paulus_*.py' -v
+      - name: Exercise candidate screening comparators
+        run: |
+          set -euo pipefail
+          python -c "import sklearn, lightgbm; print(sklearn.__version__, lightgbm.__version__)"
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest discover -s tests -p test_lead_user_fang_screening.py -v
+      - name: Exercise local numerical approval route
+        run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest discover -s tests -p test_lead_user_local_quantitative.py -v
+      - name: Execute 5000 complete-row refits
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          PYTHONPATH: tests:lead-user-research/scripts
+        run: |
+          python - <<'PY'
+          import json
+          from test_lead_user_paulus_two_stage import fixture
+          from paulus_two_stage import paulus_two_stage_pls
+          output = paulus_two_stage_pls(fixture(5000))
+          boot = output["bootstrap"]
+          assert boot["requested"] == 5000
+          assert boot["valid"] + sum(boot["failures"].values()) == 5000
+          assert boot["valid"] == 5000 and boot["intervals"] is not None
+          assert not output["grade_promotion"]
+          print(json.dumps({"requested": boot["requested"], "valid": boot["valid"],
+                            "failures": boot["failures"], "outcome": boot["intervals"]["outcome_path.Y"]}))
+          PY
+
+  rskc-reference:
+    name: Native RSKC reference integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Install reference runtime and pinned source
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base r-base-dev
+          mkdir -p "$RUNNER_TEMP/r-library"
+          export R_LIBS_USER="$RUNNER_TEMP/r-library"
+          git clone --quiet https://github.com/cran/modeltools.git "$RUNNER_TEMP/modeltools"
+          git -C "$RUNNER_TEMP/modeltools" checkout --quiet --detach 6c4cc6660af3b46859807fb4da0f46532cf7f43f
+          R CMD INSTALL --library="$R_LIBS_USER" "$RUNNER_TEMP/modeltools"
+          git clone --quiet https://github.com/cran/flexclust.git "$RUNNER_TEMP/flexclust"
+          git -C "$RUNNER_TEMP/flexclust" checkout --quiet --detach 05bd8bd5379352d8d3dbe930a0523527eab46b83
+          R CMD INSTALL --library="$R_LIBS_USER" "$RUNNER_TEMP/flexclust"
+          git clone --quiet https://github.com/cran/RSKC.git "$RUNNER_TEMP/rskc"
+          git -C "$RUNNER_TEMP/rskc" checkout --quiet --detach d2937c0f910d31731c8784eeee7da92f0911dfd7
+          R CMD INSTALL --library="$R_LIBS_USER" "$RUNNER_TEMP/rskc"
+      - name: Exercise native reference and both shipped interfaces
+        run: |
+          set -euo pipefail
+          export R_LIBS_USER="$RUNNER_TEMP/r-library"
+          Rscript --vanilla -e 'stopifnot(as.character(packageVersion("RSKC"))=="2.4.2")'
+          python -m unittest discover -s tests -p test_lead_user_rskc_reference.py -v

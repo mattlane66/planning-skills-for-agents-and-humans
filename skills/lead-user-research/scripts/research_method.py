@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from companion_methods import OPERATIONS, PINS
+from companion_methods import OPERATIONS, PINS, LOCAL_METHODS, LOCAL, local_revision
 
 
 @dataclass(frozen=True)
@@ -108,6 +108,7 @@ QUESTIONS = {
     "RIVAL_MECHANISMS": ("MECHANISM", "NEED_SOLUTION", "PLAUSIBILITY_SPACE"),
     "UNSEEN_INDIVIDUAL_RESPONSE": ("INDIVIDUAL_PROXY", "PLAUSIBILITY_SPACE"),
     "SMALLVILLE_STATE_RECONSTRUCTION": ("SMALLVILLE_STATE_REPLAY",),
+    "SOCIAL_THREAD_RECONSTRUCTION": ("SOCIAL_THREAD_FORK",),
     "CONDITIONAL_PROPAGATION": ("NETWORK", "MULTI_AGENT_DYNAMICS", "PLAUSIBILITY_SPACE"),
     "POPULATION_OUTCOME": ("POPULATION_PREDICTION",),
     "GENERATED_ORDINAL_RESPONSE": ("SSR",),
@@ -122,22 +123,29 @@ COMPANION_OPERATIONS = {
     "INTERVIEW_PIPELINE": ("interview_pipeline",),
     "INTERVIEW_COUNTERFACTUAL": ("counterfactual_brief",),
     "INTERVIEW_MECHANISM": ("draft_mechanism", "inspect_mechanism", "compile_mechanism"),
-    "SOCIAL_THREAD_FORK": ("social_thread_fork",),
+    "SOCIAL_THREAD_FORK": ("social_thread_fork", "social_thread_continuation"),
     "MULTI_AGENT_DYNAMICS": ("branch_diffusion", "memory_retrieval"),
     "SMALLVILLE_STATE_REPLAY": ("smallville_memory_tick", "smallville_grid_path"),
     "SSR": ("ssr_measure", "ssr_benchmark", "compare_elicitation", "cross_concept_prediction", "maier_lightgbm"),
     "RECTIFICATION": ("ppi_interval", "ppi_linear_regression", "ppi_logistic_regression", "ppi_poisson_regression",
                       "ppi_multiclass_regression", "ppi_odds_ratio",
-                      "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
-    "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion", "socsci210_subgroup_parity",
+                      "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design", "bernoulli_cluster_frame_design"),
+    "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
-                 "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_reference_baselines", "empirical_sampling_baseline",
+                 "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_subgroup_parity", "socsci210_reference_baselines", "empirical_sampling_baseline",
                  "measurement_artifacts", "brier_reliability", "risk_coverage",
-                 "grouped_error_bootstrap", "isotonic_error_calibration"),
+                 "grouped_error_bootstrap", "isotonic_error_calibration",
+                 "rationale_diagnostics", "bradley_terry", "transfer_f1",
+                 "socsci210_training_objectives", "socsci210_demographic_pairs"),
 }
 
 
 def execution_route(name, phase):
+    local = [op for op, (method, phases) in LOCAL_METHODS.items() if method == name and phase in phases]
+    if local:
+        return {"local_execution": {"script": "lead-user-research/scripts/quantitative_methods.py",
+                "owner": LOCAL, "revision": local_revision(), "operations": local,
+                "authorization": "EXACT_LOCAL_PACKET_REQUIRED", "status": "NOT_EXECUTED"}}
     operations = [op for op in COMPANION_OPERATIONS.get(name, ()) if phase in OPERATIONS[op][1]]
     if not operations:
         return {}

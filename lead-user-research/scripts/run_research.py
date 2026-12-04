@@ -11,12 +11,13 @@ import re
 import subprocess
 import sys
 
-from companion_methods import envelope, execute, load
+from companion_methods import envelope, execute, load, local_checkout, LOCAL
 from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
 from public_investigation import execute_public, investigation_plan
-from public_review import continuation_context, run_review
+from public_review import evidence_queue, continuation_context, run_review
+from claim_audit import run_claim_audit
 from public_snapshot import PublicSnapshot
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
@@ -289,6 +290,20 @@ def companion(args):
     print(json.dumps(result, indent=2))
 
 
+def quantitative(args):
+    gate = recommend(args.workspace)
+    route = (gate.get("research_method") or {}).get("local_execution") or {}
+    request = load(args.request)
+    if request.get("operation") not in route.get("operations", []):
+        raise ValueError("The controller did not select this local quantitative operation")
+    packet = envelope(args.workspace, args.run_id, request, args.source_ref, args.basis)
+    if packet["owner"] != LOCAL or packet["phase"] != gate["next_phase"]:
+        raise ValueError("Persist the applicable phase before quantitative execution")
+    result = execute(args.workspace, args.run_id, request, args.source_ref, args.basis, local_checkout()) if args.execute else {
+        "status": "PREVIEW", "packet": packet, "packet_digest": canonical_digest(packet)}
+    print(json.dumps(result, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, type=Path)
@@ -339,6 +354,14 @@ def main():
     review.add_argument("--request", type=Path)
     review.add_argument("--review-id")
     review.add_argument("--round", dest="research_round", type=int, default=1)
+    queue = commands.add_parser("prepare-evidence", help="Inspect a validated contextual review for Phase B/C follow-up.")
+    queue.add_argument("--review-id", required=True)
+    queue.add_argument("--round", dest="research_round", type=int, default=1)
+    audit = commands.add_parser("audit-claims", help="Freeze or score a claim/citation audit on an exact public capture.")
+    audit.add_argument("--packet", type=Path, required=True)
+    audit.add_argument("--reviews", type=Path)
+    audit.add_argument("--audit-id")
+    audit.add_argument("--round", dest="research_round", type=int, default=1)
     commands.add_parser("export")
     tool = commands.add_parser("companion")
     tool.add_argument("--request", required=True, type=Path)
@@ -347,6 +370,12 @@ def main():
     tool.add_argument("--basis", required=True,
                       choices=("HUMAN_DERIVED", "MODEL_DERIVED", "SYNTHETIC_SCENARIO"))
     tool.add_argument("--checkout", type=Path)
+    quantitative_tool = commands.add_parser("quantitative", help="Run a selected local calculation with exact approval.")
+    quantitative_tool.add_argument("--request", required=True, type=Path)
+    quantitative_tool.add_argument("--run-id", required=True)
+    quantitative_tool.add_argument("--source-ref", action="append", default=[])
+    quantitative_tool.add_argument("--basis", required=True, choices=("HUMAN_DERIVED", "MODEL_DERIVED", "SYNTHETIC_SCENARIO"))
+    quantitative_tool.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "start":
@@ -370,11 +399,20 @@ def main():
         elif args.command == "review-public":
             print(json.dumps(run_review(args.workspace, args.request, args.review_id, args.research_round), indent=2))
             return 0
+        elif args.command == "prepare-evidence":
+            print(json.dumps(evidence_queue(args.workspace, args.research_round, args.review_id), indent=2))
+            return 0
+        elif args.command == "audit-claims":
+            print(json.dumps(run_claim_audit(args.workspace, args.packet, args.reviews, args.audit_id, args.research_round), indent=2))
+            return 0
         elif args.command == "export":
             export(args.workspace)
             return 0
         elif args.command == "companion":
             companion(args)
+            return 0
+        elif args.command == "quantitative":
+            quantitative(args)
             return 0
         print(json.dumps(recommend(args.workspace), indent=2))
     except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError):

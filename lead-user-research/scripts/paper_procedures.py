@@ -12,6 +12,10 @@ from paulus_pls import paulus_repeated_indicator_pls
 from paulus_structural import paulus_proxy_structural
 from paulus_extreme_groups import paulus_extreme_groups
 from paulus_ancova import paulus_wtp_ancova
+from paulus_inventory import paulus_inventory_comparison
+from paulus_two_stage import paulus_two_stage_pls
+from rskc_reference import robust_sparse_need_clusters
+from fang_screening import fang_candidate_screening
 from quantitative_extensions import num
 from source_search import item_total_selection, pyramiding_policy_comparison, pyramiding_reputation
 
@@ -139,6 +143,10 @@ OPERATIONS={"pyramiding_replay":pyramiding_replay, "huang_need_vote":huang_need_
             "paulus_proxy_structural":paulus_proxy_structural,
             "paulus_extreme_groups":paulus_extreme_groups,
             "paulus_wtp_ancova":paulus_wtp_ancova,
+            "paulus_inventory_comparison":paulus_inventory_comparison,
+            "paulus_two_stage_pls":paulus_two_stage_pls,
+            "robust_sparse_need_clusters":robust_sparse_need_clusters,
+            "fang_candidate_screening":fang_candidate_screening,
             "pyramiding_policy_comparison":pyramiding_policy_comparison,
             "pyramiding_reputation":pyramiding_reputation, "item_total_selection":item_total_selection,"innovation_filter":innovation_filter,
             "indexed_interest":indexed_interest,"reflective_measurement":reflective_measurement}

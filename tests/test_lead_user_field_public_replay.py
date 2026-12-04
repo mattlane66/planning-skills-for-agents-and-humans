@@ -65,6 +65,41 @@ class PublicFieldReplay(unittest.TestCase):
                 self.assertEqual(review["next_move"], stage["expected_move"])
                 self.assertFalse(review["grade_promotion"])
                 self.assertFalse(review["human_approval"])
+                queue = run("prepare-evidence", "--round", number, "--review-id", f"RV{number}")
+                self.assertEqual("REVIEW_DISCOVERY_PROVENANCE", queue["supported_next_action"])
+                self.assertEqual("B", queue["canonical_next_move"]["next_phase"])
+                self.assertEqual(canonical_digest(review), queue["review_sha256"])
+                expected = "CONTRADICTS" if number == 1 else "SUPPORTS"
+                self.assertTrue(queue["candidates"])
+                for candidate in queue["candidates"]:
+                    self.assertEqual(expected, candidate["stance"])
+                    self.assertEqual("PENDING", candidate["qualification"])
+                    self.assertEqual("EXCERPT_MATCHED", candidate["content_basis"])
+                    self.assertEqual(canonical_digest(records[candidate["source_ref"]]["excerpt"]),
+                                     candidate["content_sha256"])
+                self.assertFalse(queue["grade_promotion"])
+                # Audit the real capture with explicitly model-derived judgments.
+                # This verifies plumbing, not independent human entailment.
+                ref=next(iter(records))
+                original=records[ref]
+                audit_packet=directory/f"audit-{number}.json"
+                audit_packet.write_text(json.dumps({"basis_sha256":basis["basis_sha256"],
+                    "execution_basis":"REVIEWER_ATTESTED_PUBLIC_CAPTURE",
+                    "sources":[{k:original[k] for k in ("source_ref","excerpt","locator")}],
+                    "claims":[{"claim_id":"C1","text":stage["hypothesis"],"citations":[ref]}]}))
+                frozen=run("audit-claims","--round",number,"--packet",audit_packet)
+                self.assertNotIn("predictions",frozen["review_packet"])
+                review_rows=directory/f"audit-reviews-{number}.json"
+                review_rows.write_text(json.dumps([{"reviewer_id":"fixture-model","reviewer_kind":"MODEL",
+                    "role":"PRIMARY","audit_sha256":frozen["audit_sha256"],
+                    "independence_receipt_sha256":canonical_digest("not independent; fixture"),
+                    "pairs":[{"claim_id":"C1","source_ref":ref,"label":"UNKNOWN","reason":"No independent review"}],
+                    "claims":[{"claim_id":"C1","label":"UNKNOWN","reason":"No independent review"}]}]))
+                result_audit=run("audit-claims","--round",number,"--packet",audit_packet,
+                                 "--reviews",review_rows,"--audit-id",f"CA{number}")
+                self.assertEqual(result_audit["review_basis"],"DIAGNOSTIC_ONLY")
+                self.assertEqual(result_audit["claim_counts"],{"UNRESOLVED":1})
+                self.assertFalse(result_audit["grade_promotion"])
                 self.assertEqual((study / "evidence.json").read_bytes(), fingerprint)
                 summary = study / "public-investigation" / "summary.json"
                 if number == 1:
@@ -76,6 +111,23 @@ class PublicFieldReplay(unittest.TestCase):
                     self.assertEqual(preview["plan"]["continuation"]["next_move"], "REASSESS_HYPOTHESIS")
             self.assertEqual(json.loads((study / "evidence.json").read_text()), [])
             self.assertEqual(json.loads((study / "lu_episodes.json").read_text()), [])
+            decision_path = study / "decision.json"
+            decision_data = json.loads(decision_path.read_text())
+            decision_data["decision"] = "A later decision with a different evidence basis."
+            decision_path.write_text(json.dumps(decision_data))
+            result = subprocess.run(base + ["prepare-evidence", "--round", "2", "--review-id", "RV2"],
+                                    capture_output=True, text=True)
+            self.assertEqual(2, result.returncode)
+            refreshed_basis = run("review-public", "--round", 2)
+            self.assertNotEqual(basis["basis_sha256"], refreshed_basis["basis_sha256"])
+            refreshed_request = json.loads(request.read_text())
+            refreshed_request["basis_sha256"] = refreshed_basis["basis_sha256"]
+            request.write_text(json.dumps(refreshed_request))
+            run("review-public", "--round", 2, "--request", request, "--review-id", "RV3")
+            refreshed_queue = run("prepare-evidence", "--round", 2, "--review-id", "RV3")
+            self.assertEqual(refreshed_basis["evidence_sha256"], refreshed_queue["evidence_sha256"])
+
+
 
 
 if __name__ == "__main__":

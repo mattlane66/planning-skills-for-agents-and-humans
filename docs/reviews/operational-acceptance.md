@@ -1,6 +1,6 @@
 # Lead User Research operational acceptance
 
-Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. The companion operations are pinned to Behavioral Simulation PR #4 at `87fbdaf63159466c5d39064ec1c8d3ad2657186f` and Scaled Interview PR #26 at `956f1d81eba47375c09d372153859ce9ff2f3f6f`.
+Use the [capability registry](research-capabilities.json) to see which controller methods are recommendations, which operations have local entry points, what inputs they require, and which source-specific reproductions remain open. Execution pins Behavioral Simulation to `64c923cbadd9245c315ea99e1747c2f980bb3a74` and Scaled Interview Data Assistant to `dfc19d9cc45b9f076929a5c67c02242bbe1849fe`.
 
 ## Run the public investigation
 
@@ -32,7 +32,7 @@ canonical evidence files and human decision authority remain unchanged. See the
 
 The Phase B local quantitative CLI can compare declared referral policies on a
 closed historical roster. The Phase C CLI can screen pre-keyed items using
-corrected item-to-total correlation. Both require agent dispatch. The pinned
+corrected item-to-total correlation. Use the controller-selected `quantitative` command with an exact local approval. The pinned
 companion route additionally offers quadratic PPI++ and SocSci210 reference
 comparators. It binds the request to the exact local approval and evidence
 basis. Smallville offers an explicit released-code retrieval convention
@@ -55,7 +55,7 @@ Record the review with `python lead-user-research/scripts/run_research.py --work
 
 ## December 4 runtime evidence
 
-The draft consumer now pins Behavioral Simulation at 64c923cbadd9245c315ea99e1747c2f980bb3a74 and Scaled Interview at dfc19d9cc45b9f076929a5c67c02242bbe1849fe. The earlier hashes above describe a historical checkpoint. The exact-packet CLI verified both new companion outputs and retained inactive earlier receipts.
+The exact-packet CLI verified both pinned companions and retained read-only inspection of inactive earlier receipts.
 
 Run investigate with --domain-aware --adaptive --preview to inspect the approved public plan. Repeat with --allow-public-search to use the matched unauthenticated community. Explicit providers and validated plan files keep precedence. The supported Stack Exchange adapter executes bounded advanced search, exact question reads, and same-origin answers. Its routing vocabulary covers a small set of subjects. Review the actual population, mechanism, and observed outcomes before using a result. [Development receipt](development-public-receipt-2026-12-04.json)
 
@@ -71,3 +71,7 @@ Run investigate with --domain-aware --adaptive --preview to inspect the approved
 | Windows concurrency | Local writer controls verified on Linux. | Exercise lock recovery, interrupted writes and symbolic-link behavior on a native Windows runner before declaring that platform accepted. |
 
 All named credentials above were absent in this session. The public adapter work incurred zero paid provider calls. No authorized permissioned recruitment or study corpus was available.
+
+## Contextual review to qualification queue
+
+`run_research.py --workspace STUDY prepare-evidence --review-id RV1 [--round N]` recomputes the original-source and contextual review basis. The native public capture replay exercised a contradictory first round and a supporting second round, preserving source and locator digests, showing the Phase B dependency and rejecting a changed evidence basis. The command only prepares local evidence work. Qualification, admissibility, consent, freeze and planning authority remain with the existing controller and human gates.

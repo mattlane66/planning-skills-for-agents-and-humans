@@ -548,3 +548,100 @@ class ActualCompanionTests(CompanionTests):
                 output = json.loads((self.root / "companion-runs" / run / "result.json").read_text())
                 self.assertAlmostEqual(field(output["result"]), expected)
                 self.assertFalse(output["grade_promotion"])
+
+    def test_pinned_subgroup_fidelity_approval_and_aggregation(self):
+        from research_method import execution_route
+        self.assertIn("socsci210_subgroup_parity",
+                      execution_route("FIDELITY", "G")["companion_execution"]["operations"])
+        controller, study = self.decision_fixture({
+            "uncertainty": "HOLDOUT_OR_CALIBRATION",
+            "tools": ["fidelity"], "inputs": ["independent_holdout"],
+            "remaining": {}})
+        rows = []
+        for s, errors in (("s1", (0, 2)), ("s2", (2, 0))):
+            for group, error in zip(("A", "B"), errors):
+                for y in (0, 2):
+                    rows.append({"unit_id": str(len(rows)), "study_id": s, "condition_id": "c",
+                                 "outcome_id": "o", "group": group, "human_outcome": y,
+                                 "baseline_prediction": y + error, "candidate_prediction": y + 1})
+        request = {"operation": "socsci210_subgroup_parity", "groups": ["A", "B"],
+                   "min_group_cell_n": 2, "rows": rows,
+                   "design": {"holdout_predictions_attested": True, "common_units_attested": True,
+                              "group_definitions_frozen": True, "dataset_revision": "fixture",
+                              "baseline_model_revision": "b", "candidate_model_revision": "c",
+                              "split_id": "fixture", "provenance": "synthetic", "attribute": "fixture"}}
+        out = self.run_decision_companion(controller, study, "CR38", request,
+                                         Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertFalse(out["grade_promotion"])
+        self.assertEqual(out["result"]["aggregate_then_gap"]["baseline"], 0)
+        self.assertIsNone(out["result"]["aggregate_then_gap"]["relative_reduction"])
+        self.assertEqual(out["result"]["gap_then_aggregate"]["relative_reduction"], 1)
+
+    def test_remaining_scientific_kernels_exact_controller(self):
+        from research_method import execution_route
+        self.root.joinpath("manifest.json").write_text(json.dumps({
+            "phase":"G","study_id":"a"*32,"fixture_type":"SYNTHETIC_REFERENCE"}))
+        clone=Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        designs=dict.fromkeys(("complete_frame_attested","independent_cluster_bernoulli_attested",
+            "probabilities_frozen_before_sampling","predictions_frozen_before_sampling","weight_frozen_before_sampling",
+            "all_selected_cluster_labels_observed_attested"),True)
+        probability={"operation":"bernoulli_cluster_frame_design","design":designs,"weight":.5,
+            "frame":[{"unit_id":"a","cluster_id":"A","prediction":2},{"unit_id":"b","cluster_id":"B","prediction":4}],
+            "cluster_inclusion_probabilities":{"A":.5,"B":.5},"selected_clusters":["A"],
+            "labels":[{"unit_id":"a","human_outcome":3}]}
+        rationale={"operation":"rationale_diagnostics","design":{"topic_basis":"fixture","embedding_basis":"fixture",
+                   "population":"fixture","provenance":"fixture"},"topics":["a","b"],
+            "rows":[{"id":"a","group":"h","score":10,"topic_weights":{"a":.25,"b":.75},"embedding":[1,0]},
+                    {"id":"b","group":"h","score":30,"topic_weights":{"a":.5,"b":.5},"embedding":[0,1]}],
+            "embedding_pairs":[{"left":"a","right":"b"}]}
+        bt={"operation":"bradley_terry","items":["a","b"],"reference":"b",
+            "pairs":[{"left":"a","right":"b","left_wins":3,"right_wins":1}]}
+        transfer={"operation":"transfer_f1","classes":["a","b"],"cells":["test"],
+            "design":{"heldout_units_attested":True,"class_mapping_frozen":True,"evaluation_cells_frozen":True,
+                      "source_revision":"fixture","model_revision":"fixture","split_id":"fixture","contamination_audit_ref":"fixture"},
+            "rows":[{"unit_id":str(i),"cell":"test","human_label":y,"prediction":"a"} for i,y in enumerate(["a","a","a","b"])]}
+        social={"operation":"social_thread_continuation","execution_basis":"SYNTHETIC_SCENARIO","goal":"Fictional group",
+                "rules":[],"model_configuration":"fixture","personas":[{"id":"a","description":"fictional A"},
+                {"id":"b","description":"fictional B"}],"root":{"persona_id":"a","text":"Synthetic root"},
+                "seed":0,"continuation_sd":0,"reply_cap":2,"context_character_budget":100,"responses":[]}
+        cases=(("CR40","RECTIFICATION",probability,lambda r:r["estimate"],3.5),
+               ("CR41","FIDELITY",rationale,lambda r:r["topics"]["h"]["a"]["normalized_topic_score"],70/3),
+               ("CR42","FIDELITY",bt,lambda r:r["scores"]["a"],math.log(3)),
+               ("CR43","FIDELITY",transfer,lambda r:r["cells"][0]["support_weighted_f1"],9/14),
+               ("CR44","SOCIAL_THREAD_FORK",social,lambda r:r["continuation_probability"],.65))
+        for run,method,request,get_value,expected in cases:
+            with self.subTest(operation=request["operation"]):
+                self.assertIn(request["operation"],execution_route(method,"G")["companion_execution"]["operations"])
+                with self.assertRaises(ValueError):
+                    execute(self.root,run,request,[],"SYNTHETIC_SCENARIO",clone)
+                self.allow(request,run)
+                self.assertEqual(execute(self.root,run,request,[],"SYNTHETIC_SCENARIO",clone)["status"],"EXECUTED")
+                output=json.loads((self.root/"companion-runs"/run/"result.json").read_text())
+                self.assertFalse(output["grade_promotion"]); self.assertAlmostEqual(get_value(output["result"]),expected,places=6)
+        with self.assertRaises(ValueError):
+            envelope(self.root,"CR45",social,[],"MODEL_DERIVED")
+
+    def test_socsci210_objective_and_pair_audit_routes(self):
+        from research_method import execution_route
+        self.root.joinpath("manifest.json").write_text(json.dumps({"phase":"G","study_id":"a"*32,"fixture_type":"SYNTHETIC_REFERENCE"}))
+        clone=Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"])
+        obj={"operation":"socsci210_training_objectives","mode":"DPO","beta":1,
+             "design":{"model_revision":"fixture","reference_model_revision":"ref","reference_model_frozen":True,
+                       "tokenization_basis":"fixture","split_id":"fixture","provenance":"fixture",
+                       "sequence_log_probability_attested":True},
+             "rows":[{"id":"a","chosen_policy":math.log(.75),"rejected_policy":math.log(.25),
+                      "chosen_reference":math.log(.5),"rejected_reference":math.log(.5)}]}
+        pairs={"operation":"socsci210_demographic_pairs","seed":1,
+               "design":{"authorized_rows_attested":True,"training_split_frozen":True,"participant_holdout_attested":True,
+                         "dataset_revision":"fixture","split_id":"fixture","response_coding_basis":"fixture"},
+               "rows":[{"id":str(i),"study_id":"s","participant_id":str(i),"condition_id":"c","outcome_id":"o",
+                        "response":v,"split":split} for i,(v,split) in enumerate([("yes","TRAIN"),("no","TRAIN"),("yes","HOLDOUT")])]}
+        for run,request in (("CR46",obj),("CR47",pairs)):
+            self.assertIn(request["operation"],execution_route("FIDELITY","G")["companion_execution"]["operations"])
+            self.allow(request,run)
+            self.assertEqual(execute(self.root,run,request,[],"SYNTHETIC_SCENARIO",clone)["status"],"EXECUTED")
+        a=json.loads((self.root/"companion-runs/CR46/result.json").read_text())
+        self.assertAlmostEqual(a["result"]["mean_sequence_loss"],-math.log(.75))
+        b=json.loads((self.root/"companion-runs/CR47/result.json").read_text())
+        self.assertEqual(len(b["result"]["pairs"]),2)
+        self.assertFalse(a["grade_promotion"] or b["grade_promotion"])
