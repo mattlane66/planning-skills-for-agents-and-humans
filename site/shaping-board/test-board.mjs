@@ -1,5 +1,7 @@
 import './test-agent-bridge.mjs';
 import './test-breadboard-core.mjs';
+import './test-breadboard-composition.mjs';
+import './test-breadboard-interaction.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -300,3 +302,70 @@ assert.match(run('reconciliationDraft()'),/Record-level semantic changes/);
 assert.doesNotMatch(run('breadboardPatchReview()'),/<\/div<\/section>/,'closing tags must be valid');
 
 console.log('Shaping Board smoke: passed parser, per-candidate trace, gate, schema draft export and AI bridge validation, inspectability and review');
+
+
+// Interaction schematic sidecars are visual only and preserve behavioral authority.
+{
+ const compositionPlan=JSON.parse(readFileSync(new URL("./composition-example.json",import.meta.url),"utf8"));
+ run("M.options[0].dsl="+JSON.stringify(compositionPlan.base_dsl)+";M.options[0].composition="+JSON.stringify(JSON.stringify(compositionPlan))+";M.options[0].compositionView='overview';M.selectionAuthority='Accepted';T.top='shape';T.sub='board';T.view='paths';T.opt=0;T.rq=T.story=null;render()");
+ assert.equal(w.document.querySelectorAll("#dia g[data-node]").length,7);
+ assert.equal(w.document.querySelectorAll("#dia g[data-wire]").length,6);
+ const selector=w.document.querySelector("[data-composition-view='0']");assert.ok(selector);
+ selector.value="recovery";selector.dispatchEvent(new w.Event("change",{bubbles:true}));
+ assert.equal(w.document.querySelectorAll("#dia g[data-node]").length,4);
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ assert.equal(run("M.options[0].dsl"),compositionPlan.base_dsl);
+ const step=w.document.querySelector("#dia [data-bb-step]");assert.ok(step);step.click();
+ assert.equal(step.getAttribute("aria-pressed"),"true");
+ assert.ok(w.document.querySelector("#dia g[data-wire][opacity='.2']"));
+ w.document.querySelector("#dia [data-bb-reset]").click();
+ assert.equal(step.getAttribute("aria-pressed"),"false");
+ run("M.options[0].dsl=M.options[0].dsl.replace('Click send','Changed');render()");
+ assert.match(w.document.querySelector("#dia").textContent,/Composition not applied: Stale/);
+ assert.equal(w.document.querySelectorAll("#dia .bx").length,1);
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ console.log("Composition UI: view switching, trace playback and stale fallback preserve model and authority");
+}
+
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-invite-interaction.json",import.meta.url),"utf8"));
+ run("M.options[0].dsl="+JSON.stringify(p.base_dsl)+";M.options[0].composition="+JSON.stringify(JSON.stringify(p))+";delete M.options[0].compositionView;B.patch=null;M.selectionAuthority='Accepted';T.top='shape';T.sub='board';T.view='paths';T.opt=0;T.rq=T.story=null;render()");
+ assert.equal(w.document.querySelectorAll("#dia g[data-wire]").length,3);
+ assert.equal(w.document.querySelectorAll("#dia g[data-node][data-kind=decision]").length,0);
+ assert.ok(w.document.querySelector("#dia .bb-system-language"));
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ w.document.querySelector("#bb-pick-wire").click();
+ w.document.querySelector('#dia g[data-node="U4"]').dispatchEvent(new w.MouseEvent("click",{bubbles:true}));
+ w.document.querySelector('#dia g[data-node="P3"]').dispatchEvent(new w.MouseEvent("click",{bubbles:true}));
+ assert.equal(w.document.querySelector("#bb-wire-from").value,"U4");
+ assert.equal(w.document.querySelector("#bb-wire-to").value,"P3");
+ w.document.querySelector("#bb-review-wire").click();
+ assert.equal(run("B.patch.operations[0].from"),"U4");
+ assert.equal(run("B.patch.operations[0].to"),"P3");
+ assert.equal(run("M.options[0].dsl"),p.base_dsl);
+ assert.equal(run("M.selectionAuthority"),"Accepted");
+ assert.equal(run("T.top"),"workspace");
+ // Bind actual canonical paths and requirements to the current option.
+ // The visual projection and pending proposal must not overwrite those
+ // mappings. Applying the semantic patch must make reconciliation explicit.
+ run('M.reqs[0].l[0]="U4";M.reqs[0].f="y"+M.reqs[0].f.slice(1);M.stories[0].paths.A="U4 P2";M.stories[0].fit="1"+M.stories[0].fit.slice(1);M.stories[0].anti=false');
+ assert.equal(run("traceInfo(M.stories[0],M.options[0]).valid"),true);
+ assert.equal(run("M.reqs[0].l[0]"),"U4");
+ const reqId=run("M.reqs[0].id"),storyId=run("M.stories[0].id");
+ run("applyBreadboardPatch()");
+ assert.equal(run("M.selectionAuthority"),"Working");
+ assert.ok(run("M.options[0].dsl").includes("U4 -> P3 : navigate"));
+ assert.equal(run("M.reqs[0].l[0]"),"");
+ assert.equal(run("M.reqs[0].f[0]"),"u");
+ assert.equal(run("M.stories[0].paths.A"),undefined);
+ assert.equal(run("M.stories[0].fit[0]"),"0");
+ assert.ok(run("M.reconciliation.requirements").includes(reqId));
+ assert.ok(run("M.reconciliation.stories").includes(storyId));
+ const exported=run('bridgePackageFiles()').find(([name])=>name==='planning/breadboard-A.dsl')[1];
+ assert.equal(exported,run("M.options[0].dsl"));
+ assert.equal(run("BB.parse(M.options[0].dsl).err.length"),0);
+ run('T.top="shape";T.sub="board";T.view="paths";T.opt=0;T.rq=T.story=null;render()');
+ assert.match(w.document.querySelector("#dia").textContent,/Composition not applied: Stale/);
+ assert.equal(run("M.selectionAuthority"),"Working");
+ console.log("Interaction Board: direct visual arrows and endpoint picking feed the existing explicit Working-patch review");
+}

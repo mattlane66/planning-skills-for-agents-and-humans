@@ -38,6 +38,10 @@ Trace forward while mapping. Before acceptance, reverse-trace each observable co
 
 For a nontrivial existing flow, a cross-place or cross-system design, branching behavior, or final selected-design verification, read [behavior tracing and verification](references/behavior-tracing-and-verification.md).
 
+## Adaptive interaction reasoning
+
+For nontrivial or uncertain interactions, use [adaptive interaction reasoning](references/adaptive-interaction-reasoning.md) to select object-first modeling, alternatives, cognitive walkthroughs, state reasoning, counterexamples, pattern retrieval, bounded playback, and independent reconstruction as applicable. Record the triggers and findings; keep trivial mapping lightweight. No derived analysis changes the mode, authority, canonical language, or acceptance gates.
+
 ## Operating modes
 
 Choose one mode before mapping. Do not let current evidence or an exploratory candidate silently become accepted future behavior.
@@ -135,6 +139,10 @@ Use the canonical tables to determine what exists, then arrange the visual delib
 - minimize line crossings; duplicate a labeled reference when that is clearer than a long crossing wire
 - annotate consequential unknowns, cuts, and decisions beside the relevant part of the flow
 - preserve the canonical breadboard IDs in labels so every visual object can be traced back to the tables
+
+The interaction schematic is the visible interaction circuit of this same model, not an alternative authority. Wire from an affordance to the destination place when the action navigates; keep local consequences in their place and preserve data-return notation. Label transitions with the resulting effect and actual branch condition. A summarized arrow must trace to exact canonical wires; do not hide an intervening user action. Keep consequential state effects and unknowns visible in attached system language or an explicit detail view. Mark existing technical language with evidence, proposed mechanisms as proposed, and unresolved links as gaps.
+
+Partials denote recurring affordance patterns, not necessarily reused software components. Chunks collapse a subsystem with a clear input and output; detached references point back to the same canonical place. None creates a new behavioral identity. Use these only when they improve understanding, not to make every board exercise every feature. For composition, trace and review rules, use the existing notation reference.
 
 Use this quality test:
 

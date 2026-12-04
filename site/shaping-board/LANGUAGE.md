@@ -42,7 +42,7 @@ Example:
     Q1 -> U2 : no
     S1 -> U2 : return
 
-The compiler rejects unknown kinds, dangling wires/parents, malformed IDs, duplicates, freeform SVG path directives and unsupported syntax. Layout is reproducible from semantic components without agent-specified coordinates. Browser typography may still vary.
+The compiler rejects unknown kinds, dangling wires/parents, malformed IDs, duplicates, freeform SVG path directives and unsupported syntax. The legacy layout is reproducible from semantic components without agent-specified coordinates. A revision-bound optional BreadboardComposition sidecar may specify bounded visual positions, paths, and annotations without modifying the semantic DSL. See [COMPOSITION.md](COMPOSITION.md). Browser typography may still vary.
 
 ## Revision protocol
 
