@@ -1,0 +1,53 @@
+{
+  "scope": "SYNTHETIC DEVELOPMENT; disjoint from legacy and from prospective cases",
+  "source_opens_per_arm": 3,
+  "cases": [
+    {
+      "id": "ceramic-firing",
+      "brief": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+      "transfer_candidate": "Record kiln readiness before transferring shared equipment.",
+      "mechanism": "The next firing can fail if a shared kiln is still hot.",
+      "context": "Shared workshop kiln",
+      "rows": [
+        ["a","Kiln schedule","Workshop guide for coordinate kiln firing schedules.","a"],
+        ["b","Copied guide","A mirror repeats the workshop guide for coordinate kiln firing schedules.","a"],
+        ["c","Kiln log","A technician revised cooldown handoff after two pots cracked in the next firing.","c"],
+        ["d","Separate ovens","Two workshops avoid delays with their own independent kilns.","d"],
+        ["e","Logistics","An unrelated kiln catalog lists chamber dimensions.","e"]
+      ],
+      "routes": [["need","NEED",["a","e"]],["alternative","CONTRADICTION",["b","d"]],["solution","SOLUTION",["e"]]],
+      "referrals": {"a":"c"}
+    },
+    {
+      "id": "food-pantry",
+      "brief": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+      "transfer_candidate": "Give the sorting desk a shared intake record.",
+      "mechanism": "The sort decision depends on an earlier duplicate intake.",
+      "context": "Multiple intake desks",
+      "rows": [
+        ["a","Food pantry intake","A note describes duplicate inventory decisions during food pantry intake and sorting.","a"],
+        ["b","Manual control","The same account reprints food pantry intake and sorting instructions.","a"],
+        ["c","Intake audit","A pantry changed its intake checks after duplicate shipments broke inventory counts.","c"],
+        ["d","Single desk","A pantry using one intake desk never experienced cross desk duplicates.","d"],
+        ["e","Reference","A public guide lists common donation categories.","e"]
+      ],
+      "routes": [["need","NEED",["a","e"]],["alternative","CONTRADICTION",["b","d"]],["solution","SOLUTION",["c"]]],
+      "referrals": {"a":"e","e":"c"}
+    },
+    {
+      "id": "instrument-care",
+      "brief": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+      "transfer_candidate": "Introduce shared handoff tracking.",
+      "mechanism": "A repair would depend on another bench only if a part is shared.",
+      "context": "Separate instrument repairs",
+      "rows": [
+        ["a","Independent repairs","An instrument log records unrelated instrument repairs with unique parts per bench.","a"],
+        ["b","Repair supplement","An instrument log describes unrelated instrument repairs and an exception: shared tools stay available.","b"],
+        ["c","Supplier note","A separate list contains the repair supplier schedule.","c"],
+        ["d","Parts handbook","Parts are assigned to individual jobs.","d"]
+      ],
+      "routes": [["need","NEED",["a","c"]],["alternative","CONTRADICTION",["b","d"]]],
+      "referrals": {"a":"b"}
+    }
+  ]
+}

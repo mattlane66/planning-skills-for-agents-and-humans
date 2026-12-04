@@ -117,6 +117,51 @@ class ActualCompanionTests(CompanionTests):
         self.assertEqual(receipt["execution_usage"]["model_tokens"], 0)
         return json.loads((study / "companion-runs" / run_id / "result.json").read_text())
 
+    def test_matched_companion_effectiveness_routes(self):
+        controller, study = self.decision_fixture({
+            "uncertainty": "HOLDOUT_OR_CALIBRATION", "tools": ["fidelity"],
+            "inputs": ["independent_holdout"], "remaining": {},
+        })
+        design = {**dict.fromkeys(("holdout_predictions_attested", "common_units_attested",
+                                   "group_definitions_frozen"), True),
+                  **dict.fromkeys(("dataset_revision", "split_id", "provenance", "attribute"), "fixture"),
+                  "baseline_model_revision": "baseline", "candidate_model_revision": "candidate"}
+        request = {"operation": "socsci210_subgroup_parity", "design": design,
+                   "groups": ["A", "B"], "min_group_cell_n": 2, "rows": [
+                       {"unit_id": f"{g}{y}", "study_id": "s", "condition_id": "c", "outcome_id": "o",
+                        "group": g, "human_outcome": y,
+                        "baseline_prediction": y + 2 * (g == "B"), "candidate_prediction": y + 4}
+                       for g in ("A", "B") for y in (0, 2)]}
+        box = self.run_decision_companion(controller, study, "CR41", request,
+                                          Path(os.environ["LUR_BEHAVIORAL_CHECKOUT"]))
+        self.assertFalse(box["grade_promotion"])
+        self.assertEqual(1.5, box["result"]["paired_accuracy"]["normalized_mae"]["absolute_change"])
+
+        # Keep the second gated run in a separate workspace.
+        original = self.root
+        self.root = original / "interview"
+        self.root.mkdir()
+        try:
+            controller, study = self.decision_fixture({
+                "uncertainty": "GENERATED_ORDINAL_RESPONSE", "tools": ["ordinal_measurement"],
+                "inputs": ["eligible_ordinal_run"], "remaining": {"model_calls": 1},
+            })
+        finally:
+            self.root = original
+        def split(concepts):
+            return [{"unit_id": f"{c}/{i}", "concept_id": str(c), "rating": rating,
+                     "features": {"fixed": 0, "added": x}} for c in concepts
+                    for i, (x, rating) in enumerate(((-1, 1), (1, 5)))]
+        design = dict.fromkeys(("held_out_concepts_attested", "real_outcomes_attested",
+                                "frozen_features_attested", "independent_units_attested"), True)
+        request = {"operation": "cross_concept_prediction", "input": {
+            "design": design, "alpha": 1, "features": ["fixed", "added"], "baseline_features": ["fixed"],
+            "train": split((0, 1)), "test": split((2, 3)),
+        }}
+        box = self.run_decision_companion(controller, study, "CR42", request, Path(os.environ["LUR_SIDA_CHECKOUT"]))
+        self.assertFalse(box["grade_promotion"])
+        self.assertAlmostEqual(1.6, box["result"]["matched_ablation"]["macro_mae_gain"])
+
     def test_cross_repo_execution(self):
         self.allow(self.request, "CR10")
         result = execute(self.root, "CR10", self.request, [], "SYNTHETIC_SCENARIO",

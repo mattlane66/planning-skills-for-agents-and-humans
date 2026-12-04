@@ -35,6 +35,10 @@ Read **[PROTOCOL.md](PROTOCOL.md)** for the canonical methodological specificati
 
 Read **[PACKAGE_BOUNDARY.md](PACKAGE_BOUNDARY.md)** for the ownership split between Lead User Research and product planning, the planning meaning of Phase F `ACCEPTED` / research `R##` / `SELECTED` states, and the staged migration plan for a future separately versioned Lead User package.
 
+## Experimental cumulative research
+
+Use a private [cumulative research program](references/cumulative-research.md) to compare study revisions, inspect evidence and contradictions, and plan another bounded investigation. The existing study protocol governs qualification, evidence freeze, and the handoff to planning.
+
 ## Need–solution discovery
 
 For open opportunity research, the [need–solution discovery extension](references/need-solution-discovery.md) supports need-led, solution-led, and pair-led investigations without requiring a predetermined problem. Use `--need-solution-mode OPEN` for file-backed studies. Candidate pairs, route coverage and evidence provenance are structurally checked; the frontier links candidates to evidence without conferring qualification or market validation. Focused problem research remains available.

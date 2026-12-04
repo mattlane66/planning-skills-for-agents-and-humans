@@ -1,0 +1,44 @@
+{
+  "method": "PAULUS_SECTION_5_4_TWO_STAGE_OBSERVED_PROXY_ADAPTATION",
+  "sample_size": 256,
+  "bootstrap_draws": 5000,
+  "valid_draws": 5000,
+  "discarded_draws": {},
+  "paths": {
+    "predictor->LEAD_USERNESS": 1.4069049162253147,
+    "control->LEAD_USERNESS": -0.9948320067476119,
+    "LEAD_USERNESS->outcome": 0.44490239865603987,
+    "control->outcome": 0.8944271909999155
+  },
+  "uncertainty": {
+    "predictor->LEAD_USERNESS": {
+      "standard_error": 0.044188097460234096,
+      "percentile_95": [
+        1.3161933343282883,
+        1.4928094286184557
+      ]
+    },
+    "control->LEAD_USERNESS": {
+      "standard_error": 0.007339432727456739,
+      "percentile_95": [
+        -1.0092678344617447,
+        -0.9801587364290092
+      ]
+    },
+    "LEAD_USERNESS->outcome": {
+      "standard_error": 0.011285710464071747,
+      "percentile_95": [
+        0.42374669846360896,
+        0.46874217644580185
+      ]
+    },
+    "control->outcome": {
+      "standard_error": 0.022394241614572537,
+      "percentile_95": [
+        0.8539834619755754,
+        0.9417383152764374
+      ]
+    }
+  },
+  "scoring_provenance": "Full-factorial analytical fixture"
+}

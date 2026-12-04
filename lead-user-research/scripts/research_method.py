@@ -129,7 +129,7 @@ COMPANION_OPERATIONS = {
     "RECTIFICATION": ("ppi_interval", "ppi_linear_regression", "ppi_logistic_regression", "ppi_poisson_regression",
                       "ppi_multiclass_regression", "ppi_odds_ratio",
                       "ppi_allocation", "fixed_frame_replay", "fixed_frame_design", "stratified_frame_design"),
-    "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion",
+    "FIDELITY": ("item_distortion", "retest_accuracy", "joint_distortion", "socsci210_subgroup_parity",
                  "association_distortion", "dimensional_distortion", "coefficient_distortion",
                  "intervention_effect", "subgroup_error", "socsci210_evaluate", "socsci210_reference_baselines", "empirical_sampling_baseline",
                  "measurement_artifacts", "brier_reliability", "risk_coverage",

@@ -7,10 +7,11 @@ from urllib.parse import urlsplit, parse_qs
 
 from social_providers import ISSUE_PATH
 from social_research import normalize_primary_url
+from stack_source import question_url
 
 
 def supported_original(url):
-    """The built-in public runner can reopen only explicit GitHub/HN records."""
+    """The built-in public runner can reopen only explicit supported records."""
     safe = normalize_primary_url(url)
     if not safe:
         return None
@@ -23,6 +24,10 @@ def supported_original(url):
         item = parse_qs(parsed.query).get("id", [""])[0]
         if re.fullmatch(r"[1-9][0-9]{0,12}", item):
             return safe
+    question = question_url(safe)
+    if question is not None:
+        site, identifier = question
+        return f"https://{site}.stackexchange.com/questions/{identifier}"
     return None
 
 

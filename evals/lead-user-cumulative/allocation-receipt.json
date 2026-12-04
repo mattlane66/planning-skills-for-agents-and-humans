@@ -1,0 +1,1465 @@
+{
+  "scope": "SYNTHETIC DEVELOPMENT; disjoint from legacy and from prospective cases",
+  "source_opens_per_arm": 3,
+  "fixture_sha256": "sha256:6fa960d6fa039d3da4602c70665ed996f4eb8eb9b8bc15acb4fc3bdd7243bd6f",
+  "oracle_sha256": "sha256:f39f5411558f5244fcb5e04dc181a6e2d9673bf2f311fd5906070b1a97dc40a8",
+  "cases": {
+    "ceramic-firing": {
+      "SEMANTIC_SEARCH": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "CONTEXT_ONLY",
+        "decision_usefulness_proxy": false,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "e"
+        ],
+        "declared_distinct_origins": 2,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:873c8ff118e850fe23ec73dd7e37800cc5ee1b701a075ee411ffd0a3d5dc7c24",
+          "request_sha256": "sha256:ed15335ec6d08d1ae6efda35bad868f7cf00f796c65ad98109ccc2e3cb1a83e5",
+          "policy": "SEMANTIC_SEARCH",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:f64b5aa332518c0d6e9d188c542f5162f4e46cc473f17811984b1c0496a5034b",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:57e5f3e290e0614d6c8c166bdfcbf8454a0749832316b4dce05edc58261a66f9",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:125692e77269188b81157f4bb93c53e3c08995644394bcf438cfb020b014e3d9",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:2257ee293ebea0f3def721ec48fd4481759508da4ea8c4fc84286956261fc8c1",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:1d2f847303bdd32400597f6db87f42543a929fa8c9210050663ab3229a90ee7f",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:e411a0e31b5c2f7a544c89a33536336d7990ba0d0caeeec6ceb4dbb3822b0d57",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:03c772e3c89d40417766608a1ab981a4a8837ec959c7c0a4413170aa7d45d5af",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "origin": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {
+            "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca": [
+              "alternative",
+              "need"
+            ]
+          }
+        }
+      },
+      "SEQUENTIAL_PYRAMID": {
+        "valid_fixture_leads": 1,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 1,
+        "transferability_fixture_credit": 1,
+        "unsupported_candidate_count": 0,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "c",
+          "e"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:d41506ad5757c434fb9dd25313a335f22a0d5060363c25e88f5f2b2d6e28ae2f",
+          "request_sha256": "sha256:d30d3f432afbf2849a4a8cdb1fa32b75077a5a7b7e79c671907ba437e2f293b3",
+          "policy": "SEQUENTIAL_PYRAMID",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:f64b5aa332518c0d6e9d188c542f5162f4e46cc473f17811984b1c0496a5034b",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:57e5f3e290e0614d6c8c166bdfcbf8454a0749832316b4dce05edc58261a66f9",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:125692e77269188b81157f4bb93c53e3c08995644394bcf438cfb020b014e3d9",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:2257ee293ebea0f3def721ec48fd4481759508da4ea8c4fc84286956261fc8c1",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 3,
+              "outputs": [
+                {
+                  "source": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:2702d9bb36d28a27ed822bcd340358ed61c15a563ec22299c2955a018620cda2",
+                  "origin": "sha256:2702d9bb36d28a27ed822bcd340358ed61c15a563ec22299c2955a018620cda2",
+                  "arrived_by": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca"
+                },
+                {
+                  "source": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "origin": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:1d2f847303bdd32400597f6db87f42543a929fa8c9210050663ab3229a90ee7f",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 0,
+              "outputs": [],
+              "status": "BUDGET_EXHAUSTED"
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:03c772e3c89d40417766608a1ab981a4a8837ec959c7c0a4413170aa7d45d5af",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 0,
+              "outputs": [],
+              "status": "BUDGET_EXHAUSTED"
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {}
+        }
+      },
+      "PARALLEL_PYRAMID": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "CONTEXT_ONLY",
+        "decision_usefulness_proxy": false,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "e"
+        ],
+        "declared_distinct_origins": 2,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:8555976c2089a590bba318041c23b285943ef590f6ffeda58f4df894292ccc52",
+          "request_sha256": "sha256:faf4216719b28aea5758f4b14b30415f695739c8a2f63f306dbd2daf0d44b4fa",
+          "policy": "PARALLEL_PYRAMID",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:f64b5aa332518c0d6e9d188c542f5162f4e46cc473f17811984b1c0496a5034b",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:57e5f3e290e0614d6c8c166bdfcbf8454a0749832316b4dce05edc58261a66f9",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:125692e77269188b81157f4bb93c53e3c08995644394bcf438cfb020b014e3d9",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:2257ee293ebea0f3def721ec48fd4481759508da4ea8c4fc84286956261fc8c1",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:1d2f847303bdd32400597f6db87f42543a929fa8c9210050663ab3229a90ee7f",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:e411a0e31b5c2f7a544c89a33536336d7990ba0d0caeeec6ceb4dbb3822b0d57",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:03c772e3c89d40417766608a1ab981a4a8837ec959c7c0a4413170aa7d45d5af",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "origin": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {
+            "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca": [
+              "alternative",
+              "need"
+            ]
+          }
+        }
+      },
+      "ADAPTIVE_ORDINAL_V1": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 1,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "b",
+          "d",
+          "e"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:0799254751be06731163903ca507a5b3c50efe50dbbba5500d5120fcfca216c4",
+          "request_sha256": "sha256:fb65ec0f680bdde5b6e9e3d6a2647838c77f137edf2ad19dff28cca967e6ee57",
+          "policy": "ADAPTIVE_ORDINAL_V1",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:f64b5aa332518c0d6e9d188c542f5162f4e46cc473f17811984b1c0496a5034b",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:57e5f3e290e0614d6c8c166bdfcbf8454a0749832316b4dce05edc58261a66f9",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:125692e77269188b81157f4bb93c53e3c08995644394bcf438cfb020b014e3d9",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:2257ee293ebea0f3def721ec48fd4481759508da4ea8c4fc84286956261fc8c1",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "origin": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:1d2f847303bdd32400597f6db87f42543a929fa8c9210050663ab3229a90ee7f",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 2,
+              "outputs": [
+                {
+                  "source": "sha256:e411a0e31b5c2f7a544c89a33536336d7990ba0d0caeeec6ceb4dbb3822b0d57",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:4d2cfc6883883878e4343e60a87b49745b70428d290259fb796eaf420a6c8902",
+                  "origin": "sha256:4d2cfc6883883878e4343e60a87b49745b70428d290259fb796eaf420a6c8902",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:03c772e3c89d40417766608a1ab981a4a8837ec959c7c0a4413170aa7d45d5af",
+              "question": "When do independent ceramics workshops need to coordinate kiln firing schedules?",
+              "source_opens": 0,
+              "outputs": [],
+              "status": "BUDGET_EXHAUSTED"
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {},
+          "allocation": [
+            {
+              "choice": "COUNTEREXAMPLE_DISCOVERY",
+              "reason": "Protect the first open on the stated contradiction.",
+              "branches": [
+                "alternative"
+              ],
+              "alternatives": [
+                {
+                  "branch": "need",
+                  "source": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                },
+                {
+                  "branch": "solution",
+                  "source": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                }
+              ]
+            },
+            {
+              "choice": "PARALLEL_PYRAMID",
+              "reason": "Two ready branches can open different declared origins.",
+              "branches": [
+                "need",
+                "alternative"
+              ],
+              "alternatives": [
+                {
+                  "branch": "need",
+                  "source": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "origin": "sha256:1d825c3ce7da73932fa504770a2cb46b09b55139f59e485c6a79b84e719e67ca",
+                  "reason": "SHARED_ORIGIN"
+                },
+                {
+                  "branch": "solution",
+                  "source": "sha256:cc7a061ef2c0177277cd7d4973a04ba2285b0ad190c4a3a59305e82bdb3dc4cf",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                }
+              ]
+            }
+          ],
+          "declared_distinct_origins": 3,
+          "uninvoked_methods": [
+            {
+              "method": "BEHAVIORAL_SIMULATION",
+              "reason": "No separately approved evidence-bound invocation in replay."
+            },
+            {
+              "method": "SCALED_INTERVIEW",
+              "reason": "No permissioned interview packet and companion approval in replay."
+            }
+          ]
+        }
+      }
+    },
+    "food-pantry": {
+      "SEMANTIC_SEARCH": {
+        "valid_fixture_leads": 1,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 1,
+        "transferability_fixture_credit": 1,
+        "unsupported_candidate_count": 0,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "c"
+        ],
+        "declared_distinct_origins": 2,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:1f57bb48711248cd5e0498708875ed9f71196002e3e8467e921d12cb1e206284",
+          "request_sha256": "sha256:37f7a50b6f48675b1969f2f74c5b08ebc1a45515f65000c4bb758e9dfcc8bc48",
+          "policy": "SEMANTIC_SEARCH",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:2194a171d8ded3ea2f92a3b3ab603c99076c013a2b9923fa2c965f1ea9c5cb8f",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:4cd195fb63f4df0601cedd3604766bcf4b06f8673261b7c2d31efa929e5a0f47",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:24df3e835d4ac37a9417d6b0a1e667d75d33375bd926ce725dd684de97a37f7d",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:625248b32f51d7802e1dbcf7b145d37617fda060d89cb43421e96d8cbbe93cd8",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:cba0bf6f654b969990f0e5a15c118bcfab87f00b2e4c8fdc2d81cadc80a71905",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:4de677e3a938112bdf39feb5eb8d5183c9f8272ac9df053ad936d45de71c5ab1",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:6f260d5def0250db9236d1d98abe3c3e96d9173477a86af5876f98fe0700e8bc",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "origin": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {
+            "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a": [
+              "alternative",
+              "need"
+            ]
+          }
+        }
+      },
+      "SEQUENTIAL_PYRAMID": {
+        "valid_fixture_leads": 1,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 1,
+        "transferability_fixture_credit": 1,
+        "unsupported_candidate_count": 0,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "c",
+          "e"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:817dc083c9822fd566955224054010c26ff34ed5077afd4aaa26b37fb04e304f",
+          "request_sha256": "sha256:7a0b19887708193aa95c6993f712bf391bcca0714b12c03420a5854529733a6d",
+          "policy": "SEQUENTIAL_PYRAMID",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:2194a171d8ded3ea2f92a3b3ab603c99076c013a2b9923fa2c965f1ea9c5cb8f",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:4cd195fb63f4df0601cedd3604766bcf4b06f8673261b7c2d31efa929e5a0f47",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:24df3e835d4ac37a9417d6b0a1e667d75d33375bd926ce725dd684de97a37f7d",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:625248b32f51d7802e1dbcf7b145d37617fda060d89cb43421e96d8cbbe93cd8",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 3,
+              "outputs": [
+                {
+                  "source": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:9919a54785e3144b497da13242da3ae485992ea809dbcf4c2958b57e428613ca",
+                  "origin": "sha256:9919a54785e3144b497da13242da3ae485992ea809dbcf4c2958b57e428613ca",
+                  "arrived_by": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a"
+                },
+                {
+                  "source": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "origin": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "arrived_by": "sha256:9919a54785e3144b497da13242da3ae485992ea809dbcf4c2958b57e428613ca"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:cba0bf6f654b969990f0e5a15c118bcfab87f00b2e4c8fdc2d81cadc80a71905",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 0,
+              "outputs": [],
+              "status": "BUDGET_EXHAUSTED"
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:6f260d5def0250db9236d1d98abe3c3e96d9173477a86af5876f98fe0700e8bc",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 0,
+              "outputs": [],
+              "status": "BUDGET_EXHAUSTED"
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {}
+        }
+      },
+      "PARALLEL_PYRAMID": {
+        "valid_fixture_leads": 1,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 1,
+        "transferability_fixture_credit": 1,
+        "unsupported_candidate_count": 0,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "c"
+        ],
+        "declared_distinct_origins": 2,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:d5787cb76b40e4c32aadb9f1eb19caf0bcaf31b33758cec3d469cd43a7e76c8a",
+          "request_sha256": "sha256:a9669f0a23cf6c1804d0ec657aa19ea3f0a680fb985f40a193eb947f83164af3",
+          "policy": "PARALLEL_PYRAMID",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:2194a171d8ded3ea2f92a3b3ab603c99076c013a2b9923fa2c965f1ea9c5cb8f",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:4cd195fb63f4df0601cedd3604766bcf4b06f8673261b7c2d31efa929e5a0f47",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:24df3e835d4ac37a9417d6b0a1e667d75d33375bd926ce725dd684de97a37f7d",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:625248b32f51d7802e1dbcf7b145d37617fda060d89cb43421e96d8cbbe93cd8",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:cba0bf6f654b969990f0e5a15c118bcfab87f00b2e4c8fdc2d81cadc80a71905",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:4de677e3a938112bdf39feb5eb8d5183c9f8272ac9df053ad936d45de71c5ab1",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:6f260d5def0250db9236d1d98abe3c3e96d9173477a86af5876f98fe0700e8bc",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "origin": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {
+            "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a": [
+              "alternative",
+              "need"
+            ]
+          }
+        }
+      },
+      "ADAPTIVE_ORDINAL_V1": {
+        "valid_fixture_leads": 1,
+        "counterexamples": 0,
+        "candidate_novelty_fixture_credit": 1,
+        "transferability_fixture_credit": 1,
+        "unsupported_candidate_count": 0,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "b",
+          "c",
+          "e"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:4e6ae0e6baf6f3143163a1952481e2a3613f7c1cb936e9807a0a7d65c6ede781",
+          "request_sha256": "sha256:d64a24ac5da16312e8e384eec4752b14ac81f7c7b4fb6c9c83b597e8525f4d85",
+          "policy": "ADAPTIVE_ORDINAL_V1",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:2194a171d8ded3ea2f92a3b3ab603c99076c013a2b9923fa2c965f1ea9c5cb8f",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:4cd195fb63f4df0601cedd3604766bcf4b06f8673261b7c2d31efa929e5a0f47",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:24df3e835d4ac37a9417d6b0a1e667d75d33375bd926ce725dd684de97a37f7d",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:625248b32f51d7802e1dbcf7b145d37617fda060d89cb43421e96d8cbbe93cd8",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:9919a54785e3144b497da13242da3ae485992ea809dbcf4c2958b57e428613ca",
+                  "origin": "sha256:9919a54785e3144b497da13242da3ae485992ea809dbcf4c2958b57e428613ca",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:cba0bf6f654b969990f0e5a15c118bcfab87f00b2e4c8fdc2d81cadc80a71905",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:4de677e3a938112bdf39feb5eb8d5183c9f8272ac9df053ad936d45de71c5ab1",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "solution",
+              "direction": "SOLUTION",
+              "method": "SOLUTION_LED",
+              "after": [],
+              "route_sha256": "sha256:6f260d5def0250db9236d1d98abe3c3e96d9173477a86af5876f98fe0700e8bc",
+              "question": "Which process improves duplicate inventory decisions during food pantry intake and sorting?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "origin": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {},
+          "allocation": [
+            {
+              "choice": "COUNTEREXAMPLE_DISCOVERY",
+              "reason": "Protect the first open on the stated contradiction.",
+              "branches": [
+                "alternative"
+              ],
+              "alternatives": [
+                {
+                  "branch": "need",
+                  "source": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                },
+                {
+                  "branch": "solution",
+                  "source": "sha256:fecde6909aa7c9d8f15cda16564e641e68e8e56c1a2d08e9e74fbc619a474d68",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                }
+              ]
+            },
+            {
+              "choice": "PARALLEL_PYRAMID",
+              "reason": "Two ready branches can open different declared origins.",
+              "branches": [
+                "need",
+                "solution"
+              ],
+              "alternatives": [
+                {
+                  "branch": "need",
+                  "source": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "origin": "sha256:c16f3350c562c44542dfdeac40aceff50b1ac9b26ebd40f42f0ab81de274d35a",
+                  "reason": "SHARED_ORIGIN"
+                },
+                {
+                  "branch": "alternative",
+                  "source": "sha256:7a784cf1f9df20fe63ed63c4ad455cee7169b96af6f2e641c2d83ad29eb580dc",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                }
+              ]
+            }
+          ],
+          "declared_distinct_origins": 3,
+          "uninvoked_methods": [
+            {
+              "method": "BEHAVIORAL_SIMULATION",
+              "reason": "No separately approved evidence-bound invocation in replay."
+            },
+            {
+              "method": "SCALED_INTERVIEW",
+              "reason": "No permissioned interview packet and companion approval in replay."
+            }
+          ]
+        }
+      }
+    },
+    "instrument-care": {
+      "SEMANTIC_SEARCH": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 2,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "c"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:839299436760cd59e9d3bca99803a35148099211901c50dc8bf961f9fc00463f",
+          "request_sha256": "sha256:b2b88aaefb8f186c53a105925e17b3e27a59a9b8a25c120f93fb4abbd447de1b",
+          "policy": "SEMANTIC_SEARCH",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:ecd4cc2aa113a4f3b3307d18a3b7d3106d4e7b9655ab22df1fc4288bdccef3a3",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:405c91dc111009b5f86e223a16747ab1e745c7c32cc0867f96fd82b0ba4102a5",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:00149b5836fa5a22f935f25a0d0302faf18e77c6a2eb3a922a8cb51637ecf40f",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:b6cdb8260f5a110eae537225e5ef962545fab00692f30126029dbc73067317a3",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 2,
+              "outputs": [
+                {
+                  "source": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "origin": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:367b8fe3e1d27bab4afc4164a8b7c37f41ec140fc4b82f9e1cfcc52ee899e68c",
+                  "origin": "sha256:367b8fe3e1d27bab4afc4164a8b7c37f41ec140fc4b82f9e1cfcc52ee899e68c",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:e07210511e29c4e09f1bb1d499405eb6a6d91f7025b7543ab69f3115fd4d43c8",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "origin": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {}
+        }
+      },
+      "SEQUENTIAL_PYRAMID": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 2,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "c"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:1f0171b72fe21f5d2715f456ec95c1e6367ac30eacc2f42899172e5d346dc44a",
+          "request_sha256": "sha256:f34427b35ee62a7ef8347741ec8491e39c87a794e88873b46e691195407b7dfb",
+          "policy": "SEQUENTIAL_PYRAMID",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:ecd4cc2aa113a4f3b3307d18a3b7d3106d4e7b9655ab22df1fc4288bdccef3a3",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:405c91dc111009b5f86e223a16747ab1e745c7c32cc0867f96fd82b0ba4102a5",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:00149b5836fa5a22f935f25a0d0302faf18e77c6a2eb3a922a8cb51637ecf40f",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:b6cdb8260f5a110eae537225e5ef962545fab00692f30126029dbc73067317a3",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 3,
+              "outputs": [
+                {
+                  "source": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "origin": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "origin": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "arrived_by": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097"
+                },
+                {
+                  "source": "sha256:367b8fe3e1d27bab4afc4164a8b7c37f41ec140fc4b82f9e1cfcc52ee899e68c",
+                  "origin": "sha256:367b8fe3e1d27bab4afc4164a8b7c37f41ec140fc4b82f9e1cfcc52ee899e68c",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:e07210511e29c4e09f1bb1d499405eb6a6d91f7025b7543ab69f3115fd4d43c8",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 0,
+              "outputs": [],
+              "status": "BUDGET_EXHAUSTED"
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {}
+        }
+      },
+      "PARALLEL_PYRAMID": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 2,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b"
+        ],
+        "declared_distinct_origins": 2,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:2349b6b8deb1c0d5d85f64ac749e73df6ba73105734314c808ea04c5253bd5e0",
+          "request_sha256": "sha256:d027f9e96961d7ea5b224c5c8bdc1a585616facee9fe6749aa26377f53e82ccf",
+          "policy": "PARALLEL_PYRAMID",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:ecd4cc2aa113a4f3b3307d18a3b7d3106d4e7b9655ab22df1fc4288bdccef3a3",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:405c91dc111009b5f86e223a16747ab1e745c7c32cc0867f96fd82b0ba4102a5",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:00149b5836fa5a22f935f25a0d0302faf18e77c6a2eb3a922a8cb51637ecf40f",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:b6cdb8260f5a110eae537225e5ef962545fab00692f30126029dbc73067317a3",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 2,
+              "outputs": [
+                {
+                  "source": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "origin": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "origin": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "arrived_by": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:e07210511e29c4e09f1bb1d499405eb6a6d91f7025b7543ab69f3115fd4d43c8",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "origin": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {
+            "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68": [
+              "alternative",
+              "need"
+            ]
+          },
+          "shared_origins": {
+            "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68": [
+              "alternative",
+              "need"
+            ]
+          }
+        }
+      },
+      "ADAPTIVE_ORDINAL_V1": {
+        "valid_fixture_leads": 0,
+        "counterexamples": 2,
+        "candidate_novelty_fixture_credit": 0,
+        "transferability_fixture_credit": 0,
+        "unsupported_candidate_count": 1,
+        "evidential_quality_proxy": "ORIGINAL_WITH_FIXTURE_LABEL",
+        "decision_usefulness_proxy": true,
+        "provenance_integrity": {
+          "valid_links": 3,
+          "opened_links": 3
+        },
+        "source_opens": 3,
+        "external_provider_calls": 0,
+        "opened_fixture_records": [
+          "a",
+          "b",
+          "d"
+        ],
+        "declared_distinct_origins": 3,
+        "within_source_open_cap": true,
+        "policy_receipt": {
+          "approval": "sha256:8e138380d587bbd271a33494edb9fceae292b0a25041329a8548bc43ec8e0f60",
+          "request_sha256": "sha256:18015a678fb1ab06120e6a6551d366bb347ebb2b44a575fcc8566fc7616b092c",
+          "policy": "ADAPTIVE_ORDINAL_V1",
+          "previous": null,
+          "basis_refs": [
+            {
+              "study": "prior-alpha",
+              "revision": "sha256:ecd4cc2aa113a4f3b3307d18a3b7d3106d4e7b9655ab22df1fc4288bdccef3a3",
+              "record": "T1"
+            },
+            {
+              "study": "prior-beta",
+              "revision": "sha256:405c91dc111009b5f86e223a16747ab1e745c7c32cc0867f96fd82b0ba4102a5",
+              "record": "T1"
+            }
+          ],
+          "capture_sha256": "sha256:00149b5836fa5a22f935f25a0d0302faf18e77c6a2eb3a922a8cb51637ecf40f",
+          "captured_at": "2025-12-01T10:00:00+00:00",
+          "acquisition_basis": "SYNTHETIC_FIXTURE",
+          "source_limit": 3,
+          "source_opens": 3,
+          "external_provider_calls": 0,
+          "provider_spend": 0,
+          "stop_reason": "SOURCE_LIMIT",
+          "methods": [
+            "PublicSnapshot.search",
+            "ExcerptIndex.similarities",
+            "observed_referral_following"
+          ],
+          "branches": [
+            {
+              "branch": "need",
+              "direction": "NEED",
+              "method": "PYRAMID",
+              "after": [],
+              "route_sha256": "sha256:b6cdb8260f5a110eae537225e5ef962545fab00692f30126029dbc73067317a3",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 1,
+              "outputs": [
+                {
+                  "source": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "origin": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            },
+            {
+              "branch": "alternative",
+              "direction": "CONTRADICTION",
+              "method": "NEED_SOLUTION",
+              "after": [],
+              "route_sha256": "sha256:e07210511e29c4e09f1bb1d499405eb6a6d91f7025b7543ab69f3115fd4d43c8",
+              "question": "Do unrelated instrument repairs need a shared parts handoff between independent workbenches?",
+              "source_opens": 2,
+              "outputs": [
+                {
+                  "source": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "origin": "sha256:b499267a9a98ccdc4968313cd4531990a67c1d10c1bc4544f611c2ecf5e91a68",
+                  "arrived_by": "CAPTURED_QUERY"
+                },
+                {
+                  "source": "sha256:a5b6891952b34cd827390c647b417e104376f3cffc95a857e1dd8e6fbeafd9a5",
+                  "origin": "sha256:a5b6891952b34cd827390c647b417e104376f3cffc95a857e1dd8e6fbeafd9a5",
+                  "arrived_by": "CAPTURED_QUERY"
+                }
+              ],
+              "status": "EXECUTED",
+              "input_refs": []
+            }
+          ],
+          "evidentiary_role": "DISCOVERY_ONLY",
+          "shared_sources": {},
+          "shared_origins": {},
+          "allocation": [
+            {
+              "choice": "COUNTEREXAMPLE_DISCOVERY",
+              "reason": "Protect the first open on the stated contradiction.",
+              "branches": [
+                "alternative"
+              ],
+              "alternatives": [
+                {
+                  "branch": "need",
+                  "source": "sha256:b0118fac6f96569c365caff74aa1ef003bcee5e8ec55fb886b2e32622292b097",
+                  "reason": "LOWER_ORDINAL_PRIORITY_OR_OVERLAP"
+                }
+              ]
+            },
+            {
+              "choice": "PARALLEL_PYRAMID",
+              "reason": "Two ready branches can open different declared origins.",
+              "branches": [
+                "need",
+                "alternative"
+              ],
+              "alternatives": []
+            }
+          ],
+          "declared_distinct_origins": 3,
+          "uninvoked_methods": [
+            {
+              "method": "BEHAVIORAL_SIMULATION",
+              "reason": "No separately approved evidence-bound invocation in replay."
+            },
+            {
+              "method": "SCALED_INTERVIEW",
+              "reason": "No permissioned interview packet and companion approval in replay."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
