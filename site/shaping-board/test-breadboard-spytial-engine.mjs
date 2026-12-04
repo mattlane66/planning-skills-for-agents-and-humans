@@ -4,6 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import BB from './breadboard-core.cjs';
 import adapter from './breadboard-spytial.cjs';
+import {repositoryFixtures} from './breadboard-spytial-fixtures.mjs';
 
 // Run from a temporary npm install, not from the production portal.
 const deps = createRequire(resolve(process.argv[2], 'package.json'));
@@ -19,6 +20,7 @@ const cases=[
   {name:'retry-cycle', source:fixture, intent},
   {name:'reverse-declaration', source:fixture.split('\n').filter(Boolean).slice(1).reverse().reduce((s,l)=>s+l+'\n',BB.VERSION+'\n'),intent},
   {name:'rail-disabled',source:fixture,intent:{...intent,systemRail:false}},
+  ...repositoryFixtures,
   {name:'contradictory-journey',source:fixture,intent:{...intent,placements:[...intent.placements,{from:'P2.1',to:'P1',direction:'right'}]},conflict:true},
 ];
 const report={schema:1,engine:'spytial-gdl@0.7.2 / spytial-core@6.8.4',scope:'headless compile, solver diagnostics and parsed graph fidelity; no browser geometry or comprehension claims',cases:[]};
@@ -35,6 +37,7 @@ for(const item of cases){
     assert.equal(compiled.ok,true,compiled.reason);
     assert.deepEqual(row.sourceDiagnostics,[]);
     assert.deepEqual([...compiled.parsed.nodes.keys()].sort(),Object.values(view.idMap).sort());
+    for(const n of graph.nodes)assert.equal(compiled.parsed.nodes.get(view.idMap[n.id]).label,n.id+' · '+n.title,'display label fidelity');
     const expected=graph.edges.map(e=>[view.idMap[e.from],view.idMap[e.to],'bb_'+e.kind].join('|')).sort();
     assert.deepEqual(compiled.parsed.edges.map(e=>[e.source,e.target,e.label].join('|')).sort(),expected);
     row.nodes=graph.nodes.length;row.edges=graph.edges.length;

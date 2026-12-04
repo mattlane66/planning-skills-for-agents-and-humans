@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import BB from './breadboard-core.cjs';
 import adapter from './breadboard-spytial.cjs';
+import {repositoryFixtures} from './breadboard-spytial-fixtures.mjs';
 
 const depsRoot=resolve(process.argv[2]),out=resolve(process.argv[3]);
 const deps=createRequire(resolve(depsRoot,'package.json'));
@@ -14,7 +15,7 @@ const bundle=await build({stdin:{contents:"import {mountGraph,renderSpytialGdl} 
 const src=readFileSync(new URL('../../examples/visual-breadboard/spatial-pilot.dsl',import.meta.url),'utf8');
 const intent=JSON.parse(readFileSync(new URL('../../examples/visual-breadboard/spatial-pilot.intent.json',import.meta.url),'utf8'));
 const reverse=src.split('\n').filter(Boolean).slice(1).reverse().reduce((s,l)=>s+l+'\n',BB.VERSION+'\n');
-const cases=[{name:'retry-cycle',src,intent},{name:'reverse-declaration',src:reverse,intent},{name:'rail-disabled',src,intent:{...intent,systemRail:false}}];
+const cases=[{name:'retry-cycle',src,intent},{name:'reverse-declaration',src:reverse,intent},{name:'rail-disabled',src,intent:{...intent,systemRail:false}},...repositoryFixtures.map(x=>({name:x.name,src:x.source,intent:x.intent}))];
 const board=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const css=[...board.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join('\n');
 assert.ok(css.includes('.bx'),'baseline styling unavailable');

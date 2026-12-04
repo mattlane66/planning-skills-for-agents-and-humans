@@ -1,0 +1,8 @@
+# Repository-derived breadboard pilot fixtures
+
+These are deliberately explicit test projections, not replacements for the accepted planning artifacts. The canonical Markdown tables remain authoritative; `breadboard/v1` has fewer semantics (e.g. non-UI ownership, branch guards and requirement lineage) than the full Markdown tables. The same projection and intent are supplied to both rendering engines.
+
+- `grocery-list.dsl` derives from [Simple Grocery List — Breadboard](../../examples/simple-grocery-list/03-breadboard.md). It retains the 22 table IDs, the Mermaid wires, and P2→U6 from the reject-duplicate behavior trace. The duplicate rule is an N node, not a new invented Q node. Data arrows are typed write/return. P3 is a storage boundary, not part of the selected visible journey, so the global rail is disabled; the spatial intent places it below P1.
+- `background-import.dsl` derives from [Background Import — Accepted Breadboard](../../examples/statechart-retry-workflow/01-accepted-breadboard.md). It retains 17 table IDs and the table relationships; the read of S1 by N2 represents the explicit retry branch that uses S1. N1 retains its original N ID, and the control/navigate alternatives retain the table edges. No new behavior is selected. Primary journey P1→P2→P3, local N1→N2 placement.
+
+Node titles are equivalent across renderers; the existing renderer additionally displays detail text while the current experimental Spytial export does not. Thus this pilot compares actual implementations and cannot isolate the effect of constraints alone. A label-equivalent comparison and readable detail treatment are required for an adoption decision. Neither this test nor the visual geometry metric establishes human comprehension.
