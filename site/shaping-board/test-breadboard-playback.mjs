@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
+import {readFileSync} from "node:fs";
 const require=createRequire(import.meta.url);
 const {explore,choices}=require("./breadboard-playback.cjs");
 const fixture={
@@ -114,3 +115,24 @@ assert.equal(choices(src,fixture,[0,0]).state,"cancelled");
 assert.equal(choices(src,fixture,[0,1]).state,"complete");
 assert.throws(()=>choices(src,fixture,[0,0,0]),/Unavailable transition/);
 console.log("Playback choices, unavailable events, explicit event gaps and state/place boundaries");
+
+assert.equal(run(fixture,1).unreachable,null);
+assert.deepEqual(run(fixture,1).notDiscovered,["cancelled","complete"]);
+assert.deepEqual(run(fixture).unreachable,[]);
+const lifecycle=JSON.parse(readFileSync(new URL("./playback-import-lifecycle.json",import.meta.url),"utf8"));
+const imported=explore(lifecycle.base_dsl,lifecycle);
+assert.equal(imported.explored,5);
+assert.equal(imported.status,"FINDINGS");
+assert.equal(imported.issues.filter(x=>x.kind==="gap").length,2);
+assert.equal(choices(lifecycle.base_dsl,lifecycle,[1,3]).state,"canceled");
+assert.equal(choices(lifecycle.base_dsl,lifecycle,[2,0]).state,"processing");
+const race=clone(lifecycle);
+race.states.find(s=>s.id==="canceled").terminal=false;
+race.states.find(s=>s.id==="canceled").events=["N4"];
+race.states.push({id:"late-success",source:["P3","U6","S2"],meaning:"Late success replaces canceled result (hypothesis)",terminal:true,events:[]});
+race.transitions.push({from:"canceled",event:"N4",to:"late-success",reason:"Hypothetical unguarded late result",path:["N4 return U6"]});
+race.forbidden=[{state:"late-success",requirement:"HYPOTHETICAL-R1",reason:"Confirmed cancellation must not be overwritten"}];
+const found=explore(race.base_dsl,race).issues.find(x=>x.kind==="forbidden");
+assert.deepEqual(found.trace.map(t=>t.event),["U2","U3","N4"]);
+assert.equal(found.state,"late-success");
+console.log("Source-backed import lifecycle and hypothetical late-completion counterexample");

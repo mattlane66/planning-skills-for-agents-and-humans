@@ -1,0 +1,183 @@
+{
+  "kind": "BreadboardPlayback",
+  "version": 1,
+  "base_dsl": "version: breadboard/v1\nP1 | place | Import setup | Select a file and start an import | app\nP2 | place | Import progress | Observe progress and cancel | app\nP3 | place | Import result | Terminal result and retry | app\nU1 | ui | Select import file | Choose file | app | in=P1\nU2 | ui | Start import | Click | app | in=P1\nU3 | ui | Cancel import | Click | app | in=P2\nU4 | ui | Retry failed import | Click | app | in=P3\nU5 | ui | Show progress | Display | app | in=P2\nU6 | ui | Show import result | Display | app | in=P3\nN1 | nonui | Validate selected file | Check file validity | app\nN2 | nonui | Start background import | Create new attempt | worker\nN3 | nonui | Receive progress update | Message | worker\nN4 | nonui | Receive completion result | Message | worker\nN5 | nonui | Cancel active import | Confirm cancellation | worker\nN6 | nonui | Detect import timeout | Timer | worker\nS1 | store | Selected file | File for current attempt | app\nS2 | store | Import job state | Job status, progress and result | worker\nU1 -> S1 : write\nU2 -> N1 : control\nU3 -> N5 : control\nU4 -> N2 : control\nN1 -> N2 : control\nN1 -> P3 : navigate\nN1 -> U6 : return\nN2 -> S2 : write\nN2 -> P2 : navigate\nN3 -> S2 : write\nN3 -> U5 : return\nN4 -> S2 : write\nN4 -> P3 : navigate\nN4 -> U6 : return\nN5 -> S2 : write\nN5 -> P3 : navigate\nN5 -> U6 : return\nN6 -> S2 : write\nN6 -> P3 : navigate\nN6 -> U6 : return\nS1 -> N2 : read\n",
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "source": [
+        "P1",
+        "S1"
+      ],
+      "meaning": "Select a file and start",
+      "events": [
+        "U1",
+        "U2"
+      ],
+      "terminal": false
+    },
+    {
+      "id": "processing",
+      "source": [
+        "P2",
+        "S2",
+        "U5"
+      ],
+      "meaning": "Active import",
+      "events": [
+        "U3",
+        "N3",
+        "N4",
+        "N6"
+      ],
+      "terminal": false
+    },
+    {
+      "id": "succeeded",
+      "source": [
+        "P3",
+        "S2",
+        "U6"
+      ],
+      "meaning": "Successful result",
+      "events": [],
+      "terminal": true
+    },
+    {
+      "id": "failed",
+      "source": [
+        "P3",
+        "S2",
+        "U6",
+        "U4"
+      ],
+      "meaning": "Failed result",
+      "events": [
+        "U4"
+      ],
+      "terminal": false
+    },
+    {
+      "id": "canceled",
+      "source": [
+        "P3",
+        "S2",
+        "U6"
+      ],
+      "meaning": "Canceled result",
+      "events": [],
+      "terminal": true
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "event": "U1",
+      "to": "ready",
+      "reason": "File selection updates S1",
+      "path": [
+        "U1 write S1"
+      ]
+    },
+    {
+      "from": "ready",
+      "event": "U2",
+      "to": "processing",
+      "reason": "Valid file starts import",
+      "path": [
+        "U2 control N1",
+        "N1 control N2",
+        "N2 navigate P2"
+      ]
+    },
+    {
+      "from": "ready",
+      "event": "U2",
+      "to": "failed",
+      "reason": "Invalid file reports failure",
+      "path": [
+        "U2 control N1",
+        "N1 return U6"
+      ]
+    },
+    {
+      "from": "processing",
+      "event": "N3",
+      "to": "processing",
+      "reason": "Progress reported",
+      "path": [
+        "N3 return U5"
+      ]
+    },
+    {
+      "from": "processing",
+      "event": "N4",
+      "to": "succeeded",
+      "reason": "Successful completion",
+      "path": [
+        "N4 return U6"
+      ]
+    },
+    {
+      "from": "processing",
+      "event": "N4",
+      "to": "failed",
+      "reason": "Failed completion",
+      "path": [
+        "N4 return U6"
+      ]
+    },
+    {
+      "from": "processing",
+      "event": "U3",
+      "to": "canceled",
+      "reason": "Cancellation confirmed",
+      "path": [
+        "U3 control N5",
+        "N5 return U6"
+      ]
+    },
+    {
+      "from": "processing",
+      "event": "N6",
+      "to": "failed",
+      "reason": "Timeout reached",
+      "path": [
+        "N6 return U6"
+      ]
+    },
+    {
+      "from": "failed",
+      "event": "U4",
+      "to": "processing",
+      "reason": "Retry using selected file",
+      "path": [
+        "U4 control N2",
+        "N2 navigate P2"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "state": "canceled",
+      "source": [
+        "N4",
+        "N5",
+        "S2",
+        "U6"
+      ],
+      "question": "Does a late completion message change the canceled result? Source does not specify. Terminal means end of the modeled nominal lifecycle; do not infer late-message behavior."
+    },
+    {
+      "state": "failed",
+      "source": [
+        "S1",
+        "U4",
+        "N2"
+      ],
+      "question": "What happens if the previously selected file is no longer available? Source assumes it exists."
+    }
+  ],
+  "forbidden": []
+}

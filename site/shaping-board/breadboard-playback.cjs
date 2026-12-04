@@ -47,7 +47,7 @@ function buildPlayback(BB,src,spec,limit=1000){
    for(const t of out)if(!visited.has(t.to)){visited.add(t.to);queue.push({state:t.to,trace:[...trace,{from:t.from,event:t.event,to:t.to,path:[...t.path]}]});}
  }
  const frontier=queue.slice(cursor).map(x=>x.state);
- return {status:issues.length?"FINDINGS":frontier.length?"INCOMPLETE":"NO_FINDINGS_IN_ABSTRACTION",explored:cursor,frontier,unreachable:[...states.keys()].filter(x=>!visited.has(x)),issues,authority:"derived-only",limitations:"Finite declared state abstraction; no proof of semantic completeness or implementation."};
+ return {status:issues.length?"FINDINGS":frontier.length?"INCOMPLETE":"NO_FINDINGS_IN_ABSTRACTION",explored:cursor,frontier,unreachable:frontier.length?null:[...states.keys()].filter(x=>!visited.has(x)),notDiscovered:[...states.keys()].filter(x=>!visited.has(x)),issues,authority:"derived-only",limitations:"Finite declared state abstraction; no proof of semantic completeness or implementation."};
 }
 function choices(BB,src,spec,history=[]){
  buildPlayback(BB,src,spec);
