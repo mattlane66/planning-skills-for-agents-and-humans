@@ -160,3 +160,22 @@ console.log("Source-backed import lifecycle and hypothetical late-completion cou
  assert.throws(()=>choices(dsl,hidden),/hides intervening visible interaction/);
  console.log("Explicit human confirmation cannot be consumed by a preceding event");
 }
+
+// A gap-only declared human event still belongs to its actual place.
+// This collaborative approval example is synthetic, not an accepted product policy.
+{
+ const dsl=["version: breadboard/v1","P1 | place | Author | Draft revision | app","P2 | place | Reviewer | Approval queue | app","U1 | ui | Submit | Send revision | app | in=P1","U2 | ui | Approve | Approve revision | app | in=P2","N1 | nonui | Save | Persist submission | server","S1 | store | Pending | Pending revision | db","U1 -> N1 : control","N1 -> S1 : write","N1 -> P2 : navigate","U2 -> S1 : write",""].join("\n");
+ const candidate={kind:"BreadboardPlayback",version:1,base_dsl:dsl,initial:"author",states:[
+  {id:"author",source:["P1"],meaning:"Author edits",terminal:false,events:["U1"]},
+  {id:"reviewer",source:["P2","S1"],meaning:"Reviewer decision pending",terminal:false,events:["U2"]}
+ ],transitions:[{from:"author",event:"U1",to:"reviewer",reason:"Submit for review",path:["U1 control N1","N1 navigate P2"]}],
+ gaps:[{state:"reviewer",event:"U2",question:"Which submitted revision is approved?",source:["P2","U2","S1"]}],forbidden:[]};
+ assert.equal(explore(dsl,candidate).status,"FINDINGS");
+ assert.equal(choices(dsl,candidate,[0]).gaps[0].event,"U2");
+ const wrong=clone(candidate);
+ wrong.states[0].events=["U1","U2"];
+ wrong.gaps.push({state:"author",event:"U2",question:"Can author approve?",source:["P2","U2"]});
+ assert.throws(()=>explore(dsl,wrong),/outside source place/);
+ assert.throws(()=>choices(dsl,wrong),/outside source place/);
+ console.log("Gap-only approval events must belong to their interaction place");
+}

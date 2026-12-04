@@ -14,6 +14,7 @@ function buildPlayback(BB,src,spec,limit=1000){
  for(const s of arr(spec.states,"States required")){
    if(!s||!str(s.id)||states.has(s.id)||!sourceIds(s.source)||!str(s.meaning)||typeof s.terminal!=="boolean"||!Array.isArray(s.events)||new Set(s.events).size!==s.events.length||s.events.some(e=>!by.has(e)))fail("Invalid state");
    if(s.terminal&&s.events.length)fail("Terminal state declares available events");
+   for(const id of s.events){const event=by.get(id);if(event.kind==="ui"&&!s.source.includes(event.parent))fail("User action outside source place");}
    states.set(s.id,s); transitions.set(s.id,[]);gaps.set(s.id,[]);
  }
  if(!states.size||states.size>300||!states.has(spec.initial))fail("Invalid initial state or state count");
