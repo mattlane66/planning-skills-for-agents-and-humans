@@ -718,7 +718,19 @@ const save=()=>{try{
  localStorage.setItem(KEY,JSON.stringify(M));
  localStorage.setItem(KEY+"-projects",JSON.stringify(projects))
 }catch(_){T.msg="Browser storage is full or unavailable. Export JSON to avoid losing changes."}};
-const get=p=>p.split(".").reduce((o,k)=>o?.[k],M),set=(p,v)=>{const a=p.split("."),k=a.pop();a.reduce((o,x)=>o[x],M)[k]=v};
+const get=p=>p.split(".").reduce((o,k)=>o?.[k],M),set=(p,v)=>{
+ const a=p.split("."),k=a.pop(),record=a.reduce((o,x)=>o[x],M);
+ if(record[k]===v)return;
+ record[k]=v;
+ // A changed requirement is a new claim, not an accepted old one.
+ // Explicit authority and fit/mapping edits remain separate review actions.
+ if(/^reqs\.\d+\.(text|status|src|why|chk)$/.test(p)){
+  record.auth="Working";record.f="u".repeat(M.options.length);
+  record.l=M.options.map(()=>"");delete record.part_refs;
+  M.selectionAuthority="Working";
+  delete M.product_status;delete M.status_feed;resetStatusFeed();
+ }
+};
 const inp=(p,ph)=>`<input data-p="${p}" value="${esc(get(p))}" placeholder="${esc(ph||"")}">`;
 const slug=()=>M.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"board";
 const dl=(n,t,ty)=>{const a=document.createElement("a");a.href=URL.createObjectURL(t instanceof Blob?t:new Blob([t],{type:ty}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
@@ -1529,7 +1541,7 @@ document.addEventListener("input",e=>{const el=e.target,d=el.dataset;if(d.agentI
  if(el.type==="checkbox"||el.tagName==="SELECT")return;
  if(d.l){M[d.l]=el.value.split("\n").map(s=>s.trim()).filter(Boolean);M.selectionAuthority="Working";save();return}
  if(d.p){set(d.p,el.value);if(d.p!=="name")M.selectionAuthority="Working";save();if(/\.(dsl|path|l\.\d+)$/.test(d.p))renderDia()}});
-document.addEventListener("change",e=>{const el=e.target;if(el.dataset.composition!==undefined){const o=M.options[+el.dataset.composition];if(o&&el.value.length<=100000){o.composition=el.value;delete o.compositionView;save();render()}return}if(el.dataset.compositionView!==undefined){const o=M.options[+el.dataset.compositionView];if(o){o.compositionView=el.value;save();render()}return}if(el.dataset.project!==undefined){const next=projects[el.value];if(next){B.proposal=null;B.patch=null;save();try{M=norm(clone(next));T.opt=0;T.rq=T.story=null;save();refreshStatusFeed()}catch(_){T.msg="Saved project is invalid"}render()}return}if(el.dataset.p&&(el.type==="checkbox"||el.tagName==="SELECT")){set(el.dataset.p,el.type==="checkbox"?el.checked:el.value);M.selectionAuthority="Working";save();render()}});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset.composition!==undefined){const o=M.options[+el.dataset.composition];if(o&&el.value.length<=100000){o.composition=el.value;delete o.compositionView;save();render()}return}if(el.dataset.compositionView!==undefined){const o=M.options[+el.dataset.compositionView];if(o){o.compositionView=el.value;save();render()}return}if(el.dataset.project!==undefined){const next=projects[el.value];if(next){B.proposal=null;B.patch=null;save();try{M=norm(clone(next));T.opt=0;T.rq=T.story=null;save();refreshStatusFeed()}catch(_){T.msg="Saved project is invalid"}render()}return}if(/^reqs\.\d+\.(text|src|why|chk)$/.test(el.dataset.p||"")){render();return}if(el.dataset.p&&(el.type==="checkbox"||el.tagName==="SELECT")){set(el.dataset.p,el.type==="checkbox"?el.checked:el.value);M.selectionAuthority="Working";save();render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.nr!==undefined)$("[data-addreq]").click();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".opt,.tabs span")){e.preventDefault();e.target.click()}});
 $("#imp").addEventListener("change",e=>{const f=e.target.files[0];if(f)f.text().then(x=>{try{const m=JSON.parse(x);if(!Array.isArray(m.options)||!m.options.length||f.size>1024*1024)throw 0;save();T.undo=clone(M);M=norm(m);B.proposal=null;B.patch=null;delete M.status_feed;delete M.product_status;M.project_id=M.project_id||makeProjectId();T.opt=T.story=T.rq=null;resetStatusFeed();save();refreshStatusFeed()}catch(_){T.msg="That file isn't a board export"}render()});e.target.value=""});
 $("#imp-status").addEventListener("change",e=>{const file=e.target.files[0];if(file)file.text().then(content=>{try{if(file.size>1024*1024)throw Error("File too large");const value=JSON.parse(content);if(value.schema_version!==1||value.kind!=="ShapingBoardProductStatus"||!["PASS","REVIEW","DRIFT"].includes(value.verdict)||!Array.isArray(value.impacts)||value.impacts.length>500)throw Error("Not a Product Intent board report");resetStatusFeed();delete M.status_feed;M.product_status=value;T.top="review";T.msg="Read-only Product Intent report imported";save()}catch(ex){T.msg="Could not import status: "+ex.message}render()});e.target.value=""});
