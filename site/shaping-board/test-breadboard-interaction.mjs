@@ -113,3 +113,23 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  const bad=clone(p);bad.views.find(v=>v.id==="purchase-denial-focused").omissions.pop();
  assert.throws(()=>BB.renderView(bad.base_dsl,bad,v.id),/Focused omissions/);
 }
+
+// Presentation is derived from scenario order; never reinterpret it as permission.
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-purchase-review.json",import.meta.url),"utf8")), r=BB.renderView(p.base_dsl,p);
+ const representative=r.html.match(/<g data-wire="[^"]+"[^>]*><title>[^<]+<\/title><path[^>]+data-path-role="representative"/g)||[];
+ assert.equal(representative.length,r.interaction.scenarios[0].steps.length);
+ assert.match(r.html,/<details><summary>Transition effects<\/summary>/);
+ assert.match(r.html,/<details open><summary>Play through a behavior<\/summary>/);
+ assert.match(r.html,/<div data-bb-review-caveats>/);
+ assert.match(r.html,/2 unresolved questions/);
+ assert.match(r.html,/data-sketch-presence="one"/);
+ const q=clone(p), a=q.views[0].annotations[0]; a.refs.push("P1");a.comparison.forEach(panel=>panel.rows.push({id:"P1",field:"title"}));
+ const h=BB.renderView(q.base_dsl,q).html;
+ assert.equal((h.match(/data-sketch-row="P1.title" data-sketch-panel="[01]" data-sketch-presence="both"/g)||[]).length,2);
+ a.comparison[0].rows[1]=a.comparison[0].rows[0];assert.throws(()=>BB.renderView(q.base_dsl,q),/duplicate row/);
+ const focused=BB.renderView(p.base_dsl,p,"purchase-denial-focused");
+ assert.ok(focused.composition.width<r.composition.width&&focused.composition.height<r.composition.height);
+ assert.match(focused.html,/7 canonical wires outside this view/);
+ assert.equal(BB.canonical(p.base_dsl),p.base_dsl);
+}
