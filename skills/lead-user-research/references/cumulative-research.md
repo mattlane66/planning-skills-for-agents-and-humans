@@ -1,0 +1,50 @@
+# Cumulative Lead User Research
+
+A local research program can retain revisions of standalone studies, compare evidence across studies, and propose another bounded investigation. The study protocol governs qualification, evidence freeze, sufficiency, and the handoff to planning. A program assertion remains research-local.
+
+## Import and inspect
+
+Use a private directory outside the canonical study workspaces.
+
+~~~sh
+python lead-user-research/scripts/research_program.py program.json init
+python lead-user-research/scripts/research_program.py program.json import study-a research/study-a
+python lead-user-research/scripts/research_program.py program.json import study-b research/study-b
+python lead-user-research/scripts/research_program.py program.json view
+~~~
+
+Use stable, non-identifying study slugs. Importing the same state is idempotent. Import a revision with --expected followed by the current revision digest. The canonical workspace ID follows initialized studies when they move. Older workspaces without a canonical ID retain the supplied slug and exact-copy detection. Version 1 program files remain readable. Pass --expected with the existing digest to upgrade a study's current projection on demand.
+
+The program file stores structural evidence references, opaque digests, restricted observation metadata, and author-entered program review. It can contain private material. Retain the original workspaces under their own retention policies to reopen the underlying evidence. Historical import order predating the version 1 upgrade is unknown. A local kernel lock coordinates writers. Atomic replacement keeps the previous or complete new file after an interrupted write. A version 1 lock requires the old writer to exit before its lock is cleared. Keep programs on a local disk.
+
+## Compare and review
+
+These commands read JSON packets. The field contracts and complete runnable examples are in the repository's cumulative evaluation and tests.
+
+| Command | Input and result |
+| --- | --- |
+| configure PACKET | Record objective, decision, observation scope, source-open and round limits, local replay permission, and stopping conditions. |
+| cluster PACKET | Run Ward and cosine comparison on revision-pinned rows with declared numeric coding. Compare like record kinds and identical declared scopes. |
+| hypothesis PACKET | Record an inspectable higher-order claim, mechanism, rivals, scope, transfer boundary, prediction and falsification test. Map separately reviewed supporting, opposing and contextual observations. |
+| entity PACKET | Record a candidate solution, enabler, constraint, analogous domain or opportunity with basis records. |
+| relate PACKET | Record a typed semantic connection among program entities and study records. |
+| origin PACKET | Record a reviewed common or derivative source origin with atomic provenance. |
+| link RELATION STUDY REVISION RECORD STUDY REVISION RECORD | Record a revision-bound cross-study candidate. |
+| withdraw STUDY REVISION RECORD REASON | Withdraw a source or record and invalidate its dependent claims without rewriting their history. |
+| changes STUDY OLDER NEWER | Compare event, observation, and retrieval clocks and distinguish changes, re-observation, missing records, and invalidation. |
+| recommend PACKET | Review next moves against the budget. An empty object derives proposals from open hypotheses and counterexamples. |
+| propose PACKET | Save a version of recommendations to program history. |
+
+A frozen, validator-passing live study with source-bound atomic observations can supply reviewed live support or opposition. A partially populated workspace supplies structural context. A synthetic workspace supplies fixture material. Semantic similarity and matching URLs identify candidates. Reviewed shared origins preserve dependence even when the URLs differ. Unresolved independence remains visible. The view reports stale and invalidated dependencies and keeps historical assertions.
+
+## Execute and navigate
+
+~~~sh
+python lead-user-research/scripts/research_program.py program.json preview request.json capture.json
+python lead-user-research/scripts/research_program.py program.json investigate request.json capture.json --approve APPROVAL_DIGEST
+python lead-user-research/scripts/research_program.py program.json frontier --study study-a research/study-a --output program-frontier.html
+~~~
+
+The approval pins the program state, exact acquisition manifest, branch directions, referrals, and budget. The local adapter works with a fixed set of captured sources and declared referral links. Independent branches run in bounded waves and dependent branches wait for the required observations. The receipt records inspection attempts, shared origins, dependencies, omissions, and zero external calls. A repeat of the same accepted operation returns the existing receipt. Provider execution and scheduling use their existing authorization paths.
+
+The frontier uses the existing direct-file research view. It links program claims to revision-bound records and supplies reverse references. Supplying a matching workspace adds its privacy-screened evidence details. A historical workspace must match the imported snapshot. Generated or dependent live-study records are omitted under the existing projection rules.

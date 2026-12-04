@@ -1,0 +1,12 @@
+{
+  "registration_receipt": "SYNTHETIC EXAMPLE. Replace with the independent custodian's sealed registration.",
+  "registered_block_count": 3,
+  "minimum_worthwhile_difference": 0.1,
+  "permutation_draws": 9999,
+  "analysis_seed": 6213,
+  "blocks": [
+    {"id": "example-1", "domain": "BuildMap", "slots": ["r1", "r2", "r3"]},
+    {"id": "example-2", "domain": "Irrigation", "slots": ["r4", "r5", "r6"]},
+    {"id": "example-3", "domain": "Cold chain", "slots": ["r7", "r8", "r9"]}
+  ]
+}

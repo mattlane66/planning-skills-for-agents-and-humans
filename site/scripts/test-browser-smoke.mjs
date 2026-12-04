@@ -161,6 +161,13 @@ async function main() {
   ], { encoding: 'utf8' });
   assert.equal(groceryRun.status, 0,
     `Grocery product ontology generation failed:\n${groceryRun.stderr || groceryRun.stdout}`);
+
+  const programFrontier = path.join(publisherDir, 'program-frontier.html');
+  const programRun = spawnSync('python3', [
+    path.join(repositoryRoot, 'evals', 'lead-user-cumulative', 'run.py'),
+    '--out', path.join(publisherDir, 'comparative.json'), '--frontier', programFrontier,
+  ], { encoding: 'utf8' });
+  assert.equal(programRun.status, 0, 'Cumulative frontier generation failed: ' + (programRun.stderr || programRun.stdout));
   const groceryUrl = pathToFileURL(groceryHtml).href;
   const publisherUrl = pathToFileURL(publisherHtml).href;
   const targetUrl = process.env.PORTAL_SMOKE_URL || pathToFileURL(htmlPath).href;
@@ -463,9 +470,34 @@ async function main() {
       'BuildMap frontier has document-level overflow on phone');
     await client.call('Emulation.clearDeviceMetricsOverride');
 
+
+    await client.call('Page.navigate', { url: pathToFileURL(programFrontier).href });
+    await waitFor(() => evaluate('document.querySelector("#summary")?.textContent.includes("agent autonomy")'),
+      'cumulative research program');
+    const activate = async (label) => {
+      assert.ok(await evaluate('(() => { const link = [...document.querySelectorAll("a")].find(a => a.textContent.includes(' + JSON.stringify(label) + ')); if (!link) return false; link.focus(); return true; })()'));
+      const key = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+      await client.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key });
+      await client.call('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
+      await waitFor(() => evaluate('document.querySelector("#record-title").textContent.includes(' + JSON.stringify(label) + ')'),
+        'keyboard navigation to program record');
+      assert.equal(await evaluate('document.activeElement.id'), 'focus');
+    };
+    await activate('Record which downstream task');
+    assert.ok(await evaluate('document.querySelector("#record").textContent.includes("UNSUPPORTED")'));
+    await activate('prior-alpha · T1');
+    await activate('prior-alpha · E1');
+    assert.ok(await evaluate('document.querySelector("#record").textContent.includes("referenced by")'));
+    await client.call('Emulation.setDeviceMetricsOverride', {
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+    });
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),
+      'Cumulative frontier has document-level overflow on phone');
+    await client.call('Emulation.clearDeviceMetricsOverride');
+
     assert.deepEqual(runtimeErrors, [], `Real browser reported runtime errors:\n${runtimeErrors.join('\n')}`);
     console.log(`PASS real-browser smoke: ${chrome.version}`);
-    console.log(`PASS ${requiresDirectFile ? 'direct file:// open, ' : ''}portal, Planning Publisher, grocery ontology, Board AI workspace, and BuildMap frontier`);
+    console.log(`PASS ${requiresDirectFile ? 'direct file:// open, ' : ''}portal, Planning Publisher, grocery ontology, Board AI workspace, BuildMap frontier, and cumulative research frontier`);
   } finally {
     client?.close();
     if (processHandle.exitCode === null && processHandle.signalCode === null) {

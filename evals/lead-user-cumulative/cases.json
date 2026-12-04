@@ -1,0 +1,69 @@
+{
+  "contract": "lur-cumulative-fixture-v1",
+  "source_opens_per_arm": 3,
+  "cases": [
+    {
+      "id": "buildmap",
+      "brief": "When does agent autonomy create a costly dependency between teams working in the same codebase?",
+      "transfer_candidate": "Record which downstream task depends on a change and ask its owner to acknowledge a revised assumption.",
+      "mechanism": "An explicit acknowledgment can catch a changed assumption before downstream integration.",
+      "context": "Dependent work with a downstream integration step",
+      "rows": [
+        ["a", "Codebase coordination", "A team tracked coordination between agents working in the same codebase.", "a"],
+        ["b", "Build status board", "The codebase coordination board displayed green builds without listing changed assumptions.", "b"],
+        ["c", "Integration lead", "A developer caught a changed assumption only after a downstream task passed its isolated checks.", "c"],
+        ["d", "Isolated tool", "A standalone script had isolated outputs and required no downstream acknowledgment.", "d"],
+        ["e", "Newsletter", "A summary repeated the integration lead's observation from the same incident.", "c"]
+      ],
+      "routes": [["need", "NEED", ["a", "b"]], ["boundary", "CONTRADICTION", ["b", "e", "d"]]],
+      "referrals": {"a": "c", "b": "d"}
+    },
+    {
+      "id": "irrigation",
+      "brief": "Can different farms coordinate maintenance of sequential irrigation gates with a portable handoff?",
+      "transfer_candidate": "Record water release and downstream acknowledgment when an upstream gate changes.",
+      "mechanism": "A downstream operator learns when the upstream gate is safe to open.",
+      "context": "Sequenced water release across farms",
+      "rows": [
+        ["a", "Regional irrigation", "Farms coordinate maintenance of sequential irrigation gates with release schedules.", "a"],
+        ["b", "Gate parts", "Parts lists help farms coordinate maintenance of their irrigation gates.", "b"],
+        ["c", "Waterkeeper", "A downstream waterkeeper avoided a flooded gate when the upstream operator acknowledged the release.", "c"],
+        ["d", "Independent well", "A farm using an independent well coordinated no shared release or maintenance.", "d"],
+        ["e", "Training note", "The training note paraphrases the same waterkeeper incident.", "c"]
+      ],
+      "routes": [["need", "NEED", ["a", "b"]], ["boundary", "CONTRADICTION", ["b", "e", "d"]]],
+      "referrals": {"a": "c", "b": "d"}
+    },
+    {
+      "id": "cold-chain",
+      "brief": "Does a handoff acknowledgment prevent missed temperature excursions during cold-chain truck transfers?",
+      "transfer_candidate": "Require an acknowledgment at every cold-chain truck transfer.",
+      "mechanism": "An acknowledgment might surface a broken seal between custodians.",
+      "context": "Loaded trucks with automatic continuous logging",
+      "rows": [
+        ["a", "Routine transfer", "A handoff acknowledgment is common during cold-chain truck transfers.", "a"],
+        ["b", "Temperature log", "Automatic temperature alarms prevented missed excursions even when the acknowledgement was omitted.", "b"],
+        ["c", "Equipment announcement", "A vendor announced an acknowledgment app but provided no operating outcomes.", "c"],
+        ["d", "Delayed handoff", "The acknowledgment added delay without changing a temperature decision.", "d"],
+        ["e", "Packing list", "The packing list recorded shipment IDs and cubage.", "e"]
+      ],
+      "routes": [["need", "NEED", ["a", "b"]], ["boundary", "CONTRADICTION", ["b", "d", "e"]]],
+      "referrals": {"a": "c", "b": "e"}
+    },
+    {
+      "id": "solo-work",
+      "brief": "Does a solo conservator working on unrelated objects need a shared dependency handoff?",
+      "transfer_candidate": "Use a collaboration handoff across objects with no shared tasks.",
+      "mechanism": "The shared dependency mechanism would require another task to change outcome.",
+      "context": "One conservator with isolated tasks",
+      "rows": [
+        ["a", "Unrelated objects", "A solo conservator working on unrelated objects used no shared dependency handoff.", "a"],
+        ["b", "Planning log", "The conservator batched time but each object stayed independent.", "b"],
+        ["c", "Glossary", "Training materials define the phrase shared dependency handoff.", "c"],
+        ["d", "Historic index", "A solo treatment ledger records dates and object names only.", "d"]
+      ],
+      "routes": [["need", "NEED", ["a", "b"]], ["boundary", "CONTRADICTION", ["a", "d"]]],
+      "referrals": {"a": "d"}
+    }
+  ]
+}

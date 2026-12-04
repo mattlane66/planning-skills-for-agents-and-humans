@@ -23,6 +23,7 @@ from run_social_discovery import CREDENTIALS, read_json, read_plan
 from screen_discovery import validate_input
 from social_providers import GitHub, HackerNews
 from social_research import QueryRoute, load_checkpoint, normalize_primary_url, run_discovery, sanitize_text
+from stack_source import COMMUNITIES, StackExchange, question_url, route_communities
 from study_fingerprint import canonical_digest
 
 HERE = Path(__file__).resolve().parent
@@ -106,6 +107,13 @@ def research_routes(args):
         if sanitize_text(situation, secrets) != " ".join(situation.split()):
             raise ValueError("Use a minimized public search plan for this brief")
         routes = brief_routes(situation, decision.get("need_solution_mode"), adaptive=getattr(args, "adaptive", False))
+    if getattr(args, "domain_aware", False) and not args.plan and not args.provider:
+        matches = route_communities(decision["domain"])
+        if matches:
+            subject = matches[0][1]
+            routes = [QueryRoute(subject, rationale="Search the domain community by its matched subject."),
+                      QueryRoute(f"{subject} workaround", rationale="Look for unusual constraints and adaptations."),
+                      QueryRoute(f"{subject} alternative", purpose="REFUTATION", rationale="Seek alternative practices.")]
     for route in routes:
         if route.query.startswith("thread:"):
             public = normalize_primary_url(route.query[7:], secrets)
@@ -154,7 +162,7 @@ def discover(args):
     if not 0 <= args.audit_count < args.inspection_budget:
         raise ValueError("Inspection budget must exceed reserved audit count")
     state = run_discovery(
-        routes, public_providers(args.provider),
+        routes, selected_public_providers(args),
         max_calls=args.max_calls, max_results=args.max_results, per_call=args.per_call,
         all_providers=True, checkpoint=args.workspace / "public-discovery.json",
         resume=args.resume, redactions=secrets,
@@ -164,8 +172,18 @@ def discover(args):
 
 
 def public_providers(names):
-    providers = {"github": GitHub, "hacker-news": HackerNews}
-    return [providers[name]() for name in (names or providers)]
+    names = names or ("github", "hacker-news")
+    direct = {"github": GitHub, "hacker-news": HackerNews}
+    return [direct[name]() if name in direct else StackExchange(name.removeprefix("stackexchange-")) for name in names]
+
+
+def selected_public_providers(args):
+    if getattr(args, "domain_aware", False) and not args.provider and not args.plan:
+        brief = json.loads((args.workspace / "decision.json").read_text(encoding="utf-8"))
+        sites = dict.fromkeys(site for site, _ in route_communities(brief["domain"]))
+        if sites:
+            return [StackExchange(site) for site in sites]
+    return public_providers(args.provider)
 
 
 def investigate(args):
@@ -176,7 +194,7 @@ def investigate(args):
             raise ValueError("A local public snapshot requires an explicit plan and no live providers")
         providers = [PublicSnapshot(snapshot_path, secrets)]
     else:
-        providers = public_providers(args.provider)
+        providers = selected_public_providers(args)
     number = getattr(args, "research_round", 1)
     after = getattr(args, "after_review", None)
     revision = getattr(args, "revised_hypothesis", None)
@@ -209,7 +227,7 @@ def followup(args):
     for url in args.related_url:
         linked = supported_original(url)
         if not linked:
-            raise ValueError("Use an exact public GitHub issue, pull request, or Hacker News item")
+            raise ValueError("Use an exact supported public record")
         linked_originals.append(linked)
     originals = list(dict.fromkeys(linked_originals + originals))[:3]
     output = {"followup": action, "planned_originals": originals, "lookup_status": "PREVIEW"}
@@ -226,7 +244,9 @@ def followup(args):
                   for url in originals for route in ("record", "thread")]
         key = canonical_digest({"question": action, "originals": originals}).rsplit(":", 1)[-1][:12]
         path = args.workspace / f"followup-{args.question}-{key}.json"
-        state = run_discovery(routes, [GitHub(), HackerNews()], max_calls=len(routes),
+        sites = dict.fromkeys(match[0] for url in originals if (match := question_url(url)))
+        adapters = [GitHub(), HackerNews(), *(StackExchange(site) for site in sites)]
+        state = run_discovery(routes, adapters, max_calls=len(routes),
                               max_results=len(originals) * 8, per_call=4,
                               checkpoint=path, resume=args.resume, redactions=secrets)
         output.update(lookup_status=state["stop_reason"], checkpoint=path.name,
@@ -284,7 +304,9 @@ def main():
         command.add_argument("--allow-public-search", action="store_true")
         command.add_argument("--preview", action="store_true")
         command.add_argument("--plan", type=Path)
-        command.add_argument("--provider", action="append", choices=("github", "hacker-news"))
+        command.add_argument("--provider", action="append",
+                             choices=("github", "hacker-news", *(f"stackexchange-{site}" for site in COMMUNITIES)))
+        command.add_argument("--domain-aware", action="store_true", help="Route matched domains to public communities.")
         command.add_argument("--resume", action="store_true")
         command.add_argument("--max-calls", type=int, default=6)
         command.add_argument("--max-results", type=int, default=60)

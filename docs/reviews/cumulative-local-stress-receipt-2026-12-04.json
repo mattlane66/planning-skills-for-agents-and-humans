@@ -1,0 +1,27 @@
+{
+  "scope": "LOCAL_SYNTHETIC",
+  "record_count": 200,
+  "branch_count": 32,
+  "source_open_cap_per_policy": 120,
+  "capture_sha256": "sha256:58b519f51cdc94503ff3f1e5f366633d822845854662d51adce8541ad755a8f3",
+  "policies": {
+    "PARALLEL_PYRAMID": {
+      "elapsed_seconds": 0.06304037199993218,
+      "opens": 120,
+      "distinct_sources": 4,
+      "declared_distinct_origins": 4,
+      "stop_reason": "SOURCE_LIMIT",
+      "retry_idempotent": true,
+      "paid_provider_calls": 0
+    },
+    "ADAPTIVE_ORDINAL_V1": {
+      "elapsed_seconds": 1.0550860359999206,
+      "opens": 100,
+      "distinct_sources": 100,
+      "declared_distinct_origins": 100,
+      "stop_reason": "NO_RUNNABLE_HITS",
+      "retry_idempotent": true,
+      "paid_provider_calls": 0
+    }
+  }
+}
