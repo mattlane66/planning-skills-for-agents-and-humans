@@ -292,7 +292,7 @@ const BreadboardCore = (() => {
     const nodes=c.nodes.map(n=>{
       const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
       const bg=place?"#fbe4cf":ui?"#fff1c7":store?"#f6f7f9":"#fbe8e5",fg=place?"#793b15":ui?"#433a21":"#8b3e34";
-      const shape=place?'<path d="M'+r.x+' '+(r.y+r.h-1)+' H'+(r.x+r.w)+'" stroke="#b65c24" stroke-width="2.5"/>':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+bg+'" '+(store?'stroke="#8b4b42" stroke-dasharray="3 3"':'')+'/>';
+      const shape=place?'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="transparent" pointer-events="all"/><path d="M'+r.x+' '+(r.y+r.h-1)+' H'+(r.x+r.w)+'" stroke="#b65c24" stroke-width="2.5"/>':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+bg+'" '+(store?'stroke="#8b4b42" stroke-dasharray="3 3"':'')+'/>';
       const label='<text x="'+(r.x+10)+'" y="'+(r.y+13)+'" fill="'+fg+'" font-size="10" font-weight="600">'+esc(n.id+(n.kind==="decision"?" · decision":n.kind==="store"?" · store":""))+'</text>';
       const title=r.title.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+i*(place?23:19))+'" font-size="'+r.font+'" font-weight="'+(place?"700":ui?"550":"450")+'" fill="'+fg+'">'+esc(line)+'</text>').join("");
       const detail=r.detail.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+(r.title.length-1)*19+17+i*16)+'" fill="'+fg+'" font-size="12">'+esc(line)+'</text>').join("");

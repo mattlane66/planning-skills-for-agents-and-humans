@@ -45,6 +45,7 @@ pre.bridge-full{max-height:36rem;overflow:auto;overflow-wrap:anywhere;white-spac
 .n.q{display:grid;place-items:center;text-align:center;border:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:color-mix(in srgb,var(--mu) 22%,var(--bg));font-size:12px}
 .n.st{border-style:double;border-width:4px}.n.ui{border-color:var(--ac)}.n.ui .tp,.n.o .tp{font-size:10px;color:var(--mu);padding:4px 8px 0}.n.ui .sub,.n.o .sub{padding:0 8px;font-size:11px;color:var(--mu)}.n.q .tp,.n.q .sub{font-size:10px}.hit{box-shadow:0 0 0 2px var(--ac)}.dim{opacity:.18}
 .lab{font-size:10px;color:var(--ac);background:var(--bg);padding:0 3px;white-space:nowrap}svg{position:absolute;left:0;top:0;pointer-events:none}
+.bb-composition svg{position:static;pointer-events:auto}.bb-composition g[data-node]{pointer-events:all}.bb-composition [data-wire-draft]{pointer-events:none}
 @media(max-width:760px){.wrap{flex-direction:column;overflow:auto}aside{width:100%;border-right:0;border-bottom:1px solid var(--bd);overflow:visible}main{overflow:visible}.grid{grid-template-columns:1fr}.fb{overflow:auto;max-height:75vh}.sm{display:block;overflow-x:auto}header{align-items:flex-start}header #board-projects{max-width:165px}}
 </style></head><body><div id="app"></div><input type="file" id="imp" accept=".json,application/json" hidden><input type="file" id="imp-status" accept=".json,application/json" hidden><input type="file" id="imp-proposal" accept=".json,application/json,.board.json" hidden><input type="file" id="imp-breadboard-patch" accept=".json,application/json,.patch.json" hidden>
 <script>
@@ -343,7 +344,7 @@ const BreadboardCore = (() => {
     const nodes=c.nodes.map(n=>{
       const r=c.rects.get(n.id),place=n.kind==="place",ui=n.kind==="ui",store=n.kind==="store",opacity=!h||h.has(n.id)?1:.25;
       const bg=place?"#fbe4cf":ui?"#fff1c7":store?"#f6f7f9":"#fbe8e5",fg=place?"#793b15":ui?"#433a21":"#8b3e34";
-      const shape=place?'<path d="M'+r.x+' '+(r.y+r.h-1)+' H'+(r.x+r.w)+'" stroke="#b65c24" stroke-width="2.5"/>':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+bg+'" '+(store?'stroke="#8b4b42" stroke-dasharray="3 3"':'')+'/>';
+      const shape=place?'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="transparent" pointer-events="all"/><path d="M'+r.x+' '+(r.y+r.h-1)+' H'+(r.x+r.w)+'" stroke="#b65c24" stroke-width="2.5"/>':'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+bg+'" '+(store?'stroke="#8b4b42" stroke-dasharray="3 3"':'')+'/>';
       const label='<text x="'+(r.x+10)+'" y="'+(r.y+13)+'" fill="'+fg+'" font-size="10" font-weight="600">'+esc(n.id+(n.kind==="decision"?" · decision":n.kind==="store"?" · store":""))+'</text>';
       const title=r.title.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+i*(place?23:19))+'" font-size="'+r.font+'" font-weight="'+(place?"700":ui?"550":"450")+'" fill="'+fg+'">'+esc(line)+'</text>').join("");
       const detail=r.detail.map((line,i)=>'<text x="'+(r.x+10)+'" y="'+(r.y+32+(r.title.length-1)*19+17+i*16)+'" fill="'+fg+'" font-size="12">'+esc(line)+'</text>').join("");

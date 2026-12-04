@@ -450,7 +450,7 @@ async function main() {
     assert.ok(await evaluate('document.querySelector("#dia [data-transition-detail]").textContent.includes("Q1 yes N1")'));
     await evaluate('document.querySelector("#dia .bb-system-language").open=false;document.querySelector("#bb-wire-editor").open=true;document.querySelector("#bb-pick-wire").click();true');
     const endpoints=await evaluate(`(()=>{const find=id=>{const el=document.querySelector('#dia g[data-node="'+id+'"] text:last-of-type');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id};};document.querySelector('#dia').scrollIntoView({block:"start"});const points=[find("U4"),find("P3")];return points.map(p=>({...p,hit:document.elementFromPoint(p.x,p.y)?.closest("g[data-node]")?.dataset.node}));})()`);
-    assert.deepEqual(endpoints.map(p=>p.hit),['U4','P3'],'both visible endpoints must actually be hittable');
+    assert.deepEqual(endpoints.map(p=>p.hit),['U4','P3'],'both visible endpoints must actually be hittable: '+JSON.stringify(endpoints));
     const [startWire,endWire]=endpoints;
     await client.call('Input.dispatchMouseEvent',{type:'mouseMoved',x:startWire.x,y:startWire.y});
     await client.call('Input.dispatchMouseEvent',{type:'mousePressed',x:startWire.x,y:startWire.y,button:'left',buttons:1,clickCount:1});
