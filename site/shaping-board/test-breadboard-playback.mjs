@@ -136,3 +136,27 @@ const found=explore(race.base_dsl,race).issues.find(x=>x.kind==="forbidden");
 assert.deepEqual(found.trace.map(t=>t.event),["U2","U3","N4"]);
 assert.equal(found.state,"late-success");
 console.log("Source-backed import lifecycle and hypothetical late-completion counterexample");
+
+ // A path may end at a visible destination, but must not consume the next
+ // human action within the initiating event. This is especially important
+ // when the second action is an explicit human approval.
+{
+ const dsl=["version: breadboard/v1","P1 | place | Review | Review decision | app","U1 | ui | Open | Open decision | app | in=P1","U2 | ui | Approve | Confirm approval | app | in=P1","N1 | nonui | Commit | Commit approval | backend","S1 | store | Approved | Approved state | db","U1 -> U2 : navigate","U2 -> N1 : control","N1 -> S1 : write",""].join("\n");
+ const approvePath=["U2 control N1","N1 write S1"];
+ const candidate={kind:"BreadboardPlayback",version:1,base_dsl:dsl,initial:"review",states:[
+  {id:"review",source:["P1"],meaning:"Review",terminal:false,events:["U1"]},
+  {id:"confirmation",source:["P1","U2"],meaning:"Await human confirmation",terminal:false,events:["U2"]},
+  {id:"approved",source:["S1"],meaning:"Approved",terminal:true,events:[]}
+ ],transitions:[
+  {from:"review",event:"U1",to:"confirmation",reason:"Open",path:["U1 navigate U2"]},
+  {from:"confirmation",event:"U2",to:"approved",reason:"Approve",path:approvePath}
+ ],gaps:[],forbidden:[]};
+ assert.equal(explore(dsl,candidate).explored,3);
+ assert.equal(choices(dsl,candidate,[0]).state,"confirmation");
+ assert.deepEqual(choices(dsl,candidate,[0]).choices.map(t=>t.event),["U2"]);
+ const hidden=clone(candidate);
+ hidden.transitions[0]={from:"review",event:"U1",to:"approved",reason:"Open and implicitly approve",path:["U1 navigate U2",...approvePath]};
+ assert.throws(()=>explore(dsl,hidden),/hides intervening visible interaction/);
+ assert.throws(()=>choices(dsl,hidden),/hides intervening visible interaction/);
+ console.log("Explicit human confirmation cannot be consumed by a preceding event");
+}

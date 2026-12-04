@@ -25,6 +25,10 @@ function buildPlayback(BB,src,spec,limit=1000){
    const event=by.get(t.event);if(event.kind==="ui"&&!states.get(t.from).source.includes(event.parent))fail("User action outside source place");
    const p=t.path.map(k=>wires.get(k));
    if(p.some(e=>!e)||p[0].from!==t.event||p.some((e,i)=>i>0&&p[i-1].to!==e.from))fail("Unbacked or disconnected transition");
+   // A playback transition is a single explicit event, not an instruction
+   // to perform the next human action. Keep intervening visible steps as
+   // separate states/events, consistent with the interaction projection.
+   if(p.slice(0,-1).some(e=>["place","ui"].includes(by.get(e.to).kind)))fail("Playback path hides intervening visible interaction");
    const end=p[p.length-1].to;
    if(!states.get(t.to).source.includes(end))fail("Transition endpoint must support destination");
    const key=JSON.stringify([t.from,t.event,t.to,t.path]);if(seen.has(key))fail("Duplicate transition");seen.add(key);
