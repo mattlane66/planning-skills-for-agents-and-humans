@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import BB from './breadboard-core.cjs';
 import adapter from './breadboard-spytial.cjs';
@@ -8,7 +8,9 @@ import adapter from './breadboard-spytial.cjs';
 // Run from a temporary npm install, not from the production portal.
 const deps = createRequire(resolve(process.argv[2], 'package.json'));
 const {compileSpytialGdl,solveSpytialGdl,sourceDiagnostics} = await import(deps.resolve('spytial-gdl'));
-const core = await import(deps.resolve('spytial-core'));
+// createRequire.resolve selects the require export (browser global bundle).
+// Resolve the pinned package's documented ESM import target instead.
+const core = await import(resolve(dirname(deps.resolve('spytial-core/global')), '../esm/index.mjs'));
 const output=resolve(process.argv[3]);
 mkdirSync(output,{recursive:true});
 const fixture=readFileSync(new URL('../../examples/visual-breadboard/spatial-pilot.dsl',import.meta.url),'utf8');
