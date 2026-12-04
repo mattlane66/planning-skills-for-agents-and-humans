@@ -24,6 +24,7 @@ fail(v=>v.transitions[0].path=["U1 control Q1","N1 navigate P2"],/Disconnected/)
 fail(v=>v.transitions[0].to="P3",/endpoints/);
 fail(v=>delete v.transitions[0].condition,/condition/);
 fail(v=>v.transitions[0].support=[["U4 navigate P2"]],/originate/);
+fail(v=>v.transitions[0].support=[["Q1 no P3"]],/contradict/);
 fail(v=>v.nodes.push({id:"N1",x:48,y:400,w:184}),/only places/);
 fail(v=>v.annotations.push({at:"P1",kind:"reference",target:"P99",text:"Unknown"}),/existing place/);
 fail(v=>v.alternatives[0].actions.push("U3"),/same visible place/);

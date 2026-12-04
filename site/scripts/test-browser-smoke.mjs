@@ -437,6 +437,42 @@ async function main() {
       'AI Workspace has document-level overflow on phone');
     await client.call('Emulation.clearDeviceMetricsOverride');
 
+    // Exercise the new native interaction circuit in the real Board. A pointer
+    // gesture must make only a temporary draft; the established patch-review
+    // gate is the only way to change the canonical model.
+    const invitePlan=JSON.parse(await readFile(path.join(siteDirectory,'shaping-board','composition-invite-interaction.json'),'utf8'));
+    await client.call('Emulation.setDeviceMetricsOverride',{width:1800,height:1100,deviceScaleFactor:1,mobile:false});
+    await evaluate('M.options[0].dsl='+JSON.stringify(invitePlan.base_dsl)+';M.options[0].composition='+JSON.stringify(JSON.stringify(invitePlan))+';delete M.options[0].compositionView;B.patch=null;M.selectionAuthority="Accepted";T.top="shape";T.sub="board";T.view="paths";T.opt=0;T.story=T.rq=null;render();true');
+    assert.equal(await evaluate('document.querySelectorAll("#dia g[data-wire]").length'),3);
+    assert.equal(await evaluate('document.querySelectorAll("#dia g[data-node][data-kind=decision]").length'),0);
+    assert.equal(await evaluate('document.querySelector("#dia .bb-system-language").open'),false);
+    await evaluate('document.querySelector("#dia .bb-system-language").open=true;document.querySelector("#dia [data-transition-detail]").open=true;true');
+    assert.ok(await evaluate('document.querySelector("#dia [data-transition-detail]").textContent.includes("Q1 yes N1")'));
+    await evaluate('document.querySelector("#dia .bb-system-language").open=false;document.querySelector("#bb-wire-editor").open=true;document.querySelector("#bb-pick-wire").click();true');
+    const endpoints=await evaluate(`(()=>{const find=id=>{const el=document.querySelector('#dia g[data-node="'+id+'"] text:last-of-type');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id};};document.querySelector('#dia').scrollIntoView({block:"start"});const points=[find("U4"),find("P3")];return points.map(p=>({...p,hit:document.elementFromPoint(p.x,p.y)?.closest("g[data-node]")?.dataset.node}));})()`);
+    assert.deepEqual(endpoints.map(p=>p.hit),['U4','P3'],'both visible endpoints must actually be hittable');
+    const [startWire,endWire]=endpoints;
+    await client.call('Input.dispatchMouseEvent',{type:'mouseMoved',x:startWire.x,y:startWire.y});
+    await client.call('Input.dispatchMouseEvent',{type:'mousePressed',x:startWire.x,y:startWire.y,button:'left',buttons:1,clickCount:1});
+    for(let i=1;i<=8;i++)await client.call('Input.dispatchMouseEvent',{type:'mouseMoved',x:startWire.x+(endWire.x-startWire.x)*i/8,y:startWire.y+(endWire.y-startWire.y)*i/8,button:'left',buttons:1});
+    assert.ok(await evaluate('!!document.querySelector("#dia [data-wire-draft]")'),'live draft line must appear during pointer movement');
+    await client.call('Input.dispatchMouseEvent',{type:'mouseReleased',x:endWire.x,y:endWire.y,button:'left',buttons:0,clickCount:1});
+    assert.equal(await evaluate('document.querySelector("#bb-wire-from").value'),"U4");
+    assert.equal(await evaluate('document.querySelector("#bb-wire-to").value'),"P3");
+    assert.equal(await evaluate('M.options[0].dsl'),invitePlan.base_dsl);
+    assert.equal(await evaluate('M.selectionAuthority'),"Accepted");
+    await evaluate('document.querySelector("#bb-review-wire").click();true');
+    assert.equal(await evaluate('B.patch.operations[0].from'),"U4");
+    assert.equal(await evaluate('B.patch.operations[0].to'),"P3");
+    assert.equal(await evaluate('M.options[0].dsl'),invitePlan.base_dsl);
+    assert.equal(await evaluate('M.selectionAuthority'),"Accepted");
+    assert.ok(await evaluate('!!document.querySelector("[data-act=bb-apply]")'),'existing patch-review surface should open');
+    await evaluate('document.querySelector("[data-act=bb-apply]").click();true');
+    assert.ok(await evaluate('M.options[0].dsl.includes("U4 -> P3 : navigate")'));
+    assert.equal(await evaluate('M.selectionAuthority'),"Working");
+    console.log("PASS direct interaction arrows, real mouse drag, canonical patch review and Working-only application");
+    await client.call('Emulation.clearDeviceMetricsOverride');
+
     const frontierPath = path.resolve(siteDirectory, '..', 'lead-user-research', 'examples',
       'buildmap-coordination', 'frontier.html');
     await client.call('Page.navigate', { url: pathToFileURL(frontierPath).href });

@@ -348,6 +348,11 @@ const BreadboardCore = (() => {
         if(!ids.includes(ss[0].from))throw Error("Supporting path must originate on the transition path");
         return ss;
       });
+      const branchByDecision=new Map();
+      for(const e of [...es,...extra.flat()].filter(e=>e.kind==="yes"||e.kind==="no")){
+        if(branchByDecision.has(e.from)&&branchByDecision.get(e.from)!==e.kind)throw Error("Supporting paths contradict the selected decision branch: "+e.from);
+        branchByDecision.set(e.from,e.kind);
+      }
       // Conditions are human-authored language; the canonical branch IDs and
       // yes/no polarity are always displayed for review.
       mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.condition?t.condition+" · "+t.effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});

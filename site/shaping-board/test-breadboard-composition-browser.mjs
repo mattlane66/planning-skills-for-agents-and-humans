@@ -55,6 +55,9 @@ for(const plan of plans)for(const v of plan.views){
   }
   const span=(a,b,c,d)=>Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d));
   const shared=(a,b)=>a[0]===a[2]&&b[0]===b[2]&&a[0]===b[0]&&span(a[1],a[3],b[1],b[3])>0||a[1]===a[3]&&b[1]===b[3]&&a[1]===b[1]&&span(a[0],a[2],b[0],b[2])>0;
+  const perpendicularCross=(a,b)=>a[0]===a[2]&&b[1]===b[3]&&a[0]>Math.min(b[0],b[2])&&a[0]<Math.max(b[0],b[2])&&b[1]>Math.min(a[1],a[3])&&b[1]<Math.max(a[1],a[3])||a[1]===a[3]&&b[0]===b[2]&&b[0]>Math.min(a[0],a[2])&&b[0]<Math.max(a[0],a[2])&&a[1]>Math.min(b[1],b[3])&&a[1]<Math.max(b[1],b[3]);
+  row.crossings=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>perpendicularCross(x,y)))).map(b=>[a.key,b.key]));
+  if(v.mode==="interaction")assert.deepEqual(row.crossings,[],"interaction circuit should have no crossing wires in the invitation fixture");
   row.sharedSegments=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>shared(x,y)))).map(b=>[a.key,b.key]));
   assert.deepEqual(row.sharedSegments,[],"rendered wires share a segment");
   const intrudes=(s,r)=>s[0]===s[2]?s[0]>r.x&&s[0]<r.x+r.w&&span(s[1],s[3],r.y,r.y+r.h)>0:s[1]===s[3]&&s[1]>r.y&&s[1]<r.y+r.h&&span(s[0],s[2],r.x,r.x+r.w)>0;
