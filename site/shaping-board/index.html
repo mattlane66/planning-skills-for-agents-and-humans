@@ -313,7 +313,7 @@ const BreadboardCore = (() => {
     if(!Array.isArray(view.traces)||!view.traces.length||view.traces.length>12)throw Error("Record at least one named trace");
     const traces=view.traces.map(t=>{
       if(!t||typeof t.title!=="string"||!t.title.trim()||t.title.length>140||!Array.isArray(t.steps)||!t.steps.length||t.steps.length>80||t.steps.some(k=>!used.has(k)))throw Error("Trace references absent wires");
-      for(let i=1;i<t.steps.length;i++)if(allWires.get(t.steps[i-1]).to!==allWires.get(t.steps[i]).from)throw Error("Disconnected trace: "+t.title);
+      for(let i=1;i<t.steps.length;i++){const prev=allWires.get(t.steps[i-1]).to,next=allWires.get(t.steps[i]).from;if(prev!==next&&!(allNodes.get(prev)?.kind==="place"&&allNodes.get(next)?.parent===prev))throw Error("Disconnected trace: "+t.title);}
       return {title:t.title,steps:t.steps};
     });
     const traceWires=new Set(traces.flatMap(t=>t.steps));
@@ -373,7 +373,7 @@ const BreadboardCore = (() => {
   // An interaction circuit is a projection, never a set of new canonical wires.
   // Route the projected arrows with the existing native renderer, retaining a
   // separate mapping to exact canonical paths and their supporting system paths.
-  function interactionView(src,plan,viewID,highlight=null,uid="composition"){
+  function interactionView(src,plan,viewID,highlight=null,uid="composition",highlightMode="story"){
     const graph=parse(src);
     if(graph.err.length)throw Error(graph.err.join("; "));
     if(!plan||plan.kind!=="BreadboardComposition"||plan.version!==1||plan.base_dsl!==serialize(graph))throw Error("Stale or invalid composition; use the complete current canonical DSL");
@@ -402,9 +402,17 @@ const BreadboardCore = (() => {
       if(ids[0]!==t.from||ids.at(-1)!==t.to)throw Error("Transition endpoints do not match canonical path");
       if(ids.slice(1,-1).some(id=>["place","ui"].includes(by.get(id)?.kind)))throw Error("Cannot hide an intervening visible interaction");
       if(es.some(e=>["read","write"].includes(e.kind)))throw Error("State reads/writes belong in supporting paths, not a navigation summary");
+      const last=es.at(-1),target=by.get(t.to);
+      if(target.kind==="place"&&!["navigate","yes","no"].includes(last.kind))throw Error("Place transition needs a canonical navigation or decision outcome");
+      if(target.kind==="ui"&&!["control","return","show","yes","no"].includes(last.kind))throw Error("Affordance transition needs a canonical control or visible consequence");
+      const effect=t.effect??target.title;
+      if(![target.title,target.detail].includes(effect)||!effect.trim()||effect.length>90)throw Error("Effect must quote the canonical destination title or detail; revise canonical behavior first");
       const branches=es.filter(e=>e.kind==="yes"||e.kind==="no");
       if(branches.length&& (typeof t.condition!=="string"||!t.condition.trim()||t.condition.length>120))throw Error("Name the condition for a projected decision branch");
-      if(t.condition!==undefined&&(typeof t.condition!=="string"||t.condition.length>120||/[\r\n]/.test(t.condition)))throw Error("Invalid condition");
+      const condition=branches.map(e=>e.from+" "+e.kind).join("; ");
+      if((branches.length&&t.condition!==condition)||(!branches.length&&t.condition))throw Error("Condition must match the canonical decision ID and polarity: "+condition);
+      const readable=branches.map(e=>by.get(e.from).title+" "+e.kind).join("; ");
+      const label=condition?((readable+" · "+effect).length<=90?readable:condition)+" · "+effect:effect;
       const support=t.support??[];
       if(!Array.isArray(support)||support.length>12)throw Error("Invalid supporting paths");
       const extra=support.map(s=>{
@@ -419,8 +427,68 @@ const BreadboardCore = (() => {
       }
       // Conditions are human-authored language; the canonical branch IDs and
       // yes/no polarity are always displayed for review.
-      mapped.push({key,from:t.from,to:t.to,condition:t.condition||"",effect:t.effect,es,ids,extra,route:{key,effect:t.condition?t.condition+" · "+t.effect:t.effect,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
+      mapped.push({key,from:t.from,to:t.to,condition,effect,es,ids,extra,route:{key,effect:label,...(t.fromPort?{fromPort:t.fromPort}:{}),...(t.toPort?{toPort:t.toPort}:{}),...(t.via!==undefined?{via:t.via}:{})}});
     }
+    // The audit envelope is an author declaration, not a grant of authority.
+    // The renderer checks structural correspondence, not the truth of prose.
+    const review=plan.review;
+    const phrase=s=>typeof s==="string"&&s.trim()&&s.length<=1000;
+    if(!review||!["current-state","candidate-shape","selected-design"].includes(review.mode)||!phrase(review.source)||!phrase(review.question)||!["Working","Accepted","Not applicable","Unset"].includes(review.requirements)||!["Working","Accepted","Not applicable","Unset"].includes(review.appetite))throw Error("Declare breadboard mode, source, question, requirements and appetite authority");
+    if(review.mode==="selected-design"&&(review.requirements!=="Accepted"||review.appetite!=="Accepted"||!phrase(review.selection)||!phrase(review.cutLine)))throw Error("Selected-design review needs declared accepted judging inputs, selection and cut line");
+    if(review.mode==="candidate-shape"&&!phrase(review.candidate))throw Error("Name the exploratory candidate");
+    const gaps=new Map();
+    if(!Array.isArray(review.gaps)||review.gaps.length>80)throw Error("Declare unresolved gaps explicitly");
+    for(const g of review.gaps){if(!g||!by.has(g.id)||gaps.has(g.id)||!phrase(g.question))throw Error("Invalid or duplicate unresolved gap");gaps.set(g.id,g.question);}
+    const entrySet=new Set(review.entries),displaySet=new Set(review.displays);
+    if(!Array.isArray(review.entries)||!Array.isArray(review.displays)||entrySet.size!==review.entries.length||displaySet.size!==review.displays.length||[...entrySet,...displaySet].some(id=>by.get(id)?.kind!=="ui")||[...entrySet].some(id=>displaySet.has(id))||graph.nodes.some(n=>n.kind==="ui"&&!entrySet.has(n.id)&&!displaySet.has(n.id)))throw Error("Classify every UI affordance as entry/action or display");
+    if([...entrySet].some(id=>!graph.edges.some(e=>e.from===id)&&!gaps.has(id)))throw Error("Action has no outgoing path or unresolved gap");
+    if([...displaySet].some(id=>!graph.edges.some(e=>e.to===id)&&!gaps.has(id)))throw Error("Source-less display needs an explicit gap");
+    if(mapped.some(t=>!entrySet.has(t.from)))throw Error("Only an action may originate an interaction transition");
+    const provenance=new Map();
+    if(!Array.isArray(review.system))throw Error("Declare system-language provenance");
+    for(const p of review.system){
+      if(!p||provenance.has(p.id)||!["nonui","decision","store"].includes(by.get(p.id)?.kind)||!["existing","proposed","unknown"].includes(p.status)||p.status==="existing"&&!phrase(p.evidence)||p.status==="unknown"&&!gaps.has(p.id)||review.mode==="current-state"&&p.status==="proposed")throw Error("Invalid system-language provenance or missing evidence/gap");
+      provenance.set(p.id,p);
+    }
+    if(graph.nodes.some(n=>["nonui","decision","store"].includes(n.kind)&&!provenance.has(n.id)))throw Error("Every system element requires provenance");
+    const covered=new Set(mapped.flatMap(t=>[...t.es,...t.extra.flat()].map(wireKey)));
+    const omitted=graph.edges.map(wireKey).filter(k=>!covered.has(k));
+    if(!["overview","focused"].includes(view.scope))throw Error("Declare overview or focused scope");
+    if(view.scope==="overview"&&omitted.length)throw Error("Overview omits canonical wires; compose a complete overview or declare a focused view");
+    if(view.scope==="focused"){
+      const entries=view.omissions;
+      if(!Array.isArray(entries)||entries.length!==omitted.length||new Set(entries.map(o=>o?.wire)).size!==entries.length||entries.some(o=>!o||!omitted.includes(o.wire)||!phrase(o.reason)))throw Error("Focused omissions must enumerate every omitted canonical wire with a reason");
+    }
+    const routeMap=new Map(mapped.map(t=>[t.key,t]));
+    if(!Array.isArray(view.scenarios)||!view.scenarios.length||view.scenarios.length>24)throw Error("Name complete scenario walkthroughs");
+    const usedSteps=new Set(),outcomes=new Set(displaySet);
+    const scenarios=view.scenarios.map(s=>{
+      if(!s||!phrase(s.title)||s.title.length>140||!Array.isArray(s.steps)||!s.steps.length||s.steps.length>80||s.steps.some(k=>!routeMap.has(k))||!Array.isArray(s.outcomes)||!s.outcomes.length||new Set(s.outcomes).size!==s.outcomes.length)throw Error("Invalid scenario walkthrough");
+      const ts=s.steps.map(k=>routeMap.get(k));
+      for(let i=1;i<ts.length;i++){const a=ts[i-1],b=ts[i];if(a.to!==b.from&&a.to!==by.get(b.from)?.parent)throw Error("Disconnected scenario walkthrough: "+s.title);}
+      const reached=new Set(ts.flatMap(t=>[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])]));
+      if(s.outcomes.some(id=>!reached.has(id)||!["place","ui"].includes(by.get(id)?.kind))||!s.outcomes.some(id=>id===ts.at(-1).to||by.get(id)?.parent===ts.at(-1).to))throw Error("Scenario outcomes must be reached, including the final visible result");
+      const expected=ts.flatMap(t=>t.extra.flat().filter(e=>["return","show"].includes(e.kind)&&by.get(e.to)?.kind==="ui").map(e=>e.to));
+      if(expected.some(id=>!s.outcomes.includes(id)))throw Error("Scenario must name supporting visible consequences");
+      for(const k of s.steps)usedSteps.add(k);
+      for(const id of s.outcomes)outcomes.add(id);
+      return {title:s.title,steps:s.steps,outcomes:s.outcomes,systemWires:[...new Set(ts.flatMap(t=>[...t.es,...t.extra.flat()].filter(e=>["read","write","return","show","yes","no"].includes(e.kind)).map(wireKey)))]};
+    });
+    if(mapped.some(t=>!usedSteps.has(t.key)))throw Error("Every transition must belong to a scenario");
+    // Reverse scan all canonical incoming relations, not just projected paths.
+    const incoming=new Map(graph.nodes.map(n=>[n.id,[]]));
+    for(const e of graph.edges)incoming.get(e.to).push(e);
+    const reverse=[...outcomes].map(id=>{
+      const visited=new Set(),roots=new Set(),unresolved=new Set(),wires=new Set(),todo=[id];
+      while(todo.length){const n=todo.pop();if(visited.has(n))continue;visited.add(n);
+        const ins=incoming.get(n);if(entrySet.has(n))roots.add(n);if(gaps.has(n))unresolved.add(n);
+        if(!ins.length&&!entrySet.has(n)&&!gaps.has(n))unresolved.add(n);
+        for(const e of ins){wires.add(wireKey(e));todo.push(e.from);}
+      }
+      const unexplained=[...unresolved].filter(n=>!gaps.has(n));
+      if(unexplained.length||(!roots.size&&!unresolved.size))throw Error("Reverse trace has unexplained predecessors or rootless cycle: "+id+" "+unexplained.join(", "));
+      return {id,direct:incoming.get(id).map(wireKey),roots:[...roots],gaps:[...unresolved],wires:[...wires]};
+    });
     const partials=view.partials??[],partialOf=new Map();
     if(!Array.isArray(partials)||partials.length>12)throw Error("Invalid partials");
     const partialNames=new Set();
@@ -442,20 +510,21 @@ const BreadboardCore = (() => {
       if(!card||by.get(card.at)?.kind!=="ui"||!visible.has(card.at)||!Array.isArray(card.nodes)||!card.nodes.length||new Set(card.nodes).size!==card.nodes.length)throw Error("System card must attach to a visible affordance and cite system nodes");
       const associated=new Set(mapped.filter(t=>t.from===card.at).flatMap(t=>[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])]));
       if(card.nodes.some(id=>!associated.has(id)||!["nonui","decision","store"].includes(by.get(id)?.kind)))throw Error("System card contains unrelated or non-system node");
-      cards.push({kind:"system",at:card.at,x:card.x,y:card.y,w:card.w,title:card.at+" · System language",body:card.nodes.map(id=>{const n=by.get(id);return id+" · "+n.title+": "+n.detail+" ["+n.system+"]";})});
+      cards.push({kind:"system",at:card.at,x:card.x,y:card.y,w:card.w,title:card.at+" · System language",body:card.nodes.map(id=>{const n=by.get(id);return id+" · "+provenance.get(id).status.toUpperCase()+" · "+n.title+": "+n.detail+" ["+n.system+"]";})});
     }
     const projected={nodes:graph.nodes.filter(n=>visible.has(n.id)).map(n=>partialOf.has(n.id)?{...n,title:"_"+n.title}:n),edges:mapped.map(t=>({from:t.from,to:t.to,kind:"navigate"}))};
     const display=serialize(projected);
-    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,wires:mapped.map(t=>t.route),traces:mapped.map(t=>({title:t.effect,steps:[t.key]}))}]};
-    const result=renderComposition(display,derived,view.id,highlight,uid);
-    const covered=new Set(mapped.flatMap(t=>[...t.es,...t.extra.flat()].map(wireKey)));
+    const derived={kind:"BreadboardComposition",version:1,base_dsl:display,views:[{id:view.id,title:view.title,purpose:view.purpose,nodes:view.nodes,cards,wires:mapped.map(t=>t.route),traces:scenarios.map(t=>({title:t.title,steps:t.steps}))}]};
+    const selected=t=>highlight instanceof Set&&(highlightMode==="requirement"?[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])].some(id=>highlight.has(id)):t.ids.every(id=>highlight.has(id)));
+    const projectedHighlight=highlight instanceof Set?new Set([...highlight,...mapped.filter(selected).flatMap(t=>[t.from,t.to])]):highlight;
+    const result=renderComposition(display,derived,view.id,projectedHighlight,uid);
     const disclosed=new Set(mapped.flatMap(t=>[...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])]));
     const detail=mapped.map(t=>{
       const all=[...new Set([...t.ids,...t.extra.flat().flatMap(e=>[e.from,e.to])])].map(id=>by.get(id));
       const system=all.filter(n=>!["place","ui"].includes(n.kind));
       const main=t.es.map(e=>esc(wireKey(e))).join(" → ");
       const extra=t.extra.map(es=>'<li>'+es.map(e=>esc(wireKey(e))).join(" → ")+'</li>').join("");
-      return '<details data-transition-detail="'+esc(t.key)+'"><summary>'+esc(by.get(t.from).title+" → "+by.get(t.to).title+" · "+t.effect)+(t.condition?' · '+esc(t.condition):'')+'</summary><p><strong>Canonical path</strong>: '+main+'</p>'+ (system.length?'<dl>'+system.map(n=>'<dt><strong>'+esc(n.id+' · '+n.title)+'</strong></dt><dd>'+esc(n.detail)+' <small>('+esc(n.system)+')</small></dd>').join("")+'</dl>':'')+(extra?'<p>Related system paths</p><ul>'+extra+'</ul>':'')+'</details>';
+      return '<details data-transition-detail="'+esc(t.key)+'"><summary>'+esc(by.get(t.from).title+" → "+by.get(t.to).title+" · "+t.effect)+(t.condition?' · '+esc(t.condition):'')+'</summary><p><strong>Canonical path</strong>: '+main+'</p>'+ (system.length?'<dl>'+system.map(n=>'<dt><strong>'+esc(n.id+' · '+n.title)+'</strong></dt><dd>'+esc(n.detail)+' <small>('+esc(provenance.get(n.id).status+" · "+n.system+(provenance.get(n.id).evidence?" · "+provenance.get(n.id).evidence:""))+')</small></dd>').join("")+'</dl>':'')+(extra?'<p>Related system paths</p><ul>'+extra+'</ul>':'')+'</details>';
     }).join("");
     // No synthetic navigate relation is presented as canonical. The interaction
     // arrows are explanatory summaries, with real canonical path keys below.
@@ -466,7 +535,7 @@ const BreadboardCore = (() => {
     for(const t of mapped){
       // A selected story must contain the entire backing path, not merely
       // the two visible endpoints.
-      if(highlight instanceof Set&&!t.ids.every(id=>highlight.has(id))){
+      if(highlight instanceof Set&&!selected(t)){
         const token='data-wire="'+esc(t.key)+'" opacity="1"';
         html=html.replace(token,'data-wire="'+esc(t.key)+'" opacity="0.18"');
       }
@@ -475,15 +544,15 @@ const BreadboardCore = (() => {
     if(!Array.isArray(annotations)||annotations.length>24)throw Error("Invalid interaction annotations");
     const notes=annotations.map(a=>{
       if(!a||!visible.has(a.at)||!["note","partial","focal-sketch","reference"].includes(a.kind)||typeof a.text!=="string"||!a.text.trim()||a.text.length>1500)throw Error("Invalid attached annotation");
-      if(a.kind==="reference"&&by.get(a.target)?.kind!=="place")throw Error("Detached reference must name an existing place");
+      if(a.kind==="reference"&&(by.get(a.target)?.kind!=="place"||!mapped.some(t=>t.from===a.at&&t.to===a.target)))throw Error("Detached reference must name the actual destination of a backed transition");
       if(a.kind==="partial"&&!/^_[a-zA-Z0-9_-]{1,48}$/.test(a.name||""))throw Error("Partial annotation requires underscore name");
-      if(a.kind==="focal-sketch"&&!/^SK[1-9]\d*$/.test(a.name||""))throw Error("Focal sketch needs a stable SK ID");
+      if(a.kind==="focal-sketch"&&(!/^SK[1-9]\d*$/.test(a.name||"")||!Array.isArray(a.refs)||!a.refs.includes(a.at)||a.refs.some(id=>!by.has(id))||new Set(a.refs).size!==a.refs.length))throw Error("Focal sketch needs a stable SK ID and exact canonical references");
       let sketch="";
       if(a.comparison!==undefined){
-        if(a.kind!=="focal-sketch"||!Array.isArray(a.comparison)||a.comparison.length!==2||a.comparison.some(p=>!p||typeof p.title!=="string"||p.title.length>32||!Array.isArray(p.rows)||p.rows.length<1||p.rows.length>3||p.rows.some(s=>typeof s!=="string"||s.length>30)))throw Error("Invalid focal comparison sketch");
-        sketch='<svg data-focal-sketch="'+esc(a.name)+'" viewBox="0 0 480 126" width="480" height="126" style="position:static;max-width:100%;height:auto;display:block;background:white" role="img" aria-label="'+esc(a.name+" — "+a.comparison.map(p=>p.title+": "+p.rows.join(", ")).join(" to "))+'">'+a.comparison.map((p,i)=>{const x=i?270:10;return '<g fill="none" stroke="#64748b"><rect x="'+x+'" y="24" width="200" height="92" rx="3"/><path d="M'+(x+10)+' 56 H'+(x+190)+'"/></g><text x="'+x+'" y="15" font-size="11" fill="#64748b">'+esc(p.title)+'</text>'+p.rows.map((s,j)=>'<text x="'+(x+10)+'" y="'+(46+j*23)+'" font-size="12" fill="#334155">'+esc(s)+'</text>').join("");}).join("")+'<path d="M220 70 H255 l-6 -5 M255 70 l-6 5" stroke="#64748b" fill="none"/></svg>';
+        if(a.kind!=="focal-sketch"||!Array.isArray(a.comparison)||a.comparison.length!==2||a.comparison.some(p=>!p||typeof p.title!=="string"||p.title.length>32||!Array.isArray(p.rows)||p.rows.length<1||p.rows.length>3||p.rows.some(s=>!s||!a.refs.includes(s.id)||!["title","detail"].includes(s.field)||typeof by.get(s.id)?.[s.field]!=="string"||by.get(s.id)[s.field].length>40)))throw Error("Invalid focal comparison sketch");
+        sketch='<svg data-focal-sketch="'+esc(a.name)+'" viewBox="0 0 480 126" width="480" height="126" style="position:static;max-width:100%;height:auto;display:block;background:white" role="img" aria-label="'+esc(a.name+" — "+a.comparison.map(p=>p.title+": "+p.rows.map(r=>by.get(r.id)[r.field]).join(", ")).join(" to "))+'">'+a.comparison.map((p,i)=>{const x=i?270:10;return '<g fill="none" stroke="#64748b"><rect x="'+x+'" y="24" width="200" height="92" rx="3"/><path d="M'+(x+10)+' 56 H'+(x+190)+'"/></g><text x="'+x+'" y="15" font-size="11" fill="#64748b">'+esc(p.title)+'</text>'+p.rows.map((s,j)=>'<text x="'+(x+10)+'" y="'+(46+j*23)+'" font-size="12" fill="#334155">'+esc(by.get(s.id)[s.field])+'</text>').join("");}).join("")+'<path d="M220 70 H255 l-6 -5 M255 70 l-6 5" stroke="#64748b" fill="none"/></svg>';
       }
-      return '<details'+(sketch?' open':'')+'><summary>'+esc(a.at+" · "+(a.name||a.kind)+(a.target?" → "+a.target:""))+'</summary>'+sketch+ (a.kind==="focal-sketch"?'<p>'+esc(a.text)+'</p>':'<p>'+esc(a.text)+'</p>')+'</details>';
+      return '<details'+(sketch?' open':'')+'><summary>'+esc(a.at+" · "+(a.name||a.kind)+(a.target?" → "+a.target:"")+(a.refs?" · "+a.refs.join(", "):""))+'</summary>'+sketch+ (a.kind==="focal-sketch"?'<p>'+esc(a.text)+'</p>':'<p>'+esc(a.text)+'</p>')+'</details>';
     }).join("");
     const alternatives=view.alternatives??[];
     if(!Array.isArray(alternatives)||alternatives.length>16)throw Error("Invalid alternative actions");
@@ -501,12 +570,14 @@ const BreadboardCore = (() => {
     if(separators.length)html=html.replace("</svg>",separators.join("")+"</svg>");
     const partialDetails=partials.map(p=>'<li><strong>'+esc(p.name)+'</strong>: '+p.instances.map(i=>esc(i.place+" ("+i.actions.join(", ")+")")).join(" · ")+'</li>').join("");
     if(partialDetails)html=html.replace("</section>",'<details open><summary>Shared partials</summary><ul>'+partialDetails+'</ul><p class="mu">Underscore-marked instances retain independent canonical IDs and connections.</p></details></section>');
+    const verification='<details open><summary>Scenario and reverse-trace review</summary><p><strong>Declared mode:</strong> '+esc(review.mode)+' · '+esc(review.source)+' · requirements '+esc(review.requirements)+' · Appetite '+esc(review.appetite)+'. This is a declared review context, not acceptance.</p><p>'+esc(review.question)+'</p><ul>'+scenarios.map(s=>'<li><strong>'+esc(s.title)+'</strong>: '+esc(s.steps.join(" → "))+' · outcomes '+esc(s.outcomes.join(", "))+(s.systemWires.length?' · effects '+esc(s.systemWires.join("; ")):'')+'</li>').join("")+'</ul><details><summary>Reverse scan of canonical predecessors</summary><ul>'+reverse.map(r=>'<li>'+esc(r.id+': direct '+(r.direct.join("; ")||"none")+" · entries "+(r.roots.join(", ")||"none")+" · gaps "+(r.gaps.join(", ")||"none"))+'</li>').join("")+'</ul></details>'+(gaps.size?'<p><strong>Unresolved questions</strong></p><ul>'+[...gaps].map(([id,q])=>'<li>'+esc(id+" — "+q)+'</li>').join("")+'</ul>':'')+(omitted.length?'<p><strong>Scope exclusions</strong></p><ul>'+view.omissions.map(o=>'<li>'+esc(o.wire+" — "+o.reason)+'</li>').join("")+'</ul>':'')+'<p class="mu">Structural checks only. Source fidelity, causal order, effect interpretation and independent finger-trace review remain human review obligations.</p></details>';
+    html=html.replace("</section>",verification+"</section>");
     html=html.replace("</section>",(groups?'<p><strong>Alternative actions</strong></p><ul>'+groups+'</ul>':'')+'<details class="bb-system-language"><summary>System language and canonical paths</summary>'+detail+'</details>'+(notes?'<details><summary>Attached notes and focal sketches</summary>'+notes+'</details>':'')+'</section>');
-    return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size}};
+    return {...result,html,composition:{...result.composition,projectionGraph:result.composition.graph,graph},interaction:{graph,view,transitions:mapped,covered:[...covered],disclosed:[...disclosed],omittedWires:graph.edges.length-covered.size,scenarios,reverse,review}};
   }
-  function renderView(src,plan,viewID=null,highlight=null,uid="composition"){
+  function renderView(src,plan,viewID=null,highlight=null,uid="composition",highlightMode="story"){
     const selected=Array.isArray(plan?.views)?plan.views.find(v=>v?.id===(viewID||plan.views[0]?.id)):null;
-    return selected?.mode==="interaction"?interactionView(src,plan,viewID,highlight,uid):renderComposition(src,plan,viewID,highlight,uid);
+    return selected?.mode==="interaction"?interactionView(src,plan,viewID,highlight,uid,highlightMode):renderComposition(src,plan,viewID,highlight,uid);
   }
   // Creating a direct transition is a proposal, not a graph mutation.
   function wireProposal(src,projectID,optionID,from,to,kind){
@@ -664,7 +735,7 @@ function reviewNewWire(){
 }
 
 function compositionSelector(o,i){try{const p=JSON.parse(o.composition||"null");if(!p)return "";if(!Array.isArray(p.views)||p.views.length>12)return "";return `<label class="mu">View <select data-composition-view="${i}">${p.views.map(v=>`<option value="${esc(v.id)}"${v.id===(o.compositionView||p.views[0].id)?" selected":""}>${esc(v.title||v.id)}</option>`).join("")}</select></label>`}catch(_){return ""}}
-function draw(o,hl,uid){if(BB.isV1(o.dsl)){if(o.composition){try{return BB.renderView(o.dsl,JSON.parse(o.composition),o.compositionView||null,hl,uid)}catch(e){const fallback=BB.render(o.dsl,hl,uid);return {...fallback,html:"<p class=\"wn\" role=\"alert\">Composition not applied: "+esc(e.message)+"</p>"+fallback.html}}}return BB.render(o.dsl,hl,uid)}const g=parse(o.dsl),{W,H,by}=lay(g),ns=[...new Set(g.nodes.map(n=>n.s))];let k=0,svg="",lb="";
+function draw(o,hl,uid){if(BB.isV1(o.dsl)){if(o.composition){try{return BB.renderView(o.dsl,JSON.parse(o.composition),o.compositionView||null,hl,uid,M.reqs[T.rq]?"requirement":"story")}catch(e){const fallback=BB.render(o.dsl,hl,uid);return {...fallback,html:"<p class=\"wn\" role=\"alert\">Composition not applied: "+esc(e.message)+"</p>"+fallback.html}}}return BB.render(o.dsl,hl,uid)}const g=parse(o.dsl),{W,H,by}=lay(g),ns=[...new Set(g.nodes.map(n=>n.s))];let k=0,svg="",lb="";
  const col=n=>{const h=(ns.indexOf(n.s)*67+250)%360;return n.s?`background:color-mix(in srgb,hsl(${h} 70% 55%) 20%,var(--pn));border-color:hsl(${h} 55% 55%);`:"border-color:var(--mu);"};
  const cl=n=>hl?(hl.has(n.i)?" hit":" dim"):"";
  const gr=g.groups.map(q=>{const a=q.ids.map(i=>by[i]).filter(Boolean);if(!a.length)return"";const x0=Math.min(...a.map(n=>n.x))-14,y0=Math.min(...a.map(n=>n.y))-22,x1=Math.max(...a.map(n=>n.x+n.w))+14,y1=Math.max(...a.map(n=>n.y+n.h))+14;return`<div class="grp" style="left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px">${esc(q.n)}</div>`}).join("");

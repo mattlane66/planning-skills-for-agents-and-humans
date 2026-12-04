@@ -56,8 +56,7 @@
         {
           "from": "U1",
           "to": "P2",
-          "effect": "Invitation created",
-          "condition": "Permission granted",
+          "condition": "Q1 yes",
           "path": [
             "U1 control Q1",
             "Q1 yes N1",
@@ -75,8 +74,7 @@
         {
           "from": "U1",
           "to": "P3",
-          "effect": "Invitation rejected",
-          "condition": "Permission denied",
+          "condition": "Q1 no",
           "path": [
             "U1 control Q1",
             "Q1 no P3"
@@ -92,7 +90,6 @@
         {
           "from": "U4",
           "to": "P2",
-          "effect": "Return without sending",
           "path": [
             "U4 navigate P2"
           ],
@@ -119,9 +116,82 @@
           "at": "P2",
           "kind": "focal-sketch",
           "name": "SK1",
-          "text": "Members list\n─────────────\nExisting member\nInvited email   [Pending]\n\nConceptual state only; no layout specification."
+          "text": "Focal question: placement of the pending invitation on the members view is not yet resolved. No additional controls are specified.",
+          "refs": [
+            "P2",
+            "U3",
+            "S1"
+          ]
+        }
+      ],
+      "scope": "overview",
+      "scenarios": [
+        {
+          "title": "Send accepted invitation",
+          "steps": [
+            "U1 navigate P2"
+          ],
+          "outcomes": [
+            "P2",
+            "U3"
+          ]
+        },
+        {
+          "title": "Reject unauthorized invitation",
+          "steps": [
+            "U1 navigate P3"
+          ],
+          "outcomes": [
+            "P3",
+            "U2"
+          ]
+        },
+        {
+          "title": "Cancel without sending",
+          "steps": [
+            "U4 navigate P2"
+          ],
+          "outcomes": [
+            "P2"
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": {
+    "mode": "candidate-shape",
+    "source": "Illustrative notation fixture; no accepted shaping artifact",
+    "candidate": "Invitation candidate",
+    "question": "Can the permission branch and pending invitation be explained without obscuring the visible interaction?",
+    "requirements": "Working",
+    "appetite": "Unset",
+    "entries": [
+      "U1",
+      "U4"
+    ],
+    "displays": [
+      "U3",
+      "U2"
+    ],
+    "gaps": [
+      {
+        "id": "P2",
+        "question": "Existing member-list loading and invitation delivery are outside this illustrative candidate."
+      }
+    ],
+    "system": [
+      {
+        "id": "Q1",
+        "status": "proposed"
+      },
+      {
+        "id": "N1",
+        "status": "proposed"
+      },
+      {
+        "id": "S1",
+        "status": "proposed"
+      }
+    ]
+  }
 }

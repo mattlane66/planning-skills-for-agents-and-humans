@@ -21,7 +21,7 @@ for(const plan of plans)for(const v of plan.views){
   const file=resolve(out,v.id+".html");writeFileSync(file,source);
   // Separate test copy reports the actual rendered DOM and SVG bounds.
   const oracle=String.raw`<script>
-   (async()=>{await document.fonts.ready;const svg=document.querySelector("svg"),all=[...svg.querySelectorAll("g[data-node]")],paths=[...svg.querySelectorAll("g[data-wire]")];
+   (()=>{const svg=document.querySelector("svg"),all=[...svg.querySelectorAll("g[data-node]")],paths=[...svg.querySelectorAll("g[data-wire]")];
     const nodeBounds=all.map(g=>{const b=g.getBBox();return {id:g.dataset.node,x:b.x,y:b.y,w:b.width,h:b.height};});
     const labelBounds=[...svg.querySelectorAll("[data-wire-label]")].map(g=>{const b=g.getBBox();return {key:g.dataset.wireLabel,x:b.x,y:b.y,w:b.width,h:b.height};});
     const wirePaths=paths.map(g=>({key:g.dataset.wire,points:g.querySelector("path").getAttribute("d").match(/-?\d+(?:\.\d+)?/g).map(Number)}));
@@ -31,7 +31,7 @@ for(const plan of plans)for(const v of plan.views){
    </script>`;
   const testFile=resolve(out,v.id+"-check.html");writeFileSync(testFile,source.replace("</html>",oracle+"</html>"));
   const common=["--headless=new","--no-sandbox","--disable-gpu","--disable-background-networking","--disable-dev-shm-usage","--window-size=1280,900"];
-  const dump=spawnSync(chrome,[...common,"--virtual-time-budget=2000","--dump-dom",pathToFileURL(testFile).href],{encoding:"utf8",maxBuffer:10*1024*1024,timeout:30000});
+  const dump=spawnSync(chrome,[...common,"--virtual-time-budget=4000","--dump-dom",pathToFileURL(testFile).href],{encoding:"utf8",maxBuffer:10*1024*1024,timeout:30000});
   assert.equal(dump.status,0,dump.stderr);
   const match=dump.stdout.match(/<pre id="browser-result">([^<]+)<\/pre>/);
   assert.ok(match,"browser oracle did not execute");

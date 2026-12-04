@@ -1,7 +1,7 @@
 {
   "kind": "BreadboardComposition",
   "version": 1,
-  "base_dsl": "version: breadboard/v1\nP1 | place | Review queue | Pending purchase requests | app\nU1 | ui | Open request | Select pending request | app | in=P1\nP2 | place | Request details | Inspect amount and choose an action | app\nU2 | ui | Back to queue | Return without approval | app | in=P2\nU3 | ui | Approve request | Approve the selected request | app | in=P2\nP3 | place | Approved | Terminal success state | app\nU4 | ui | Approval recorded | Show approved status | app | in=P3\nU5 | ui | Back to queue | Return to the updated queue | app | in=P3\nP4 | place | Approval denied | Permission failure state | app\nU6 | ui | Permission message | Explain denial | app | in=P4\nU7 | ui | Review again | Return to request details | app | in=P4\nQ1 | decision | can_approve? | Check permission | permission service (proposed)\nN1 | nonui | approveRequest() | Update request status | API (proposed)\nS1 | store | Request.status | pending to approved | request record (proposed)\nU1 -> P2 : navigate\nU2 -> P1 : navigate\nU3 -> Q1 : control\nQ1 -> N1 : yes\nN1 -> P3 : navigate\nN1 -> S1 : write\nS1 -> U4 : return\nQ1 -> P4 : no\nP4 -> U6 : show\nU5 -> P1 : navigate\nU7 -> P2 : navigate\n",
+  "base_dsl": "version: breadboard/v1\nP1 | place | Review queue | Pending purchase requests | app\nU1 | ui | Open request | Select pending request | app | in=P1\nP2 | place | Request details | Inspect amount and choose an action | app\nU2 | ui | Back to queue | Return without approval | app | in=P2\nU3 | ui | Approve request | Approve the selected request | app | in=P2\nP3 | place | Approved | Blocking approval confirmation | app\nU4 | ui | Approval recorded | Show approved status | app | in=P3\nU5 | ui | Back to queue | Return to the queue; refresh behavior unresolved | app | in=P3\nP4 | place | Approval denied | Blocking permission-denial result | app\nU6 | ui | Permission message | Explain denial | app | in=P4\nU7 | ui | Review again | Return to request details | app | in=P4\nQ1 | decision | can_approve? | Check permission | permission service (proposed)\nN1 | nonui | approveRequest() | Update request status | API (proposed)\nS1 | store | Request.status | pending to approved | request record (proposed)\nU1 -> P2 : navigate\nU2 -> P1 : navigate\nU3 -> Q1 : control\nQ1 -> N1 : yes\nN1 -> P3 : navigate\nN1 -> S1 : write\nS1 -> U4 : return\nQ1 -> P4 : no\nP4 -> U6 : show\nU5 -> P1 : navigate\nU7 -> P2 : navigate\n",
   "views": [
     {
       "id": "purchase-review",
@@ -11,68 +11,68 @@
       "nodes": [
         {
           "id": "P1",
-          "x": 40,
-          "y": 40,
-          "w": 216
+          "x": 48,
+          "y": 64,
+          "w": 220
         },
         {
           "id": "U1",
-          "x": 40,
-          "y": 120,
-          "w": 216
+          "x": 48,
+          "y": 180,
+          "w": 220
         },
         {
           "id": "P2",
           "x": 400,
-          "y": 40,
+          "y": 64,
           "w": 240
         },
         {
           "id": "U2",
           "x": 400,
-          "y": 120,
+          "y": 156,
           "w": 240
         },
         {
           "id": "U3",
           "x": 400,
-          "y": 228,
+          "y": 260,
           "w": 240
         },
         {
           "id": "P3",
-          "x": 820,
-          "y": 40,
+          "x": 824,
+          "y": 64,
           "w": 248
         },
         {
           "id": "U4",
-          "x": 820,
-          "y": 120,
+          "x": 824,
+          "y": 156,
           "w": 248
         },
         {
           "id": "U5",
-          "x": 820,
-          "y": 204,
+          "x": 824,
+          "y": 244,
           "w": 248
         },
         {
           "id": "P4",
-          "x": 820,
-          "y": 336,
+          "x": 824,
+          "y": 360,
           "w": 248
         },
         {
           "id": "U6",
-          "x": 820,
-          "y": 416,
+          "x": 824,
+          "y": 452,
           "w": 248
         },
         {
           "id": "U7",
-          "x": 820,
-          "y": 500,
+          "x": 824,
+          "y": 536,
           "w": 248
         }
       ],
@@ -80,26 +80,49 @@
         {
           "from": "U1",
           "to": "P2",
-          "effect": "Request opens",
           "path": [
             "U1 navigate P2"
           ],
           "fromPort": "R",
-          "toPort": "L"
+          "toPort": "L",
+          "via": [
+            [
+              368,
+              202
+            ],
+            [
+              368,
+              113
+            ]
+          ]
         },
         {
           "from": "U2",
           "to": "P1",
-          "effect": "No approval made",
           "path": [
             "U2 navigate P1"
+          ],
+          "fromPort": "L",
+          "toPort": "L",
+          "via": [
+            [
+              388,
+              236
+            ],
+            [
+              36,
+              236
+            ],
+            [
+              36,
+              113
+            ]
           ]
         },
         {
           "from": "U3",
           "to": "P3",
-          "effect": "Approval recorded",
-          "condition": "Authorized",
+          "condition": "Q1 yes",
           "path": [
             "U3 control Q1",
             "Q1 yes N1",
@@ -110,13 +133,24 @@
               "N1 write S1",
               "S1 return U4"
             ]
+          ],
+          "fromPort": "R",
+          "toPort": "L",
+          "via": [
+            [
+              780,
+              282
+            ],
+            [
+              780,
+              113
+            ]
           ]
         },
         {
           "from": "U3",
           "to": "P4",
-          "effect": "Approval blocked",
-          "condition": "Not authorized",
+          "condition": "Q1 no",
           "path": [
             "U3 control Q1",
             "Q1 no P4"
@@ -125,22 +159,68 @@
             [
               "P4 show U6"
             ]
+          ],
+          "fromPort": "B",
+          "toPort": "L",
+          "via": [
+            [
+              520,
+              336
+            ],
+            [
+              780,
+              336
+            ],
+            [
+              780,
+              409
+            ]
           ]
         },
         {
           "from": "U5",
           "to": "P1",
-          "effect": "Updated queue opens",
           "path": [
             "U5 navigate P1"
+          ],
+          "fromPort": "R",
+          "toPort": "R",
+          "via": [
+            [
+              1084,
+              28
+            ],
+            [
+              288,
+              28
+            ],
+            [
+              288,
+              113
+            ]
           ]
         },
         {
           "from": "U7",
           "to": "P2",
-          "effect": "Review details again",
           "path": [
             "U7 navigate P2"
+          ],
+          "fromPort": "L",
+          "toPort": "R",
+          "via": [
+            [
+              812,
+              574
+            ],
+            [
+              736,
+              574
+            ],
+            [
+              736,
+              113
+            ]
           ]
         }
       ],
@@ -181,7 +261,7 @@
             "S1"
           ],
           "x": 400,
-          "y": 336,
+          "y": 384,
           "w": 284
         }
       ],
@@ -190,22 +270,36 @@
           "at": "P3",
           "kind": "focal-sketch",
           "name": "SK1",
-          "text": "The state indicator changes in the existing request row; the sketch explains the change, not the screen layout.",
+          "text": "The approved result is a separate blocking confirmation, not an inline update. The focal sketch compares only the recorded status; it makes no claim about queue refresh.",
           "comparison": [
             {
-              "title": "Before approval",
+              "title": "Before",
               "rows": [
-                "Purchase request · $ amount",
-                "[ Pending ]"
+                {
+                  "id": "P1",
+                  "field": "detail"
+                }
               ]
             },
             {
-              "title": "After approval",
+              "title": "After",
               "rows": [
-                "Purchase request · $ amount",
-                "[ Approved ]"
+                {
+                  "id": "U4",
+                  "field": "title"
+                },
+                {
+                  "id": "S1",
+                  "field": "detail"
+                }
               ]
             }
+          ],
+          "refs": [
+            "P1",
+            "P3",
+            "U4",
+            "S1"
           ]
         },
         {
@@ -219,7 +313,89 @@
           "kind": "note",
           "text": "A permission rule, API contract and state update are proposed technical language; verify them against real code before committing to implementation."
         }
+      ],
+      "scope": "overview",
+      "scenarios": [
+        {
+          "title": "Review, approve and return",
+          "steps": [
+            "U1 navigate P2",
+            "U3 navigate P3",
+            "U5 navigate P1"
+          ],
+          "outcomes": [
+            "P3",
+            "U4",
+            "P1"
+          ]
+        },
+        {
+          "title": "Review, deny and recover",
+          "steps": [
+            "U1 navigate P2",
+            "U3 navigate P4",
+            "U7 navigate P2"
+          ],
+          "outcomes": [
+            "P4",
+            "U6",
+            "P2"
+          ]
+        },
+        {
+          "title": "Return without approving",
+          "steps": [
+            "U1 navigate P2",
+            "U2 navigate P1"
+          ],
+          "outcomes": [
+            "P1"
+          ]
+        }
       ]
     }
-  ]
+  ],
+  "review": {
+    "mode": "candidate-shape",
+    "source": "Illustrative notation fixture; no accepted shaping artifact",
+    "candidate": "Purchase review candidate",
+    "question": "Can a reviewer follow approval, denial, and recovery while distinguishing proposed state changes from unresolved queue refresh?",
+    "requirements": "Working",
+    "appetite": "Unset",
+    "entries": [
+      "U1",
+      "U2",
+      "U3",
+      "U5",
+      "U7"
+    ],
+    "displays": [
+      "U4",
+      "U6"
+    ],
+    "gaps": [
+      {
+        "id": "P1",
+        "question": "How pending requests are loaded and refreshed after approval is unresolved; returning to the queue does not prove the list is updated."
+      },
+      {
+        "id": "N1",
+        "question": "Confirm API failure and duplicate approval behavior before selecting a design."
+      }
+    ],
+    "system": [
+      {
+        "id": "Q1",
+        "status": "proposed"
+      },
+      {
+        "id": "N1",
+        "status": "proposed"
+      },
+      {
+        "id": "S1",
+        "status": "proposed"
+      }
+    ]
+  }
 }
