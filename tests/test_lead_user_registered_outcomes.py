@@ -3,14 +3,14 @@
 from itertools import product
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 EVAL = Path(__file__).resolve().parents[1] / "evals" / "lead-user-cumulative"
 sys.path.insert(0, str(EVAL))
-from trial import allocate, analyze, binary_pair_p_value, make_masked_packets
+from trial import allocate, analyze, binary_pair_p_value, main, make_masked_packets
 from trial_outcomes import COSTS, COUNTS, holm
 
 
@@ -61,10 +61,13 @@ class RegisteredOutcomesTests(unittest.TestCase):
             root = Path(folder)
             for name, value in (("registration", spec), ("assignment", roster), ("judgments", judgments), ("outcomes", packet)):
                 (root / name).write_text(json.dumps(value), encoding="utf-8")
-            (root / "secret").write_bytes(secret)
-            subprocess.run([sys.executable, str(EVAL / "trial.py"), "analyze", "registration", "assignment",
-                            "judgments", "result", "--verify-secret", "secret", "--outcomes", "outcomes"],
-                           cwd=root, check=True)
+            args = ["trial.py", "analyze", str(root / "registration"), str(root / "assignment"),
+                    str(root / "judgments"), str(root / "result"), "--verify-secret",
+                    str(root / "custodian-seed"), "--outcomes", str(root / "outcomes")]
+            with patch.object(sys, "argv", args), patch.object(Path, "read_bytes", autospec=True, return_value=secret) as load_seed:
+                main()
+            load_seed.assert_called_once_with(root / "custodian-seed")
+            self.assertFalse((root / "custodian-seed").exists())
             result = json.loads((root / "result").read_text())
         self.assertEqual(.25, result["primary_randomization_test"]["two_sided_p"])
         self.assertEqual(400, result["registered_outcomes"]["incremental_cents_per_block_D-A"])
