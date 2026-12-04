@@ -471,6 +471,41 @@ async function main() {
     assert.ok(await evaluate('M.options[0].dsl.includes("U4 -> P3 : navigate")'));
     assert.equal(await evaluate('M.selectionAuthority'),"Working");
     console.log("PASS direct interaction arrows, real mouse drag, canonical patch review and Working-only application");
+
+    // Mobile and keyboard regression: verify the actual Board rather than a
+    // standalone diagram. Keep the diagram at natural scale inside its own
+    // scroll region; test a real keyboard activation and visual-only view change.
+    const chunkPlan=JSON.parse(await readFile(path.join(siteDirectory,'shaping-board','composition-search-chunk.json'),'utf8'));
+    await client.call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await evaluate('M.options[0].dsl='+JSON.stringify(chunkPlan.base_dsl)+';M.options[0].composition='+JSON.stringify(JSON.stringify(chunkPlan))+';delete M.options[0].compositionView;B.patch=null;M.selectionAuthority="Accepted";T.top="shape";T.sub="board";T.view="paths";T.opt=0;T.story=T.rq=null;render();true');
+    assert.equal(await evaluate('document.querySelectorAll("#dia g[data-wire]").length'),1);
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),
+      'Interaction Board has document-level overflow on phone');
+    const canvas=await evaluate(`(()=>{const el=document.querySelector('#dia [aria-label="Scrollable interaction schematic"]');const svg=el.querySelector('svg');return {client:el.clientWidth,scroll:el.scrollWidth,actual:svg.getBoundingClientRect().width,declared:Number(svg.getAttribute('width')),focusable:el.tabIndex===0};})()`);
+    assert.ok(canvas.focusable && canvas.scroll>canvas.client,'Wide diagram must have a focusable local scroll region');
+    assert.ok(Math.abs(canvas.actual-canvas.declared)<=1,'Phone must not shrink schematic typography');
+    await evaluate('document.querySelector("#dia .bb-system-language summary").focus();true');
+    assert.ok(await evaluate('document.activeElement===document.querySelector("#dia .bb-system-language summary")'));
+    await client.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await client.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    assert.ok(await evaluate('document.querySelector("#dia .bb-system-language").open'),'Keyboard must open system language');
+    await evaluate('document.querySelector("#dia [data-bb-reset]").closest("details").open=true;document.querySelector("#dia [data-bb-step]").focus();true');
+    await client.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await client.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    assert.equal(await evaluate('document.querySelector("#dia [data-bb-step]").getAttribute("aria-pressed")'),"true");
+    await evaluate('document.querySelector("#dia [data-bb-reset]").focus();true');
+    await client.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await client.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    assert.equal(await evaluate('document.querySelector("#dia [data-bb-step]").getAttribute("aria-pressed")'),"false");
+    await evaluate('(()=>{const select=document.querySelector("[data-composition-view=\\\"0\\\"]");select.value="search-detail";select.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    assert.equal(await evaluate('document.querySelectorAll("#dia g[data-wire]").length'),3);
+    assert.equal(await evaluate('M.options[0].dsl'),chunkPlan.base_dsl);
+    assert.equal(await evaluate('M.selectionAuthority'),"Accepted");
+    assert.equal(await evaluate('B.patch'),null);
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),
+      'Detailed composition has document-level overflow on phone');
+    console.log("PASS mobile natural-scale composition, keyboard disclosure and trace, visual-only chunk view");
+
     await client.call('Emulation.clearDeviceMetricsOverride');
 
     const frontierPath = path.resolve(siteDirectory, '..', 'lead-user-research', 'examples',
