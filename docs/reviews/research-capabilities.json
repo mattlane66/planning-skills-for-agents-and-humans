@@ -1011,6 +1011,7 @@
       "empirical_validation": "Prospective route utility not independently established.",
       "integration_status": "controller_recommendation",
       "executable_operations": [
+        "ssr_measure",
         "ssr_benchmark",
         "compare_elicitation",
         "cross_concept_prediction",
@@ -1116,6 +1117,7 @@
         "intervention_effect",
         "subgroup_error",
         "socsci210_evaluate",
+        "socsci210_reference_baselines",
         "empirical_sampling_baseline",
         "measurement_artifacts",
         "brier_reliability",
@@ -3531,7 +3533,9 @@
       "limitation": "Structural plan from explicit thread context.",
       "empirical_validation": "No generated outcomes or human behavior assessed on this path.",
       "integration_status": "controller_recommendation",
-      "executable_operations": []
+      "executable_operations": [
+        "social_thread_fork"
+      ]
     },
     {
       "id": "social_thread_fork",
@@ -4156,6 +4160,112 @@
       "limitation": "Observed-proxy two-stage adaptation. Author outer models, preprocessing, score conventions and inferential settings require source data.",
       "empirical_validation": "Analytical controls only.",
       "integration_status": "executable_requires_agent_dispatch"
+    },
+    {
+      "id": "SMALLVILLE_STATE_REPLAY",
+      "kind": "controller_method",
+      "owner": "behavioral-simulation",
+      "primary_source": "https://arxiv.org/abs/2304.03442",
+      "implementation": "lead-user-research/scripts/research_method.py",
+      "entry_point": "run_research.py status",
+      "controller": {
+        "phases": [
+          "E",
+          "G"
+        ],
+        "uncertainties": [
+          "SMALLVILLE_STATE_RECONSTRUCTION"
+        ],
+        "tool": "simulation",
+        "prerequisite": "smallville_state_inputs",
+        "budget_resource": null
+      },
+      "required_inputs": [
+        "canonical study state",
+        "optional research_focus.json"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "research_method",
+          "evidence_followups"
+        ]
+      },
+      "evidence_semantics": "Recommendation. An execution receipt is required to claim actual method use.",
+      "validation_tests": [
+        "tests/test_lead_user_method_controller.py"
+      ],
+      "limitation": "Executed source-specific retrieval tick and grid route. Full model-dependent Smallville replay remains open.",
+      "empirical_validation": "No generated outcomes or human behavior assessed on this path.",
+      "integration_status": "controller_recommendation",
+      "executable_operations": [
+        "smallville_memory_tick",
+        "smallville_grid_path"
+      ]
+    },
+    {
+      "id": "stackexchange_public",
+      "kind": "retrieval_or_screening",
+      "owner": "lead-user-research",
+      "primary_source": "https://api.stackexchange.com/docs/advanced-search",
+      "implementation": "lead-user-research/scripts/stack_source.py",
+      "entry_point": "run_research.py investigate --domain-aware --allow-public-search",
+      "controller": {
+        "method": "TREND / NEED_SOLUTION",
+        "invocation": "public loop or exact provider CLI"
+      },
+      "required_inputs": [
+        "Bounded public query or exact allowed question URL, allowed community, explicit public search admission"
+      ],
+      "output_schema": {
+        "type": "object",
+        "evidentiary_role": "DISCOVERY_SIGNAL"
+      },
+      "evidence_semantics": "Search and ranking are provenance-bearing leads for inspection.",
+      "validation_tests": [
+        "tests/test_lead_user_stack_source.py"
+      ],
+      "limitation": "Small subject vocabulary. Community and source relevance do not establish qualified evidence.",
+      "empirical_validation": "Two native desk development runs. Independent transfer and usefulness unknown.",
+      "integration_status": "executable"
+    },
+    {
+      "id": "ADAPTIVE_ORDINAL_V1",
+      "kind": "cumulative_replay",
+      "owner": "lead-user-research",
+      "primary_source": null,
+      "implementation": "lead-user-research/scripts/program_allocation.py",
+      "entry_point": "research_program.py PROGRAM investigate REQUEST CAPTURE --approve DIGEST",
+      "controller": {
+        "methods": [
+          "NEED_SOLUTION",
+          "PYRAMID",
+          "ANALOG",
+          "NETWORK",
+          "QUALIFICATION"
+        ],
+        "approval": "EXACT_LOCAL_PACKET_REQUIRED"
+      },
+      "required_inputs": [
+        "Private program, declared capture, approved digest and remaining source-open budget"
+      ],
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "allocation",
+          "source_opens",
+          "declared_distinct_origins",
+          "stop_reason"
+        ]
+      },
+      "evidence_semantics": "Source replay decisions and costs. No independent corroboration or evidence-grade promotion.",
+      "validation_tests": [
+        "tests/test_lead_user_allocation_replay.py"
+      ],
+      "limitation": "Supported local snapshot routes only, declared origin overlap, no calibrated decision utilities.",
+      "empirical_validation": "Separate synthetic policy controls, no prospective effectiveness validation.",
+      "integration_status": "executable_requires_approved_packet"
     }
   ]
 }
