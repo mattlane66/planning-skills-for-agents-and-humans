@@ -1,0 +1,13 @@
+{
+  "journey": [
+    "P1",
+    "P2.1"
+  ],
+  "placements": [
+    {
+      "from": "Q1",
+      "to": "S1",
+      "direction": "right"
+    }
+  ]
+}

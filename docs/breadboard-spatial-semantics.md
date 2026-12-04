@@ -1,0 +1,49 @@
+# Experimental spatial semantics for breadboards
+
+Status: **projection prototype; adoption not approved** (2026-12-04).
+
+## Hypothesis
+A valid breadboard can still be hard to understand. Preserve the canonical model and express reading order, local placement and containment as independent layout requirements. [Brown PLT's Spytial-GDL announcement](https://blog.brownplt.org/2026/12/03/spytial-gdl.html) describes this separation.
+
+The existing dependency-free standalone renderer remains the default. No external runtime, CDN, production dependency or new behavioral edge is added. This pilot emits GDL only; it is not a solver, a new authoritative model or a replacement for targeted sketches.
+
+## Try it
+From the repository root:
+
+```sh
+node site/shaping-board/test-breadboard-spytial.mjs
+node site/shaping-board/breadboard-spytial.cjs model.dsl spatial-intent.json > model.gdl
+```
+
+The optional intent JSON is a view specification, for example:
+
+```json
+{
+  "journey": [
+    "P1",
+    "P2.1"
+  ],
+  "placements": [
+    {
+      "from": "Q1",
+      "to": "S1",
+      "direction": "right"
+    }
+  ]
+}
+```
+
+The journey is a reviewer-selected ordered list of distinct places, not a claim that a direct behavioral wire exists between each pair. The canonical causal trace must be verified separately. Local placements are relative to the first node, using an existing ID pair. The system rail defaults to on; switch it off for views where a global lower rail obscures the story. Place stacks retain affordance declaration order. Return/read/write/show edges are styled separately from control. Dotted IDs are mapped injectively to underscores, while the original ID remains in the displayed label. The output retains every canonical node and typed wire; titles are included, detail/system fields remain in the canonical source. The deliberately conservative label subset rejects unsupported punctuation rather than silently corrupting text. Conflicting spatial placements are not repaired or judged by this exporter.
+
+## Real engine gate
+Review [Spytial notation](https://www.siddharthaprasad.com/spytial-gdl/docs/notation/), [requirements](https://www.siddharthaprasad.com/spytial-gdl/docs/requirements/) and [agent checker](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/). Upstream source reviewed at [8e174791](https://github.com/sidprasad/spytial-gdl/tree/8e1747911bb52e42364c6755b6392623425a4ae6), package manifest 0.7.2. Use a disposable checkout of that exact source and its documented checker with Node >=22.20, record the installed package versions and lockfile, and do not load external code into the live Shaping Board. Run the actual engine; unresolved selectors, compiler diagnostics, missing layout or constraint conflicts are failed checks. Check the returned geometry independently rather than treating successful parsing as layout verification.
+
+## Acceptance program before default adoption
+1. Freeze identical canonical fixtures: simple grocery list, retry/statechart, candidate alternatives, dense/mixed-fidelity example, and adversarial cycles, dangling references, contradictory placements, detached/subplaces and long or unsafe labels.
+2. Compare the existing renderer and actual Spytial output with matched views, record renderer versions, output artifacts, node/edge/label retention, node overlaps, nonincident edge crossings, edge-node intersections, directional violations, layout stability after a one-node change, and render time. Report each fixture, not just averages; define intersection/tolerance rules before seeing results.
+3. Require zero semantic drift and zero silently ignored hard constraints. Include a deliberately contradictory pair and verify the actual solver diagnoses it rather than changing canonical content. Check repeat runs and constraint-preserving drag. Require no existing offline, patch, review or accessibility regression.
+4. Blind/counterbalance human finger-trace tasks using the same model: identify entry, success, failure/recovery, state effect and observable consequence. Record correctness, time and misunderstandings. Require fewer interpretation errors and no material time regression before proposing default adoption.
+5. Only then propose a pinned locally bundled optional renderer, a fallback with explicit diagnostics, agent skill integration, and a review gate for adopting it as default. State sequences, mixed-fidelity sketches, and editing are separate follow-on work.
+
+## Current evidence
+Adapter checks executed against the pinned existing canonical parser in the connector JavaScript runtime: 34 assertions passed. The committed Node test is also wired into the existing board test entrypoint. No actual Spytial solve, browser render, comparison or human study was executed. Local environment cannot resolve GitHub for installing the dependency. Status remains UNSOLVED until a real solver run; the default is unchanged.

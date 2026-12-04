@@ -1,0 +1,20 @@
+P2_1[P2.1 · Receipt]:::BBPlace
+P1[P1 · Form]:::BBPlace
+U1[U1 · Send]:::BBUI
+U2[U2 · Error]:::BBUI
+Q1[Q1 · Valid?]:::BBDecision
+S1[S1 · Orders]:::BBStore
+U1 -> Q1 : bb_control
+Q1 -> P2_1 : bb_yes
+Q1 -> U2 : bb_no
+U2 -> U1 : bb_control
+Q1 -> S1 : bb_write
+S1 -> P2_1 : bb_return
+P2_1 -> P1 : bb_navigate
+@orientation(selector='P1 -> P2_1', directions=[directlyRight])
+@orientation(selector='P1 -> U1', directions=[directlyBelow])
+@orientation(selector='U1 -> U2', directions=[directlyBelow])
+@orientation(selector='(BBPlace + BBUI) -> (BBDecision + BBStore)', directions=[below])
+@orientation(selector='Q1 -> S1', directions=[right])
+@edgeStyle(field=bb_write, lineStyle(pattern=dashed))
+@edgeStyle(field=bb_return, lineStyle(pattern=dashed))
