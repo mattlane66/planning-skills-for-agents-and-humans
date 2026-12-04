@@ -73,14 +73,12 @@
         {
           "key": "N1 navigate P1",
           "effect": "return to queue",
-          "fromPort": "T",
           "toPort": "R"
         },
         {
           "key": "S1 return U3",
           "effect": "done request excluded",
-          "fromPort": "L",
-          "toPort": "R"
+          "fromPort": "L"
         }
       ],
       "traces": [

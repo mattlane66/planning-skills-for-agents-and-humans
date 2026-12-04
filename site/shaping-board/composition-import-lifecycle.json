@@ -66,9 +66,7 @@
         },
         {
           "key": "N5 return U6",
-          "effect": "canceled result shown",
-          "fromPort": "R",
-          "toPort": "L"
+          "effect": "canceled result shown"
         }
       ],
       "traces": [

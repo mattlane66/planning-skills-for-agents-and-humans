@@ -218,6 +218,12 @@ const BreadboardCore = (() => {
       if(a.y===b.y&&c.x===d.x)return Math.min(a.x,b.x)<c.x&&c.x<Math.max(a.x,b.x)&&Math.min(c.y,d.y)<a.y&&a.y<Math.max(c.y,d.y);
       return false;
     };
+    const sharedLength=(a,b,c,d)=>{
+      if(a.x===b.x&&c.x===d.x&&a.x===c.x)return Math.max(0,Math.min(Math.max(a.y,b.y),Math.max(c.y,d.y))-Math.max(Math.min(a.y,b.y),Math.min(c.y,d.y)));
+      if(a.y===b.y&&c.y===d.y&&a.y===c.y)return Math.max(0,Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x))-Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x)));
+      return 0;
+    };
+    const shares=p=>p.slice(1).some((b,i)=>routes.some(r=>r.points.slice(1).some((d,j)=>sharedLength(p[i],b,r.points[j],d)>0)));
     const score=p=>{let distance=0,cross=0;for(let i=1;i<p.length;i++){distance+=Math.abs(p[i].x-p[i-1].x)+Math.abs(p[i].y-p[i-1].y);for(const r of routes)for(let j=1;j<r.points.length;j++)if(crosses(p[i-1],p[i],r.points[j-1],r.points[j]))cross++;}return distance+18*(p.length-2)+120*cross;};
     const tracksX=[...new Set(list.flatMap(r=>[r.x-16,r.x+r.w+16]).concat([12,width-12]))],tracksY=[...new Set(list.flatMap(r=>[r.y-16,r.y+r.h+16]).concat([12,height-12]))];
     for(const w of view.wires){
@@ -227,7 +233,7 @@ const BreadboardCore = (() => {
       if(typeof w.effect!=="string"||!w.effect.trim()||w.effect.length>90||/[\r\n]/.test(w.effect))throw Error("Write a concise effect label for "+w.key);
       if(w.effect.trim().toLowerCase()===allNodes.get(e.from).title.trim().toLowerCase())throw Error("Effect label repeats trigger: "+w.key);
       const a=rects.get(e.from),b=rects.get(e.to);let best=null,bestScore=Infinity;
-      const consider=p=>{p=pathClean(p);if(!valid(p))return;const s=score(p);if(s<bestScore){best=p;bestScore=s;}};
+      const consider=p=>{p=pathClean(p);if(!valid(p)||shares(p))return;const s=score(p);if(s<bestScore){best=p;bestScore=s;}};
       const allowed=["L","R","T","B"];
       const fromPorts=w.fromPort?[w.fromPort]:a.source.kind==="place"?["L","R","B"]:allowed,toPorts=w.toPort?[w.toPort]:b.source.kind==="place"?["L","R","B"]:allowed;
       if(w.via!==undefined&&(!Array.isArray(w.via)||w.via.length>8||!w.fromPort||!w.toPort||w.via.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isInteger))))throw Error("Invalid explicit waypoints for "+w.key);

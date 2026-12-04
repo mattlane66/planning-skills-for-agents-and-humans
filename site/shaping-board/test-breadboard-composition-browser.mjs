@@ -24,7 +24,8 @@ for(const plan of plans)for(const v of plan.views){
    (async()=>{await document.fonts.ready;const svg=document.querySelector("svg"),all=[...svg.querySelectorAll("g[data-node]")],paths=[...svg.querySelectorAll("g[data-wire]")];
     const nodeBounds=all.map(g=>{const b=g.getBBox();return {id:g.dataset.node,x:b.x,y:b.y,w:b.width,h:b.height};});
     const labelBounds=[...svg.querySelectorAll("[data-wire-label]")].map(g=>{const b=g.getBBox();return {key:g.dataset.wireLabel,x:b.x,y:b.y,w:b.width,h:b.height};});
-    const result={labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
+    const wirePaths=paths.map(g=>({key:g.dataset.wire,points:g.querySelector("path").getAttribute("d").match(/-?\d+(?:\.\d+)?/g).map(Number)}));
+    const result={paths:wirePaths,labels:labelBounds,nodes:all.map(g=>g.dataset.node).sort(),wires:paths.map(g=>g.dataset.wire).sort(),nodeBounds,fonts:[...all.flatMap(g=>[...g.querySelectorAll("text")])].map(t=>parseFloat(getComputedStyle(t).fontSize)),viewport:svg.getBoundingClientRect().toJSON()};
     const b=document.querySelector("[data-bb-step]");b.click();result.step=b.getAttribute("aria-pressed")==="true"&&!!svg.querySelector("g[data-wire][opacity='.2']");document.querySelector("[data-bb-reset]").click();result.reset=b.getAttribute("aria-pressed")==="false";const p=document.createElement("pre");p.id="browser-result";p.textContent=JSON.stringify(result);document.body.appendChild(p);})();
    </script>`;
   const testFile=resolve(out,v.id+"-check.html");writeFileSync(testFile,source.replace("</html>",oracle+"</html>"));
@@ -41,6 +42,23 @@ for(const plan of plans)for(const v of plan.views){
   const overlaps=(a,b)=>a.x<b.x+b.w-1&&a.x+a.w>b.x+1&&a.y<b.y+b.h-1&&a.y+a.h>b.y+1;
   row.labelCollisions=actual.labels.flatMap((l,i)=>[...actual.nodeBounds,...actual.labels.slice(i+1)].filter(b=>overlaps(l,b)).map(b=>[l.key,b.id||b.key]));
   assert.deepEqual(row.labelCollisions,[],"rendered labels collide");
+  // Independently decode the actual orthogonal SVG wire paths, not the router's
+  // own metrics. Compare endpoint attachment and shared segments.
+  const segments=actual.paths.map(p=>({key:p.key,parts:Array.from({length:p.points.length/2-1},(_,i)=>p.points.slice(i*2,i*2+4))}));
+  const between=(v,a,b)=>v>=Math.min(a,b)&&v<=Math.max(a,b);
+  const boundary=(x,y,r)=>(Math.abs(x-r.x)<.01||Math.abs(x-r.x-r.w)<.01)&&between(y,r.y,r.y+r.h)||(Math.abs(y-r.y)<.01||Math.abs(y-r.y-r.h)<.01)&&between(x,r.x,r.x+r.w);
+  for(const p of actual.paths){
+    const [from,,to]=p.key.split(" "),xy=p.points;
+    assert.ok(boundary(xy[0],xy[1],c.rects.get(from)),p.key+" source not attached");
+    assert.ok(boundary(xy.at(-2),xy.at(-1),c.rects.get(to)),p.key+" target not attached");
+  }
+  const span=(a,b,c,d)=>Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d));
+  const shared=(a,b)=>a[0]===a[2]&&b[0]===b[2]&&a[0]===b[0]&&span(a[1],a[3],b[1],b[3])>0||a[1]===a[3]&&b[1]===b[3]&&a[1]===b[1]&&span(a[0],a[2],b[0],b[2])>0;
+  row.sharedSegments=segments.flatMap((a,i)=>segments.slice(i+1).filter(b=>a.parts.some(x=>b.parts.some(y=>shared(x,y)))).map(b=>[a.key,b.key]));
+  assert.deepEqual(row.sharedSegments,[],"rendered wires share a segment");
+  const intrudes=(s,r)=>s[0]===s[2]?s[0]>r.x&&s[0]<r.x+r.w&&span(s[1],s[3],r.y,r.y+r.h)>0:s[1]===s[3]&&s[1]>r.y&&s[1]<r.y+r.h&&span(s[0],s[2],r.x,r.x+r.w)>0;
+  row.intrusions=segments.flatMap(a=>actual.nodeBounds.filter(r=>!a.key.startsWith(r.id+" ")&&!a.key.endsWith(" "+r.id)&&a.parts.some(s=>intrudes(s,r))).map(r=>[a.key,r.id]));
+  assert.deepEqual(row.intrusions,[],"wire enters unrelated visible element");
   const textOverflow=actual.nodeBounds.filter(b=>{const r=c.rects.get(b.id);return b.x<r.x-2||b.y<r.y-2||b.x+b.w>r.x+r.w+2||b.y+b.h>r.y+r.h+2;});
   row.textOverflow=textOverflow;row.width=c.width;row.height=c.height;row.fonts=actual.fonts;
   row.nodes=actual.nodes.length;row.wires=actual.wires.length;
