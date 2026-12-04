@@ -97,3 +97,19 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  const z=clone(p);z.views[0].chunks[0].detailView="missing";assert.throws(()=>BB.renderView(z.base_dsl,z),/separate expanded/);
  console.log("Detached references preserve canonical endpoints; chunks preserve exact boundary and expanded details");
 }
+
+// Focused interaction views must disclose the exact complement, not merely
+// reduce the geometry. The overview remains complete and the DSL unchanged.
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-purchase-review.json",import.meta.url),"utf8"));
+ const v=p.views.find(v=>v.id==="purchase-denial-focused");
+ const r=BB.renderView(p.base_dsl,p,v.id);
+ const all=BB.parse(p.base_dsl).edges.map(e=>e.from+" "+e.kind+" "+e.to).sort();
+ assert.equal(r.interaction.covered.length,4);
+ assert.equal(r.interaction.omittedWires,7);
+ assert.deepEqual([...r.interaction.covered,...v.omissions.map(x=>x.wire)].sort(),all);
+ assert.match(r.html,/Scope exclusions/);
+ assert.equal(BB.renderView(p.base_dsl,p,"purchase-review").interaction.omittedWires,0);
+ const bad=clone(p);bad.views.find(v=>v.id==="purchase-denial-focused").omissions.pop();
+ assert.throws(()=>BB.renderView(bad.base_dsl,bad,v.id),/Focused omissions/);
+}
