@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 const require=createRequire(import.meta.url);
-const {explore}=require("./breadboard-playback.cjs");
+const {explore,choices}=require("./breadboard-playback.cjs");
 const fixture={
   "kind": "BreadboardPlayback",
   "version": 1,
@@ -14,15 +14,23 @@ const fixture={
         "P1"
       ],
       "meaning": "No job",
-      "terminal": false
+      "terminal": false,
+      "events": [
+        "U1"
+      ]
     },
     {
       "id": "pending",
       "source": [
-        "S1"
+        "S1",
+        "P1"
       ],
       "meaning": "Job pending",
-      "terminal": false
+      "terminal": false,
+      "events": [
+        "U2",
+        "N1"
+      ]
     },
     {
       "id": "cancelled",
@@ -30,7 +38,8 @@ const fixture={
         "S2"
       ],
       "meaning": "Canceled",
-      "terminal": true
+      "terminal": true,
+      "events": []
     },
     {
       "id": "complete",
@@ -38,7 +47,8 @@ const fixture={
         "S3"
       ],
       "meaning": "Complete",
-      "terminal": true
+      "terminal": true,
+      "events": []
     }
   ],
   "transitions": [
@@ -85,7 +95,7 @@ assert.equal(run(f).issues[0].trace.length,2);
 assert.equal(run(f).issues[0].kind,"forbidden");
 assert.equal(run(fixture,1).status,"INCOMPLETE");
 assert.deepEqual(run(fixture,1).frontier,["pending"]);
-f=clone(fixture);f.transitions=f.transitions.slice(0,1);assert.equal(run(f).issues[0].kind,"dead-end");
+f=clone(fixture);f.transitions=f.transitions.slice(0,1);assert.throws(()=>run(f),/Declared event/);f.states[1].events=[];assert.equal(run(f).issues[0].kind,"dead-end");
 f=clone(fixture);f.gaps=[{state:"pending",question:"Timeout?",source:["S1"]}];assert.equal(run(f).issues[0].kind,"gap");
 assert.throws(()=>run({...fixture,base_dsl:src+" "}),/Stale/);
 f=clone(fixture);f.transitions[0].path=["U1 control S1"];assert.throws(()=>run(f),/Unbacked/);
@@ -94,3 +104,13 @@ f=clone(fixture);f.transitions[0].to="complete";assert.throws(()=>run(f),/endpoi
 f=clone(fixture);f.states[1].terminal=true;assert.throws(()=>run(f),/Terminal/);
 f=clone(fixture);f.transitions.push({from:"pending",event:"N1",to:"pending",reason:"Still pending",path:["N1 write S1"]});assert.equal(run(f).explored,4);
 console.log("Derived playback: revision, canonical paths, bounded exploration, forbidden-state traces, gaps, dead ends, and cycles");
+
+f=clone(fixture);f.states[1].source=["S1"];assert.throws(()=>run(f),/outside source place/);
+f=clone(fixture);f.states[1].events=["U2"];assert.throws(()=>run(f),/Event unavailable/);
+f=clone(fixture);f.transitions=f.transitions.filter(t=>t.event!=="N1");f.gaps=[{state:"pending",event:"N1",question:"Completion unspecified",source:["S1"]}];assert.equal(run(f).issues[0].kind,"gap");
+assert.deepEqual(choices(src,fixture).choices.map(t=>t.action),["Start"]);
+assert.deepEqual(choices(src,fixture,[0]).choices.map(t=>t.action),["Cancel","Run"]);
+assert.equal(choices(src,fixture,[0,0]).state,"cancelled");
+assert.equal(choices(src,fixture,[0,1]).state,"complete");
+assert.throws(()=>choices(src,fixture,[0,0,0]),/Unavailable transition/);
+console.log("Playback choices, unavailable events, explicit event gaps and state/place boundaries");

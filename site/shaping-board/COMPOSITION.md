@@ -40,3 +40,7 @@ Local returned or shown consequences preserve dashed wire notation instead of be
 ## Detached references and chunks
 
 `references` attaches a named underscore destination marker to an exact projected navigation transition and its canonical place. The wire may end at that marker instead of the full place; its canonical relation and IDs do not change. The reference is a visual alias, not a duplicate page or graph node. `chunks` lists canonical hidden IDs, a unique entering and leaving wire, the visible originating affordance, and a separate named expanded view retaining every internal and boundary wire. The compiler rejects multiple input/output boundaries, disconnected internal elements, incorrect endpoints, and missing detailed views. [Search chunk fixture](composition-search-chunk.json) illustrates a local typed return with two collapsed internal mechanisms. Use chunks only when they help explain behavior, not to hide meaningful branches or effects.
+
+## Adaptive reasoning before composition
+
+Use the canonical [adaptive interaction reasoning reference](../../breadboarding/references/adaptive-interaction-reasoning.md) when the uncertainty justifies it. Complete the applicable method ledger before composing; an optional finite playback abstraction is review evidence, not a visual or semantic patch. The command-line playback tool has no side effects and is not embedded in the Board; do not claim live product execution or interactive Board state simulation.
