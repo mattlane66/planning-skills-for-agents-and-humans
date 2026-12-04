@@ -420,6 +420,15 @@ or self-certifying sufficiency. A SUFFICIENT `pyramid_coverage` dimension cites 
 least one `PY##`, or records a non-empty `not_applicable_rationale` when no substantive
 pyramid is warranted.
 
+### `original-input.json`
+
+New workspaces preserve initialized brief fields, starting hypotheses, discovery
+seeds, candidate profiles, constraints and initial modes before inferred framing.
+An optional original request file is read verbatim. Keep this capture private and
+separate from editable `decision.json`. Its canonical digest is recorded in the
+manifest. A legacy workspace may lack this capture. An edited or missing capture
+with a recorded digest fails validation.
+
 ### `change_log.json`
 
 Material analytical changes:
