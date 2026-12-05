@@ -131,6 +131,47 @@ run('M=norm('+JSON.stringify(imported)+')');
 assert.equal(run('M.reqs[0].status'),'Core goal');
 assert.equal(run('M.reqs[0].auth'),'Accepted');
 assert.equal(run('M.appetiteAuthority'),'Accepted');
+// Import must respect return arrows and cannot turn a trace's parallel IDs into wires.
+const groceryDsl=imported.options.find(o=>o.id==="A").dsl;
+assert.ok(groceryDsl.includes("S1 -> N7 : return"),"incoming state read must point to its reader");
+assert.ok(!groceryDsl.includes("N7 -> S1 : return"),"incoming return cannot be reversed");
+assert.ok(groceryDsl.includes("N10 -> S1 : return"),"outgoing restore remains outgoing");
+assert.ok(!groceryDsl.includes("S1 -> S2 : trace"),"parallel trace IDs must not manufacture a canonical wire");
+assert.ok(imported.reqs.every(r=>r.l.every(x=>x==="")),"missing explicit mappings remain missing");
+
+// Exercise the actual importer using a temporary copy with explicit lineage.
+const lineageDir=join(tmp,"lineage-example");
+mkdirSync(lineageDir,{recursive:true});
+for(const name of ["01-frame.md","02-shaping.md","03-breadboard.md"]){
+ const content=read(join(root,"examples/simple-grocery-list",name),"utf8");
+ writeFileSync(join(lineageDir,name),content,"utf8");
+}
+const lineageFile=join(lineageDir,"03-breadboard.md");
+const originalBreadboard=read(lineageFile,"utf8");
+const lineageTable=[
+ "",
+ "## Requirement realization map — selected-design mode",
+ "",
+ "| Req | Selected shape part(s) | Breadboard IDs | Observable consequence | Embedded? |",
+ "|---|---|---|---|---|",
+ "| R0 | A1 | U1, U2, N3 | Item added | ✅ |",
+ "| R1 | A2, A3 | U3, N4, S1 | Bought state toggles | ✅ |",
+ "| R5 | A6 | U6 | Duplicate feedback not yet mapped | ❓ |",
+ ""
+].join("\n");
+writeFileSync(lineageFile,originalBreadboard+lineageTable,"utf8");
+const lineageOut=join(tmp,"lineage.board.json");
+const importLineage=()=>spawnSync('python3',[join(root,'scripts/build_shaping_board_data.py'),'--planning-dir',lineageDir,'--output',lineageOut],{encoding:'utf8'});
+let lineageResult=importLineage();
+assert.equal(lineageResult.status,0,lineageResult.stderr||lineageResult.stdout);
+const explicit=JSON.parse(read(lineageOut,"utf8"));
+assert.deepEqual(explicit.reqs.find(r=>r.id==="R0").l,["U1 U2 N3",""]);
+assert.deepEqual(explicit.reqs.find(r=>r.id==="R1").part_refs.A,["A2","A3"]);
+assert.deepEqual(explicit.reqs.find(r=>r.id==="R5").l,["",""]);
+writeFileSync(lineageFile,originalBreadboard+lineageTable.replace("U1, U2, N3","U1, U2, N999"),"utf8");
+lineageResult=importLineage();
+assert.notEqual(lineageResult.status,0,"unknown realization nodes must fail the import");
+assert.match(lineageResult.stderr,/invalid realization references for R0/);
 const generated = run('planningFiles()');
 for(const [name,content] of generated) {
  const file=join(tmp,name);

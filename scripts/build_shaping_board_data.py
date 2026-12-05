@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from planning_publisher_contract import discover, parse_frame, parse_shaping, parse_breadboard, ContractError
+from planning_publisher_contract import discover, parse_frame, parse_shaping, parse_breadboard, first_table, section, ContractError
 
 
 def value(row, *names):
@@ -20,6 +20,47 @@ def value(row, *names):
 
 def refs(text):
     return re.findall(r"\b(?:P|U|N|S)\d+(?:\.\d+)?\b", text or "")
+
+
+def directional_refs(text):
+    """Interpret the explicit return direction relative to the table row.
+
+    A comma-separated continuation inherits the most recent arrow. An
+    unmarked return uses the historical outward convention.
+    """
+    direction = "out"
+    for token in re.findall(r"←|→|<-|->|\b(?:P|U|N|S)\d+(?:\.\d+)?\b", text or ""):
+        if token in ("←", "<-"):
+            direction = "in"
+        elif token in ("→", "->"):
+            direction = "out"
+        else:
+            yield direction, token
+
+
+def selected_realization(path, shape, requirements):
+    """Read explicit selected-design lineage; never infer missing node mappings."""
+    bb, text = parse_breadboard(path)
+    if bb["mode"] != "selected-design":
+        return {}
+    rows = first_table(section(text, r"Requirement realization map(?:\s*—\s*selected-design mode)?"))
+    known_nodes = {value(row, "ID") for key in ("places", "ui", "non_ui", "stores") for row in bb[key]}
+    known_parts = {value(row, "Part") for row in shape["parts"]}
+    known_requirements = {value(row, "ID") for row in requirements}
+    mapped, seen = {}, set()
+    for row in rows:
+        rid = value(row, "Req")
+        if rid not in known_requirements or rid in seen:
+            raise SystemExit(f"Shaping Board import: invalid or duplicate realization requirement {rid}")
+        seen.add(rid)
+        if value(row, "Embedded?") != "✅":
+            continue
+        parts = re.findall(r"\b[A-Z][A-Z0-9_-]*\d+(?:\.\d+)?\b", value(row, "Selected shape part(s)"))
+        nodes = refs(value(row, "Breadboard IDs"))
+        if not parts or not nodes or set(parts) - known_parts or set(nodes) - known_nodes:
+            raise SystemExit(f"Shaping Board import: invalid realization references for {rid}")
+        mapped[rid] = (list(dict.fromkeys(parts)), list(dict.fromkeys(nodes)))
+    return mapped
 
 
 def candidate_diagram(path):
@@ -51,14 +92,11 @@ def candidate_diagram(path):
         for target in refs(value(row, "Wires Out")):
             if src in seen and target in seen:
                 edges.add((src, target, ""))
-        for target in refs(value(row, "Returns To")):
+        for direction, target in directional_refs(value(row, "Returns To")):
             if src in seen and target in seen:
-                edges.add((src, target, "return"))
-    for trace in bb["behavior_traces"]:
-        path_ids = refs(value(trace, "Control path"))
-        for start, end in zip(path_ids, path_ids[1:]):
-            if start in seen and end in seen:
-                edges.add((start, end, "trace"))
+                edges.add((target, src, "return") if direction == "in" else (src, target, "return"))
+    # Behavior traces describe paths through canonical wires. They do not
+    # create new wires (a list of parallel IDs is not a sequential path).
     lines = nodes + [f"{a} -> {b}" + (f" : {label}" if label else "")
                      for a, b, label in sorted(edges)]
     return "\n".join(lines), bb
@@ -110,6 +148,12 @@ def build(directory):
         options.append(dict(id=s["id"], title=s["name"], baseline=s["id"]=="CURRENT", promise="", risk="",
                             cuts="", placeholder=not bool(dsl), dsl=dsl))
     required = shaping["requirements"]
+    selected_id = shaping["selected_shape"]
+    selected_shape = next((s for s in shapes if s["id"] == selected_id), None)
+    realization = (
+        selected_realization(candidate_source[selected_id], selected_shape, required)
+        if selected_shape and selected_id in candidate_source else {}
+    )
     fit_map = {row.get("Req", ""): row for row in shaping["fit"]}
     requirements = []
     reverse = shaping.get("reverse_fit", [])
@@ -129,12 +173,18 @@ def build(directory):
                     refs_for_candidate.append(part)
             if refs_for_candidate:
                 part_refs[opt["id"]] = list(dict.fromkeys(refs_for_candidate))
+        node_refs = [""] * len(options)
+        if rid in realization:
+            parts, nodes = realization[rid]
+            selected_index = next(j for j, opt in enumerate(options) if opt["id"] == selected_id)
+            part_refs[selected_id] = parts
+            node_refs[selected_index] = " ".join(nodes)
         requirements.append(dict(id=rid, text=value(row, "Requirement"),
             status=value(row, "Status") or "Undecided",
             auth=value(row, "Authority") or "Working",
             src=value(row, "Origin"), why=value(row, "Notes"),
             chk=value(row, "Evidence refs"), part_refs=part_refs, star=False, f="".join(values),
-            l=[""]*len(options)))
+            l=node_refs))
     appetite = shaping["appetite"]
     selected = shaping["selected_shape"] or None
     frame_status = str(frame["meta"].get("status", "")).lower()
