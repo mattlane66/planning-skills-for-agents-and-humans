@@ -256,36 +256,40 @@
           "at": "P3",
           "kind": "focal-sketch",
           "name": "SK1",
-          "text": "The approved result is a separate blocking confirmation, not an inline update. The focal sketch compares only the recorded status; it makes no claim about queue refresh.",
+          "text": "Can the reviewer still act on the request details after approval? This sketch contrasts the request review place with the separate blocking confirmation. It does not show queue refresh or prove persistence.",
           "comparison": [
             {
-              "title": "Before",
+              "title": "Review context",
               "rows": [
                 {
-                  "id": "P1",
-                  "field": "detail"
+                  "id": "P2",
+                  "field": "title"
+                },
+                {
+                  "id": "U3",
+                  "field": "title"
                 }
               ]
             },
             {
-              "title": "After",
+              "title": "Blocking confirmation",
               "rows": [
                 {
-                  "id": "U4",
+                  "id": "P3",
                   "field": "title"
                 },
                 {
-                  "id": "S1",
-                  "field": "detail"
+                  "id": "U4",
+                  "field": "title"
                 }
               ]
             }
           ],
           "refs": [
-            "P1",
+            "P2",
+            "U3",
             "P3",
-            "U4",
-            "S1"
+            "U4"
           ]
         },
         {
@@ -346,6 +350,153 @@
           "target": "P2",
           "x": 696,
           "y": 536,
+          "w": 128
+        }
+      ]
+    },
+    {
+      "id": "purchase-denial-focused",
+      "mode": "interaction",
+      "title": "Approval denied — focused recovery",
+      "purpose": "Show only denial and recovery from request details. Approval, queue entry and refresh remain in the canonical overview.",
+      "nodes": [
+        {
+          "id": "P2",
+          "x": 48,
+          "y": 64,
+          "w": 240
+        },
+        {
+          "id": "U3",
+          "x": 48,
+          "y": 148,
+          "w": 240
+        },
+        {
+          "id": "P4",
+          "x": 468,
+          "y": 64,
+          "w": 248
+        },
+        {
+          "id": "U6",
+          "x": 468,
+          "y": 148,
+          "w": 248
+        },
+        {
+          "id": "U7",
+          "x": 468,
+          "y": 228,
+          "w": 248
+        }
+      ],
+      "transitions": [
+        {
+          "from": "U3",
+          "to": "P4",
+          "condition": "Q1 no",
+          "path": [
+            "U3 control Q1",
+            "Q1 no P4"
+          ],
+          "support": [
+            [
+              "P4 show U6"
+            ]
+          ],
+          "fromPort": "R",
+          "toPort": "L",
+          "via": [
+            [
+              368,
+              170
+            ],
+            [
+              368,
+              113
+            ]
+          ]
+        },
+        {
+          "from": "U7",
+          "to": "P2",
+          "path": [
+            "U7 navigate P2"
+          ],
+          "fromPort": "L",
+          "toPort": "R",
+          "via": [
+            [
+              412,
+              250
+            ],
+            [
+              412,
+              281
+            ]
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "at": "U3",
+          "kind": "note",
+          "text": "A permission rule, API contract and state update are proposed technical language; verify them against real code before committing to implementation."
+        }
+      ],
+      "scope": "focused",
+      "omissions": [
+        {
+          "wire": "U1 navigate P2",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        },
+        {
+          "wire": "U2 navigate P1",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        },
+        {
+          "wire": "Q1 yes N1",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        },
+        {
+          "wire": "N1 navigate P3",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        },
+        {
+          "wire": "N1 write S1",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        },
+        {
+          "wire": "S1 return U4",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        },
+        {
+          "wire": "U5 navigate P1",
+          "reason": "Outside denial/recovery focus; see complete purchase review overview."
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Deny and return for review",
+          "steps": [
+            "U3 navigate P4",
+            "U7 navigate P2"
+          ],
+          "outcomes": [
+            "P4",
+            "U6",
+            "P2"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "_requestDetails",
+          "transition": "U7 navigate P2",
+          "target": "P2",
+          "x": 232,
+          "y": 244,
           "w": 128
         }
       ]

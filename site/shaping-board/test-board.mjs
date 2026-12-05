@@ -131,6 +131,47 @@ run('M=norm('+JSON.stringify(imported)+')');
 assert.equal(run('M.reqs[0].status'),'Core goal');
 assert.equal(run('M.reqs[0].auth'),'Accepted');
 assert.equal(run('M.appetiteAuthority'),'Accepted');
+// Import must respect return arrows and cannot turn a trace's parallel IDs into wires.
+const groceryDsl=imported.options.find(o=>o.id==="A").dsl;
+assert.ok(groceryDsl.includes("S1 -> N7 : return"),"incoming state read must point to its reader");
+assert.ok(!groceryDsl.includes("N7 -> S1 : return"),"incoming return cannot be reversed");
+assert.ok(groceryDsl.includes("N10 -> S1 : return"),"outgoing restore remains outgoing");
+assert.ok(!groceryDsl.includes("S1 -> S2 : trace"),"parallel trace IDs must not manufacture a canonical wire");
+assert.ok(imported.reqs.every(r=>r.l.every(x=>x==="")),"missing explicit mappings remain missing");
+
+// Exercise the actual importer using a temporary copy with explicit lineage.
+const lineageDir=join(tmp,"lineage-example");
+mkdirSync(lineageDir,{recursive:true});
+for(const name of ["01-frame.md","02-shaping.md","03-breadboard.md"]){
+ const content=read(join(root,"examples/simple-grocery-list",name),"utf8");
+ writeFileSync(join(lineageDir,name),content,"utf8");
+}
+const lineageFile=join(lineageDir,"03-breadboard.md");
+const originalBreadboard=read(lineageFile,"utf8");
+const lineageTable=[
+ "",
+ "## Requirement realization map — selected-design mode",
+ "",
+ "| Req | Selected shape part(s) | Breadboard IDs | Observable consequence | Embedded? |",
+ "|---|---|---|---|---|",
+ "| R0 | A1 | U1, U2, N3 | Item added | ✅ |",
+ "| R1 | A2, A3 | U3, N4, S1 | Bought state toggles | ✅ |",
+ "| R5 | A6 | U6 | Duplicate feedback not yet mapped | ❓ |",
+ ""
+].join("\n");
+writeFileSync(lineageFile,originalBreadboard+lineageTable,"utf8");
+const lineageOut=join(tmp,"lineage.board.json");
+const importLineage=()=>spawnSync('python3',[join(root,'scripts/build_shaping_board_data.py'),'--planning-dir',lineageDir,'--output',lineageOut],{encoding:'utf8'});
+let lineageResult=importLineage();
+assert.equal(lineageResult.status,0,lineageResult.stderr||lineageResult.stdout);
+const explicit=JSON.parse(read(lineageOut,"utf8"));
+assert.deepEqual(explicit.reqs.find(r=>r.id==="R0").l,["U1 U2 N3",""]);
+assert.deepEqual(explicit.reqs.find(r=>r.id==="R1").part_refs.A,["A2","A3"]);
+assert.deepEqual(explicit.reqs.find(r=>r.id==="R5").l,["",""]);
+writeFileSync(lineageFile,originalBreadboard+lineageTable.replace("U1, U2, N3","U1, U2, N999"),"utf8");
+lineageResult=importLineage();
+assert.notEqual(lineageResult.status,0,"unknown realization nodes must fail the import");
+assert.match(lineageResult.stderr,/invalid realization references for R0/);
 const generated = run('planningFiles()');
 for(const [name,content] of generated) {
  const file=join(tmp,name);
@@ -368,4 +409,33 @@ console.log('Shaping Board smoke: passed parser, per-candidate trace, gate, sche
  assert.match(w.document.querySelector("#dia").textContent,/Composition not applied: Stale/);
  assert.equal(run("M.selectionAuthority"),"Working");
  console.log("Interaction Board: direct visual arrows and endpoint picking feed the existing explicit Working-patch review");
+}
+
+// A material requirement change must revoke both acceptance and the old
+// fit/mapping evidence, even when the canonical breadboard has not changed.
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-invite-interaction.json",import.meta.url),"utf8"));
+ run("M=norm(clone(E));M.options[0].dsl="+JSON.stringify(p.base_dsl)+";M.options[0].composition="+JSON.stringify(JSON.stringify(p))+";M.options[0].placeholder=false;M.pick=M.options[0].id;M.why='Human chose this';M.cut='No unrelated work';M.appetite='1 week';M.appetiteAuthority='Accepted';M.frameAuthority='Accepted';M.stories=[];M.reqs=M.reqs.slice(0,2);M.reqs.forEach(r=>{r.status='Must-have';r.auth='Accepted';r.f='y'.repeat(M.options.length);r.l=M.options.map(()=> 'U4');r.part_refs={A:['A-U4']}});M.selectionAuthority='Accepted';T.top='shape';T.sub='board';T.view='fit';T.rq=0;T.story=null;render()");
+ assert.deepEqual(Array.from(run("decisionIssues()")),[]);
+ const oldDsl=run("M.options[0].dsl"),other=run("JSON.stringify(M.reqs[1])");
+ const input=w.document.querySelector('input[data-p="reqs.0.text"]');
+ assert.ok(input);
+ input.value="Revised requirement: human approval must precede every invitation";
+ input.dispatchEvent(new w.Event("input",{bubbles:true}));
+ input.dispatchEvent(new w.Event("change",{bubbles:true}));
+ assert.equal(run("M.reqs[0].auth"),"Working");
+ assert.equal(run("M.reqs[0].f"),"u".repeat(run("M.options.length")));
+ assert.equal(run("M.reqs[0].l.every(x=>x==='')"),true);
+ assert.equal(run("M.reqs[0].part_refs"),undefined);
+ assert.equal(run("M.selectionAuthority"),"Working");
+ assert.equal(run("M.options[0].dsl"),oldDsl);
+ assert.equal(run("JSON.stringify(M.reqs[1])"),other);
+ assert.equal(w.document.querySelector('select[data-p="reqs.0.auth"]').value,"Working");
+ assert.match(run("decisionIssues().join(';')"),/has not been accepted/);
+ const auth=w.document.querySelector('select[data-p="reqs.0.auth"]');
+ auth.value="Accepted";auth.dispatchEvent(new w.Event("change",{bubbles:true}));
+ assert.equal(run("M.reqs[0].auth"),"Accepted");
+ assert.match(run("decisionIssues().join(';')"),/does not pass the formal fit check/);
+ assert.equal(run("M.selectionAuthority"),"Working");
+ console.log("Changed requirement invalidates prior authority and fit evidence without rewriting canonical behavior");
 }

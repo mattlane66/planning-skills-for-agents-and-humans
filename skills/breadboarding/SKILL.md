@@ -42,6 +42,8 @@ For a nontrivial existing flow, a cross-place or cross-system design, branching 
 
 For nontrivial or uncertain interactions, use [adaptive interaction reasoning](references/adaptive-interaction-reasoning.md) to select object-first modeling, alternatives, cognitive walkthroughs, state reasoning, counterexamples, pattern retrieval, bounded playback, and independent reconstruction as applicable. Record the triggers and findings; keep trivial mapping lightweight. No derived analysis changes the mode, authority, canonical language, or acceptance gates.
 
+Keep effort proportional to the uncertainty. For a small, unambiguous flow, map the canonical places and wires, trace the intended effect, and stop after the applicable checks. Do not require a separate composition, alternative layout, method ledger, playback model, or sketch simply to exercise the capabilities. Read and apply additional methods when the interaction, evidence, or acceptance decision warrants them. Never skip a required authority gate or required behavior check to save effort.
+
 ## Operating modes
 
 Choose one mode before mapping. Do not let current evidence or an exploratory candidate silently become accepted future behavior.
@@ -144,6 +146,10 @@ The interaction schematic is the visible interaction circuit of this same model,
 
 Partials denote recurring affordance patterns, not necessarily reused software components. Chunks collapse a subsystem with a clear input and output; detached references point back to the same canonical place. None creates a new behavioral identity. Use these only when they improve understanding, not to make every board exercise every feature. For composition, trace and review rules, use the existing notation reference.
 
+Choose the representative scenario by the question the reviewer must answer, not by assuming that successful behavior is always the most important. In an interaction composition, list that scenario first; it receives visual emphasis only, not behavioral priority. Keep alternative paths legible and preserve their guards and consequences. Before drawing, identify the entry, outcome, decision points, and context that must remain visible. Place the main path along a natural reading direction, keep branch origins local, route return loops around rather than through unrelated stacks, and reserve space for consequential system language. Where multiple arrangements compete, compare them at actual readable scale and choose the one that best supports a finger trace; do not optimize crossing counts alone. A focused view should recompose its scope rather than leave the empty geometry of omitted elements. Reduce scope or split a view before shrinking type.
+
+Read in layers. The first view should answer what the person can do, what happens, and where they go next. Keep material branch conditions, outcome labels, uncertain effects, and review authority discoverable without a canonical audit. Reveal exact paths, provenance, reverse scans, partial definitions, and expanded chunks on demand. A disclosed gap or omitted scope is not a resolved behavior. Test the actual rendering, including alternate paths and keyboard access. Structural checks are necessary but do not prove that the visual communicates the intended behavior.
+
 Use this quality test:
 
 > **Finger-trace test:** can a reviewer follow the primary scenario through the board with a finger, understand what changes, and see why, without reading every table row?
@@ -164,6 +170,8 @@ Add a targeted sketch when the behavior depends materially on:
 - the interaction among several controls inside one place
 
 Sketch only the smallest region needed to make that behavior legible. Do not turn the breadboard into a polished mockup or invent decorative UI detail.
+
+State the focal question and the distinction a reviewer must be able to judge before sketching. For a comparison, align only elements that are genuinely shared, distinguish what changes or is shown on only one side, and preserve the context needed to interpret the difference. Absence from a panel is not proof of deletion, persistence, or a hidden state transition. When spatial behavior depends on placement, overlap, direct manipulation, or continued access to surrounding controls, use a small purpose-built rough sketch of that region rather than a pair of textual summaries. If available evidence cannot support the arrangement, mark it as a proposal or unresolved question. Omit a sketch if the existing words and wires already resolve the question.
 
 Assign each targeted sketch a stable `SK#` ID and map it back to the breadboard elements it elaborates, for example:
 

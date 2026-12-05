@@ -97,3 +97,39 @@ console.log("Interaction projection: path fidelity, conditions, system disclosur
  const z=clone(p);z.views[0].chunks[0].detailView="missing";assert.throws(()=>BB.renderView(z.base_dsl,z),/separate expanded/);
  console.log("Detached references preserve canonical endpoints; chunks preserve exact boundary and expanded details");
 }
+
+// Focused interaction views must disclose the exact complement, not merely
+// reduce the geometry. The overview remains complete and the DSL unchanged.
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-purchase-review.json",import.meta.url),"utf8"));
+ const v=p.views.find(v=>v.id==="purchase-denial-focused");
+ const r=BB.renderView(p.base_dsl,p,v.id);
+ const all=BB.parse(p.base_dsl).edges.map(e=>e.from+" "+e.kind+" "+e.to).sort();
+ assert.equal(r.interaction.covered.length,4);
+ assert.equal(r.interaction.omittedWires,7);
+ assert.deepEqual([...r.interaction.covered,...v.omissions.map(x=>x.wire)].sort(),all);
+ assert.match(r.html,/Scope exclusions/);
+ assert.equal(BB.renderView(p.base_dsl,p,"purchase-review").interaction.omittedWires,0);
+ const bad=clone(p);bad.views.find(v=>v.id==="purchase-denial-focused").omissions.pop();
+ assert.throws(()=>BB.renderView(bad.base_dsl,bad,v.id),/Focused omissions/);
+}
+
+// Presentation is derived from scenario order; never reinterpret it as permission.
+{
+ const p=JSON.parse(readFileSync(new URL("./composition-purchase-review.json",import.meta.url),"utf8")), r=BB.renderView(p.base_dsl,p);
+ const representative=r.html.match(/<g data-wire="[^"]+"[^>]*><title>[^<]+<\/title><path[^>]+data-path-role="representative"/g)||[];
+ assert.equal(representative.length,r.interaction.scenarios[0].steps.length);
+ assert.match(r.html,/<details><summary>Transition effects<\/summary>/);
+ assert.match(r.html,/<details open><summary>Play through a behavior<\/summary>/);
+ assert.match(r.html,/<div data-bb-review-caveats>/);
+ assert.match(r.html,/2 unresolved questions/);
+ assert.match(r.html,/data-sketch-presence="one"/);
+ const q=clone(p), a=q.views[0].annotations[0]; a.refs.push("P1");a.comparison.forEach(panel=>panel.rows.push({id:"P1",field:"title"}));
+ const h=BB.renderView(q.base_dsl,q).html;
+ assert.equal((h.match(/data-sketch-row="P1.title" data-sketch-panel="[01]" data-sketch-presence="both"/g)||[]).length,2);
+ a.comparison[0].rows[1]=a.comparison[0].rows[0];assert.throws(()=>BB.renderView(q.base_dsl,q),/duplicate row/);
+ const focused=BB.renderView(p.base_dsl,p,"purchase-denial-focused");
+ assert.ok(focused.composition.width<r.composition.width&&focused.composition.height<r.composition.height);
+ assert.match(focused.html,/7 canonical wires outside this view/);
+ assert.equal(BB.canonical(p.base_dsl),p.base_dsl);
+}

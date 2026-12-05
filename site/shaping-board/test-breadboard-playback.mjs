@@ -179,3 +179,29 @@ console.log("Source-backed import lifecycle and hypothetical late-completion cou
  assert.throws(()=>choices(dsl,wrong),/outside source place/);
  console.log("Gap-only approval events must belong to their interaction place");
 }
+
+// A synthetic agent release approval: authorization can be denied, or can
+// succeed and publish. Opposite outcomes of one decision are not one event.
+// A later authorization check can occur as a separate, declared event.
+{
+ const dsl=["version: breadboard/v1","P1 | place | Review | Decision | app","U1 | ui | Approve | Request approval | app | in=P1","Q1 | decision | Authorized | Check current role | server","N1 | nonui | Reject | Deny request | server","N2 | nonui | Publish | Publish revision | server","S1 | store | Published | Published revision | db","U1 -> Q1 : control","Q1 -> N1 : no","N1 -> Q1 : control","Q1 -> N2 : yes","N2 -> S1 : write",""].join("\n");
+ const candidate={kind:"BreadboardPlayback",version:1,base_dsl:dsl,initial:"review",states:[
+  {id:"review",source:["P1"],meaning:"Review",terminal:false,events:["U1"]},
+  {id:"denied",source:["N1"],meaning:"Denied",terminal:false,events:["N1"]},
+  {id:"published",source:["S1"],meaning:"Published",terminal:true,events:[]}
+ ],transitions:[
+  {from:"review",event:"U1",to:"denied",reason:"Deny",path:["U1 control Q1","Q1 no N1"]},
+  {from:"review",event:"U1",to:"published",reason:"Authorized",path:["U1 control Q1","Q1 yes N2","N2 write S1"]},
+  {from:"denied",event:"N1",to:"published",reason:"Hypothetical later reevaluation after changed role",path:["N1 control Q1","Q1 yes N2","N2 write S1"]}
+ ],gaps:[],forbidden:[{state:"published",requirement:"HYPOTHETICAL-R1",reason:"Publication forbidden in this test scenario"}]};
+ const result=explore(dsl,candidate);
+ assert.equal(result.explored,3);
+ assert.deepEqual(result.issues[0].trace.map(t=>t.event),["U1"]);
+ assert.equal(choices(dsl,candidate,[0,0]).state,"published");
+ assert.deepEqual(explore(dsl,candidate,1).frontier,["denied","published"]);
+ const bad=clone(candidate);
+ bad.transitions[0]={from:"review",event:"U1",to:"published",reason:"Collapse denial and later approval",path:["U1 control Q1","Q1 no N1","N1 control Q1","Q1 yes N2","N2 write S1"]};
+ assert.throws(()=>explore(dsl,bad),/contradicts decision branch/);
+ assert.throws(()=>choices(dsl,bad),/contradicts decision branch/);
+ console.log("Agent approval: separate branch outcomes and explicit later re-evaluation");
+}
