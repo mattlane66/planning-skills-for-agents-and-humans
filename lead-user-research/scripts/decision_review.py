@@ -50,7 +50,7 @@ def prepare(root, per_question=12):
         "question_reviews": [{"question_ref": q["question_ref"], "disposition": None,
                               "rationale": None, "decision_if_positive": None,
                               "decision_if_negative": None, "evidence_refs": [],
-                              "family": None, "comparisons": [], "collection": None}
+                              "family": None, "comparisons": [], "target_rationales": {}, "collection": None}
                              for q in dossier["questions"]],
         "candidate_reviews": [],
         "dossier": dossier,
@@ -83,7 +83,10 @@ def compile_review(root, packet):
     action_map = {a["action_id"]: a for a in outcome.get("action_now", [])}
     prior, _ = inspect_measurements(root)
     prior_charts = {c["comparison_id"]: c for c in prior[1]} if prior else {}
-    selected, selected_ids, moves, seen_q = [], set(), [], set()
+    selected, selected_by_id, moves, seen_q = [], {}, [], set()
+    measured_targets = {row[key] for name, key in (("needs.json", "need_id"), ("findings.json", "finding_id"),
+                        ("hypotheses.json", "hypothesis_id"), ("observability.json", "observability_id"))
+                        for row in load(root, name, [])}
     for row in packet["question_reviews"]:
         qid, move = row["question_ref"], row["disposition"]
         require(qid in questions and qid not in seen_q and move in CHART_MOVES, "Unknown or repeated question or chart disposition")
@@ -105,6 +108,9 @@ def compile_review(root, packet):
                 require(refs and refs <= usable, "Rendering requires inspected usable evidence")
                 choices = row["comparisons"]
                 require(isinstance(choices, list) and choices, "Select at least one exact comparison")
+                target_rationales = row.get("target_rationales", {})
+                require(isinstance(target_rationales, dict) and all(k in measured_targets and text(v)
+                        for k, v in target_rationales.items()), "Invalid reviewed target rationales")
                 for item in choices:
                     # Existing reviewed data can be reused, or a newly coded comparison
                     # supplied. In either case it must pass the ordinary measurement gate.
@@ -112,18 +118,24 @@ def compile_review(root, packet):
                     require(isinstance(chart, dict) and chart.get("family") == family,
                             "Selected comparison is absent or has a different family")
                     cid = chart["comparison_id"]
-                    require(cid not in selected_ids, "Repeated selected comparison")
-                    selected_ids.add(cid)
+                    require(cid not in selected_by_id or canonical_digest(selected_by_id[cid]) == canonical_digest(chart),
+                            "Conflicting definitions of the same comparison")
                     chart_refs = {e for obs in chart["observations"] for e in obs["evidence_refs"]}
                     targets = {obs["target_ref"] for obs in chart["observations"]}
-                    require(qid in targets and targets <= questions.keys(), "Comparison must target reviewed decision questions")
+                    require(bool(targets) and targets <= measured_targets
+                            and all(target == qid or target in target_rationales for target in targets),
+                            "Comparison targets need explicit reviewed relevance to the decision question")
                     require(set(chart["action_refs"]) <= set(questions[qid]["decision_action_refs"])
                             and bool(chart["action_refs"]) and set(chart["action_refs"]) <= action_map.keys(),
                             "Comparison must address actions explicitly linked to the question")
                     require(chart_refs <= refs and chart_refs <= usable, "Comparison contains unreviewed or rejected evidence")
-                    selected.append(chart)
+                    if cid not in selected_by_id:
+                        selected_by_id[cid] = chart
+                        selected.append(chart)
+                result["target_rationales"] = target_rationales
                 result["selected_comparison_ids"] = [item if isinstance(item, str) else item["comparison_id"] for item in choices]
             else:
+                require(not row.get("comparisons"), "Collection plan cannot select existing chart data")
                 collection = row["collection"]
                 require(isinstance(collection, dict) and all(text(collection.get(k)) for k in
                         ("measure", "unit", "denominator", "sampling_frame", "method", "missing_observation",
@@ -139,7 +151,7 @@ def compile_review(root, packet):
     require(seen_q == questions.keys(), "Review must disposition every eligible decision question")
     # A chart cannot silently include a target that was explicitly deferred.
     render_questions = {m["question_ref"] for m in moves if m["disposition"] == "RENDER"}
-    require(all(all(o["target_ref"] in render_questions for o in c["observations"]) for c in selected),
+    require(all(all(o["target_ref"] not in questions or o["target_ref"] in render_questions for o in c["observations"]) for c in selected),
             "Selected comparison includes a non-rendered question")
     measurement_packet = None
     if selected:

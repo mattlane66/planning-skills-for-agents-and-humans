@@ -32,7 +32,8 @@ class DecisionReviewTests(unittest.TestCase):
                 {"evidence_id": "E2", "source_id": "SRC2", "evidence_basis": "REAL_HUMAN_TRACE",
                  "bounded_observation": "Recovery time unknown.", "exact_location": "line 8"}],
             "candidates": [{"candidate_id": "C1", "candidate_ref": "SRC1"}, {"candidate_id": "C2", "candidate_ref": "SRC2"}],
-            "lu_episodes": []}
+            "lu_episodes": [],
+            "needs": [{"need_id": "N1"}, {"need_id": "N2"}]}
         for name, data in state.items():
             (self.root / (name + ".json")).write_text(json.dumps(data))
         self.packet = prepare(self.root)
@@ -108,6 +109,32 @@ class DecisionReviewTests(unittest.TestCase):
         q.update(disposition="DEFER", comparisons=[], collection=None)
         result = compile_review(self.root, self.packet)
         self.assertIsNone(result["measurement_packet_draft"])
+
+
+    def test_cross_need_comparison_requires_relevance(self):
+        q = self.packet["question_reviews"][0]
+        chart = q["comparisons"][0]
+        chart["observations"][0]["target_ref"] = "N1"
+        with self.assertRaisesRegex(ValueError, "explicit reviewed relevance"):
+            compile_review(self.root, self.packet)
+        q["target_rationales"] = {"N1": "This need describes the recovery burden"}
+        result = compile_review(self.root, self.packet)
+        self.assertEqual("N1", result["measurement_packet_draft"]["comparisons"][0]["observations"][0]["target_ref"])
+        self.assertEqual(q["target_rationales"], result["question_decisions"][0]["target_rationales"])
+
+    def test_collection_plan_keeps_observations_unestablished(self):
+        q = self.packet["question_reviews"][0]
+        q.update(disposition="COLLECT", comparisons=[], collection={
+            "measure": "Recovery duration", "unit": "minutes", "denominator": "case",
+            "sampling_frame": "Comparable observed cases", "method": "Timestamp audit",
+            "missing_observation": "Recovery end", "comparison_condition": "Comparable workload",
+            "stop_condition": "Stop if logs unavailable", "permission": "Ask first"})
+        result = compile_review(self.root, self.packet)
+        self.assertIsNone(result["measurement_packet_draft"])
+        self.assertEqual("minutes", result["question_decisions"][0]["collection"]["unit"])
+        q["collection"]["observations"] = []
+        with self.assertRaisesRegex(ValueError, "manufacture observations"):
+            compile_review(self.root, self.packet)
 
 
 if __name__ == "__main__":
