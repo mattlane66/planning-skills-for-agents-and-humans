@@ -144,6 +144,16 @@ def forecasts(reg, rows, known):
             and number(penalty, 1e-6, 1000) and number(threshold) and threshold > 0
             and number(margin) and margin > 0, "invalid forecast registration")
     require(reg["period_unit"] in ("WEEK", "MONTH", "QUARTER"), "unsupported period unit")
+    lags = reg.get("history_lags", [])
+    require(isinstance(lags, list) and len(lags) <= 24 and
+            all(integer(lag) and lag > 0 for lag in lags) and
+            len(set(lags)) == len(lags), "invalid registered mainstream history lags")
+    seasonal_period = reg.get("seasonal_period")
+    require(seasonal_period is None or (integer(seasonal_period) and seasonal_period >= h),
+            "invalid seasonal period")
+    block_size = reg.get("evaluation_block_size")
+    require(block_size is None or (integer(block_size) and block_size >= h),
+            "invalid registered evaluation block size")
     data = {}
     source_keys = {}
     for row in rows:
@@ -168,7 +178,14 @@ def forecasts(reg, rows, known):
         row = data.get(p)
         if not row or any(row[k]["available"] > origin for k in ("mainstream", "lead")):
             return None
-        return [1.] + [row[k]["count"]/row[k]["eligible"] for k in ("mainstream", "lead")]
+        history = []
+        for lag in lags:
+            prior = data.get(p-lag)
+            if prior is None or prior["mainstream"]["available"] > origin:
+                return None
+            value = prior["mainstream"]
+            history.append(value["count"]/value["eligible"])
+        return [1.] + [row[k]["count"]/row[k]["eligible"] for k in ("mainstream", "lead")] + history
 
     scored, pending, skipped = [], [], []
     for origin in sorted(p for p in data if p >= first):
@@ -187,21 +204,21 @@ def forecasts(reg, rows, known):
             skipped.append({"origin": origin, "reason": "INSUFFICIENT_TRAINING"})
             continue
         # Both models train on precisely the same eligible origins and outcomes.
-        baseline = ridge_predict([(v[:2], y) for v, y in train], x[:2], penalty)
+        # The registered mainstream history appears in both models.
+        baseline = ridge_predict([(v[:2]+v[3:], y) for v, y in train], x[:2]+x[3:], penalty)
         augmented = ridge_predict(train, x, penalty)
+        climatology = mean(y for _, y in train)
         target = data.get(origin+h)
         persistence = float(x[1] >= threshold)
         seasonal = None
-        seasonal_period = reg.get("seasonal_period")
         if seasonal_period is not None:
-            require(integer(seasonal_period) and seasonal_period >= h, "invalid seasonal period")
             prior = data.get(origin + h - seasonal_period)
             if prior and prior["mainstream"]["available"] <= origin:
                 pv = prior["mainstream"]
                 seasonal = float(pv["count"]/pv["eligible"] >= threshold)
         result = {"origin": origin, "target": origin+h, "train_n": len(train),
                   "baseline": baseline, "augmented": augmented, "persistence": persistence,
-                  "seasonal": seasonal}
+                  "seasonal": seasonal, "climatology": climatology}
         if target is None:
             pending.append(result)
             continue
@@ -209,12 +226,33 @@ def forecasts(reg, rows, known):
         y = int(v["count"]/v["eligible"] >= threshold)
         result.update(outcome=y, baseline_loss=(baseline-y)**2, augmented_loss=(augmented-y)**2,
                       persistence_loss=(persistence-y)**2,
+                      climatology_loss=(climatology-y)**2,
                       seasonal_loss=None if seasonal is None else (seasonal-y)**2,
                       false_positive=augmented >= .5 and y == 0,
                       false_negative=augmented < .5 and y == 1)
         scored.append(result)
     gain = mean(r["baseline_loss"]-r["augmented_loss"] for r in scored) if scored else None
+    # Calendar-anchored, non-overlapping descriptive blocks, not independent trials.
+    # Missing or unresolved origins are never counted as successes or imputed.
+    blocks = {}
+    if block_size is not None:
+        for state, items in (("scored", scored), ("pending", pending), ("skipped", skipped)):
+            for item in items:
+                start = first + ((item["origin"]-first)//block_size)*block_size
+                block = blocks.setdefault(start, {"start": start, "end": start+block_size-1,
+                                                  "scored": 0, "pending": 0, "skipped": 0,
+                                                  "gains": []})
+                block[state] += 1
+                if state == "scored":
+                    block["gains"].append(item["baseline_loss"]-item["augmented_loss"])
+        for block in blocks.values():
+            values = block.pop("gains")
+            block["brier_gain"] = mean(values) if values else None
+            block["complete"] = block["scored"] == block_size
     return {"scored": scored, "pending": pending, "skipped": skipped, "brier_gain": gain,
+            "history_lags": lags, "evaluation_block_size": block_size,
+            "evaluation_blocks": [blocks[k] for k in sorted(blocks)],
+            "climatology_brier": mean(r["climatology_loss"] for r in scored) if scored else None,
             "baseline_brier": mean(r["baseline_loss"] for r in scored) if scored else None,
             "augmented_brier": mean(r["augmented_loss"] for r in scored) if scored else None,
             "persistence_brier": mean(r["persistence_loss"] for r in scored) if scored else None,
@@ -249,10 +287,14 @@ def evaluate(root, packet):
         else:
             require(not any(known[ref].get("lu_id") in qualified for ref in refs),
                     "target comparison cannot reuse qualified lead episodes")
+    channel_sources = {"mainstream": set(), "lead": set()}
     for row in packet["series"]:
-        sources = [{known[r].get("source_id") for r in references(row[k], known)} for k in ("mainstream", "lead")]
-        require(all(None not in s for s in sources) and not sources[0] & sources[1],
-                "forecast channels require different underlying source IDs")
+        for k in channel_sources:
+            sources = {known[r].get("source_id") for r in references(row[k], known)}
+            require(None not in sources, "forecast evidence requires source IDs")
+            channel_sources[k].update(sources)
+    require(not channel_sources["mainstream"] & channel_sources["lead"],
+            "forecast channels require different underlying source IDs across all periods")
     dimensions = reg.get("comparison_dimensions", [])
     require(isinstance(dimensions, list) and (not packet["cohorts"] or bool(dimensions)),
             "cohort comparison requires registered coding dimensions")
@@ -310,7 +352,7 @@ def score_prediction(root, packet, sealed, expected):
     y = int(target["count"]/target["eligible"] >= packet["registration"]["threshold"])
     return {"status": "SCORED_LOCAL_RECEIPT", "forecast_digest": expected, "outcome": y,
             "outcome_evidence_digest": packet["evidence_digest"], "outcome_available": target["available"],
-            "losses": {k: (prediction[k]-y)**2 for k in ("baseline","augmented","persistence","seasonal")
+            "losses": {k: (prediction[k]-y)**2 for k in ("baseline","augmented","persistence","seasonal","climatology")
                        if prediction.get(k) is not None},
             "custody": "LOCAL_DIGEST_ONLY",
             "limit": "Independent timestamp, origin custody and outcome adjudication still required."}
@@ -334,6 +376,8 @@ def summary(result):
         f"Forecast: {forecast['status']}; scored {len(forecast['scored'])}; pending {len(forecast['pending'])}; skipped {len(forecast['skipped'])}",
         f"Paired Brier gain: {forecast['brier_gain']}; false positives: {forecast['false_positives']}; false negatives: {forecast['false_negatives']}",
         f"Persistence Brier: {forecast['persistence_brier']}; seasonal paired N: {forecast['seasonal_paired_n']}",
+        f"Climatology Brier: {forecast['climatology_brier']}; registered mainstream lags: {forecast['history_lags']}",
+        f"Descriptive evaluation blocks: {len(forecast['evaluation_blocks'])}; complete: {sum(b['complete'] for b in forecast['evaluation_blocks'])}",
         *result["next_moves"],
     ]
 

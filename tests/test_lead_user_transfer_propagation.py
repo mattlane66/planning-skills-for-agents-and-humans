@@ -94,6 +94,8 @@ class TestTransferPropagation(unittest.TestCase):
             packet["series"].append(row(9))
             scored = score_prediction(root,packet,sealed,sealed["digest"])
             self.assertEqual(scored["status"],"SCORED_LOCAL_RECEIPT")
+            self.assertAlmostEqual(scored["losses"]["climatology"],
+                (sealed["receipt"]["prediction"]["climatology"]-scored["outcome"])**2)
             self.assertAlmostEqual(scored["losses"]["augmented"],(sealed["receipt"]["prediction"]["augmented"]-scored["outcome"])**2)
             with self.assertRaises(ValueError):
                 score_prediction(root,packet,sealed,"wrong")
@@ -129,6 +131,50 @@ class TestTransferPropagation(unittest.TestCase):
         null = forecasts(registration,rows,{"E1","E2"})
         self.assertAlmostEqual(null["brier_gain"],0)
         self.assertEqual(null["status"],"NO_MINIMUM_GAIN")
+
+    def test_registered_mainstream_history_and_block_coverage(self):
+        rows = [row(i) for i in range(65)]
+        for i, r in enumerate(rows):
+            r["mainstream"]["count"] = 10*((i//2)%2)
+            r["lead"]["count"] = 0
+        registration = {**reg(), "first_origin":20, "min_train":10,
+                        "history_lags":[1], "evaluation_block_size":8}
+        result = forecasts(registration, rows, {"E1","E2"})
+        self.assertLess(result["baseline_brier"], .01)
+        self.assertAlmostEqual(result["brier_gain"], 0)
+        self.assertGreater(result["climatology_brier"], .1)
+        blocks = result["evaluation_blocks"]
+        self.assertEqual(sum(b["scored"] for b in blocks),len(result["scored"]))
+        self.assertEqual(sum(b["pending"] for b in blocks),len(result["pending"]))
+        self.assertEqual(blocks[0]["start"],20)
+        self.assertTrue(blocks[0]["complete"])
+        self.assertFalse(blocks[-1]["complete"])
+        rows[19]["mainstream"]["available"] = 21
+        changed = forecasts(registration, rows, {"E1","E2"})
+        self.assertIn({"origin":20,"reason":"PREDICTORS_UNAVAILABLE"}, changed["skipped"])
+        self.assertFalse(changed["evaluation_blocks"][0]["complete"])
+        for invalid in ({"history_lags":[1,1]}, {"history_lags":[0]},
+                        {"evaluation_block_size":0}, {"seasonal_period":0}):
+            with self.assertRaises(ValueError):
+                forecasts({**registration, **invalid}, [], {"E1","E2"})
+
+    def test_cross_period_source_overlap_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"evidence.json").write_text(json.dumps([
+                {"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},
+                {"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}]))
+            (root/"lu_episodes.json").write_text("[]")
+            r = reg()
+            series = [row(i) for i in range(9)]
+            packet = dict(version=1,evidence_digest=evidence_fingerprint(root),
+                          registration=r,registration_digest=canonical_digest(r),
+                          cohorts=[],analogs=[],series=series)
+            evaluate(root,packet)
+            series[1]["mainstream"]["evidence_refs"] = ["E2"]
+            series[1]["lead"]["evidence_refs"] = ["E1"]
+            with self.assertRaisesRegex(ValueError,"across all periods"):
+                evaluate(root,packet)
 
     def test_common_coding_and_unknown(self):
         rows = [cohort(g, str(i)) for i,g in enumerate(("LEAD","CURRENT_NEED","COMPARISON"))]
