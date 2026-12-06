@@ -225,6 +225,52 @@ class LeadUserComparisonTests(unittest.TestCase):
         self.assertEqual(report["trial_adjudication"]["arms"]["D"]["nominations"]["accepted"], 1)
         self.assertEqual(report["trial_adjudication"]["primary_disagreements"], 1)
 
+    def test_transfer_claims_locked_and_separately_adjudicated(self):
+        self.trial_setup()
+        self.case["transfer_review"] = {"schema":"lur-transfer-review-v1","max_per_kind":{
+            "TRANSFER_NEED":1,"TRANSFER_PRINCIPLE":1,"ANALOG_DISCOVERY":1,"ANALOG_REJECTION":1}}
+        write_json(self.case_path, self.case)
+        self.cli("freeze", "--case", self.case_path, "--logs", self.logs)
+        for arm in self.results:
+            arm["transfer_claims"] = []
+        self.results[3]["transfer_claims"] = [{"kind":"ANALOG_DISCOVERY","claim":"A structural analogy",
+                                                 "record_ids":["S1"]}]
+        self.assertIn("distinct opened sources", self.lock(ok=False).stderr)
+        self.open_source("D","S1")
+        self.lock()
+        packet_path = self.locked/"transfer-review.json"
+        packet = read_json(packet_path)
+        self.assertNotIn("New integrated release",json.dumps(packet))
+        self.assertNotIn("arms",packet)
+        self.assertEqual(read_json(self.locked/"review.json")["claims"],[])
+        claim = packet["claims"][0]
+        def review(identifier, role, novelty):
+            return {"reviewer_id":identifier,"reviewer_kind":"HUMAN","review_role":role,
+                    "independence_receipt_sha256":hashlib.sha256(identifier.encode()).hexdigest(),
+                    "lock_sha256":packet["lock_sha256"],"judgments":[{"claim_id":claim["claim_id"],
+                    "criteria":{key:{"verdict":novelty if key=="novelty" else "PASS",
+                                     "reason":"Fixture judgment","locator":"S1"}
+                                for key in packet["rubric"][claim["kind"]]}}]}
+        def score(ok=True):
+            return self.cli("score-transfer","--lock",self.locked/"private-lock.json",
+                            "--packet",packet_path,"--reviews",self.reviews,ok=ok)
+        first, second = review("H1","PRIMARY","PASS"), review("H2","PRIMARY","FAIL")
+        write_json(self.reviews,[first])
+        self.assertEqual(json.loads(score().stdout)["status"],"AWAITING_INDEPENDENT_PRIMARY_REVIEWS")
+        write_json(self.reviews,[first,second])
+        self.assertEqual(json.loads(score().stdout)["status"],"UNRESOLVED")
+        write_json(self.reviews,[first,second,review("H3","TIE_BREAKER","FAIL")])
+        report=json.loads(score().stdout)
+        self.assertEqual(report["status"],"ADJUDICATED_DESCRIPTIVE")
+        counts=report["arms"]["D"]["kinds"]["ANALOG_DISCOVERY"]
+        self.assertEqual(counts["criteria"]["novelty"]["fail"],1)
+        self.assertEqual(counts["criteria"]["applicability"]["pass"],1)
+        self.assertEqual(counts["all_criteria_pass"],0)
+        self.assertEqual(report["scientific_acceptance"],"NOT_ESTABLISHED")
+        packet["claims"][0]["claim"]="changed"
+        write_json(packet_path,packet)
+        self.assertIn("differs from locked claims",score(ok=False).stderr)
+
     def test_prospective_contract_rejects_mismatched_runtime_and_missing_effort(self):
         self.trial_setup()
         self.case["trial_contract"]["arms"][3]["model"] = "different-model"

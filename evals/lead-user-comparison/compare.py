@@ -34,6 +34,13 @@ KINDS = ("nominations", "refutations", "predictions")
 LIMITS = ("max_source_opens", "max_words", "max_nominations", "max_refutations")
 VERDICTS = {"ACCEPTED", "REJECTED", "DUPLICATE", "UNKNOWN"}
 REVIEW_BASES = ("HUMAN", "MODEL")
+TRANSFER_CRITERIA = {
+    "TRANSFER_NEED": ("independent_recruitment", "comparable_episodes", "shared_need", "transfer_boundary"),
+    "TRANSFER_PRINCIPLE": ("structural_mechanism", "target_constraints", "observed_target_behavior"),
+    "ANALOG_DISCOVERY": ("unseeded_domain", "structural_correspondence", "novelty", "applicability"),
+    "ANALOG_REJECTION": ("structural_disanalogy", "consequential_break_condition"),
+}
+TRANSFER_VERDICTS = ("PASS", "FAIL", "UNKNOWN")
 
 
 def require(condition, message):
@@ -144,6 +151,20 @@ def recorded_effort(value, budgets):
                                            if value[key] > budgets[limit]]}
 
 
+def transfer_contract(value):
+    contract = value.get("transfer_review")
+    if contract is None:
+        return None
+    require(trial_contract(value) is not None, "transfer review requires prospective trial contract")
+    require(isinstance(contract, dict) and set(contract) == {"schema", "max_per_kind"}
+            and contract["schema"] == "lur-transfer-review-v1", "invalid transfer review contract")
+    caps = contract["max_per_kind"]
+    require(isinstance(caps, dict) and set(caps) == set(TRANSFER_CRITERIA)
+            and all(type(n) is int and 0 <= n <= 10 for n in caps.values())
+            and any(caps.values()), "freeze nonempty transfer review claim ceilings")
+    return contract
+
+
 def load_case(path):
     value = read_json(path)
     require(isinstance(value, dict) and valid_id(value.get("case_id")), "invalid case ID")
@@ -156,6 +177,7 @@ def load_case(path):
         amount = budgets.get(key)
         require(type(amount) is int and amount >= 0, f"invalid budget {key}")
     trial_contract(value)
+    transfer_contract(value)
     records = unique_rows(value.get("records"), "record_id")
     require(records, "a case must contain at least one frozen record")
     for record in records.values():
@@ -183,7 +205,7 @@ def source_text(root, record):
 
 
 def public_case(value, records, targets):
-    return {
+    result = {
         "case_id": value["case_id"],
         "design": value["design"],
         "frozen_at": value["frozen_at"],
@@ -199,6 +221,9 @@ def public_case(value, records, targets):
             for row in targets.values()
         ],
     }
+    if value.get("transfer_review") is not None:
+        result["transfer_review"] = value["transfer_review"]
+    return result
 
 
 @contextmanager
@@ -288,16 +313,19 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
     for row in records.values():
         source_text(path.resolve().parent, row)
     contract = trial_contract(value)
+    transfer = transfer_contract(value)
     by_arm = unique_rows(submissions, "arm_id")
     require(set(by_arm) == set(ARMS), "submit exactly one run for each arm A–D")
     locked_arms = {}
-    packet_rows = []
+    packet_rows, transfer_rows = [], []
     rng = random.Random(seed) if seed is not None else random.SystemRandom()
     blind_groups = list("WXYZ")
     rng.shuffle(blind_groups)
     for arm, group in zip(ARMS, blind_groups, strict=True):
         row = by_arm[arm]
         allowed = {"arm_id", *KINDS} | ({"effort"} if contract else set())
+        if transfer:
+            allowed.add("transfer_claims")
         require(set(row) <= allowed, f"{arm} has unexpected submission fields")
         access = logs / f"{arm}.jsonl"
         events, words = [], 0
@@ -311,6 +339,27 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
         }
         if contract:
             locked_arms[arm]["effort"] = recorded_effort(row.get("effort"), value["budgets"])
+        if transfer:
+            claims = row.get("transfer_claims")
+            require(isinstance(claims, list), "each arm must explicitly submit transfer claims or an empty list")
+            counts = dict.fromkeys(TRANSFER_CRITERIA, 0)
+            seen = set()
+            for claim in claims:
+                require(isinstance(claim, dict) and set(claim) == {"kind", "claim", "record_ids"}
+                        and claim["kind"] in TRANSFER_CRITERIA and nonempty(claim["claim"]),
+                        "invalid transfer claim")
+                kind = claim["kind"]
+                counts[kind] += 1
+                require(counts[kind] <= transfer["max_per_kind"][kind], "transfer claim ceiling exceeded")
+                key = (kind, " ".join(claim["claim"].casefold().split()))
+                require(key not in seen, "repeated transfer claim")
+                seen.add(key)
+                refs = claim["record_ids"]
+                require(isinstance(refs, list) and refs and
+                        all(valid_id(ref) and ref in opened for ref in refs)
+                        and len(refs) == len(set(refs)),
+                        "transfer claim must cite distinct opened sources")
+                transfer_rows.append({"group": group, **claim})
         predicted_targets = set()
         for kind in KINDS:
             claims = row.get(kind, [])
@@ -353,6 +402,11 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
     }
     if contract:
         value_lock["trial_contract"] = contract
+    if transfer:
+        rng.shuffle(transfer_rows)
+        for index, item in enumerate(transfer_rows, 1):
+            item["claim_id"] = f"T{index:03d}"
+        value_lock["transfer_claims"] = transfer_rows
     packet = {
         "case": value_lock["public_case"],
         "lock_sha256": fingerprint(value_lock),
@@ -361,6 +415,8 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
     output.mkdir(parents=True)
     save_json(output / "private-lock.json", value_lock)
     save_json(output / "review.json", packet)
+    if transfer:
+        save_json(output / "transfer-review.json", transfer_packet(value_lock))
     save_json(logs / "locked.json", {"lock_sha256": packet["lock_sha256"]})
 
 
@@ -515,6 +571,83 @@ def prospective_adjudication(lock, scoreable, humans):
             "limitation": "Reviewer independence and evidence correctness require external verification."}
 
 
+def transfer_packet(lock):
+    require("transfer_claims" in lock and "transfer_review" in lock["public_case"]
+            and lock.get("trial_contract"), "lock has no transfer review")
+    return {"case": lock["public_case"], "lock_sha256": fingerprint(lock),
+            "rubric": {kind: list(criteria) for kind, criteria in TRANSFER_CRITERIA.items()},
+            "claims": lock["transfer_claims"]}
+
+
+def score_transfer(lock, packet, reviews):
+    require(packet == transfer_packet(lock), "transfer packet differs from locked claims or rubric")
+    claims = unique_rows(packet["claims"], "claim_id")
+    reviewers = unique_rows(reviews, "reviewer_id")
+    humans = {"PRIMARY": [], "TIE_BREAKER": []}
+    model_count = 0
+    attestations = set()
+    for reviewer in reviewers.values():
+        require(reviewer.get("lock_sha256") == packet["lock_sha256"], "review belongs to a different lock")
+        require(reviewer.get("reviewer_kind") in REVIEW_BASES, "invalid reviewer kind")
+        ratings = unique_rows(reviewer["judgments"], "claim_id")
+        require(ratings.keys() == claims.keys(), "review must cover every transfer claim")
+        for identity, rating in ratings.items():
+            criteria = rating.get("criteria")
+            require(isinstance(criteria, dict) and set(criteria) == set(TRANSFER_CRITERIA[claims[identity]["kind"]]),
+                    "review must cover every criterion")
+            for judgment in criteria.values():
+                require(isinstance(judgment, dict) and set(judgment) == {"verdict", "reason", "locator"}
+                        and judgment["verdict"] in TRANSFER_VERDICTS
+                        and nonempty(judgment["reason"]) and nonempty(judgment["locator"]),
+                        "criterion requires a verdict, reason and evidence locator")
+        if reviewer["reviewer_kind"] == "MODEL":
+            model_count += 1
+            continue
+        role = reviewer.get("review_role")
+        attestation = reviewer.get("independence_receipt_sha256")
+        require(role in humans and is_digest(attestation) and attestation not in attestations,
+                "distinct custodian-held reviewer independence receipts required")
+        attestations.add(attestation)
+        humans[role].append(ratings)
+    primary, tie = humans["PRIMARY"], humans["TIE_BREAKER"]
+    require(len(primary) <= 2 and len(tie) <= 1 and (not tie or len(primary) == 2),
+            "require two primary reviews before one independent tie-breaker")
+    report = {"scientific_acceptance": "NOT_ESTABLISHED", "execution_basis": lock["trial_contract"]["execution_basis"],
+              "lock_sha256": packet["lock_sha256"], "primary_review_count": len(primary),
+              "tie_breaker_count": len(tie), "model_review_count": model_count,
+              "limit": "Descriptive secondary judgments only; no claim of independence, generalization or efficacy."}
+    if len(primary) != 2:
+        return {**report, "status": "AWAITING_INDEPENDENT_PRIMARY_REVIEWS", "arms": None}
+    final = {}
+    disagreements = unresolved = 0
+    for identity, claim in claims.items():
+        final[identity] = {}
+        for criterion in TRANSFER_CRITERIA[claim["kind"]]:
+            first, second = (review[identity]["criteria"][criterion]["verdict"] for review in primary)
+            if first == second:
+                verdict = first
+            else:
+                disagreements += 1
+                third = tie[0][identity]["criteria"][criterion]["verdict"] if tie else None
+                verdict = third if third in (first, second) else "UNRESOLVED"
+            final[identity][criterion] = verdict
+            unresolved += verdict == "UNRESOLVED"
+    arms = {}
+    for arm, run in lock["arms"].items():
+        effort = run["effort"]
+        kinds = {}
+        for kind, criteria in TRANSFER_CRITERIA.items():
+            selected = [final[i] for i, claim in claims.items() if claim["group"] == run["group"] and claim["kind"] == kind]
+            kinds[kind] = {"submitted": len(selected),
+                           "all_criteria_pass": sum(all(v == "PASS" for v in row.values()) for row in selected),
+                           "criteria": {criterion: {verdict.lower(): sum(row[criterion] == verdict for row in selected)
+                                                    for verdict in (*TRANSFER_VERDICTS, "UNRESOLVED")}
+                                        for criterion in criteria}}
+        arms[arm] = {"run_status": effort["run_status"], "budget_violations": effort["budget_violations"], "kinds": kinds}
+    return {**report, "status": "UNRESOLVED" if unresolved else "ADJUDICATED_DESCRIPTIVE",
+            "primary_disagreements": disagreements, "unresolved_criteria": unresolved, "arms": arms}
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="action", required=True)
@@ -538,13 +671,19 @@ def parse_args():
     score.add_argument("--packet", type=Path)
     score.add_argument("--reviews", type=Path)
     score.add_argument("--receipt", type=Path, help="Replay saved lock and review inputs in a single file")
+    transfer = subparsers.add_parser("score-transfer")
+    transfer.add_argument("--lock", type=Path, required=True)
+    transfer.add_argument("--packet", type=Path, required=True)
+    transfer.add_argument("--reviews", type=Path, required=True)
     return parser, parser.parse_args()
 
 
 def main():
     parser, args = parse_args()
     try:
-        if args.action == "score":
+        if args.action == "score-transfer":
+            result = score_transfer(read_json(args.lock), read_json(args.packet), read_json(args.reviews))
+        elif args.action == "score":
             if args.receipt:
                 require(not any((args.lock, args.packet, args.reviews)), "receipt cannot be combined with separate score inputs")
                 receipt = read_json(args.receipt)
