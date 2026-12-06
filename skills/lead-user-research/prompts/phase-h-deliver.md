@@ -103,3 +103,6 @@ load-bearing transfer conditions, current counterfactuals and the next real test
 Simulation is a conditional status appendix. Never render raw returned model text
 or restricted traces. Keep the decision and action first and use the host renderer
 and state fingerprint for file-backed delivery.
+
+
+For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Preserve dated forecast registrations and unresolved predictions outside the study, score against successor observations without refitting, and carry negative results into the cumulative program. Do not wait for propagation if the decision does not depend on it.

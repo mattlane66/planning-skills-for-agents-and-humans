@@ -246,3 +246,6 @@ Use the breadth and frontier procedures to identify missing circumstances, analo
 ## Structured need–solution discovery
 
 For OPEN studies investigate NEED_LED, SOLUTION_LED and PAIR_LED as proportionate alternatives. Persist actual Q records with pair_discovery and assess each direction in coverage.need_solution_routes (SEARCHED with matching Q refs or DEFERRED with reason). A capability-only lead is a HYPOTHESIS; look for actual use, previously unrecognized activities, positive outcomes, abandoned changes and substitute activities. Record baseline, competing formulations, relative viability, costs and next empirical test according to the state contract. Zero candidates is valid. Do not fabricate performed searches. Route missing high-value branches through sufficiency repair.
+
+
+For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Generate near/far domains from the functional relation, compare registered criteria, preserve rejected analogs and independent referral routes.

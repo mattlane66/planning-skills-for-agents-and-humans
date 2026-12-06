@@ -10,6 +10,7 @@ from pathlib import Path
 from statistics import mean
 
 from study_fingerprint import canonical_digest, evidence_fingerprint
+from research_refinements import claim_can_support_decision
 
 FILE = "transfer-propagation.json"
 GROUPS = ("LEAD", "CURRENT_NEED", "COMPARISON")
@@ -45,12 +46,18 @@ def references(row, known):
     return refs
 
 
-def population(rows, known, qualified):
+def population(rows, known, qualified, dimensions=()):
     require(isinstance(rows, list), "cohorts must be a list")
     people = set()
+    used_evidence = set()
     strata = {}
+    coded = {}
+    require(len(dimensions) == len(set(dimensions)) and all(nonempty(d) for d in dimensions),
+            "comparison dimensions must be unique named variables")
     for row in rows:
-        references(row, known)
+        refs = set(references(row, known))
+        require(not refs & used_evidence, "repeated atomic evidence across cohort episodes")
+        used_evidence.update(refs)
         group = row["group"]
         require(group in GROUPS and nonempty(row["stratum"]) and
                 nonempty(row["episode_key"]) and nonempty(row["participant_key"]),
@@ -68,9 +75,16 @@ def population(rows, known, qualified):
                 nonempty(row["outcome"]), "missing comparable episode coding")
         bucket = strata.setdefault(row["stratum"], dict.fromkeys(GROUPS, 0))
         bucket[group] += 1
+        values = row.get("codes", {})
+        require(set(values) == set(dimensions), "common cohort coding required")
+        for key, value in values.items():
+            require(value in ("PRESENT", "ABSENT", "UNKNOWN"), "invalid cohort code")
+            tally = coded.setdefault(row["stratum"], {}).setdefault(key, {}).setdefault(group, dict.fromkeys(("PRESENT", "ABSENT", "UNKNOWN"), 0))
+            tally[value] += 1
     complete = sum(all(v > 0 for v in bucket.values()) for bucket in strata.values())
     return {"counts": {g: sum(b[g] for b in strata.values()) for g in GROUPS},
             "matched_strata": complete, "strata": len(strata),
+            "stratum_codes": coded,
             "status": "COMPARE_EPISODES" if complete else "RECRUIT_MISSING_GROUPS",
             "limit": "Purposive, outcome-defined groups; counts are not incidence or effect estimates."}
 
@@ -131,6 +145,7 @@ def forecasts(reg, rows, known):
             and number(margin) and margin > 0, "invalid forecast registration")
     require(reg["period_unit"] in ("WEEK", "MONTH", "QUARTER"), "unsupported period unit")
     data = {}
+    source_keys = {}
     for row in rows:
         references(row, known)
         p = row["period"]
@@ -143,7 +158,10 @@ def forecasts(reg, rows, known):
                     "invalid counts, denominator or availability")
             references(v, known)
             require(nonempty(v["source_key"]), "missing channel identity")
-        require(row["mainstream"]["source_key"] != row["lead"]["source_key"],
+            require(source_keys.setdefault(prefix, v["source_key"]) == v["source_key"],
+                    "channel identity changed; use a successor registration")
+        require(row["mainstream"]["source_key"] != row["lead"]["source_key"] and
+                not set(row["mainstream"]["evidence_refs"]) & set(row["lead"]["evidence_refs"]),
                 "lead and mainstream channels must be distinct")
         data[p] = row
     def features(p, origin):
@@ -172,14 +190,26 @@ def forecasts(reg, rows, known):
         baseline = ridge_predict([(v[:2], y) for v, y in train], x[:2], penalty)
         augmented = ridge_predict(train, x, penalty)
         target = data.get(origin+h)
+        persistence = float(x[1] >= threshold)
+        seasonal = None
+        seasonal_period = reg.get("seasonal_period")
+        if seasonal_period is not None:
+            require(integer(seasonal_period) and seasonal_period >= h, "invalid seasonal period")
+            prior = data.get(origin + h - seasonal_period)
+            if prior and prior["mainstream"]["available"] <= origin:
+                pv = prior["mainstream"]
+                seasonal = float(pv["count"]/pv["eligible"] >= threshold)
         result = {"origin": origin, "target": origin+h, "train_n": len(train),
-                  "baseline": baseline, "augmented": augmented}
+                  "baseline": baseline, "augmented": augmented, "persistence": persistence,
+                  "seasonal": seasonal}
         if target is None:
             pending.append(result)
             continue
         v = target["mainstream"]
         y = int(v["count"]/v["eligible"] >= threshold)
         result.update(outcome=y, baseline_loss=(baseline-y)**2, augmented_loss=(augmented-y)**2,
+                      persistence_loss=(persistence-y)**2,
+                      seasonal_loss=None if seasonal is None else (seasonal-y)**2,
                       false_positive=augmented >= .5 and y == 0,
                       false_negative=augmented < .5 and y == 1)
         scored.append(result)
@@ -187,6 +217,10 @@ def forecasts(reg, rows, known):
     return {"scored": scored, "pending": pending, "skipped": skipped, "brier_gain": gain,
             "baseline_brier": mean(r["baseline_loss"] for r in scored) if scored else None,
             "augmented_brier": mean(r["augmented_loss"] for r in scored) if scored else None,
+            "persistence_brier": mean(r["persistence_loss"] for r in scored) if scored else None,
+            "seasonal_paired_n": sum(r["seasonal_loss"] is not None for r in scored),
+            "seasonal_brier": mean(r["seasonal_loss"] for r in scored if r["seasonal_loss"] is not None) if any(r["seasonal_loss"] is not None for r in scored) else None,
+            "augmented_seasonal_paired_brier": mean(r["augmented_loss"] for r in scored if r["seasonal_loss"] is not None) if any(r["seasonal_loss"] is not None for r in scored) else None,
             "false_positives": sum(r["false_positive"] for r in scored),
             "false_negatives": sum(r["false_negative"] for r in scored),
             "status": ("NO_SCORED_ORIGINS" if gain is None else
@@ -198,16 +232,31 @@ def evaluate(root, packet):
     require(packet["version"] == 1, "unsupported packet version")
     require(packet["evidence_digest"] == evidence_fingerprint(root), "stale study evidence binding")
     evidence = load(root, "evidence.json")
-    known = {row["evidence_id"] for row in evidence
-             if row.get("evidence_basis") not in ("SIMULATED_ESTIMATE", "MODEL_ASSISTED_STATISTICAL_ESTIMATE",
-                                                "SYNTHETIC_OR_SIMULATED")}
-    qualified = {r["lu_id"] for r in load(root, "lu_episodes.json")
-                 if r.get("qualification_status") == "QUALIFIED" or r.get("status") == "QUALIFIED"}
+    known = {row["evidence_id"]: row for row in evidence
+             if row.get("evidence_basis") in ("REAL_HUMAN_TRACE", "REAL_HUMAN_STATEMENT",
+                                               "REAL_HUMAN_ARTIFACT", "INDEPENDENT_OBSERVATION", "EVENT_LOG")
+             and claim_can_support_decision(row)}
+    qualified = {r["lu_id"]: r for r in load(root, "lu_episodes.json") if r.get("status") == "QUALIFIED"}
     reg = packet["registration"]
     require(packet["registration_digest"] == canonical_digest(reg), "registration digest mismatch")
     require(nonempty(reg.get("need_key")) and nonempty(reg.get("sampling_frame")) and
             nonempty(reg.get("recruitment_rule")), "missing need or sampling definition")
-    pop = population(packet["cohorts"], known, qualified)
+    for row in packet["cohorts"]:
+        refs = references(row, known)
+        if row["group"] == "LEAD":
+            require(any(known[ref].get("lu_id") == row.get("lu_ref") for ref in refs),
+                    "lead cohort evidence must reference its qualified episode")
+        else:
+            require(not any(known[ref].get("lu_id") in qualified for ref in refs),
+                    "target comparison cannot reuse qualified lead episodes")
+    for row in packet["series"]:
+        sources = [{known[r].get("source_id") for r in references(row[k], known)} for k in ("mainstream", "lead")]
+        require(all(None not in s for s in sources) and not sources[0] & sources[1],
+                "forecast channels require different underlying source IDs")
+    dimensions = reg.get("comparison_dimensions", [])
+    require(isinstance(dimensions, list) and (not packet["cohorts"] or bool(dimensions)),
+            "cohort comparison requires registered coding dimensions")
+    pop = population(packet["cohorts"], known, qualified, dimensions)
     analog = analogs(packet["analogs"], known)
     forecast = forecasts(reg, packet["series"], known)
     next_moves = []
@@ -223,6 +272,48 @@ def evaluate(root, packet):
         next_moves.append("Seek independent prospective replication; descriptive gain is not predictive acceptance.")
     return {"population": pop, "analogs": analog, "forecast": forecast,
             "next_moves": next_moves, "authority": "ANALYTICAL_ONLY"}
+
+
+def seal_prediction(root, packet, origin):
+    """Capture one not-yet-resolved forecast without writing to canonical state."""
+    require(integer(origin), "invalid origin")
+    result = evaluate(root, packet)
+    require(all(row["period"] <= origin and all(row[k]["available"] <= origin
+                for k in ("mainstream", "lead")) for row in packet["series"]),
+            "seal requires an as-of-only packet")
+    matches = [r for r in result["forecast"]["pending"] if r["origin"] == origin]
+    require(len(matches) == 1, "origin must be eligible and unresolved")
+    body = {"version": 1, "registration": packet["registration"],
+            "registration_digest": packet["registration_digest"],
+            "evidence_digest": packet["evidence_digest"],
+            "input_digest": canonical_digest(packet["series"]),
+            "prediction": matches[0], "custody": "LOCAL_DIGEST_ONLY"}
+    return {"receipt": body, "digest": canonical_digest(body)}
+
+
+def score_prediction(root, packet, sealed, expected):
+    """Score stored predictions without refitting; later evidence can be a successor."""
+    evaluate(root, packet)
+    body = sealed["receipt"]
+    require(sealed["digest"] == expected == canonical_digest(body), "forecast receipt digest mismatch")
+    require(body["registration_digest"] == packet["registration_digest"] ==
+            canonical_digest(body["registration"]), "registration changed")
+    prediction = body["prediction"]
+    origin = prediction["origin"]
+    # Refuse revised/missing original vintages; corrections need a new, separately scored registration.
+    original = [row for row in packet["series"] if row["period"] <= origin]
+    require(canonical_digest(original) == body["input_digest"], "sealed input vintages changed")
+    require(prediction["target"] == origin + packet["registration"]["horizon"], "target changed")
+    target = next((row["mainstream"] for row in packet["series"] if row["period"] == prediction["target"]), None)
+    if target is None:
+        return {"status": "PENDING", "forecast_digest": expected}
+    y = int(target["count"]/target["eligible"] >= packet["registration"]["threshold"])
+    return {"status": "SCORED_LOCAL_RECEIPT", "forecast_digest": expected, "outcome": y,
+            "outcome_evidence_digest": packet["evidence_digest"], "outcome_available": target["available"],
+            "losses": {k: (prediction[k]-y)**2 for k in ("baseline","augmented","persistence","seasonal")
+                       if prediction.get(k) is not None},
+            "custody": "LOCAL_DIGEST_ONLY",
+            "limit": "Independent timestamp, origin custody and outcome adjudication still required."}
 
 
 def inspect(root):
@@ -242,6 +333,7 @@ def summary(result):
         "Analog routes: " + ", ".join(f"{k} {v}" for k,v in analog["counts"].items()),
         f"Forecast: {forecast['status']}; scored {len(forecast['scored'])}; pending {len(forecast['pending'])}; skipped {len(forecast['skipped'])}",
         f"Paired Brier gain: {forecast['brier_gain']}; false positives: {forecast['false_positives']}; false negatives: {forecast['false_negatives']}",
+        f"Persistence Brier: {forecast['persistence_brier']}; seasonal paired N: {forecast['seasonal_paired_n']}",
         *result["next_moves"],
     ]
 
@@ -262,12 +354,31 @@ def dashboard(result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
-    parser.add_argument("--html", type=Path)
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--html", type=Path)
+    actions.add_argument("--seal", type=int, metavar="ORIGIN")
+    actions.add_argument("--score", type=Path, metavar="RECEIPT")
+    parser.add_argument("--receipt", type=Path, help="New private receipt output for --seal")
+    parser.add_argument("--expected", help="Independently retained receipt digest for --score")
     args = parser.parse_args()
     result, errors = inspect(args.workspace)
     if errors or result is None:
         parser.error("; ".join(errors) or "no transfer-propagation packet")
-    if args.html:
+    if args.seal is not None:
+        if not args.receipt:
+            parser.error("--seal requires --receipt")
+        out = args.receipt.resolve()
+        require(not out.is_relative_to(args.workspace.resolve()), "receipt must be outside the study")
+        receipt = seal_prediction(args.workspace, load(args.workspace, FILE), args.seal)
+        with out.open("x", encoding="utf-8") as f:
+            json.dump(receipt, f, indent=2, allow_nan=False)
+        print(receipt["digest"])
+    elif args.score:
+        if not args.expected:
+            parser.error("--score requires --expected")
+        sealed = json.loads(args.score.read_text(encoding="utf-8"))
+        print(json.dumps(score_prediction(args.workspace, load(args.workspace, FILE), sealed, args.expected), indent=2, allow_nan=False))
+    elif args.html:
         out = args.html.resolve()
         require(not out.is_relative_to(args.workspace.resolve()), "dashboard must be outside the study")
         with out.open("x", encoding="utf-8") as f:

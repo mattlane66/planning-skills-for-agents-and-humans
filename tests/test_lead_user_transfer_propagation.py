@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lead-user-research" / "scripts"))
-from transfer_propagation import analogs, forecasts, population, evaluate, dashboard, FILE
+from transfer_propagation import analogs, forecasts, population, evaluate, dashboard, FILE, seal_prediction, score_prediction
 from study_fingerprint import canonical_digest, evidence_fingerprint
 
 
@@ -28,18 +28,18 @@ def cohort(g, p):
     return dict(group=g, stratum="s", participant_key=p, episode_key=p,
                 need_observed=g!="COMPARISON", independent_recruitment=True,
                 lu_ref="LU1" if g=="LEAD" else None, exposure="x", constraint="c",
-                outcome="o", evidence_refs=["E1"])
+                outcome="o", evidence_refs=["E"+p])
 
 
 class TestTransferPropagation(unittest.TestCase):
     def test_group_contrasts_and_duplicate(self):
         rows = [cohort(g, str(i)) for i,g in enumerate(("LEAD","CURRENT_NEED","COMPARISON"))]
-        self.assertEqual(population(rows, {"E1"}, {"LU1"})["matched_strata"], 1)
-        self.assertEqual(population(rows[:2], {"E1"}, {"LU1"})["status"], "RECRUIT_MISSING_GROUPS")
+        self.assertEqual(population(rows, {"E0","E1","E2"}, {"LU1"})["matched_strata"], 1)
+        self.assertEqual(population(rows[:2], {"E0","E1","E2"}, {"LU1"})["status"], "RECRUIT_MISSING_GROUPS")
         with self.assertRaises(ValueError):
-            population(rows+[rows[0]], {"E1"}, {"LU1"})
+            population(rows+[rows[0]], {"E0","E1","E2"}, {"LU1"})
         with self.assertRaises(ValueError):
-            population(rows, {"E1"}, set())
+            population(rows, {"E0","E1","E2"}, set())
 
     def test_analog_rejects_structural_mismatch(self):
         d = dict(domain_key="D", abstraction="a", relationship="r", break_condition="b",
@@ -78,7 +78,7 @@ class TestTransferPropagation(unittest.TestCase):
     def test_integrated_packet_and_staleness(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            for name, value in {"evidence.json":[{"evidence_id":"E1"},{"evidence_id":"E2"}],
+            for name, value in {"evidence.json":[{"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},{"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}],
                                 "lu_episodes.json":[{"lu_id":"LU1","status":"QUALIFIED"}]}.items():
                 (root/name).write_text(json.dumps(value))
             r=reg()
@@ -88,6 +88,17 @@ class TestTransferPropagation(unittest.TestCase):
             result=evaluate(root,packet)
             self.assertEqual(result["authority"],"ANALYTICAL_ONLY")
             self.assertIn("Analytical only",dashboard(result))
+            sealed = seal_prediction(root,packet,8)
+            self.assertEqual(score_prediction(root,packet,sealed,sealed["digest"])["status"],"PENDING")
+            packet["series"].append(row(9))
+            scored = score_prediction(root,packet,sealed,sealed["digest"])
+            self.assertEqual(scored["status"],"SCORED_LOCAL_RECEIPT")
+            self.assertAlmostEqual(scored["losses"]["augmented"],(sealed["receipt"]["prediction"]["augmented"]-scored["outcome"])**2)
+            with self.assertRaises(ValueError):
+                score_prediction(root,packet,sealed,"wrong")
+            packet["series"][0]["mainstream"]["count"]=3
+            with self.assertRaises(ValueError):
+                score_prediction(root,packet,sealed,sealed["digest"])
             packet["registration"]["horizon"]=2
             with self.assertRaises(ValueError):
                 evaluate(root,packet)
@@ -95,6 +106,35 @@ class TestTransferPropagation(unittest.TestCase):
             (root/"evidence.json").write_text("[]")
             with self.assertRaises(ValueError):
                 evaluate(root,packet)
+
+    def test_synthetic_signal_gain_and_null(self):
+        # Generate a lead signal independent of the current mainstream rate.
+        # Target in the next period equals this signal exactly.
+        import random
+        rng = random.Random(317)
+        lead = [rng.randrange(2) for _ in range(100)]
+        rows = [row(i) for i in range(100)]
+        for i,r in enumerate(rows):
+            r["lead"]["count"] = 10*lead[i]
+            r["mainstream"]["count"] = 10*lead[i-1] if i else 0
+        registration = {**reg(), "first_origin": 30, "min_train": 20, "seasonal_period": 12}
+        result = forecasts(registration,rows,{"E1","E2"})
+        self.assertLess(result["augmented_brier"], .01)
+        self.assertGreater(result["brier_gain"], .1)
+        self.assertGreater(result["persistence_brier"], result["augmented_brier"])
+        # Constant lead predictor adds no information; ridge should allocate zero weight.
+        for r in rows:
+            r["lead"]["count"] = 0
+        null = forecasts(registration,rows,{"E1","E2"})
+        self.assertAlmostEqual(null["brier_gain"],0)
+        self.assertEqual(null["status"],"NO_MINIMUM_GAIN")
+
+    def test_common_coding_and_unknown(self):
+        rows = [cohort(g, str(i)) for i,g in enumerate(("LEAD","CURRENT_NEED","COMPARISON"))]
+        for r, code in zip(rows, ("PRESENT","UNKNOWN","ABSENT")):
+            r["codes"]={"principle":code}
+        result = population(rows,{"E0","E1","E2"},{"LU1"},["principle"])
+        self.assertEqual(result["stratum_codes"]["s"]["principle"]["CURRENT_NEED"]["UNKNOWN"],1)
 
     def test_packaged_mirror(self):
         for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md"):

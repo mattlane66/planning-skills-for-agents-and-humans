@@ -219,3 +219,6 @@ question context and preserve UNKNOWNs.
 ## Simulation-assisted research
 
 Turn an unresolved qualification claim into paired probes for LU1 advancement and LU2 benefit, with a possible refuter for each. Use plausibility scenarios to expose confounds such as resources, policy or access. If person-level modeling is eligible, a permissioned proxy can help choose a novel behavioral probe. Record the observed human outcome through normal registration and preserve unknown chronology, intent or qualification until verified. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+
+For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Recruit independently defined lead, current-need and comparison episodes; use common coding, retain missing strata and audit origin independence. Do not infer prevalence from these groups.
