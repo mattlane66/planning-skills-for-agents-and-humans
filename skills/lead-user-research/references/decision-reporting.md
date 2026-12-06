@@ -48,3 +48,15 @@ The existing validated transfer packet supplies coded cohort comparisons, regist
 Outward Decision Brief/HTML graphics use the same projection but require an explicit human reporting review of the exact transfer packet. Add optional decision_reporting to the packet with approved_by_human=true, rationale and basis_digest, computed by canonical_digest over the complete packet excluding decision_reporting. This is an output privacy approval, not a research gate or evidence promotion. Do not generate the approval on behalf of a human. Editing any cohort, registration or period invalidates approval. Each displayed datum's evidence must also survive the existing outward projection. The approval rationale and raw participant/episode/channel identifiers never appear in graphics. Without approval or valid visible evidence, omit the affected plots and explain the omission.
 
 These comparison plots do not infer prevalence from outcome-defined cohorts, treat lead and mainstream rates as identical measures, or label retrospective error as prospective validity. Additional general-purpose measurement and decision-action chart selection, PDF rendering, independent comprehension testing and longitudinal program-level visual comparisons remain open.
+
+
+## Fourth development increment: practical interview preparation and contrast portfolios
+
+The controller can recommend preparing a private portfolio when a live study has fieldwork-eligible questions and a candidate roster. This advisory does not advance phases. The CLI validates canonical state before either operation:
+
+    python lead-user-research/scripts/interview_portfolio.py STUDY PRIVATE_REVIEW_PACKET.json --prepare
+    python lead-user-research/scripts/interview_portfolio.py STUDY REVIEWED_PACKET.json PRIVATE_SHORTLIST.html --html
+
+Preparation uses exact existing candidate/source/episode pointers and shared evidence refs as seeds only. Every candidate remains unscored and access UNKNOWN. Review original evidence, add missing people and contrast cases, and complete weights, cost, grouping, role, access, mapping and neutral probes. Unlinked records stay visible. The shortlist can optionally expose the private candidate reference only when include_private_candidate_ref=true in the reviewed packet. It never reveals the grouping key and is not an outreach authorization.
+
+To request both a lead-user and a current-need perspective on one question, provide role_weights, e.g. {"QUALIFIED_LEAD": 3, "CURRENT_NEED": 3}, with total question weight 6. A candidate covers only their declared role slot; one person cannot fill two slots by appearing twice. A role QUALIFIED_LEAD requires the candidate reference to point to an already-qualified LU episode. Otherwise use a provisional role. Accessible original evidence and consequential claim-audit eligibility are required. Full question coverage means all declared slots are covered; uncovered slots are reported separately. This is maximum conditional weighted coverage, not measured expected information gain; independent corroboration, probability of useful response and empirically optimal weights are still unvalidated.

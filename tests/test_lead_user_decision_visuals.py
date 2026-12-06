@@ -7,7 +7,7 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 from decision_visuals import select, render, matrices, markdown_lines
-from interview_portfolio import plan
+from interview_portfolio import plan, prepare, render_private_html
 from study_fingerprint import study_fingerprint
 
 
@@ -74,10 +74,10 @@ class PortfolioTests(unittest.TestCase):
                      "observability": [{"observability_id": q, "decision_critical": True,
                                         "status": "NOT_OBSERVABLE", "resolution": "FIELDWORK_REFERRAL"}
                                        for q in ("O1", "O2", "O3")],
-                     "candidates": [{"candidate_id": c} for c in ("C1", "C2", "C3", "C4")],
+                     "candidates": [{"candidate_id": c, "candidate_ref": "E1"} for c in ("C1", "C2", "C3", "C4")],
                      "evidence": [{"evidence_id": "E1", "source_id": "SRC1",
                                    "evidence_basis": "REAL_HUMAN_TRACE"}],
-                     "sources": [{"source_id": "SRC1"}]}
+                     "sources": [{"source_id": "SRC1", "coverage": "FULL"}]}
             for name, value in state.items():
                 (root / (name + ".json")).write_text(json.dumps(value))
             def candidate(c, person, qs, access="POSSIBLE"):
@@ -102,6 +102,27 @@ class PortfolioTests(unittest.TestCase):
             result = plan(root, packet)
             self.assertEqual(["C3"], [r["candidate_id"] for r in result["selected"]])
             self.assertEqual(["O1"], result["uncovered_questions"])
+
+            seeds = prepare(root)
+            self.assertFalse(seeds["reviewed"])
+            self.assertEqual(["E1"], seeds["candidates"][0]["candidate_evidence_refs"])
+            self.assertIsNone(seeds["candidates"][0]["person_key"])
+            self.assertIsNone(seeds["questions"][0]["weight"])
+            self.assertIn("Who should we learn from next?", render_private_html(plan(root, packet)))
+            packet["candidates"][2]["person_key"] = "p3"
+            # Explicit contrast roles require distinct information targets.
+            packet["questions"] = [{"question_ref": "O1", "weight": 6, "rationale": "Contrast",
+                                    "role_weights": {"LEAD_USER_CANDIDATE": 3, "CURRENT_NEED": 3}}]
+            first = candidate("C1", "p1", ["O1"])
+            first["role"] = "LEAD_USER_CANDIDATE"
+            packet["candidates"] = [first, candidate("C3", "p3", ["O1"])]
+            result = plan(root, packet)
+            self.assertEqual(["C1", "C3"], [r["candidate_id"] for r in result["selected"]])
+            self.assertEqual(["O1"], result["covered_questions"])
+            packet["budget_minutes"] = 30
+            result = plan(root, packet)
+            self.assertEqual([], result["covered_questions"])
+            self.assertEqual(1, len(result["uncovered_slots"]))
             (root / "decision.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "Stale"):
                 plan(root, packet)

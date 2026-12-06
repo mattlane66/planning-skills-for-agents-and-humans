@@ -257,3 +257,5 @@ For consequential transfer/propagation claims, follow [the integrated procedure]
 ## Private interview portfolio (optional)
 
 When multiple fieldwork-eligible decision-critical uncertainties and candidates exist, use the reviewed candidate-question packet and bounded interview portfolio procedure in [decision reporting and interview portfolios](../references/decision-reporting.md). Review mapping, access, person grouping, evidence and neutral probes; the recommendation does not authorize outreach or qualify a person. After real fieldwork, update evidence through this phase and replan on the successor revision.
+
+Use the portfolio --prepare option to seed a review packet without guessing scores, access, grouping or probes. A reviewed contrast can require separate roles for the same unresolved question. The private HTML shortlist makes rationale, evidence refs, probes and uncovered contrast slots explicit. Reopen the original source before relying on a candidate mapping.

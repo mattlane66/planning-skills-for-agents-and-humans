@@ -14,6 +14,7 @@ from study_fingerprint import study_fingerprint
 from transfer_followup import route_actions
 from need_solution import validate_need_solution
 from research_method import select_method
+from interview_portfolio import preparation_available
 
 
 from research_refinements import pivotal_claim_blockers
@@ -82,6 +83,10 @@ def recommend(root: Path) -> dict[str, Any]:
         load_json(root, "evidence.json", []),
         load_json(root, "sources.json", []),
     )
+    if preparation_available(load_json(root, "manifest.json", {}),
+                             load_json(root, "observability.json", []), load_json(root, "candidates.json", [])):
+        gate["interview_portfolio"] = {"status": "PREPARE_REVIEW", "authority": "RECOMMENDATION_ONLY",
+                                       "action": "Prepare a private candidate-question roster, inspect originals and review contrast slots, costs, access and probes before selection."}
     if gate["state"] == "READY":
         try:
             gate["research_method"] = select_method(

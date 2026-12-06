@@ -1,16 +1,20 @@
 """Private, reviewed interview-portfolio recommendation. No recruitment or evidence promotion."""
 
 import argparse
+from html import escape
 from itertools import combinations
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 
 from study_fingerprint import study_fingerprint
+from research_refinements import claim_can_support_decision
 
 HUMAN_BASES = {"REAL_HUMAN_TRACE", "REAL_HUMAN_STATEMENT", "REAL_HUMAN_ARTIFACT",
                "INDEPENDENT_OBSERVATION", "EVENT_LOG"}
-ROLES = {"LEAD_USER_CANDIDATE", "CURRENT_NEED", "COMPARISON", "REFERRAL", "ADVANCED_ANALOG"}
+ROLES = {"QUALIFIED_LEAD", "LEAD_USER_CANDIDATE", "CURRENT_NEED", "COMPARISON", "REFERRAL", "ADVANCED_ANALOG"}
 
 
 def require(ok, message):
@@ -18,8 +22,11 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def read(root, name):
-    return json.loads((root / name).read_text(encoding="utf-8"))
+def read(root, name, default=None):
+    path = root / name
+    if default is not None and not path.is_file():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def index(rows, key):
@@ -30,6 +37,69 @@ def index(rows, key):
 
 def positive(value):
     return type(value) is int and value > 0
+
+
+def fieldwork_eligible(q):
+    return (q.get("decision_critical") is True
+            and q.get("resolution") in {"OPEN", "FIELDWORK_REFERRAL"}
+            and q.get("status") in {"PARTIALLY_OBSERVABLE", "NOT_OBSERVABLE"})
+
+
+def usable_evidence(row, sources):
+    return (row.get("evidence_basis") in HUMAN_BASES and claim_can_support_decision(row)
+            and sources.get(row.get("source_id"), {}).get("coverage") in {"FULL", "PARTIAL"})
+
+
+def preparation_available(manifest, questions, candidates):
+    """Advisory only; never advances a phase or grants permission."""
+    return (manifest.get("fixture_type") == "NONE" and bool(candidates)
+            and any(fieldwork_eligible(q) for q in questions))
+
+
+def prepare(root):
+    """Expose source-linked seed mappings for review, not a scored shortlist."""
+    revision = study_fingerprint(root)
+    require(read(root, "manifest.json").get("fixture_type") == "NONE", "Live study required")
+    questions = [q for q in read(root, "observability.json") if fieldwork_eligible(q)]
+    candidates = index(read(root, "candidates.json"), "candidate_id")
+    evidence = index(read(root, "evidence.json"), "evidence_id")
+    sources = index(read(root, "sources.json"), "source_id")
+    episodes = index(read(root, "lu_episodes.json", []), "lu_id")
+    known = {ref: row for ref, row in evidence.items() if usable_evidence(row, sources)}
+    roster = []
+    for ref, row in sorted(candidates.items()):
+        pointer = row.get("candidate_ref")
+        require(isinstance(pointer, str) and pointer.strip(), "Candidate reference required")
+        ep = episodes.get(pointer, {})
+        links = set()
+        if pointer in known:
+            links.add(pointer)
+        if ep:
+            links.update(e for e in ep.get("lu1_evidence", []) + ep.get("lu2_evidence", []) if e in known)
+        links.update(e for e, data in known.items()
+                     if data.get("lu_id") == pointer or data.get("source_id") == pointer
+                     or data.get("user_entity") == pointer)
+        if ep:
+            links.update(e for e, data in known.items() if data.get("lu_id") == ep.get("lu_id"))
+        suggestions = []
+        for q in questions:
+            overlap = sorted(links.intersection(q.get("evidence_refs", [])))
+            if overlap:
+                suggestions.append({"question_ref": q["observability_id"], "evidence_refs": overlap,
+                                    "basis": "SHARED_RECORDED_EVIDENCE_NOT_INFORMATION_GAIN"})
+        roster.append({"candidate_id": ref, "disposition": row.get("disposition", "UNKNOWN"),
+                       "discovery_path": row.get("discovery_path", "UNKNOWN"),
+                       "qualification": ep.get("status", "UNKNOWN"),
+                       "candidate_evidence_refs": sorted(links), "question_seeds": suggestions,
+                       "role": None, "access": "UNKNOWN", "cost_minutes": None,
+                       "person_key": None, "questions": []})
+    require(study_fingerprint(root) == revision, "Study changed during preparation")
+    return {"study_fingerprint": revision, "reviewed": False, "review_rationale": "",
+            "budget_minutes": None, "authority": "REVIEW_REQUIRED",
+            "limit": "Exact reference and shared-evidence seeds are not proof of relevance, accessibility, identity or interview information value. Review originals; investigate unlinked and contrasting cases. No automatic weights, person grouping, probes or permission.",
+            "questions": [{"question_ref": q["observability_id"], "question": q.get("question", "UNKNOWN"),
+                           "weight": None, "rationale": "", "role_weights": {}} for q in questions],
+            "candidates": roster}
 
 
 def plan(root, packet):
@@ -44,17 +114,27 @@ def plan(root, packet):
     candidates = index(read(root, "candidates.json"), "candidate_id")
     evidence = index(read(root, "evidence.json"), "evidence_id")
     sources = index(read(root, "sources.json"), "source_id")
+    episodes = index(read(root, "lu_episodes.json", []), "lu_id")
     weights = {}
+    slots_by_question = {}
     for row in packet["questions"]:
         ref = row["question_ref"]
         q = questions.get(ref, {})
-        require(ref not in weights and q.get("decision_critical") is True
-                and q.get("resolution") in {"OPEN", "FIELDWORK_REFERRAL"}
-                and q.get("status") in {"PARTIALLY_OBSERVABLE", "NOT_OBSERVABLE"},
+        require(ref not in slots_by_question and fieldwork_eligible(q),
                 "Question is not an unresolved, fieldwork-eligible decision-critical gap")
         require(positive(row["weight"]) and isinstance(row.get("rationale"), str)
                 and row["rationale"].strip(), "Explicit reviewed relative question priority required")
-        weights[ref] = row["weight"]
+        role_weights = row.get("role_weights", {})
+        require(isinstance(role_weights, dict), "Role weights must be a mapping")
+        if role_weights:
+            require(all(role in ROLES and positive(w) for role, w in role_weights.items())
+                    and sum(role_weights.values()) == row["weight"],
+                    "Declared contrast-role weights must be positive and sum to the question weight")
+            slots = {(ref, role): w for role, w in role_weights.items()}
+        else:
+            slots = {(ref, "ANY"): row["weight"]}
+        weights.update(slots)
+        slots_by_question[ref] = set(slots)
     require(weights, "At least one fieldwork question required")
     eligible, excluded, seen = [], [], set()
     roster = packet["candidates"]
@@ -65,32 +145,38 @@ def plan(root, packet):
         seen.add(ref)
         require(isinstance(row.get("person_key"), str) and row["person_key"].strip(),
                 "Reviewed same-person grouping is required")
-        require(row.get("role") in ROLES and positive(row.get("cost_minutes")), "Invalid role or cost")
+        role = row.get("role")
+        require(role in ROLES and positive(row.get("cost_minutes")), "Invalid role or cost")
+        ep = episodes.get(candidates[ref].get("candidate_ref"), {})
+        if role == "QUALIFIED_LEAD":
+            require(ep.get("status") == "QUALIFIED", "Qualified lead role requires an existing qualified episode reference")
         require(row.get("access") in {"POSSIBLE", "UNKNOWN", "UNAVAILABLE"}, "Invalid access status")
-        mapping = {}
+        mapping, coverage = {}, set()
         for item in row["questions"]:
             qref = item["question_ref"]
-            require(qref in weights and qref not in mapping, "Unknown or repeated candidate question")
+            require(qref in slots_by_question and qref not in mapping, "Unknown or repeated candidate question")
+            slot = (qref, "ANY") if (qref, "ANY") in weights else (qref, role)
+            require(slot in weights, "Candidate role is outside the declared question contrast")
             refs = item["evidence_refs"]
             require(isinstance(refs, list) and refs and all(isinstance(x, str) for x in refs)
                     and len(set(refs)) == len(refs), "Distinct evidence references required")
-            require(all(evidence.get(x, {}).get("evidence_basis") in HUMAN_BASES
-                        and evidence[x].get("source_id") in sources for x in refs),
-                    "Candidate-question mapping must cite real human evidence")
+            require(all(usable_evidence(evidence.get(x, {}), sources) for x in refs),
+                    "Candidate-question mapping must cite real human evidence from accessible sources")
             require(isinstance(item.get("rationale"), str) and item["rationale"].strip()
                     and isinstance(item.get("probe"), str) and item["probe"].strip(),
                     "Reviewed information rationale and neutral interview probe required")
             mapping[qref] = {"question_ref": qref, "evidence_refs": sorted(refs),
                              "rationale": item["rationale"], "probe": item["probe"]}
+            coverage.add(slot)
         require(mapping, "Candidate must address an eligible question")
         if row["access"] != "POSSIBLE":
             excluded.append({"candidate_id": ref, "reason": "ACCESS_" + row["access"]})
         elif row["cost_minutes"] > budget:
             excluded.append({"candidate_id": ref, "reason": "OVER_BUDGET"})
         else:
-            eligible.append({"candidate_id": ref, "person_key": row["person_key"],
-                             "role": row["role"], "cost_minutes": row["cost_minutes"],
-                             "questions": mapping})
+            eligible.append({"candidate_id": ref, "person_key": row["person_key"], "role": role,
+                             "qualification": ep.get("status", "UNKNOWN"), "cost_minutes": row["cost_minutes"],
+                             "questions": mapping, "coverage": coverage})
     eligible.sort(key=lambda row: row["candidate_id"])
     best_key, best, covered = (0, 0, 0), (), set()
     for size in range(1, len(eligible) + 1):
@@ -98,40 +184,83 @@ def plan(root, packet):
             cost = sum(row["cost_minutes"] for row in group)
             if cost > budget or len({row["person_key"] for row in group}) != size:
                 continue
-            qs = {q for row in group for q in row["questions"]}
-            key = (sum(weights[q] for q in qs), -cost, -size)
+            targets = {slot for row in group for slot in row["coverage"]}
+            key = (sum(weights[slot] for slot in targets), -cost, -size)
             if key > best_key:
-                best_key, best, covered = key, group, qs
+                best_key, best, covered = key, group, targets
     selected_ids = {row["candidate_id"] for row in best}
-    selected = [{k: row[k] for k in ("candidate_id", "role", "cost_minutes")} |
+    selected = [{k: row[k] for k in ("candidate_id", "role", "qualification", "cost_minutes")} |
                 {"questions": [row["questions"][q] for q in sorted(row["questions"])]} for row in best]
+    if packet.get("include_private_candidate_ref") is True:
+        for row in selected:
+            row["private_candidate_ref"] = candidates[row["candidate_id"]]["candidate_ref"]
     require(study_fingerprint(root) == revision, "Study changed during planning")
+    full = {q for q, slots in slots_by_question.items() if slots <= covered}
     return {"study_fingerprint": revision, "authority": "RECOMMENDATION_ONLY",
-            "objective": "Maximum reviewed weighted unique question coverage under minute budget; ties prefer lower cost, fewer people, then stable ID order.",
+            "objective": "Maximum reviewed weighted unique question/contrast-slot coverage under minute budget; ties prefer lower cost, fewer people, then stable ID order.",
             "limit": "Coverage is a reviewed possibility, not predicted interview success, qualification, measured information gain or permission to contact. Weights, grouping, accessibility, cost and probe neutrality require human review.",
             "budget_minutes": budget, "selected_minutes": -best_key[1],
-            "covered_weight": best_key[0], "covered_questions": sorted(covered),
-            "uncovered_questions": sorted(weights.keys() - covered),
+            "covered_weight": best_key[0], "covered_questions": sorted(full),
+            "uncovered_questions": sorted(slots_by_question.keys() - full),
+            "uncovered_slots": [{"question_ref": q, "role": role, "weight": weights[q, role]}
+                                for q, role in sorted(weights.keys() - covered)],
             "selected": selected, "excluded": excluded + [
                 {"candidate_id": row["candidate_id"], "reason": "NOT_IN_MAX_COVERAGE_PORTFOLIO"}
                 for row in eligible if row["candidate_id"] not in selected_ids]}
 
 
+def render_private_html(result):
+    e = lambda value: escape(str(value), quote=True)
+    out = ["<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>",
+           "<title>Private interview portfolio</title><style>body{max-width:56rem;margin:2rem auto;padding:1rem;font:16px/1.5 system-ui}"
+           "article{border-top:1px solid #aaa;padding-top:1rem;margin:1rem 0;overflow-wrap:anywhere}dt{font-weight:bold}dd{margin:0 0 .5rem}</style>",
+           "<h1>Who should we learn from next?</h1><p>Private · recommendation only · no consent or outreach granted.</p>",
+           "<p>" + e(result["objective"]) + "</p><p>" + e(result["limit"]) + "</p>",
+           "<p>Selected minutes: " + str(result["selected_minutes"]) + " / " + str(result["budget_minutes"]) +
+           " · reviewed coverage weight: " + str(result["covered_weight"]) + "</p>"]
+    for row in result["selected"]:
+        out.append("<article><h2>" + e(row["candidate_id"]) + "</h2><p>" + e(row["role"]) + " · " +
+                   e(row["qualification"]) + " · " + str(row["cost_minutes"]) + " min</p>")
+        if "private_candidate_ref" in row:
+            out.append("<p>Private candidate reference: " + e(row["private_candidate_ref"]) + "</p>")
+        for item in row["questions"]:
+            out.append("<h3>" + e(item["question_ref"]) + "</h3><dl><dt>Why this person?</dt><dd>" +
+                       e(item["rationale"]) + "</dd><dt>Evidence</dt><dd>" + e(", ".join(item["evidence_refs"])) +
+                       "</dd><dt>Neutral probe</dt><dd>" + e(item["probe"]) + "</dd></dl>")
+        out.append("</article>")
+    out.append("<h2>Still to learn</h2><ul>")
+    out.extend("<li>" + e(row["question_ref"] + " · " + row["role"]) + "</li>" for row in result["uncovered_slots"])
+    out.append("</ul><h2>Not selected or inaccessible</h2><ul>")
+    out.extend("<li>" + e(row["candidate_id"] + " · " + row["reason"]) + "</li>" for row in result["excluded"])
+    out.append("</ul></html>")
+    return "".join(out)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
-    parser.add_argument("packet", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("packet", type=Path, help="Reviewed packet, or output path with --prepare")
+    parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument("--prepare", action="store_true")
+    parser.add_argument("--html", action="store_true")
     args = parser.parse_args()
     try:
         root = args.workspace.resolve()
-        output = args.output.resolve()
+        require((args.output is None and not args.html) if args.prepare else args.output is not None,
+                "Use STUDY OUTPUT --prepare, or STUDY PACKET OUTPUT [--html]")
+        output = (args.packet if args.prepare else args.output).resolve()
         require(not output.is_relative_to(root), "Private output must be outside the study")
-        result = plan(root, json.loads(args.packet.read_text(encoding="utf-8")))
+        check = subprocess.run([sys.executable, str(Path(__file__).with_name("validate_study.py")),
+                                str(root), "--state-only"], capture_output=True, text=True)
+        require(check.returncode == 0, "Canonical study must pass state-only validation before portfolio work")
+        result = prepare(root) if args.prepare else plan(root, json.loads(args.packet.read_text(encoding="utf-8")))
         fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(result, f, indent=2, ensure_ascii=False)
-            f.write("\n")
+            if args.html:
+                f.write(render_private_html(result))
+            else:
+                json.dump(result, f, indent=2, ensure_ascii=False)
+                f.write("\n")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         parser.error(str(exc))
 
