@@ -131,3 +131,29 @@ selection, missingness, clustering and stability assumptions. The controller
 routes observed deterioration to investigation and retains existing registrations.
 Neither the dashboard nor this diagnostic changes forecast predictions,
 receipt scoring, canonical evidence, or scientific acceptance.
+
+## Approved batch collection of reviewed longitudinal exports
+
+For source systems that already produce reviewed normalized exports, place completed
+CSV files in a private local directory (POSIX mode 0700). Freeze a manifest:
+
+~~~json
+{"schema":"lur-reviewed-export-batch-v1","prior_packet_digest":"sha256:...","successor_evidence_digest":"sha256:...","captures":[{"filename":"period-9.csv","sha256":"64 lowercase hexadecimal characters"}]}
+~~~
+
+The manifest lists only reviewed exports in increasing calendar order and binds the
+prior packet and successor evidence. Retain its canonical digest independently.
+Run:
+
+~~~sh
+python lead-user-research/scripts/propagation_batch.py PRIOR SUCCESSOR --inbox PRIVATE_EXPORTS --manifest MANIFEST.json --expected MANIFEST_DIGEST --output PRIVATE_NEW_STAGE.json
+~~~
+
+The command reads exactly listed regular files, checks file hashes and resource
+limits, rejects duplicate or overlapping periods, and stages one candidate with
+individual capture receipts. Unlisted files are not read. Both workspaces remain
+unchanged. Supply the successor's canonical reviewed source/evidence registries
+before staging; the batch does not manufacture evidence or reinterpret counts.
+This supports repeatable acquisition of authorized local source exports, not a
+live external connector, unattended schedule, external timestamp custody or
+automatic promotion of the candidate.

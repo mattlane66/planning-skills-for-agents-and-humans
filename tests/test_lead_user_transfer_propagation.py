@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "lead-user-research" / "scripts"))
 from transfer_propagation import analogs, forecasts, population, evaluate, dashboard, FILE, seal_prediction, score_prediction
 from study_fingerprint import canonical_digest, evidence_fingerprint, study_fingerprint
 from program_propagation import monitor, render_monitor
-from propagation_ingest import FIELDS, parse_capture, stage
+from propagation_ingest import FIELDS, parse_capture, stage, stage_batch, collect_batch
 from transfer_followup import proposals, route_actions, select
 from analog_discovery import open_plan, domain_review
 from forecast_diagnostics import calibration, drift, dependence_sensitivity
@@ -429,8 +429,60 @@ class TestTransferPropagation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 forecasts({**r,"diagnostics":{**cfg,**bad}},[],{"E1","E2"})
 
+    def test_approved_export_batch_retains_capture_lineage(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            prior, successor, inbox = parent/"prior", parent/"successor", parent/"inbox"
+            inbox.mkdir(mode=0o700)
+            for root in (prior, successor):
+                root.mkdir()
+                (root/"sources.json").write_text(json.dumps([
+                    {"source_id":"SRC1"}, {"source_id":"SRC2"}]))
+                (root/"evidence.json").write_text(json.dumps([
+                    {"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},
+                    {"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}]))
+                (root/"lu_episodes.json").write_text("[]")
+            r = reg()
+            packet = dict(version=1,evidence_digest=evidence_fingerprint(prior),
+                          registration=r,registration_digest=canonical_digest(r),
+                          cohorts=[],analogs=[],series=[row(i) for i in range(9)])
+            (prior/FILE).write_text(json.dumps(packet))
+            sealed = seal_prediction(prior,packet,8)
+            header=",".join(FIELDS)+"\n"
+            captures=[]
+            for p in (9,10):
+                name=f"period-{p}.csv"
+                raw=(header+f"{p},E1,8,10,{p},M,E1,0,10,{p},L,E2\n").encode()
+                (inbox/name).write_bytes(raw)
+                captures.append({"filename":name,"sha256":hashlib.sha256(raw).hexdigest()})
+            (inbox/"unapproved.csv").write_text("not a measurement")
+            manifest={"schema":"lur-reviewed-export-batch-v1","prior_packet_digest":canonical_digest(packet),
+                      "successor_evidence_digest":evidence_fingerprint(successor),"captures":captures}
+            expected=canonical_digest(manifest)
+            before=(study_fingerprint(prior),study_fingerprint(successor))
+            candidate,receipt=stage_batch(prior,successor,inbox,manifest,expected)
+            self.assertEqual(candidate["series"][:-2],packet["series"])
+            self.assertEqual(receipt["appended_periods"],[9,10])
+            self.assertEqual([c["sha256"] for c in receipt["captures"]],[c["sha256"] for c in captures])
+            self.assertEqual(score_prediction(successor,candidate,sealed,sealed["digest"])["status"],
+                             "SCORED_LOCAL_RECEIPT")
+            self.assertEqual(before,(study_fingerprint(prior),study_fingerprint(successor)))
+            self.assertFalse((successor/FILE).exists())
+            with self.assertRaises(ValueError):
+                collect_batch(inbox,manifest,"wrong")
+            reversed_manifest={**manifest,"captures":list(reversed(captures))}
+            with self.assertRaisesRegex(ValueError,"non-overlapping"):
+                collect_batch(inbox,reversed_manifest,canonical_digest(reversed_manifest))
+            traversal={**manifest,"captures":[{**captures[0],"filename":"../period-9.csv"}]}
+            with self.assertRaises(ValueError):
+                collect_batch(inbox,traversal,canonical_digest(traversal))
+            (inbox/captures[0]["filename"]).write_text("changed")
+            with self.assertRaisesRegex(ValueError,"checksum"):
+                stage_batch(prior,successor,inbox,manifest,expected)
+
     def test_packaged_mirror(self):
-        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/forecast_diagnostics.py","scripts/analog_discovery.py","prompts/phase-b-discover.md","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
+        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/propagation_batch.py","scripts/transfer_followup.py","scripts/forecast_diagnostics.py","scripts/analog_discovery.py","prompts/phase-b-discover.md","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
             self.assertEqual((ROOT/"lead-user-research"/rel).read_bytes(),
                              (ROOT/"skills"/"lead-user-research"/rel).read_bytes())
 
