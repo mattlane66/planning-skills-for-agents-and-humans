@@ -22,6 +22,8 @@ from counterfactuals import inspect as inspect_counterfactuals
 from transfer_propagation import inspect as inspect_transfer, summary as transfer_summary
 from simulation_handoff import inspect as inspect_simulation
 from study_fingerprint import study_fingerprint
+from decision_visuals import markdown_lines as decision_comparison_lines
+from research_frontier import OutwardText, project, read_state
 
 
 def load(root: Path, name: str, default: Any) -> Any:
@@ -558,6 +560,11 @@ def render(root: Path) -> str:
 
     principles = load(root, "principles.json", [])
     lines += optional_analysis_lines(root, hypotheses, needs, principles, outward)
+
+    if outcome.get("status") and (root / "manifest.json").is_file():
+        state = read_state(root)
+        projection = project(state, OutwardText([state]), "study-1")
+        lines += decision_comparison_lines(projection, outward)
 
     lines += ["## Evidence drill-down", ""]
     drill_evidence_refs: list[str] = []

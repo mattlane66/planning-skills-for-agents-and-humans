@@ -6,7 +6,7 @@ import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from decision_visuals import select, render
+from decision_visuals import select, render, matrices, markdown_lines
 from interview_portfolio import plan
 from study_fingerprint import study_fingerprint
 
@@ -43,6 +43,27 @@ class DecisionVisualTests(unittest.TestCase):
         study["records"] = [node("h", "Hypothesis", {}, {"evidence_for": ["e"]}),
                             node("e", "Evidence", {})]
         self.assertIn("Non-empirical", render([study]))
+
+
+    def test_matrix_preserves_unknowns_and_markdown_parity(self):
+        study = {"id": "s", "decision": {}, "scope": "LIVE_STUDY",
+                 "decision_result": {"status": "TEST"}, "records": [
+            node("n", "Need", {"concept_gate_status": "PASS", "statement": "Gap"}),
+            node("r1", "Research fit criterion", {"status": "PASS", "requirement": "Criterion one"}, {"need_id": ["n"]}),
+            node("r2", "Research fit criterion", {"status": "PASS"}, {"need_id": ["n"]}),
+            node("r3", "Research fit criterion", {"status": "PROVISIONAL"}, {"need_id": ["n"]}),
+            node("m1", "Research mechanism", {"mechanism": "One"}, {"need_id": ["n"], "requirement_ids": ["r1"]}),
+            node("m2", "Research mechanism", {"mechanism": "Two"}, {"need_id": ["n"], "criteria_not_met": ["r1", "r2"],
+                                                                 "requirement_ids": ["r2"]})]}
+        fits = matrices(study)
+        self.assertEqual([["MET", "NOT MET"], ["UNKNOWN", "UNKNOWN"]], [r["cells"] for r in fits[0]["rows"]])
+        self.assertIn("fit-not-met", render([study]))
+        md = "\n".join(markdown_lines(study, str))
+        self.assertIn("| r1 — Criterion one | MET | NOT MET |", md)
+        self.assertIn("| r2 — r2 | UNKNOWN | UNKNOWN |", md)
+        self.assertNotIn("r3", md)
+        study["records"][0]["fields"]["concept_gate_status"] = "FAIL"
+        self.assertEqual([], matrices(study))
 
 
 class PortfolioTests(unittest.TestCase):

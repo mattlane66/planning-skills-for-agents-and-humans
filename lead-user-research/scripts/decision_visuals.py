@@ -58,8 +58,8 @@ def render(studies):
     out = []
     esc = lambda v: escape(str(v), quote=True)
     for study in studies:
-        charts = select(study)
-        if not charts:
+        charts, fits = select(study), matrices(study)
+        if not charts and not fits:
             continue
         nodes = {n["anchor"]: n for n in study["records"]}
         out.append('<section class="decision-visuals" aria-label="Decision evidence graphics">')
@@ -87,5 +87,92 @@ def render(studies):
                 out.append('</div>')
             out.append('<figcaption><p>' + esc(chart["interpretation"]) + '</p><p><strong>Decision use:</strong> ' +
                        esc(chart["implication"]) + '</p></figcaption></figure>')
+        out.extend(render_matrix(fit, esc) for fit in fits)
         out.append('</section>')
+    return "".join(out)
+
+
+def matrices(study):
+    """Compare recorded PASS requirements with explicitly recorded mechanism fit."""
+    if not study.get("decision_result", {}).get("status"):
+        return []
+    nodes = {n["anchor"]: n for n in study["records"]}
+    result = []
+    for need in nodes.values():
+        if need["kind"] != "Need" or need["fields"].get("concept_gate_status") != "PASS":
+            continue
+        anchor = need["anchor"]
+        criteria = [n for n in nodes.values() if n["kind"] == "Research fit criterion"
+                    and n["fields"].get("status") == "PASS" and anchor in n["refs"].get("need_id", [])]
+        concepts = [n for n in nodes.values() if n["kind"] == "Research mechanism"
+                    and anchor in n["refs"].get("need_id", [])]
+        if not criteria or len(concepts) < 2:
+            continue
+        rows = []
+        for criterion in criteria:
+            cells = []
+            for concept in concepts:
+                positive = criterion["anchor"] in concept["refs"].get("requirement_ids", [])
+                negative = criterion["anchor"] in concept["refs"].get("criteria_not_met", [])
+                cells.append("MET" if positive and not negative else "NOT MET" if negative and not positive else "UNKNOWN")
+            rows.append({"anchor": criterion["anchor"], "label": criterion["fields"].get("requirement", criterion["id"]),
+                         "cells": cells})
+        result.append({"anchor": anchor, "label": need["fields"].get("statement", need["id"]),
+                       "concepts": [{"anchor": c["anchor"], "label": c["fields"].get("mechanism", c["id"]),
+                                     "status": c["fields"].get("selection_status", "UNKNOWN")} for c in concepts],
+                       "rows": rows})
+    return result
+
+
+FIT_LIMIT = ("Cells are recorded research-local fit judgments, not measured product performance. "
+             "Unknown or conflicting links remain UNKNOWN. Do not sum cells or select a mechanism automatically.")
+FIT_ACTION = "Compare unmet requirements, assumptions and evidence before human mechanism selection or a discriminating test."
+
+
+def markdown_lines(study, esc):
+    """The canonical brief records the same numbers and cells as the interactive view."""
+    charts, fits = select(study), matrices(study)
+    if not charts and not fits:
+        return []
+    nodes = {n["anchor"]: n for n in study["records"]}
+    lines = ["## Decision evidence comparisons", ""]
+    if study.get("scope") != "LIVE_STUDY":
+        lines += ["Non-empirical or unclassified study. Do not interpret these counts as live evidence.", ""]
+    for chart in charts:
+        lines += ["### " + esc(chart["question"]), "", esc(chart["unit"]), "",
+                  "| Record | Recorded status | " + " | ".join(esc(s) for s in chart["series"]) + " |",
+                  "| --- | --- | --- | --- |"]
+        for row in chart["rows"]:
+            values = [esc(nodes[row["anchor"]]["id"] + " — " + row["label"]), esc(row["status"])]
+            for series in row["series"]:
+                values.append(str(len(series)) + (" (" + ", ".join(esc(nodes[a]["id"]) for a in series) + ")" if series else ""))
+            lines.append("| " + " | ".join(values) + " |")
+        lines += ["", esc(chart["interpretation"]), "", "**Decision use:** " + esc(chart["implication"]), ""]
+    for fit in fits:
+        lines += ["### Which mechanisms meet the recorded requirements?", "", esc(fit["label"]), "",
+                  "| Requirement | " + " | ".join(esc(nodes[c["anchor"]]["id"] + " — " + c["label"] + " (" + c["status"] + ")") for c in fit["concepts"]) + " |",
+                  "| --- |" + " --- |" * len(fit["concepts"])]
+        for row in fit["rows"]:
+            lines.append("| " + esc(nodes[row["anchor"]]["id"] + " — " + row["label"]) + " | " + " | ".join(row["cells"]) + " |")
+        lines += ["", FIT_LIMIT, "", "**Decision use:** " + FIT_ACTION, ""]
+    return lines
+
+
+def render_matrix(fit, esc):
+    def link(anchor, label):
+        return '<a href="#' + esc(anchor) + '">' + esc(label) + '</a>'
+    out = ['<figure class="decision-chart"><h3>Which mechanisms meet the recorded requirements?</h3><p>' +
+           link(fit["anchor"], fit["label"]) + '</p><div class="decision-matrix"><table><thead><tr><th scope="col">Requirement</th>']
+    for concept in fit["concepts"]:
+        out.append('<th scope="col">' + link(concept["anchor"], concept["label"]) + '<p class="where">' +
+                   esc(concept["status"]) + '</p></th>')
+    out.append('</tr></thead><tbody>')
+    for row in fit["rows"]:
+        out.append('<tr><th scope="row">' + link(row["anchor"], row["label"]) + '</th>')
+        for value in row["cells"]:
+            style = {"MET": "met", "NOT MET": "not-met", "UNKNOWN": "unknown"}[value]
+            out.append('<td class="fit-' + style + '">' + value + '</td>')
+        out.append('</tr>')
+    out.append('</tbody></table></div><figcaption><p>' + FIT_LIMIT +
+               '</p><p><strong>Decision use:</strong> ' + FIT_ACTION + '</p></figcaption></figure>')
     return "".join(out)
