@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from evidence_followup import followup_actions
+from transfer_propagation import inspect as inspect_transfer
 from need_solution import validate_need_solution
 from research_method import select_method
 
@@ -88,6 +89,11 @@ def recommend(root: Path) -> dict[str, Any]:
                 "status": "INVALID_FOCUS", "method": None,
                 "reason": str(exc), "action": "Repair or remove the optional research focus before using it.",
             }
+    transfer, transfer_errors = inspect_transfer(root)
+    if transfer is not None:
+        gate["transfer_followups"] = transfer["next_moves"]
+    elif transfer_errors:
+        gate["transfer_followups"] = ["Repair or archive invalid or stale transfer diagnostic before use."]
     return gate
 
 
@@ -425,6 +431,7 @@ def render_text(value: dict[str, Any]) -> str:
     if method := value["research_method"]:
         lines.extend((f"Research method: {method['method'] or 'None'} ({method['status']})", method["action"], method["reason"]))
         lines.extend(f"- {name}: {reason}" for name, reason in method.get("deferred", {}).items())
+    lines.extend(f"- Transfer diagnostic: {item}" for item in value.get("transfer_followups", []))
     return "\n".join(lines)
 
 

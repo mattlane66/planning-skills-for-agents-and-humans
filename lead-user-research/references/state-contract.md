@@ -794,3 +794,7 @@ A Q row can carry pair_discovery:
 ```
 
 Directions: NEED_LED | SOLUTION_LED | PAIR_LED. Use DISCOVERY_SIGNAL or CONTEXT for Q evidentiary role. Empty pairs are valid negative results. OBSERVED requires actual human E refs, not solely NONHUMAN_CONTEXT or generated material. FORMULATED / NOT_FORMULATED requires human origin refs and an observed pairing. Viability: UNKNOWN | PLAUSIBLE | CONTRADICTED | OBSERVED_CONTEXT_ONLY; the last requires OBSERVED and never implies target-market viability. Record uncertainty as UNKNOWN, not invented facts. The pair IDs projected by the frontier are Q-local indices, not promotable research IDs. Reuse E/H/N/P and change records for downstream judgments. Existing decision, coverage and search registries already participate in the evidence fingerprint.
+
+## Integrated transfer and propagation diagnostic
+
+Optional `transfer-propagation.json` is described in [transfer-propagation.md](transfer-propagation.md). It binds to canonical evidence state, contributes to the report fingerprint only, and never changes freeze or qualification. Invalid or stale packets require repair or archival; diagnostic outcomes do not set transferability or propagation grades.

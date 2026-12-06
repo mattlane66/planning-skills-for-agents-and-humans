@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from counterfactuals import inspect as inspect_counterfactuals
+from transfer_propagation import inspect as inspect_transfer
 from need_solution import validate_need_solution
 from research_refinements import (
     claim_can_support_decision, pivotal_claim_blockers, validate_analog, validate_claim_audit,
@@ -1649,6 +1650,8 @@ def main() -> int:
                     f"{evidence_row.get('evidence_id')}"
                 )
 
+    _, transfer_errors = inspect_transfer(root)
+    errors.extend(transfer_errors)
     comparisons, comparison_errors = inspect_counterfactuals(root)
     errors.extend(comparison_errors)
     for comparison in comparisons:
@@ -1656,7 +1659,7 @@ def main() -> int:
             warnings.append(f'{comparison["scenario"]["scenario_id"]} is {comparison["status"]}')
 
     if decision_brief_text:
-        optional_report = any((root / name).exists() for name in ("counterfactuals.json", "simulation.json"))
+        optional_report = any((root / name).exists() for name in ("counterfactuals.json", "simulation.json", "transfer-propagation.json"))
         if optional_report and not errors:
             if decision_brief_text != render(root):
                 errors.append("Decision Brief differs from the canonical render of authoritative state")

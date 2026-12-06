@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Read-only integrated transfer and forecasting diagnostics; never promotes evidence."""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import math
+from pathlib import Path
+from statistics import mean
+
+from study_fingerprint import canonical_digest, evidence_fingerprint
+
+FILE = "transfer-propagation.json"
+GROUPS = ("LEAD", "CURRENT_NEED", "COMPARISON")
+DIMENSIONS = ("relationship", "constraint_intensity", "incentive", "access", "target_fit")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def number(x, lo=0, hi=1):
+    return type(x) in (int, float) and math.isfinite(x) and lo <= x <= hi
+
+
+def integer(x):
+    return type(x) is int and x >= 0
+
+
+def nonempty(x):
+    return isinstance(x, str) and bool(x.strip())
+
+
+def load(root, name):
+    return json.loads((root / name).read_text(encoding="utf-8"))
+
+
+def references(row, known):
+    refs = row.get("evidence_refs")
+    require(isinstance(refs, list) and bool(refs) and
+            all(isinstance(ref, str) and ref in known for ref in refs),
+            "missing or unknown atomic evidence references")
+    return refs
+
+
+def population(rows, known, qualified):
+    require(isinstance(rows, list), "cohorts must be a list")
+    people = set()
+    strata = {}
+    for row in rows:
+        references(row, known)
+        group = row["group"]
+        require(group in GROUPS and nonempty(row["stratum"]) and
+                nonempty(row["episode_key"]) and nonempty(row["participant_key"]),
+                "invalid cohort record")
+        require(row["participant_key"] not in people, "duplicate participant across cohorts")
+        people.add(row["participant_key"])
+        require(type(row["need_observed"]) is bool and
+                row["need_observed"] == (group != "COMPARISON"), "cohort outcome mismatch")
+        if group == "LEAD":
+            require(row.get("lu_ref") in qualified, "lead cohort requires qualified episode")
+        else:
+            require(row.get("lu_ref") is None and row.get("independent_recruitment") is True,
+                    "target cohort requires separate recruitment")
+        require(nonempty(row["exposure"]) and nonempty(row["constraint"]) and
+                nonempty(row["outcome"]), "missing comparable episode coding")
+        bucket = strata.setdefault(row["stratum"], dict.fromkeys(GROUPS, 0))
+        bucket[group] += 1
+    complete = sum(all(v > 0 for v in bucket.values()) for bucket in strata.values())
+    return {"counts": {g: sum(b[g] for b in strata.values()) for g in GROUPS},
+            "matched_strata": complete, "strata": len(strata),
+            "status": "COMPARE_EPISODES" if complete else "RECRUIT_MISSING_GROUPS",
+            "limit": "Purposive, outcome-defined groups; counts are not incidence or effect estimates."}
+
+
+def analogs(rows, known):
+    require(isinstance(rows, list), "analogs must be a list")
+    seen = set()
+    counts = dict.fromkeys(("INVESTIGATE", "REJECT", "UNKNOWN"), 0)
+    for row in rows:
+        require(nonempty(row["domain_key"]) and row["domain_key"] not in seen,
+                "duplicate or empty analog domain")
+        seen.add(row["domain_key"])
+        for key in ("abstraction", "relationship", "break_condition", "referral_route",
+                    "disanalogy", "adaptation"):
+            require(nonempty(row.get(key)), "missing structural mapping: " + key)
+        dimensions = row["dimensions"]
+        require(set(dimensions) == set(DIMENSIONS), "incomplete domain comparison")
+        for item in dimensions.values():
+            require(item["status"] in ("SUPPORTED", "CONTRADICTED", "UNKNOWN"),
+                    "invalid analogy dimension")
+            if item["status"] != "UNKNOWN":
+                references(item, known)
+        states = [v["status"] for v in dimensions.values()]
+        disposition = ("REJECT" if "CONTRADICTED" in states else
+                       "UNKNOWN" if "UNKNOWN" in states else "INVESTIGATE")
+        counts[disposition] += 1
+    return {"counts": counts, "domains": len(seen),
+            "limit": "Investigation priority only; even a supported analogy is not target transfer."}
+
+
+def ridge_predict(train, x, penalty):
+    # Solve (X'X + lambda I) beta = X'y, with intercept unpenalized.
+    n = len(x)
+    a = [[sum(v[i]*v[j] for v, _ in train) + (penalty if i == j and i else 0)
+          for j in range(n)] + [sum(v[i]*y for v, y in train)] for i in range(n)]
+    for i in range(n):
+        k = max(range(i, n), key=lambda j: abs(a[j][i]))
+        a[i], a[k] = a[k], a[i]
+        require(abs(a[i][i]) > 1e-12, "singular model")
+        pivot = a[i][i]
+        a[i] = [v/pivot for v in a[i]]
+        for j in range(n):
+            if j != i:
+                f = a[j][i]
+                a[j] = [v-f*w for v, w in zip(a[j], a[i])]
+    return max(0., min(1., sum(v*a[i][-1] for i, v in enumerate(x))))
+
+
+def forecasts(reg, rows, known):
+    require(isinstance(rows, list), "series must be a list")
+    for key in ("population", "need_definition", "mainstream_measure", "lead_measure",
+                "period_unit", "coverage_rule", "confounders", "rejection_rule"):
+        require(nonempty(reg.get(key)), "missing registration field: " + key)
+    h, first, minimum, penalty, threshold, margin = (
+        reg[k] for k in ("horizon", "first_origin", "min_train", "ridge", "threshold", "min_brier_gain"))
+    require(integer(h) and h > 0 and integer(first) and integer(minimum) and minimum >= 3
+            and number(penalty, 1e-6, 1000) and number(threshold) and threshold > 0
+            and number(margin) and margin > 0, "invalid forecast registration")
+    require(reg["period_unit"] in ("WEEK", "MONTH", "QUARTER"), "unsupported period unit")
+    data = {}
+    for row in rows:
+        references(row, known)
+        p = row["period"]
+        require(integer(p) and p not in data, "invalid or duplicate period")
+        for prefix in ("mainstream", "lead"):
+            v = row[prefix]
+            require(integer(v["count"]) and integer(v["eligible"]) and
+                    0 <= v["count"] <= v["eligible"] and v["eligible"] > 0
+                    and integer(v["available"]) and v["available"] >= p,
+                    "invalid counts, denominator or availability")
+            references(v, known)
+            require(nonempty(v["source_key"]), "missing channel identity")
+        require(row["mainstream"]["source_key"] != row["lead"]["source_key"],
+                "lead and mainstream channels must be distinct")
+        data[p] = row
+    def features(p, origin):
+        row = data.get(p)
+        if not row or any(row[k]["available"] > origin for k in ("mainstream", "lead")):
+            return None
+        return [1.] + [row[k]["count"]/row[k]["eligible"] for k in ("mainstream", "lead")]
+
+    scored, pending, skipped = [], [], []
+    for origin in sorted(p for p in data if p >= first):
+        x = features(origin, origin)
+        if x is None:
+            skipped.append({"origin": origin, "reason": "PREDICTORS_UNAVAILABLE"})
+            continue
+        train = []
+        for p in sorted(k for k in data if k < origin and k+h <= origin):
+            fx, target = features(p, p), data.get(p+h)
+            if fx is None or target is None or target["mainstream"]["available"] > origin:
+                continue
+            v = target["mainstream"]
+            train.append((fx, int(v["count"]/v["eligible"] >= threshold)))
+        if len(train) < minimum:
+            skipped.append({"origin": origin, "reason": "INSUFFICIENT_TRAINING"})
+            continue
+        # Both models train on precisely the same eligible origins and outcomes.
+        baseline = ridge_predict([(v[:2], y) for v, y in train], x[:2], penalty)
+        augmented = ridge_predict(train, x, penalty)
+        target = data.get(origin+h)
+        result = {"origin": origin, "target": origin+h, "train_n": len(train),
+                  "baseline": baseline, "augmented": augmented}
+        if target is None:
+            pending.append(result)
+            continue
+        v = target["mainstream"]
+        y = int(v["count"]/v["eligible"] >= threshold)
+        result.update(outcome=y, baseline_loss=(baseline-y)**2, augmented_loss=(augmented-y)**2,
+                      false_positive=augmented >= .5 and y == 0,
+                      false_negative=augmented < .5 and y == 1)
+        scored.append(result)
+    gain = mean(r["baseline_loss"]-r["augmented_loss"] for r in scored) if scored else None
+    return {"scored": scored, "pending": pending, "skipped": skipped, "brier_gain": gain,
+            "baseline_brier": mean(r["baseline_loss"] for r in scored) if scored else None,
+            "augmented_brier": mean(r["augmented_loss"] for r in scored) if scored else None,
+            "false_positives": sum(r["false_positive"] for r in scored),
+            "false_negatives": sum(r["false_negative"] for r in scored),
+            "status": ("NO_SCORED_ORIGINS" if gain is None else
+                       "DESCRIPTIVE_GAIN" if gain >= margin else "NO_MINIMUM_GAIN"),
+            "limit": "Retrospective rolling-origin diagnostic, not a calibrated probability, causal effect, or prospective acceptance."}
+
+
+def evaluate(root, packet):
+    require(packet["version"] == 1, "unsupported packet version")
+    require(packet["evidence_digest"] == evidence_fingerprint(root), "stale study evidence binding")
+    evidence = load(root, "evidence.json")
+    known = {row["evidence_id"] for row in evidence
+             if row.get("evidence_basis") not in ("SIMULATED_ESTIMATE", "MODEL_ASSISTED_STATISTICAL_ESTIMATE",
+                                                "SYNTHETIC_OR_SIMULATED")}
+    qualified = {r["lu_id"] for r in load(root, "lu_episodes.json")
+                 if r.get("qualification_status") == "QUALIFIED" or r.get("status") == "QUALIFIED"}
+    reg = packet["registration"]
+    require(packet["registration_digest"] == canonical_digest(reg), "registration digest mismatch")
+    require(nonempty(reg.get("need_key")) and nonempty(reg.get("sampling_frame")) and
+            nonempty(reg.get("recruitment_rule")), "missing need or sampling definition")
+    pop = population(packet["cohorts"], known, qualified)
+    analog = analogs(packet["analogs"], known)
+    forecast = forecasts(reg, packet["series"], known)
+    next_moves = []
+    if pop["matched_strata"] == 0:
+        next_moves.append("Recruit missing independently sampled comparison episodes.")
+    else:
+        next_moves.append("Review comparable episodes and record load-bearing transfer contrasts in needs.json.")
+    if analog["counts"]["UNKNOWN"] or not analog["domains"]:
+        next_moves.append("Investigate structural analog candidates and disanalogies.")
+    if forecast["status"] != "DESCRIPTIVE_GAIN":
+        next_moves.append("Investigate missing observations or revise the forecast in a successor registration; retain failures.")
+    else:
+        next_moves.append("Seek independent prospective replication; descriptive gain is not predictive acceptance.")
+    return {"population": pop, "analogs": analog, "forecast": forecast,
+            "next_moves": next_moves, "authority": "ANALYTICAL_ONLY"}
+
+
+def inspect(root):
+    if not (root / FILE).exists():
+        return None, []
+    try:
+        return evaluate(root, load(root, FILE)), []
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+        return None, ["transfer-propagation packet invalid or stale: " + str(exc)]
+
+
+def summary(result):
+    pop, analog, forecast = (result[k] for k in ("population", "analogs", "forecast"))
+    return [
+        "Cohort counts (not prevalence): " + ", ".join(f"{k} {v}" for k,v in pop["counts"].items()),
+        f"Matched strata: {pop['matched_strata']} of {pop['strata']}",
+        "Analog routes: " + ", ".join(f"{k} {v}" for k,v in analog["counts"].items()),
+        f"Forecast: {forecast['status']}; scored {len(forecast['scored'])}; pending {len(forecast['pending'])}; skipped {len(forecast['skipped'])}",
+        f"Paired Brier gain: {forecast['brier_gain']}; false positives: {forecast['false_positives']}; false negatives: {forecast['false_negatives']}",
+        *result["next_moves"],
+    ]
+
+
+def dashboard(result):
+    lines = "".join("<li>"+html.escape(s)+"</li>" for s in summary(result))
+    rows = "".join("<tr>"+"".join("<td>"+html.escape(str(r[k]))+"</td>" for k in
+                                   ("origin", "target", "baseline", "augmented", "outcome"))+"</tr>"
+                   for r in result["forecast"]["scored"])
+    return ("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
+            "<title>Transfer and propagation diagnostics</title><style>body{font:16px system-ui;max-width:60rem;margin:2rem auto;padding:1rem}"
+            "td,th{padding:.4rem;text-align:left;border-bottom:1px solid #bbb}table{border-collapse:collapse}</style>"
+            "<h1>Transfer and propagation diagnostics</h1><p>Analytical only; not population or decision evidence.</p><ul>"+lines+
+            "</ul><table><thead><tr><th>Origin</th><th>Target</th><th>Baseline</th><th>Augmented</th><th>Outcome</th>"
+            "</tr></thead><tbody>"+rows+"</tbody></table></html>")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workspace", type=Path)
+    parser.add_argument("--html", type=Path)
+    args = parser.parse_args()
+    result, errors = inspect(args.workspace)
+    if errors or result is None:
+        parser.error("; ".join(errors) or "no transfer-propagation packet")
+    if args.html:
+        out = args.html.resolve()
+        require(not out.is_relative_to(args.workspace.resolve()), "dashboard must be outside the study")
+        with out.open("x", encoding="utf-8") as f:
+            f.write(dashboard(result))
+    else:
+        print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
