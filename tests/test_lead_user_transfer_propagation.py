@@ -218,6 +218,45 @@ class TestTransferPropagation(unittest.TestCase):
             (root/FILE).write_text("{}")
             self.assertEqual(monitor(program,[("a",root)])["studies"][0]["status"],"REVISION_MISMATCH")
 
+    def test_program_monitor_retains_verified_revision_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            roots = [base/str(i) for i in range(3)]
+            bodies = {}
+            for i,root in enumerate(roots):
+                root.mkdir()
+                (root/"evidence.json").write_text(json.dumps([
+                    {"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},
+                    {"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}]))
+                (root/"lu_episodes.json").write_text("[]")
+                registration = reg()
+                series=[row(p) for p in range(9+i)]
+                if i==2:
+                    series[0]["mainstream"]["count"]=1
+                packet=dict(version=1,evidence_digest=evidence_fingerprint(root),registration=registration,
+                            registration_digest=canonical_digest(registration),cohorts=[],analogs=[],series=series)
+                (root/FILE).write_text(json.dumps(packet))
+                bodies[f"r{i}"]={"study_fingerprint":study_fingerprint(root),"evidence_gate":"FIXTURE_ONLY"}
+            study={"current":"r2","revisions":bodies,"sequence":["r0","r1","r2"]}
+            program={"studies":{"a":study},"withdrawals":{}}
+            history=[("a","r0",roots[0]),("a","r1",roots[1])]
+            report=monitor(program,[("a",roots[2])],history)
+            a,b,c=report["history"][0]["revisions"]
+            self.assertEqual([r["status"] for r in (a,b,c)],["DIAGNOSTIC_ONLY"]*3)
+            self.assertEqual(b["lineage"],"SAME_REGISTRATION_PRESERVED_INPUTS")
+            self.assertEqual(c["lineage"],"HISTORICAL_INPUTS_CHANGED")
+            self.assertEqual(report["studies"][0],c)
+            self.assertIn("HISTORICAL_INPUTS_CHANGED",render_monitor(report))
+            self.assertIn("Proposed investigations",render_monitor(report))
+            self.assertEqual(monitor(program,[("a",roots[2])])["history"][0]["revisions"][0]["status"],
+                             "WORKSPACE_NOT_SUPPLIED")
+            with self.assertRaises(ValueError):
+                monitor(program,[("a",roots[2])],[("a","r2",roots[2])])
+            program["withdrawals"]["W1"]={"endpoint":{"study":"a"}}
+            withheld=monitor(program,[("a",roots[2])],history)
+            self.assertTrue(all(r["status"]=="WITHDRAWAL_REVIEW_REQUIRED" and "forecast" not in r
+                                for r in withheld["history"][0]["revisions"]))
+
     def test_reviewed_capture_append_and_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             parent = Path(tmp)

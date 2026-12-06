@@ -60,3 +60,24 @@ python lead-user-research/scripts/research_program.py program.json propagation -
 ~~~
 
 Omit --output for JSON. All indexed studies appear, including missing workspaces, stale revisions, invalid or absent packets, and studies requiring withdrawal review. The monitor checks the current imported fingerprint before and after inspection, labels the existing evidence gate, and shows diagnostic results separately by study. It never pools rates or predictive scores across registrations or promotes evidence. Re-import successor revisions explicitly using the existing expected-revision gate. A withdrawal anywhere in a study conservatively blocks its diagnostic display pending review. This is local monitoring of supplied workspaces, not unattended data collection, independent timestamp custody, or empirical validation. Keep output private; an existing file is never overwritten.
+
+### Revision history in the private propagation monitor
+
+The existing propagation command accepts explicit historical workspace paths:
+`--revision STUDY_ID REVISION WORKSPACE` (repeatable), alongside
+`--study STUDY_ID CURRENT_WORKSPACE`. Each imported revision appears in import order,
+even if its workspace is unavailable. Legacy unordered revisions remain separate
+and are labeled as such. Only exact fingerprint-matched workspaces yield
+diagnostics; any study withdrawal conservatively suppresses all its revision
+diagnostics. The monitor never retrieves or reconstructs missing historical data.
+
+The history table includes registration/packet bindings in JSON, paired Brier
+gain, outcome errors, coverage and descriptive diagnostics. It identifies
+registration changes and whether the immediately preceding supplied revision's
+series is an exact prefix of the next. This is a local structural check, not a
+source-independence or provenance certification. Unavailable predecessors prevent
+a lineage comparison. Changed historical inputs are not silently interpreted as
+new observations. Import order is not event time; retrospective gain changes
+may merely reflect different scored origins. Do not pool revisions or studies.
+Proposed investigation kinds are shown separately from evidence and execution
+authority. HTML output is newly created with private permissions on POSIX.
