@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from companion_methods import inspect as inspect_companions
+from decision_visuals import render as render_decision_visuals
 from report_safety import identity_pattern, markdown_escape, safe_outward_url
 from study_fingerprint import STATE_FILES
 from validation_schema import ID_PATTERNS, REGISTRY_CONTAINERS
@@ -488,8 +489,10 @@ header{padding-bottom:1rem;border-bottom:1px solid #bbbfb2} a{color:#195840} a:f
 .grid{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:1.4rem;margin-top:1rem}.panel{background:white;border:1px solid #d7d9d0;border-radius:6px;padding:1rem;min-width:0}
 label{display:block;font-weight:600;margin-top:.5rem}input,select{width:100%;box-sizing:border-box;padding:.55rem;background:white;color:#222820;border:1px solid #888d80;border-radius:3px;font:inherit}ul{padding-left:1.3rem}#list{max-height:60vh;overflow:auto;margin-bottom:0}li{margin:.25rem 0;overflow-wrap:anywhere}dt{font-weight:650}dd{margin:0 0 .6rem;overflow-wrap:anywhere}
 #focus:focus{outline:2px solid #25694c;outline-offset:2px}.where{font-size:.9rem;color:#4c584e} @media(max-width:720px){.grid{grid-template-columns:1fr}#list{max-height:30vh}}
+.decision-visuals{margin:1.5rem 0}.decision-chart{margin:1.5rem 0;padding:1rem 0;border-top:1px solid #bbbfb2}.decision-chart-row{margin:1.1rem 0;overflow-wrap:anywhere}.decision-chart-series{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;margin-top:.35rem}.decision-chart-track{height:.7rem;background:#e4e4df}.decision-chart-bar{height:100%;background:#507991}.decision-chart-bar.bar-1{background:#a56b3d}.decision-chart-links{margin:.2rem 0}.decision-chart figcaption{font-size:.9rem}.decision-chart a{overflow-wrap:anywhere}
 </style></head><body>
 <header><h1>Lead User Research Frontier</h1><div id="summary"></div></header>
+__DECISION_VISUALS__
 <main class="grid"><nav class="panel" aria-label="Records"><label for="kind">Record type</label><select id="kind"><option value="">All records</option></select>
 <label for="search">Filter by text or ID</label><input id="search" type="search"><p id="count" class="where" role="status"></p><ul id="list"></ul></nav>
 <article id="focus" class="panel" tabindex="-1" aria-labelledby="record-title"><h2 id="record-title">Select a record</h2><div id="record"></div></article></main>
@@ -545,7 +548,7 @@ get('search').addEventListener('input',filter);get('kind').addEventListener('cha
 window.addEventListener('hashchange',()=>detail(true));filter();detail(false);
 </script></body></html>
 """
-    return template.replace("__STUDIES__", data)
+    return template.replace("__DECISION_VISUALS__", render_decision_visuals(studies)).replace("__STUDIES__", data)
 
 
 def main() -> int:

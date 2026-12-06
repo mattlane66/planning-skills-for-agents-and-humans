@@ -253,3 +253,7 @@ Turn an unresolved qualification claim into paired probes for LU1 advancement an
 
 
 For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Recruit independently defined lead, current-need and comparison episodes; use common coding, retain missing strata and audit origin independence. Do not infer prevalence from these groups.
+
+## Private interview portfolio (optional)
+
+When multiple fieldwork-eligible decision-critical uncertainties and candidates exist, use the reviewed candidate-question packet and bounded interview portfolio procedure in [decision reporting and interview portfolios](../references/decision-reporting.md). Review mapping, access, person grouping, evidence and neutral probes; the recommendation does not authorize outreach or qualify a person. After real fieldwork, update evidence through this phase and replan on the successor revision.

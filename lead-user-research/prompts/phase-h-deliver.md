@@ -106,3 +106,7 @@ and state fingerprint for file-backed delivery.
 
 
 For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Preserve dated forecast registrations and unresolved predictions outside the study, score against successor observations without refitting, and carry negative results into the cumulative program. Do not wait for propagation if the decision does not depend on it.
+
+## Decision graphics
+
+When rendering the existing interactive frontier, the decision graphics are derived from its privacy-screened projection. Interpret their units, limitations and links using [decision reporting and interview portfolios](../references/decision-reporting.md). Do not equate linked record counts with independent people, demand, severity or confidence. Omit unsupported graphics. Preserve canonical Markdown authority and cross-format checks; the full chart catalog remains an acceptance target.

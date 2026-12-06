@@ -1,0 +1,37 @@
+# Decision-centered reporting and interview portfolios
+
+## Objective
+
+Help a decision-maker understand what the research supports, what it does not, which action to take and which people could resolve the remaining uncertainty. Use one-shot and cumulative studies without changing research qualification, freeze, sufficiency or planning authority. This development program is inspired by [Finding What Is Worth Inventing](https://mattlane66.github.io/articles/finding-what-is-worth-inventing/).
+
+## Acceptance program
+
+| Gate | Observable success criterion |
+|---|---|
+| DV-01 | Every displayed number reproduces from the exact recorded study; labels specify unit, denominator where needed, overlap, unknowns and source boundaries. No invented ratings, missing-to-zero, independent-person or prevalence claims from record counts. |
+| DV-02 | Select only charts relevant to the decision and data. Prefer simple bars, paired comparisons, dot plots or matrices over complex graphs. Each chart states question, evidence, bounded interpretation and decision implication; links resolve to the existing privacy-safe records. |
+| DV-03 | Complete relevant chart families: needs and benefit/workarounds; comparable current/lead cohort contrast; unmet need vs measured solution adequacy; contradictory evidence; criterion × mechanism fit; uncertainty/action comparison; longitudinal measured observations and forecast separation. If input is absent or incomparable, explain omission. |
+| DV-04 | Render in the canonical report and interactive decision view consistently; validate links, exact values, state freshness, redaction, accessible labels, mobile/desktop/print layout and empty/unknown cases. No new substantive claims in derived outputs. |
+| IP-01 | Build candidate-question mappings from real, inspected sources, including target lead candidates, current-need, negative/contrasting and analogous cases; separate evidence of possible information from LU1/LU2 qualification. Preserve permission and access boundaries. |
+| IP-02 | Compare portfolios at the same budget, accounting for complementary question coverage, repeated people, costs, gaps and alternate/refutation value. Use exact bounded optimization when suitable; do not invent probabilities. Report constraints and unresolved gaps. |
+| IP-03 | Provide a private, revision-bound shortlist with evidence refs, candidate-specific neutral interview probes, rationale, role, cost, coverage and exclusions. No contact or evidence promotion. Replan after recorded interviews; use existing consent, interview and evidence procedures. |
+| EV-01 | Arithmetic, privacy, stale-input, edge-case, integration, browser and independent task-based acceptance. Compare decision accuracy, comprehension time and interview information yield against existing brief and naive shortlist under a fixed budget. No claim of efficacy without independent evidence. |
+
+## Development increments
+
+1. Implement conservative decision graphics directly from the existing privacy-screened frontier (linked needs/findings and hypothesis evidence). Implement a private exact weighted-coverage portfolio over an explicitly reviewed candidate-question packet. Integrate prompts, package copies and regression tests. These are descriptive records and conditional recommendations, not validated prioritization or predicted gain.
+2. Add reviewed structured measurements and comparable denominators for additional chart families; reuse transfer/propagation, fit, trace, and quantitative methods. Link charts to decision and action references; make portable, PDF and Markdown variants consistent. Keep unknown/withheld separate and do not sum dependent sources.
+3. Integrate preparation of the candidate-question packet and the selection receipt into the controller and private cumulative program; derive neutral probes from unresolved questions and observed episodes with human review. Recompute only on successor state; reconcile actual interviews through normal evidence gates.
+4. Test on independent real cases, including privacy/adversarial, sparse/conflicting evidence, cross-cohort mismatch, duplicate people, missing access and repeated revisions. Conduct a blinded decision comprehension and interview yield comparison. Preserve all existing FIN and release gates.
+
+## First-slice operation
+
+The existing HTML frontier displays decision evidence graphics when a decision is recorded and there are visible supporting/opposing references. The charts do not infer independent counts or prevalence. The canonical Decision Brief is still authoritative. All links target the existing record explorer; the charts are derived only from its outward projection.
+
+The private interview CLI is:
+
+    python lead-user-research/scripts/interview_portfolio.py STUDY REVIEWED_PACKET.json PRIVATE_OUTPUT.json
+
+The packet has study_fingerprint (exact current study digest), reviewed=true, review_rationale, budget_minutes (positive integer), questions (question_ref, positive integer weight, rationale), and candidates (candidate_id, reviewed opaque person_key for same-person grouping, role, access, positive cost_minutes, questions). Each candidate question has question_ref, distinct real-human evidence_refs, rationale for why this person can help, and a neutral probe. Supported roles: LEAD_USER_CANDIDATE, CURRENT_NEED, COMPARISON, REFERRAL, ADVANCED_ANALOG. Access: POSSIBLE, UNKNOWN, UNAVAILABLE. Do not equate possible access with consent. Only unresolved decision-critical PARTIALLY_OBSERVABLE or NOT_OBSERVABLE questions are eligible. Question weights must be reviewed relative decision priorities; no implicit score is assigned. The exact search covers at most sixteen reviewed candidates and selects the maximum total weight of distinct covered questions, then lowest minutes, fewest people and stable ID order. Grouping is supplied by the reviewer, not inferred. Output is a new private file outside the study, not a canonical record, outreach list or authorization.
+
+Before planning, validate canonical state and inspect original evidence. This slice checks references and declared evidence bases, not whether the semantic mappings are correct. It does not generate reviewed mappings automatically, measure probabilities or verify neutrality. After each actual interview, follow adaptive-fieldwork and update the study under its existing gates, then make a new revision-bound plan. Do not publish the private packet or result. The first-slice code and tests do not close the remaining acceptance gates.
