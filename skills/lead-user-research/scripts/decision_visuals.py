@@ -1,6 +1,7 @@
 """Decision graphics derived only from the outward-safe frontier projection."""
 
 from html import escape
+from decision_transfer_visuals import render_html as render_transfer, markdown_lines as transfer_lines
 
 
 def refs(node, relation, nodes, kind, statuses=None):
@@ -59,7 +60,8 @@ def render(studies):
     esc = lambda v: escape(str(v), quote=True)
     for study in studies:
         charts, fits = select(study), matrices(study)
-        if not charts and not fits:
+        transfer = study.get("transfer_graphics")
+        if not charts and not fits and not transfer:
             continue
         nodes = {n["anchor"]: n for n in study["records"]}
         out.append('<section class="decision-visuals" aria-label="Decision evidence graphics">')
@@ -88,6 +90,7 @@ def render(studies):
             out.append('<figcaption><p>' + esc(chart["interpretation"]) + '</p><p><strong>Decision use:</strong> ' +
                        esc(chart["implication"]) + '</p></figcaption></figure>')
         out.extend(render_matrix(fit, esc) for fit in fits)
+        out.append(render_transfer(transfer))
         out.append('</section>')
     return "".join(out)
 
@@ -132,7 +135,8 @@ FIT_ACTION = "Compare unmet requirements, assumptions and evidence before human 
 def markdown_lines(study, esc):
     """The canonical brief records the same numbers and cells as the interactive view."""
     charts, fits = select(study), matrices(study)
-    if not charts and not fits:
+    transfer = study.get("transfer_graphics")
+    if not charts and not fits and not transfer:
         return []
     nodes = {n["anchor"]: n for n in study["records"]}
     lines = ["## Decision evidence comparisons", ""]
@@ -155,6 +159,7 @@ def markdown_lines(study, esc):
         for row in fit["rows"]:
             lines.append("| " + esc(nodes[row["anchor"]]["id"] + " — " + row["label"]) + " | " + " | ".join(row["cells"]) + " |")
         lines += ["", FIT_LIMIT, "", "**Decision use:** " + FIT_ACTION, ""]
+    lines += transfer_lines(transfer, esc)
     return lines
 
 

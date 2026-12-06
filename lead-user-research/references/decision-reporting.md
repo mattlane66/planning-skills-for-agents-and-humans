@@ -39,3 +39,12 @@ Before planning, validate canonical state and inspect original evidence. This sl
 ## Second development increment
 
 The canonical Markdown Decision Brief and interactive frontier derive the same record-count comparisons and criterion × mechanism matrix from the existing privacy-screened projection. Only a PASS need with PASS criteria and at least two mechanisms yields a matrix. An absent or conflicting fit link is UNKNOWN, not NOT MET. The cells are recorded research-local judgments, not verified product performance. The remaining measured chart families and PDF/browser/independent evaluation gates remain open.
+
+
+## Third development increment: measured cohort and time comparisons
+
+The existing validated transfer packet supplies coded cohort comparisons, registered observed rates over time, and retrospective paired Brier loss. The private diagnostics HTML renders these figures directly (no additional review for private local inspection), including exact numerators, denominators, evidence refs, explicit unknown and missing groups, discontinuous time series and separate forecast diagnostics.
+
+Outward Decision Brief/HTML graphics use the same projection but require an explicit human reporting review of the exact transfer packet. Add optional decision_reporting to the packet with approved_by_human=true, rationale and basis_digest, computed by canonical_digest over the complete packet excluding decision_reporting. This is an output privacy approval, not a research gate or evidence promotion. Do not generate the approval on behalf of a human. Editing any cohort, registration or period invalidates approval. Each displayed datum's evidence must also survive the existing outward projection. The approval rationale and raw participant/episode/channel identifiers never appear in graphics. Without approval or valid visible evidence, omit the affected plots and explain the omission.
+
+These comparison plots do not infer prevalence from outcome-defined cohorts, treat lead and mainstream rates as identical measures, or label retrospective error as prospective validity. Additional general-purpose measurement and decision-action chart selection, PDF rendering, independent comprehension testing and longitudinal program-level visual comparisons remain open.
