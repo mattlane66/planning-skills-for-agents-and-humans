@@ -442,7 +442,6 @@ AI-plus-search systematically favors what is public and indexable.
 Every STANDARD/FULL Decision Brief must state:
 
 ### Likely overrepresented
-
 Examples:
 
 - English-language public sources;
@@ -451,7 +450,6 @@ Examples:
 - digitally legible work.
 
 ### Likely underrepresented
-
 Examples:
 
 - private enterprise practitioners;
@@ -461,7 +459,6 @@ Examples:
 - procedural innovations with little public artifact trail.
 
 ### Corrective next discovery
-
 Name concrete interviews, communities, referral nodes, languages, events, trade groups, or fieldwork that would reduce the bias.
 
 Pyramiding may legitimately end in:
@@ -471,7 +468,6 @@ Pyramiding may legitimately end in:
 Search is a discovery mechanism, not a replacement for fieldwork.
 
 ## Identity and outward-facing reporting
-
 Internal provenance may retain public usernames, repositories, and creator identities when needed for traceability.
 
 For outward-facing Decision Briefs:
@@ -492,7 +488,6 @@ Generation Gate. Report only validation and outputs actually executed.
 The validator-ready `examples/reference-study/` is a synthetic contract example.
 
 ## Optional high-volume discovery screening
-
 Use [discovery screening](references/discovery-screening.md) when a bounded corpus is too large to inspect directly. Jev is an opt-in external screening adapter, not source retrieval or evidence. Retain all results, reserve low-rank inspection, and preserve human processing approval and all existing research gates. Ordinary discovery remains the default.
 
 For relevant X discovery, use the optional [bounded X search adapter](references/x-discovery.md) or authorized host search; the ordinary method has no dependency on X credentials. Retrieved post references remain discovery signals and do not establish qualification.
@@ -500,5 +495,4 @@ For relevant X discovery, use the optional [bounded X search adapter](references
 For semantic social discovery and thread context, [Grok native X Search](references/grok-x-discovery.md) is an optional additional route. It needs a separately approved xAI account and spend exposure; citations are inspection leads, not evidence. Direct X and host search remain available.
 
 ## Integrated transfer and propagation
-
 For consequential target generalization, cross-domain discovery or need-propagation claims, apply [Integrated transfer, analogous discovery and propagation](references/transfer-propagation.md) in phases A–H. Use the optional evidence-bound diagnostic, route missing observations into canonical research or successor studies, and never treat descriptive forecast gain as independent empirical acceptance.

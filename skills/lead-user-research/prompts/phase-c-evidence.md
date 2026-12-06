@@ -173,6 +173,22 @@ as one potential lineage, retaining conflicting accounts. Distinct groups do
 not establish independence. Older Boolean-only receipts remain replayable but
 lack this structured selection audit. No review automatically qualifies a lead.
 
+Before continuing a structured public review, finish reviewing every returned
+original. In the review request supply a private investigation object with
+source_refs, gap, hypothesis, rival, observation, if_hypothesis, if_rival,
+decision_effect, route and query_sha256. State a genuinely discriminating
+observation, distinct expected results under each explanation, and how those
+results change the decision. If contradicted, revise the hypothesis and cite
+the contradiction; otherwise retain the hypothesis. Prefer the smallest
+observable test. Use PUBLIC_SEARCH only if the needed observation is publicly
+observable: separately minimize and review the query, then bind its
+canonical_digest. For PERMISSIONED_OBSERVATION set query_sha256 to null;
+the public runner will not execute it. The next search must include the
+bound query (REFUTATION when challenging or reassessing a hypothesis).
+Do not treat different prediction wording as proof of logical discrimination.
+Reviewers must check confounds and preserve inconclusive results. The
+existing plan approval, cumulative caps and canonical phase gates still apply.
+
 ## Coverage
 
 Update discoverability bias continuously.

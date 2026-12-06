@@ -85,6 +85,34 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 review_outcome(BASIS, request(invalid))
 
+    def test_discriminating_investigation_requires_rival_predictions_and_provenance(self):
+        observed = {**row(A, "CONTRADICTS"), "observation": {"kind": "FIRST_PERSON_EPISODE",
+                    "event": "Operator completed task without workaround", "result": "Task completed"}}
+        context = {**row(B, "CONTEXT_ONLY", False), "observation": {"kind": "GUIDANCE", "event": None, "result": None}}
+        other = {**row(C, "UNRELATED", False), "observation": {"kind": "UNCLEAR", "event": None, "result": None}}
+        investigation = {"source_refs": [A], "gap": "Boundary of failure",
+                         "hypothesis": "The workaround is necessary only under interruptions",
+                         "rival": "The workaround is unnecessary even under interruptions",
+                         "observation": "Compare observed interrupted tasks with and without workaround",
+                         "if_hypothesis": "Without workaround interrupted tasks fail",
+                         "if_rival": "Interrupted tasks finish without workaround",
+                         "decision_effect": "Prioritize or reject interruption-specific intervention",
+                         "route": "PUBLIC_SEARCH", "query_sha256": D}
+        rows = [observed, context, other]
+        result = review_outcome(BASIS, request(rows, investigation=investigation))
+        self.assertEqual(result["investigation"], investigation)
+        self.assertFalse(result["grade_promotion"])
+        self.assertEqual(review_outcome(BASIS, request(result["judgments"], investigation=result["investigation"])), result)
+        for patch in ({"source_refs": [B]}, {"source_refs": [C]}, {"hypothesis": "The workaround is necessary"},
+                      {"if_rival": investigation["if_hypothesis"]}, {"rival": investigation["hypothesis"]},
+                      {"route": "PERMISSIONED_OBSERVATION"}, {"query_sha256": None}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                review_outcome(BASIS, request(rows, investigation={**investigation, **patch}))
+        with self.assertRaises(ValueError):
+            review_outcome(BASIS, request([observed], investigation=investigation))
+        fieldwork = {**investigation, "route": "PERMISSIONED_OBSERVATION", "query_sha256": None}
+        self.assertEqual(review_outcome(BASIS, request(rows, investigation=fieldwork))["investigation"], fieldwork)
+
     def test_rejects_stale_unseen_duplicate_and_nonobserved_direct_claim(self):
         for packet in (request([], basis_sha256="stale"), request([row(A, "SUPPORTS", False)]),
                        request([row(A, "SUPPORTS"), row(A, "CONTEXT_ONLY")]), request([row("https://example.com", "SUPPORTS")]),

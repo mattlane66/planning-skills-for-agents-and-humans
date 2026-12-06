@@ -39,6 +39,46 @@ def _text(value, label, maximum=2000):
     return value.strip()
 
 
+def discriminating_investigation(value, judgments, unreviewed, hypothesis, move):
+    """Validate a reviewer-authored test, not the truth of its semantic predictions."""
+    fields = {"source_refs", "gap", "hypothesis", "rival", "observation",
+              "if_hypothesis", "if_rival", "decision_effect", "route", "query_sha256"}
+    if not isinstance(value, dict) or set(value) != fields:
+        raise ValueError("Declare a bounded discriminating investigation")
+    if unreviewed:
+        raise ValueError("Finish original review before proposing the investigation")
+    known = {row["source_ref"] for row in judgments if row["stance"] != "UNRELATED"}
+    refs = value["source_refs"]
+    if (not isinstance(refs, list) or any(not isinstance(ref, str) or ref not in known for ref in refs)
+            or len(set(refs)) != len(refs) or (known and not refs)):
+        raise ValueError("Bind the investigation to relevant reviewed records")
+    result = {key: _text(value[key], key, 1500) for key in
+              ("gap", "hypothesis", "rival", "observation", "if_hypothesis", "if_rival", "decision_effect")}
+    def normalized(text):
+        return " ".join(text.casefold().split())
+    if any(normalized(text) == "unknown" for text in result.values()):
+        raise ValueError("Specify a concrete discriminating observation and predictions")
+    if normalized(result["hypothesis"]) == normalized(result["rival"]):
+        raise ValueError("Rival must differ from the proposed hypothesis")
+    if normalized(result["if_hypothesis"]) == normalized(result["if_rival"]):
+        raise ValueError("Predicted observations must differ")
+    if (normalized(result["hypothesis"]) == normalized(hypothesis)) == (move == "REASSESS_HYPOTHESIS"):
+        raise ValueError("Revise the hypothesis only when contextual contradiction requires it")
+    if move == "REASSESS_HYPOTHESIS" and not any(
+            row["source_ref"] in refs and row["stance"] == "CONTRADICTS" for row in judgments):
+        raise ValueError("Address at least one reviewed contradiction")
+    route, digest = value["route"], value["query_sha256"]
+    if route == "PUBLIC_SEARCH":
+        if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+            raise ValueError("Bind the separately minimized public query by digest")
+    elif route == "PERMISSIONED_OBSERVATION":
+        if digest is not None:
+            raise ValueError("Permissioned observation cannot authorize public search")
+    else:
+        raise ValueError("Unknown investigation route")
+    return {**result, "source_refs": refs, "route": route, "query_sha256": digest}
+
+
 def exact_records(state, observations=None):
     """Use returned record routes, never discovery or thread-only hits."""
     routes = {row["route_id"]: row["query"] for row in state["routes"]}
@@ -172,6 +212,11 @@ def review_outcome(basis, request):
                                            if row["observation"]["kind"] in {"SECONDARY_REPORT", "UNCLEAR"}),
             "limit": "Reviewer-attested categories and grouping; shared origins or identical excerpts are not independent corroboration. Distinct groups do not prove independence."
         }}
+    if "investigation" in request:
+        if not typed:
+            raise ValueError("Discriminating investigations require structured observation review")
+        selection["investigation"] = discriminating_investigation(
+            request["investigation"], judgments, unreviewed, hypothesis, move)
     return {"contract": "lur-public-review-v1", **selection, "basis_sha256": basis["basis_sha256"],
             "question": question, "hypothesis": hypothesis, "reviewer_kind": kind,
             "judgments": judgments, "unreviewed_refs": unreviewed, "unavailable_refs": unavailable,
@@ -320,6 +365,8 @@ def verified_review(root, number, review_id):
     basis = review_basis(root, number)
     request = {key: receipt[key] for key in ("basis_sha256", "question", "hypothesis", "reviewer_kind")}
     request["rows"] = receipt["judgments"]
+    if "investigation" in receipt:
+        request["investigation"] = receipt["investigation"]
     expected = {**review_outcome(basis, request), "review_id": review_id, "basis": basis}
     if expected != receipt:
         raise ValueError("Prior review is stale or differs from its validated judgment")
@@ -374,6 +421,7 @@ def evidence_queue(root, number, review_id):
         "supported_next_action": action, "contextual_next_move": review["next_move"],
         "canonical_next_move": {key: phase[key] for key in ("state", "next_phase", "reason", "blockers", "human_gate")},
         "candidates": candidates, "excluded": excluded,
+        **({"investigation": review["investigation"]} if "investigation" in review else {}),
         **({"observation_selection": review["observation_selection"]} if "observation_selection" in review else {}),
         "unreviewed_refs": review["unreviewed_refs"], "unavailable_refs": review["unavailable_refs"],
         "required_qualification_checks": ["Confirm exact original, coverage and permitted use.",
@@ -405,7 +453,7 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
     expected = verified_review(root, number - 1, review_id)
     basis = expected["basis"]
     move = expected["next_move"]
-    if move == "REVIEW_REMAINING_ORIGINALS":
+    if move == "REVIEW_REMAINING_ORIGINALS" or ("observation_selection" in expected and expected["unreviewed_refs"]):
         raise ValueError("Finish the original-source review before starting a new round")
     revision = None
     if move == "REASSESS_HYPOTHESIS":
@@ -416,6 +464,22 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
         raise ValueError("Declare a revised hypothesis only for reassessment")
     if move == "SEEK_CONTEXTUAL_REFUTATION" and not any(r.purpose == "REFUTATION" for r in routes):
         raise ValueError("The continuation must include an explicit refutation route")
+    investigation_binding = {}
+    if "observation_selection" in expected:
+        investigation = expected.get("investigation")
+        if not investigation:
+            raise ValueError("Structured reviews require a discriminating investigation before continuing")
+        if investigation["route"] != "PUBLIC_SEARCH":
+            raise ValueError("This investigation requires permissioned observation, not public search")
+        if (investigation["hypothesis"] != (revision or expected["hypothesis"])):
+            raise ValueError("Continuation hypothesis differs from the reviewed investigation")
+        bound = [route for route in routes if canonical_digest(route.query) == investigation["query_sha256"]]
+        if not bound:
+            raise ValueError("Continuation must include the exact reviewed public query")
+        if move in {"REASSESS_HYPOTHESIS", "SEEK_CONTEXTUAL_REFUTATION"} and not any(
+                route.purpose == "REFUTATION" for route in bound):
+            raise ValueError("The reviewed discriminating query must be a refutation route")
+        investigation_binding = {"investigation_sha256": canonical_digest(investigation)}
     past = {q["query"] for saved in plans for q in saved["plan"]["queries"]}
     if move != "RECOVER_OR_REPLACE_UNAVAILABLE_ORIGINALS" and not any(r.query not in past for r in routes):
         raise ValueError("The continuation must include an untried query")
@@ -427,7 +491,7 @@ def continuation_context(root, number, review_id, revised_hypothesis, routes, ar
     next_results = args.max_results + 8 * args.inspection_budget
     if used_calls + next_calls > MAX_CALLS or used_results + next_results > MAX_HITS:
         raise ValueError("Cumulative continuation allocations exceed the public study limits")
-    return {"contract": "lur-public-continuation-v1", "round": number,
+    return {"contract": "lur-public-continuation-v1", **investigation_binding, "round": number,
             "prior_plan_sha256": plans[-1]["plan_sha256"],
             "prior_review_id": review_id, "prior_review_sha256": canonical_digest(expected),
             "prior_basis_sha256": basis["basis_sha256"], "next_move": move,
