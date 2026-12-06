@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "lead-user-research" / "scripts"))
 from transfer_propagation import analogs, forecasts, population, evaluate, dashboard, FILE, seal_prediction, score_prediction
 from study_fingerprint import canonical_digest, evidence_fingerprint, study_fingerprint
 from program_propagation import monitor, render_monitor
+from propagation_ingest import FIELDS, parse_capture, stage
 
 
 def reg():
@@ -213,8 +214,53 @@ class TestTransferPropagation(unittest.TestCase):
             (root/FILE).write_text("{}")
             self.assertEqual(monitor(program,[("a",root)])["studies"][0]["status"],"REVISION_MISMATCH")
 
+    def test_reviewed_capture_append_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            prior, successor = parent/"prior", parent/"successor"
+            for root in (prior, successor):
+                root.mkdir()
+                (root/"sources.json").write_text(json.dumps([
+                    {"source_id":"SRC1"}, {"source_id":"SRC2"}]))
+                (root/"evidence.json").write_text(json.dumps([
+                    {"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},
+                    {"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}]))
+                (root/"lu_episodes.json").write_text("[]")
+            r = reg()
+            packet = dict(version=1,evidence_digest=evidence_fingerprint(prior),
+                          registration=r,registration_digest=canonical_digest(r),
+                          cohorts=[],analogs=[],series=[row(i) for i in range(9)])
+            (prior/FILE).write_text(json.dumps(packet))
+            sealed = seal_prediction(prior, packet, 8)
+            header = ",".join(FIELDS)+"\n"
+            capture = (header+"9,E1,8,10,9,M,E1,0,10,9,L,E2\n").encode()
+            before = study_fingerprint(prior), study_fingerprint(successor)
+            expected = canonical_digest(packet), evidence_fingerprint(successor)
+            staged, receipt = stage(prior, successor, capture, *expected)
+            self.assertEqual(staged["series"][:-1], packet["series"])
+            self.assertEqual(receipt["candidate_packet_digest"], canonical_digest(staged))
+            self.assertEqual(score_prediction(successor, staged, sealed, sealed["digest"])["status"],
+                             "SCORED_LOCAL_RECEIPT")
+            self.assertEqual(before, (study_fingerprint(prior), study_fingerprint(successor)))
+            self.assertFalse((successor/FILE).exists())
+            self.assertEqual(stage(prior, successor, capture, *expected), (staged, receipt))
+            for malformed in (b"period\n9\n", capture+b"9,E1,8,10,9,M,E1,0,10,9,L,E2\n",
+                              capture.replace(b",10,9,", b",,9,", 1)):
+                with self.assertRaises(ValueError):
+                    parse_capture(malformed)
+            for bad in (capture.replace(b"9,E1,", b"8,E1,", 1),
+                        capture.replace(b",L,E2", b",L,UNKNOWN")):
+                with self.assertRaises(ValueError):
+                    stage(prior, successor, bad, *expected)
+            with self.assertRaises(ValueError):
+                stage(prior, successor, capture, "wrong", expected[1])
+            (successor/"sources.json").write_text(json.dumps([
+                {"source_id":"SRC1","changed":True},{"source_id":"SRC2"}]))
+            with self.assertRaisesRegex(ValueError,"registry changed"):
+                stage(prior, successor, capture, expected[0], evidence_fingerprint(successor))
+
     def test_packaged_mirror(self):
-        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/research_program.py","references/cumulative-research.md"):
+        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/research_program.py","references/cumulative-research.md"):
             self.assertEqual((ROOT/"lead-user-research"/rel).read_bytes(),
                              (ROOT/"skills"/"lead-user-research"/rel).read_bytes())
 

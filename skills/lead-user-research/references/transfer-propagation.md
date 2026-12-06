@@ -41,6 +41,22 @@ Seal requires only inputs available through the unresolved origin and writes an 
 
 The decision brief and next-move controller expose only aggregate diagnostic summaries and repair routes. Packet validity does not establish evidence entailment, sampling independence, source availability, custody or external validity. The user must inspect the referenced originals and retain uncertainty. The packet contributes to the report fingerprint but not the Evidence Freeze. A stale packet must be repaired or archived, never silently rebound to changed evidence.
 
+## Append reviewed observations from local exports
+
+For an already registered series, retain an immutable prior workspace and create a successor through the canonical evidence workflow. After reviewing the original measurements, denominators, availability and lineage, export the following UTF-8 CSV header exactly (semicolon-separated evidence IDs within each evidence_refs cell):
+
+~~~csv
+period,evidence_refs,mainstream_count,mainstream_eligible,mainstream_available,mainstream_source_key,mainstream_evidence_refs,lead_count,lead_eligible,lead_available,lead_source_key,lead_evidence_refs
+~~~
+
+Each row is one new period containing both channels. The adapter does not derive counts from public attention proxies or guess missing values. Periods must increase, and every appended period must follow the prior series. Obtain the prior packet's canonical digest and the successor's evidence fingerprint using `study_fingerprint.py` functions, inspect the capture, then run:
+
+~~~sh
+python lead-user-research/scripts/propagation_ingest.py PRIOR SUCCESSOR reviewed.csv --expected-prior PRIOR_PACKET_DIGEST --expected-evidence SUCCESSOR_EVIDENCE_DIGEST --output PRIVATE_NEW_STAGE.json
+~~~
+
+The command verifies the prior packet, registration, source and evidence registries, current evidence fingerprint, and canonical diagnostic validation. It preserves all original rows, rejects changes to old sources/evidence and duplicate or retroactive periods, and emits a candidate packet plus a digest-bound receipt outside both studies. Keep the capture and receipt privately; review the proposed packet before explicitly installing its packet object as the successor's transfer-propagation.json. Revalidate, record any required post-freeze changes through canonical procedures, and re-import the successor into the program. No canonical files are written by the adapter. Corrections, late historical observations, withdrawals, or changed measurement definitions require separate review; do not silently rewrite earlier vintages. This automates ingestion of normalized reviewed local observations only, not provider collection, extraction from raw documents, unattended scheduling, source independence, or prospective timestamp custody.
+
 ## Acceptance extension (not yet empirically executed)
 
 On previously unseen, permissioned domains, compare the integrated workflow with classical LU and the current repository under equal resources. Independently mask and adjudicate generalization errors, false transfer, useful analogs not seeded in the brief, applicability separately from novelty, and missed/false mainstream predictions. Freeze population definitions, outcomes, horizons, baselines, uncertainty, cost and decision thresholds before enrollment. Include negative and abandoned cases, platform drift, inaccessible sources and niche needs. Retain raw scores, nulls, withdrawals and adverse outcomes. The existing FIN gates remain open unless their own criteria are met. Software tests and the retrospective diagnostic are not a substitute for this trial.
