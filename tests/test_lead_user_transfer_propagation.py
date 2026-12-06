@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -298,6 +299,51 @@ class TestTransferPropagation(unittest.TestCase):
         rejected=proposals(packet,result)
         self.assertFalse(any(a["kind"]=="TEST_ANALOG_IN_TARGET" for a in rejected))
         self.assertTrue(any(a["kind"]=="DISCOVER_ANALOG_DOMAINS" for a in rejected))
+
+    def test_transfer_cli_binds_revision_and_preserves_canonical_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fields = ("domain","target_market","what_to_understand","decision","innovation_altitude")
+            brief = {key:"test" for key in fields}
+            brief["brief_field_status"] = dict.fromkeys(fields,"USER_SUPPLIED")
+            state = {"manifest.json":{"phase":"C"},"decision.json":brief,
+                     "trends.json":[{}],"candidates.json":[{}],"search_log.json":[{}],
+                     "evidence.json":[],"lu_episodes.json":[]}
+            for name,value in state.items():
+                (root/name).write_text(json.dumps(value))
+            r = reg()
+            packet = dict(version=1,evidence_digest=evidence_fingerprint(root),registration=r,
+                          registration_digest=canonical_digest(r),cohorts=[],analogs=[],series=[])
+            (root/FILE).write_text(json.dumps(packet))
+            def cli(*args):
+                return subprocess.run([sys.executable,str(ROOT/"lead-user-research/scripts/run_research.py"),
+                                       "--workspace",str(root),*args],capture_output=True,text=True)
+            proc = cli("status")
+            self.assertEqual(proc.returncode,0,proc.stderr)
+            status = json.loads(proc.stdout)
+            self.assertEqual(status["next_phase"],"C")
+            action = next(a for a in status["transfer_actions"] if a["kind"]=="RECRUIT_COHORTS")
+            self.assertEqual(action["study_revision"],study_fingerprint(root))
+            self.assertEqual(action["disposition"],"REVIEW_BOUNDED_PROPOSAL")
+            before = study_fingerprint(root)
+            args = ("transfer-followup","--action",action["action_id"],"--expected",action["approval_digest"])
+            preview = cli(*args)
+            self.assertEqual(preview.returncode,0,preview.stderr)
+            self.assertEqual(json.loads(preview.stdout)["external_calls"],0)
+            self.assertEqual(study_fingerprint(root),before)
+            (root/"needs.json").write_text("[]")
+            self.assertEqual(evidence_fingerprint(root),packet["evidence_digest"])
+            self.assertNotEqual(cli(*args).returncode,0)
+            fresh = json.loads(cli("status").stdout)
+            current = next(a for a in fresh["transfer_actions"] if a["kind"]=="RECRUIT_COHORTS")
+            self.assertEqual(current["action_id"],action["action_id"])
+            self.assertNotEqual(current["approval_digest"],action["approval_digest"])
+            (root/"freeze.json").write_text('{"status":"FROZEN"}')
+            frozen = json.loads(cli("status").stdout)
+            self.assertTrue(all(a["disposition"]=="SUCCESSOR_OR_AUTHORIZED_POST_FREEZE"
+                                for a in frozen["transfer_actions"]))
+            (root/FILE).write_text("{}")
+            self.assertEqual(json.loads(cli("status").stdout)["transfer_actions"],[])
 
     def test_packaged_mirror(self):
         for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):

@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Any
 
 from evidence_followup import followup_actions
-from transfer_propagation import inspect as inspect_transfer
+from transfer_propagation import FILE as TRANSFER_FILE, inspect as inspect_transfer
+from study_fingerprint import study_fingerprint
 from transfer_followup import route_actions
 from need_solution import validate_need_solution
 from research_method import select_method
@@ -73,6 +74,7 @@ def result(
 
 
 def recommend(root: Path) -> dict[str, Any]:
+    revision = study_fingerprint(root) if (root / TRANSFER_FILE).exists() else None
     gate = recommend_phase(root)
     gate["research_method"] = None
     gate["evidence_followups"] = followup_actions(
@@ -94,8 +96,11 @@ def recommend(root: Path) -> dict[str, Any]:
     if transfer is not None:
         gate["transfer_followups"] = transfer["next_moves"]
         freeze = load_json(root, "freeze.json", {})
-        gate["transfer_actions"] = route_actions(transfer["actions"], gate,
-                                                  isinstance(freeze, dict) and freeze.get("status") == "FROZEN")
+        if revision is None or study_fingerprint(root) != revision:
+            raise ValueError("study changed while deriving transfer actions; refresh status")
+        gate["transfer_actions"] = route_actions(
+            transfer["actions"], gate, isinstance(freeze, dict) and freeze.get("status") == "FROZEN",
+            revision=revision)
     elif transfer_errors:
         gate["transfer_followups"] = ["Repair or archive invalid or stale transfer diagnostic before use."]
         gate["transfer_actions"] = []

@@ -56,7 +56,9 @@ def proposals(packet, result):
         dimensions = row["dimensions"]
         if any(dimensions[d]["status"] == "CONTRADICTED" for d in DIMENSIONS):
             continue
-        refs = [ref for d in DIMENSIONS for ref in dimensions[d].get("evidence_refs", [])]
+        # Unknown dimensions may have no reviewed evidence; never surface unchecked refs.
+        refs = [ref for d in DIMENSIONS if dimensions[d]["status"] == "SUPPORTED"
+                for ref in dimensions[d]["evidence_refs"]]
         unknown = [d for d in DIMENSIONS if dimensions[d]["status"] == "UNKNOWN"]
         if unknown:
             add("REFUTE_OR_MAP_ANALOG", "B", {"domain_key": row["domain_key"], "dimensions": unknown},
@@ -87,7 +89,7 @@ def proposals(packet, result):
     return actions
 
 
-def route_actions(actions, gate, frozen=False):
+def route_actions(actions, gate, frozen=False, revision=None):
     """Preserve canonical phase authority even when an analytical action is useful."""
     routed = []
     for action in actions:
@@ -101,7 +103,7 @@ def route_actions(actions, gate, frozen=False):
         else:
             disposition = "DEFER_TO_CANONICAL_GATE"
         body = {**action, "disposition": disposition, "canonical_state": gate["state"],
-                "canonical_next_phase": gate["next_phase"]}
+                "canonical_next_phase": gate["next_phase"], "study_revision": revision}
         routed.append({**body, "approval_digest": canonical_digest(body)})
     return routed
 

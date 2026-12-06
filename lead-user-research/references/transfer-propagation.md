@@ -65,7 +65,7 @@ On previously unseen, permissioned domains, compare the integrated workflow with
 
 The private controller status now includes transfer_actions, a deterministic list bound to the entire reviewed analytical packet and the canonical phase gate. It distinguishes each unmatched stratum, missing group, unknown code, observed cross-cohort contrast, unresolved analog dimension, rejected analog portfolio, pending forecast and forecast coverage problem. Supported analogs route to target-cohort behavior tests; null and failed forecasts route to refutation and separately registered successor observations, never to silent retrospective tuning. Observed code contrasts are investigation signals, not generalization estimates.
 
-Each action has a discriminating observation, a refuter, a route, and relevant atomic references where available. The subject may contain private study labels: do not export it to a public provider. The action ID changes with the analytical packet, and the approval_digest binds the current canonical phase disposition. Inspect one proposal via:
+Each action has a discriminating observation, a refuter, a route, and relevant atomic references where available. The subject may contain private study labels: do not export it to a public provider. The action ID changes with the analytical packet, and the approval_digest binds the complete normalized study revision and current canonical phase disposition. Inspect one proposal via:
 
 ~~~sh
 python lead-user-research/scripts/run_research.py --workspace STUDY status
