@@ -50,6 +50,8 @@ def references(row, known):
 def population(rows, known, qualified, dimensions=()):
     require(isinstance(rows, list), "cohorts must be a list")
     people = set()
+    episodes = set()
+    lead_episodes = set()
     used_evidence = set()
     strata = {}
     coded = {}
@@ -65,10 +67,14 @@ def population(rows, known, qualified, dimensions=()):
                 "invalid cohort record")
         require(row["participant_key"] not in people, "duplicate participant across cohorts")
         people.add(row["participant_key"])
+        require(row["episode_key"] not in episodes, "duplicate cohort episode")
+        episodes.add(row["episode_key"])
         require(type(row["need_observed"]) is bool and
                 row["need_observed"] == (group != "COMPARISON"), "cohort outcome mismatch")
         if group == "LEAD":
             require(row.get("lu_ref") in qualified, "lead cohort requires qualified episode")
+            require(row["lu_ref"] not in lead_episodes, "duplicate qualified lead episode")
+            lead_episodes.add(row["lu_ref"])
         else:
             require(row.get("lu_ref") is None and row.get("independent_recruitment") is True,
                     "target cohort requires separate recruitment")
@@ -294,7 +300,7 @@ def evaluate(root, packet):
     for row in packet["series"]:
         for k in channel_sources:
             sources = {known[r].get("source_id") for r in references(row[k], known)}
-            require(None not in sources, "forecast evidence requires source IDs")
+            require(all(nonempty(source) for source in sources), "forecast evidence requires source IDs")
             channel_sources[k].update(sources)
     require(not channel_sources["mainstream"] & channel_sources["lead"],
             "forecast channels require different underlying source IDs across all periods")
@@ -323,6 +329,27 @@ def evaluate(root, packet):
     return result
 
 
+def vintage_evidence(root, series):
+    """Bind actual referenced evidence/source contents, not just numerical series rows."""
+    refs = {ref for row in series for item in (row, row["mainstream"], row["lead"])
+            for ref in item["evidence_refs"]}
+    evidence = load(root, "evidence.json")
+    selected = [row for row in evidence if row["evidence_id"] in refs]
+    require(len(selected) == len(refs) and {row["evidence_id"] for row in selected} == refs,
+            "sealed evidence references must resolve uniquely")
+    source_ids = {row.get("source_id") for row in selected}
+    require(all(nonempty(key) for key in source_ids), "sealed evidence requires source IDs")
+    sources_path = root / "sources.json"
+    sources = None
+    if sources_path.exists():
+        sources = [row for row in load(root, "sources.json") if row["source_id"] in source_ids]
+        require(len(sources) == len(source_ids) and {row["source_id"] for row in sources} == source_ids,
+                "sealed source references must resolve uniquely")
+        sources.sort(key=lambda row: row["source_id"])
+    return {"evidence": canonical_digest(sorted(selected, key=lambda row: row["evidence_id"])),
+            "sources": canonical_digest(sources) if sources is not None else None}
+
+
 def seal_prediction(root, packet, origin):
     """Capture one not-yet-resolved forecast without writing to canonical state."""
     require(integer(origin), "invalid origin")
@@ -332,10 +359,11 @@ def seal_prediction(root, packet, origin):
             "seal requires an as-of-only packet")
     matches = [r for r in result["forecast"]["pending"] if r["origin"] == origin]
     require(len(matches) == 1, "origin must be eligible and unresolved")
-    body = {"version": 1, "registration": packet["registration"],
+    body = {"version": 2, "registration": packet["registration"],
             "registration_digest": packet["registration_digest"],
             "evidence_digest": packet["evidence_digest"],
             "input_digest": canonical_digest(packet["series"]),
+            "vintage_evidence": vintage_evidence(root, packet["series"]),
             "prediction": matches[0], "custody": "LOCAL_DIGEST_ONLY"}
     return {"receipt": body, "digest": canonical_digest(body)}
 
@@ -347,17 +375,24 @@ def score_prediction(root, packet, sealed, expected):
     require(sealed["digest"] == expected == canonical_digest(body), "forecast receipt digest mismatch")
     require(body["registration_digest"] == packet["registration_digest"] ==
             canonical_digest(body["registration"]), "registration changed")
+    require(type(body.get("version")) is int and body["version"] in (1, 2), "unsupported forecast receipt version")
     prediction = body["prediction"]
     origin = prediction["origin"]
     # Refuse revised/missing original vintages; corrections need a new, separately scored registration.
     original = [row for row in packet["series"] if row["period"] <= origin]
     require(canonical_digest(original) == body["input_digest"], "sealed input vintages changed")
+    if body["version"] == 2:
+        require(vintage_evidence(root, original) == body["vintage_evidence"],
+                "sealed evidence or source contents changed")
+    provenance = ("BOUND_EVIDENCE_AND_SOURCES" if body["version"] == 2 and body["vintage_evidence"]["sources"] is not None
+                  else "BOUND_EVIDENCE_ONLY" if body["version"] == 2 else "LEGACY_SERIES_ONLY")
     require(prediction["target"] == origin + packet["registration"]["horizon"], "target changed")
     target = next((row["mainstream"] for row in packet["series"] if row["period"] == prediction["target"]), None)
     if target is None:
-        return {"status": "PENDING", "forecast_digest": expected}
+        return {"status": "PENDING", "forecast_digest": expected, "vintage_provenance": provenance}
     y = int(target["count"]/target["eligible"] >= packet["registration"]["threshold"])
     return {"status": "SCORED_LOCAL_RECEIPT", "forecast_digest": expected, "outcome": y,
+            "vintage_provenance": provenance,
             "outcome_evidence_digest": packet["evidence_digest"], "outcome_available": target["available"],
             "losses": {k: (prediction[k]-y)**2 for k in ("baseline","augmented","persistence","seasonal","climatology")
                        if prediction.get(k) is not None},

@@ -168,3 +168,18 @@ receipt prevents replay. Retain old study revisions to inspect historical receip
 A receipt is local analytical provenance, not independent custody, proof of unseeded
 discovery, or authority to modify the study. Semantic interpretation is still
 supplied by the research agent or reviewer; no external model is automatically called.
+
+## Forecast-vintage provenance and episode identity (audit correction)
+
+New seals use receipt version 2. In addition to the exact numerical input series,
+they bind the content of every original evidence record and its referenced source
+records (when a source registry exists). Adding unrelated records to a successor
+does not invalidate the vintage; changing, deleting or duplicating a referenced
+record does. A missing source registry is explicitly labeled BOUND_EVIDENCE_ONLY,
+not full provenance. Earlier version 1 receipts remain locally scoreable as
+LEGACY_SERIES_ONLY and must not be represented as evidence-content-bound.
+Neither establishes independent custody. The score still uses the saved forecast,
+not a refitted prediction. Cohort comparisons now reject repeated episode keys
+and repeated qualified lead episode IDs even when different participant keys or
+evidence references are supplied. These are local duplication checks, not proof
+of independent recruitment or source lineage.

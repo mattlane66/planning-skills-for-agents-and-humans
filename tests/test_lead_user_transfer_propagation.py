@@ -47,6 +47,15 @@ class TestTransferPropagation(unittest.TestCase):
         with self.assertRaises(ValueError):
             population(rows, {"E0","E1","E2"}, set())
 
+    def test_duplicate_episode_identity_rejected(self):
+        rows = [cohort("LEAD","0"),cohort("CURRENT_NEED","1")]
+        rows[1]["episode_key"] = rows[0]["episode_key"]
+        with self.assertRaisesRegex(ValueError,"duplicate cohort episode"):
+            population(rows,{"E0","E1"},{"LU1"})
+        rows[1] = cohort("LEAD","1")
+        with self.assertRaisesRegex(ValueError,"duplicate qualified lead episode"):
+            population(rows,{"E0","E1"},{"LU1"})
+
     def test_analog_rejects_structural_mismatch(self):
         d = dict(domain_key="D", abstraction="a", relationship="r", break_condition="b",
                  referral_route="route", disanalogy="d", adaptation="a",
@@ -114,6 +123,47 @@ class TestTransferPropagation(unittest.TestCase):
             (root/"evidence.json").write_text("[]")
             with self.assertRaises(ValueError):
                 evaluate(root,packet)
+
+    def test_sealed_vintage_binds_evidence_and_source_contents(self):
+        import copy
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence=[{"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},
+                      {"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}]
+            sources=[{"source_id":"SRC1","note":"original"},{"source_id":"SRC2"}]
+            (root/"evidence.json").write_text(json.dumps(evidence))
+            (root/"sources.json").write_text(json.dumps(sources))
+            (root/"lu_episodes.json").write_text("[]")
+            r=reg()
+            packet=dict(version=1,evidence_digest=evidence_fingerprint(root),registration=r,
+                        registration_digest=canonical_digest(r),cohorts=[],analogs=[],series=[row(i) for i in range(9)])
+            sealed=seal_prediction(root,packet,8)
+            self.assertEqual(sealed["receipt"]["version"],2)
+            packet["series"].append(row(9))
+            evidence.append({"evidence_id":"E3","evidence_basis":"EVENT_LOG","source_id":"SRC3"})
+            sources.append({"source_id":"SRC3"})
+            def refresh():
+                (root/"evidence.json").write_text(json.dumps(evidence))
+                (root/"sources.json").write_text(json.dumps(sources))
+                packet["evidence_digest"]=evidence_fingerprint(root)
+            refresh()
+            score=score_prediction(root,packet,sealed,sealed["digest"])
+            self.assertEqual(score["vintage_provenance"],"BOUND_EVIDENCE_AND_SOURCES")
+            evidence[0]["note"]="revised"
+            refresh()
+            with self.assertRaisesRegex(ValueError,"sealed evidence or source"):
+                score_prediction(root,packet,sealed,sealed["digest"])
+            del evidence[0]["note"]
+            sources[0]["note"]="revised"
+            refresh()
+            with self.assertRaisesRegex(ValueError,"sealed evidence or source"):
+                score_prediction(root,packet,sealed,sealed["digest"])
+            legacy=copy.deepcopy(sealed)
+            legacy["receipt"]["version"]=1
+            del legacy["receipt"]["vintage_evidence"]
+            legacy["digest"]=canonical_digest(legacy["receipt"])
+            self.assertEqual(score_prediction(root,packet,legacy,legacy["digest"])["vintage_provenance"],
+                             "LEGACY_SERIES_ONLY")
 
     def test_synthetic_signal_gain_and_null(self):
         # Generate a lead signal independent of the current mainstream rate.
