@@ -231,3 +231,5 @@ For candidate need–solution pairs, compare both need formulation and mechanism
 ## Make next actions visually comparable
 
 When the decision depends on resolving uncertainties, use the existing A## test_design.observability_refs and hypothesis_refs to explicitly link each proposed action to the question it could resolve, the discriminating observation and refuter, and different decisions for positive, negative or ambiguous results. The decision report derives an action–uncertainty matrix from these links. Do not fabricate links or numeric importance/confidence scores to populate the figure. See [decision reporting](../references/decision-reporting.md).
+
+For a proposed decision comparison, check whether a positive, negative or ambiguous observation would change an action. Use the dossier to identify missing data or defer a non-discriminating figure rather than filling a dashboard. See [decision reporting](../references/decision-reporting.md).

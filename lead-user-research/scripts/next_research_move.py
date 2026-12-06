@@ -15,6 +15,7 @@ from transfer_followup import route_actions
 from need_solution import validate_need_solution
 from research_method import select_method
 from interview_portfolio import preparation_available
+from research_intelligence import advisory as research_intelligence_advisory
 
 
 from research_refinements import pivotal_claim_blockers
@@ -87,6 +88,10 @@ def recommend(root: Path) -> dict[str, Any]:
                              load_json(root, "observability.json", []), load_json(root, "candidates.json", [])):
         gate["interview_portfolio"] = {"status": "PREPARE_REVIEW", "authority": "RECOMMENDATION_ONLY",
                                        "action": "Prepare a private candidate-question roster, inspect originals and review contrast slots, costs, access and probes before selection."}
+    if gate["next_phase"] in ("B", "C", "E", "G", "H") or gate["state"] == "COMPLETE":
+        proposal = research_intelligence_advisory(root)
+        if proposal is not None:
+            gate["research_intelligence"] = proposal
     if gate["state"] == "READY":
         try:
             gate["research_method"] = select_method(
