@@ -9,6 +9,30 @@ STANCES = {"SUPPORTS", "CONTRADICTS", "CONTEXT_ONLY", "UNRELATED", "UNAVAILABLE"
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
 
+OBSERVED_KINDS = {"FIRST_PERSON_EPISODE", "DIRECT_OBSERVATION", "MEASURED_STUDY", "EVENT_RECORD"}
+CONTEXT_KINDS = {"GUIDANCE", "HYPOTHETICAL", "SECONDARY_REPORT", "UNCLEAR", "UNAVAILABLE"}
+
+
+def observation_selection(judgments):
+    """Conservative same-origin or identical-excerpt grouping; not independence proof."""
+    groups = []
+    for row in judgments:
+        if not row["observed_episode"] or row["stance"] in {"UNRELATED", "UNAVAILABLE"}:
+            continue
+        origin, digest = row["origin_ref"], row["content_sha256"]
+        matches = [g for g in groups if origin in g["origins"] or digest in g["digests"]]
+        merged = {"origins": {origin}, "digests": {digest},
+                  "source_refs": {row["source_ref"]}, "stances": {row["stance"]}}
+        for group in matches:
+            for key in merged:
+                merged[key].update(group[key])
+            groups.remove(group)
+        groups.append(merged)
+    return [{"source_refs": sorted(g["source_refs"]), "declared_origins": sorted(g["origins"]),
+             "stances": sorted(g["stances"]), "shared_or_identical": len(g["source_refs"]) > 1}
+            for g in sorted(groups, key=lambda g: min(g["source_refs"]))]
+
+
 def _text(value, label, maximum=2000):
     if not isinstance(value, str) or not value.strip() or len(value) > maximum:
         raise ValueError(f"Declare {label}")
@@ -66,6 +90,7 @@ def review_outcome(basis, request):
     rows = request.get("rows")
     if not isinstance(rows, list):
         raise ValueError("Provide a review row list")
+    typed = any(isinstance(row, dict) and "observation" in row for row in rows)
     seen, judgments = set(), []
     direct = {"SUPPORTS": set(), "CONTRADICTS": set()}
     for row in rows:
@@ -83,6 +108,27 @@ def review_outcome(basis, request):
             raise ValueError("Attest whether the source describes an observed episode")
         value = {"source_ref": ref, "origin_ref": candidates[ref], "stance": stance,
                  "observed_episode": observed, "reason": reason}
+        if typed:
+            observation = row.get("observation")
+            if not isinstance(observation, dict) or set(observation) != {"kind", "event", "result"}:
+                raise ValueError("Classify every reviewed source with kind, event and result")
+            category = observation["kind"]
+            if not isinstance(category, str) or category not in OBSERVED_KINDS | CONTEXT_KINDS:
+                raise ValueError("Unknown observation kind")
+            if observed != (category in OBSERVED_KINDS):
+                raise ValueError("Observation kind contradicts observed_episode")
+            if (category == "UNAVAILABLE") != (stance == "UNAVAILABLE"):
+                raise ValueError("Unavailable classification must match access")
+            if observed:
+                event = _text(observation["event"], "actual reported activity or measurement", 1000)
+                result = _text(observation["result"], "reported observed result or recorded action", 1000)
+                if event.upper() == "UNKNOWN" or result.upper() == "UNKNOWN":
+                    raise ValueError("Observed classification requires a bounded event and result")
+            else:
+                if observation["event"] is not None or observation["result"] is not None:
+                    raise ValueError("Non-observed classification cannot assert an observed event or result")
+                event = result = None
+            value["observation"] = {"kind": category, "event": event, "result": result}
         if stance == "UNAVAILABLE":
             if observed or row.get("content_sha256") is not None:
                 raise ValueError("Unavailable originals cannot supply content or observations")
@@ -117,7 +163,16 @@ def review_outcome(basis, request):
         move = "REPAIR_SCOPE_OR_SEEK_FIELDWORK"
     else:
         move = "SEEK_CONTEXTUAL_REFUTATION"
-    return {"contract": "lur-public-review-v1", "basis_sha256": basis["basis_sha256"],
+    selection = {}
+    if typed:
+        groups = observation_selection(judgments)
+        selection = {"observation_selection": {
+            "groups": groups,
+            "unresolved_originals": sorted(row["source_ref"] for row in judgments
+                                           if row["observation"]["kind"] in {"SECONDARY_REPORT", "UNCLEAR"}),
+            "limit": "Reviewer-attested categories and grouping; shared origins or identical excerpts are not independent corroboration. Distinct groups do not prove independence."
+        }}
+    return {"contract": "lur-public-review-v1", **selection, "basis_sha256": basis["basis_sha256"],
             "question": question, "hypothesis": hypothesis, "reviewer_kind": kind,
             "judgments": judgments, "unreviewed_refs": unreviewed, "unavailable_refs": unavailable,
             "supporting_origins": sorted(direct["SUPPORTS"]),
@@ -291,6 +346,15 @@ def evidence_queue(root, number, review_id):
             "content_basis": ("EXCERPT_MATCHED" if capture is not None else "REVIEWER_ATTESTED"),
             "stance": judgment["stance"], "qualification": "PENDING",
         })
+    # Retain all source locators, including conflicting accounts.
+    if "observation_selection" in review:
+        groups = review["observation_selection"]["groups"]
+        by_ref = {ref: index for index, group in enumerate(groups, 1) for ref in group["source_refs"]}
+        by_judgment = {row["source_ref"]: row for row in review["judgments"]}
+        for candidate in candidates:
+            ref = candidate["source_ref"]
+            candidate["observation"] = by_judgment[ref]["observation"]
+            candidate["observation_group"] = by_ref[ref]
     phase = recommend(root)
     if review["unreviewed_refs"]:
         action = "COMPLETE_CONTEXTUAL_REVIEW"
@@ -310,6 +374,7 @@ def evidence_queue(root, number, review_id):
         "supported_next_action": action, "contextual_next_move": review["next_move"],
         "canonical_next_move": {key: phase[key] for key in ("state", "next_phase", "reason", "blockers", "human_gate")},
         "candidates": candidates, "excluded": excluded,
+        **({"observation_selection": review["observation_selection"]} if "observation_selection" in review else {}),
         "unreviewed_refs": review["unreviewed_refs"], "unavailable_refs": review["unavailable_refs"],
         "required_qualification_checks": ["Confirm exact original, coverage and permitted use.",
                                            "Record LU1 advancement and LU2 benefit separately.",

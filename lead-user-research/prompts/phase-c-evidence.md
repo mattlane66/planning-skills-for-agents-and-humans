@@ -158,6 +158,21 @@ When AI materially codes or extracts a large corpus, persist AR## with model/ver
 
 Map derivative relationships before treating examples as independent evidence.
 
+For new public original-source reviews, supply an observation object on every
+review row: kind, event, result. Classify the actual source span, not the
+publisher or document title. FIRST_PERSON_EPISODE, DIRECT_OBSERVATION,
+MEASURED_STUDY and EVENT_RECORD require a concrete reported event and recorded
+action/result; these remain reviewer attestations. GUIDANCE, HYPOTHETICAL,
+SECONDARY_REPORT, UNCLEAR and UNAVAILABLE use null event/result and cannot
+directly support or contradict a hypothesis. Follow secondary reports to their
+underlying original; when unavailable preserve the gap. A stated preference
+may be atomic statement evidence but is not an observed behavioral outcome.
+If a source mixes guidance and observation, cite the bounded empirical span.
+Review all distinct sources; inspect shared-origin or identical-excerpt groups
+as one potential lineage, retaining conflicting accounts. Distinct groups do
+not establish independence. Older Boolean-only receipts remain replayable but
+lack this structured selection audit. No review automatically qualifies a lead.
+
 ## Coverage
 
 Update discoverability bias continuously.

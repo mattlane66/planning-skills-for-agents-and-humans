@@ -56,6 +56,35 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(result["supporting_origins"], [A])
         self.assertEqual(result["next_move"], "RECOVER_OR_REPLACE_UNAVAILABLE_ORIGINALS")
 
+    def test_typed_review_distinguishes_context_and_groups_copies(self):
+        def observed(ref, stance):
+            return {**row(ref, stance), "observation": {"kind": "MEASURED_STUDY",
+                    "event": "Operators performed timed retrieval", "result": "Retrieval took 45 seconds"}}
+        context = {**row(C, "CONTEXT_ONLY", False), "observation": {
+                   "kind": "HYPOTHETICAL", "event": None, "result": None}}
+        result = review_outcome(BASIS, request([observed(A, "SUPPORTS"), observed(B, "CONTRADICTS"), context]))
+        groups = result["observation_selection"]["groups"]
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["source_refs"], [A, B])
+        self.assertEqual(groups[0]["stances"], ["CONTRADICTS", "SUPPORTS"])
+        self.assertTrue(groups[0]["shared_or_identical"])
+        self.assertEqual(result["next_move"], "REASSESS_HYPOTHESIS")
+        self.assertFalse(result["grade_promotion"])
+        self.assertEqual(review_outcome(BASIS, request(result["judgments"])), result)
+        self.assertNotIn("observation_selection", review_outcome(BASIS, request([row(A, "SUPPORTS")])))
+
+    def test_typed_review_rejects_guidance_as_observation_and_incomplete_classification(self):
+        valid = {**row(A, "SUPPORTS"), "observation": {"kind": "DIRECT_OBSERVATION",
+                 "event": "Observed a count", "result": "Count restarted"}}
+        for invalid in (
+            [{**valid, "observation": {"kind": "GUIDANCE", "event": None, "result": None}}],
+            [{**valid, "observation": {"kind": "DIRECT_OBSERVATION", "event": "UNKNOWN", "result": "Count restarted"}}],
+            [valid, row(B, "CONTEXT_ONLY", False)],
+            [{**row(A, "CONTEXT_ONLY", False), "observation": {"kind": "SECONDARY_REPORT", "event": "Reported event", "result": None}}],
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                review_outcome(BASIS, request(invalid))
+
     def test_rejects_stale_unseen_duplicate_and_nonobserved_direct_claim(self):
         for packet in (request([], basis_sha256="stale"), request([row(A, "SUPPORTS", False)]),
                        request([row(A, "SUPPORTS"), row(A, "CONTEXT_ONLY")]), request([row("https://example.com", "SUPPORTS")]),
