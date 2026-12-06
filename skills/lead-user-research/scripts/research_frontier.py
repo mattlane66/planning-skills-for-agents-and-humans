@@ -548,7 +548,7 @@ get('search').addEventListener('input',filter);get('kind').addEventListener('cha
 window.addEventListener('hashchange',()=>detail(true));filter();detail(false);
 </script></body></html>
 """
-    return template.replace("__DECISION_VISUALS__", render_decision_visuals(studies)).replace("__STUDIES__", data)
+    return template.replace("__STUDIES__", data).replace("__DECISION_VISUALS__", render_decision_visuals(studies))
 
 
 def main() -> int:
