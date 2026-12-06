@@ -130,6 +130,22 @@ Run a bounded follow-up on recovery of useful run progress after client interrup
 - Model checklist: COMPLETED
 - State fingerprint: sha256:8c37dbee7eb9fa22d660cbc63d218f5bd03f2f40eab62cec3096023b3143d714
 
+## Decision evidence comparisons
+
+### Which hypotheses have been challenged?
+
+Distinct linked evidence records per hypothesis
+
+| Record | Recorded status | Evidence for | Evidence against |
+| --- | --- | --- | --- |
+| H1 — A live process can become invisible to the client without stopping. | SURVIVED\_CURRENT\_TESTS | 3 (E1, E11, E7) | 0 |
+| H2 — A process started in another terminal on the same hosted server is sufficient to avoid lost overnight run continuity. | REJECTED | 0 | 1 (E12) |
+| H3 — Durable text progress alone serves the complete run-continuity need for long remote notebooks. | WEAKENED | 2 (E2, E3) | 2 (E4, E5) |
+
+Counts show recorded references, not independent observations, causal strength, likelihood or confidence. A record may occur on both sides. Zero means none recorded in the visible links.
+
+**Decision use:** Inspect contrary evidence and the recorded hypothesis status before choosing the next discriminating test.
+
 ## Evidence drill-down
 
 ### LU1

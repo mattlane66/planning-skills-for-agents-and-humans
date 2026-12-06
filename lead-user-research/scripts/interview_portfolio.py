@@ -52,8 +52,9 @@ def usable_evidence(row, sources):
 
 def preparation_available(manifest, questions, candidates):
     """Advisory only; never advances a phase or grants permission."""
-    return (manifest.get("fixture_type") == "NONE" and bool(candidates)
-            and any(fieldwork_eligible(q) for q in questions))
+    return (isinstance(manifest, dict) and manifest.get("fixture_type") == "NONE"
+            and isinstance(candidates, list) and bool(candidates) and isinstance(questions, list)
+            and any(isinstance(q, dict) and fieldwork_eligible(q) for q in questions))
 
 
 def prepare(root):
@@ -165,7 +166,8 @@ def plan(root, packet):
             require(isinstance(item.get("rationale"), str) and item["rationale"].strip()
                     and isinstance(item.get("probe"), str) and item["probe"].strip(),
                     "Reviewed information rationale and neutral interview probe required")
-            mapping[qref] = {"question_ref": qref, "evidence_refs": sorted(refs),
+            mapping[qref] = {"question_ref": qref, "question": questions[qref].get("question", "UNKNOWN"),
+                             "evidence_refs": sorted(refs),
                              "rationale": item["rationale"], "probe": item["probe"]}
             coverage.add(slot)
         require(mapping, "Candidate must address an eligible question")
@@ -225,7 +227,7 @@ def render_private_html(result):
             out.append("<p>Private candidate reference: " + e(row["private_candidate_ref"]) + "</p>")
         for item in row["questions"]:
             out.append("<h3>" + e(item["question_ref"]) + "</h3><dl><dt>Why this person?</dt><dd>" +
-                       e(item["rationale"]) + "</dd><dt>Evidence</dt><dd>" + e(", ".join(item["evidence_refs"])) +
+                       e(item["rationale"]) + "</dd><dt>Research question</dt><dd>" + e(item["question"]) + "</dd><dt>Evidence</dt><dd>" + e(", ".join(item["evidence_refs"])) +
                        "</dd><dt>Neutral probe</dt><dd>" + e(item["probe"]) + "</dd></dl>")
         out.append("</article>")
     out.append("<h2>Still to learn</h2><ul>")

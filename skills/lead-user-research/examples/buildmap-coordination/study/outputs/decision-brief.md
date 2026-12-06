@@ -146,6 +146,21 @@ Test a small shared intent and dependency check on paired, genuinely concurrent 
 
 - H2 — The apparent need is ordinary test and dependency hygiene already handled by existing workflows.. Distinguish by observing Compare alert timing and actionable rework on the same paired tasks..
 
+## Decision evidence comparisons
+
+### Which hypotheses have been challenged?
+
+Distinct linked evidence records per hypothesis
+
+| Record | Recorded status | Evidence for | Evidence against |
+| --- | --- | --- | --- |
+| H1 — Independent tasks with ordinary worktree isolation often need little additional coordination. | SURVIVED\_CURRENT\_TESTS | 2 (E13, E4) | 0 |
+| H2 — A small set of meaningful intent and contract dependencies creates a need before change sets collide. | SURVIVED\_CURRENT\_TESTS | 2 (E10, E11) | 1 (E12) |
+
+Counts show recorded references, not independent observations, causal strength, likelihood or confidence. A record may occur on both sides. Zero means none recorded in the visible links.
+
+**Decision use:** Inspect contrary evidence and the recorded hypothesis status before choosing the next discriminating test.
+
 ## Evidence drill-down
 
 ### F1
