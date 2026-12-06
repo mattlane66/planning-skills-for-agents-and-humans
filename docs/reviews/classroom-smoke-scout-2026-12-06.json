@@ -1,0 +1,64 @@
+{
+  "case_id": "classroom-smoke-dec06",
+  "study_kind": "UNBLINDED_DEVELOPMENTAL_SCOUT",
+  "source_access": "Host web search and opened original source spans, 2026-12-06; selected after search, not independent or prospective",
+  "domain": "Wildfire smoke and classroom air-quality operations",
+  "target": "US public elementary school facilities staff and teachers",
+  "understand": "Which unresolved operating conditions justify research beyond purchasing portable air cleaners?",
+  "decision": "Should a bounded study investigate operational air-cleaning reliability in schools?",
+  "hypothesis": "Portable filtration operation alone is a sufficient explanation of classroom particle concentrations.",
+  "sources": [
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42869364/",
+      "title": "Spatio-temporal trends in wildfire smoke exposures at schools and childcare centers in the United States and implications for child and adolescent health",
+      "locator": "Abstract, Methods and Results",
+      "kind": "NONHUMAN_CONTEXT",
+      "observation": "The modeled smoke-day series for 115,612 public schools reports mean annual school-year smoke days rising from 6.8 to 54.4 between 2006 and 2023.",
+      "summary": "Modeled exposure estimates show rising smoke-day counts across public schools during the study period.",
+      "caveat": "Satellite plume and modeled trajectory indicator; not personal indoor exposure, individual lead-user advancement or a future forecast."
+    },
+    {
+      "url": "https://www.mdpi.com/2071-1050/16/5/2052",
+      "title": "Monitoring of Ventilation, Portable Air Cleaner Operation, and Particulate Matter in California Classrooms: A Pilot Study",
+      "locator": "Abstract and section 3.1 / discussion",
+      "kind": "INDEPENDENT_OBSERVATION",
+      "observation": "A seven-week pilot in four occupied classrooms in 2022 recorded varied air-cleaner use patterns; no clear relationship with indoor PM2.5 was found.",
+      "summary": "Four monitored classrooms used air cleaners differently without a clear measured association between operation and particle concentrations.",
+      "caveat": "Small pilot, low outdoor particle levels and effective central filtration; no proof of zero benefit."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39799272/",
+      "title": "Classroom air quality in a randomized crossover trial with portable HEPA air cleaners",
+      "locator": "Abstract, Methods and Results",
+      "kind": "INDEPENDENT_OBSERVATION",
+      "observation": "A 2022–2023 block randomized crossover trial across 17 elementary schools compared 99 HEPA classrooms and 87 control classrooms; mean school-year PM2.5 was 39.9% lower with HEPA.",
+      "summary": "A classroom randomized crossover study measured lower particle concentrations with additional filtration.",
+      "caveat": "Incremental filtration in schools with central HVAC, not evidence of smoke-event operating adherence or a new product need."
+    },
+    {
+      "url": "https://wcec.ucdavis.edu/student-built-air-purifiers-tackle-wildfire-smoke-and-covid-19-uc-davis-engages-students-with-hands-on-citizen-science/",
+      "title": "Student-Built Air Purifiers Tackle Wildfire Smoke and Covid-19",
+      "locator": "September 21, 2021; project description",
+      "kind": "INDEPENDENT_OBSERVATION",
+      "observation": "The project partner reports approximately 150 eighth-grade students built 30 portable cleaners with researchers and teachers.",
+      "summary": "A school partnership built portable filtration devices in a classroom project.",
+      "caveat": "Participant institution account; independent authorship not established, ongoing use and measured result unknown, planned distribution not observed adoption."
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13172980/",
+      "title": "A two-year indoor–outdoor monitoring study of household clean air interventions during ambient and wildfire smoke periods in King County, Washington",
+      "locator": "Section 3.4, tables 3 and 4",
+      "kind": "INDEPENDENT_OBSERVATION",
+      "observation": "Residential intervention analysis changed the relative DIY versus HEPA ordering after adjusting for outdoor PM2.5: unadjusted reductions 21.70% vs 4.50%, adjusted 7.54% vs 12.70%.",
+      "summary": "A residential field analysis reversed the relative filtration ranking when outdoor particles were included.",
+      "caveat": "Model estimates from measured household data; not a school trial or causal comparative proof for target users."
+    }
+  ],
+  "access_gaps": [
+    "ScienceDirect residential DIY article could not be reopened.",
+    "PMC classroom trial full text returned challenge; original authors' abstract was accessible on PubMed.",
+    "Naturally ventilated school behavior paper returned challenge."
+  ],
+  "decision_status": "INVESTIGATE",
+  "recommendation": "Investigate context-dependent filtration operation and residual exposure; do not build a new device or operating system yet."
+}

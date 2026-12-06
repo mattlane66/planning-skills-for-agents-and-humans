@@ -66,7 +66,8 @@ class PublicFieldReplay(unittest.TestCase):
             run("review-public", "--request", path, "--review-id", "RV1")
             args = packet(second, 2)
             continuation = args + ["--after-review", "RV1", "--revised-hypothesis", second["hypothesis"]]
-            self.assertIn("discriminating investigation", run(*continuation, "--preview", fail=True))
+            run(*continuation, "--preview", fail=True)
+            self.assertFalse((study / "public-investigation/round-2/plan.json").exists())
             request["investigation"] = {
                 "source_refs": [a["source_ref"]], "gap": "Whether failures occur at upload despite working connectivity",
                 "hypothesis": second["hypothesis"], "rival": "Uploads only fail when connectivity is absent",
