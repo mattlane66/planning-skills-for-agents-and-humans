@@ -10,6 +10,7 @@ from transfer_propagation import analogs, forecasts, population, evaluate, dashb
 from study_fingerprint import canonical_digest, evidence_fingerprint, study_fingerprint
 from program_propagation import monitor, render_monitor
 from propagation_ingest import FIELDS, parse_capture, stage
+from transfer_followup import proposals, route_actions, select
 
 
 def reg():
@@ -259,8 +260,47 @@ class TestTransferPropagation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"registry changed"):
                 stage(prior, successor, capture, expected[0], evidence_fingerprint(successor))
 
+    def test_adaptive_transfer_routes_change_with_observations(self):
+        rows = [cohort("LEAD","0"),cohort("CURRENT_NEED","1")]
+        for entry, code in zip(rows,("PRESENT","ABSENT")):
+            entry["codes"]={"principle":code}
+        r = {**reg(),"comparison_dimensions":["principle"]}
+        packet = dict(registration=r,cohorts=rows,analogs=[],series=[])
+        result = {"forecast":forecasts(r,[],{"E1","E2"})}
+        initial = proposals(packet,result)
+        missing = next(a for a in initial if a["kind"]=="RECRUIT_COHORTS")
+        self.assertEqual(missing["subject"]["groups"],["COMPARISON"])
+        self.assertTrue(any(a["kind"]=="DISCOVER_ANALOG_DOMAINS" for a in initial))
+        gate = {"state":"READY","next_phase":"C"}
+        actions = route_actions(initial,gate)
+        current = next(a for a in actions if a["action_id"]==missing["action_id"])
+        self.assertEqual(select(actions,current["action_id"],current["approval_digest"])["external_calls"],0)
+        self.assertTrue(all(a["disposition"]=="SUCCESSOR_OR_AUTHORIZED_POST_FREEZE"
+                            for a in route_actions(initial,gate,True)))
+        with self.assertRaises(ValueError):
+            select(route_actions(initial,{"state":"HUMAN_REVIEW","next_phase":"C"}),
+                   current["action_id"],current["approval_digest"])
+        comparison = cohort("COMPARISON","2")
+        comparison["codes"]={"principle":"UNKNOWN"}
+        rows.append(comparison)
+        updated = proposals(packet,result)
+        self.assertFalse(any(a["kind"]=="RECRUIT_COHORTS" for a in updated))
+        self.assertTrue(any(a["kind"]=="TEST_TRANSFER_BOUNDARY" for a in updated))
+        self.assertTrue(any(a["kind"]=="RESOLVE_COHORT_CODE" for a in updated))
+        with self.assertRaises(ValueError):
+            select(route_actions(updated,gate),current["action_id"],current["approval_digest"])
+        candidate = dict(domain_key="D", dimensions={
+            key:dict(status="SUPPORTED",evidence_refs=["E1"]) for key in
+            ("relationship","constraint_intensity","incentive","access","target_fit")})
+        packet["analogs"]=[candidate]
+        self.assertTrue(any(a["kind"]=="TEST_ANALOG_IN_TARGET" for a in proposals(packet,result)))
+        candidate["dimensions"]["relationship"]["status"]="CONTRADICTED"
+        rejected=proposals(packet,result)
+        self.assertFalse(any(a["kind"]=="TEST_ANALOG_IN_TARGET" for a in rejected))
+        self.assertTrue(any(a["kind"]=="DISCOVER_ANALOG_DOMAINS" for a in rejected))
+
     def test_packaged_mirror(self):
-        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/research_program.py","references/cumulative-research.md"):
+        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
             self.assertEqual((ROOT/"lead-user-research"/rel).read_bytes(),
                              (ROOT/"skills"/"lead-user-research"/rel).read_bytes())
 

@@ -312,8 +312,12 @@ def evaluate(root, packet):
         next_moves.append("Investigate missing observations or revise the forecast in a successor registration; retain failures.")
     else:
         next_moves.append("Seek independent prospective replication; descriptive gain is not predictive acceptance.")
-    return {"population": pop, "analogs": analog, "forecast": forecast,
-            "next_moves": next_moves, "authority": "ANALYTICAL_ONLY"}
+    result = {"population": pop, "analogs": analog, "forecast": forecast,
+              "next_moves": next_moves, "authority": "ANALYTICAL_ONLY"}
+    # Import here to avoid an initialization cycle; actions are purely analytical.
+    from transfer_followup import proposals
+    result["actions"] = proposals(packet, result)
+    return result
 
 
 def seal_prediction(root, packet, origin):

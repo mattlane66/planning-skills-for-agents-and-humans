@@ -60,3 +60,16 @@ The command verifies the prior packet, registration, source and evidence registr
 ## Acceptance extension (not yet empirically executed)
 
 On previously unseen, permissioned domains, compare the integrated workflow with classical LU and the current repository under equal resources. Independently mask and adjudicate generalization errors, false transfer, useful analogs not seeded in the brief, applicability separately from novelty, and missed/false mainstream predictions. Freeze population definitions, outcomes, horizons, baselines, uncertainty, cost and decision thresholds before enrollment. Include negative and abandoned cases, platform drift, inaccessible sources and niche needs. Retain raw scores, nulls, withdrawals and adverse outcomes. The existing FIN gates remain open unless their own criteria are met. Software tests and the retrospective diagnostic are not a substitute for this trial.
+
+## Adaptive follow-up proposals
+
+The private controller status now includes transfer_actions, a deterministic list bound to the entire reviewed analytical packet and the canonical phase gate. It distinguishes each unmatched stratum, missing group, unknown code, observed cross-cohort contrast, unresolved analog dimension, rejected analog portfolio, pending forecast and forecast coverage problem. Supported analogs route to target-cohort behavior tests; null and failed forecasts route to refutation and separately registered successor observations, never to silent retrospective tuning. Observed code contrasts are investigation signals, not generalization estimates.
+
+Each action has a discriminating observation, a refuter, a route, and relevant atomic references where available. The subject may contain private study labels: do not export it to a public provider. The action ID changes with the analytical packet, and the approval_digest binds the current canonical phase disposition. Inspect one proposal via:
+
+~~~sh
+python lead-user-research/scripts/run_research.py --workspace STUDY status
+python lead-user-research/scripts/run_research.py --workspace STUDY transfer-followup --action ACTION_ID --expected APPROVAL_DIGEST
+~~~
+
+Selection is a read-only preview, not authorization. It rejects stale actions and actions incompatible with the canonical gate. Frozen and completed studies require a successor or existing explicitly authorized post-freeze workflow; blocked briefs and human-review gates take precedence. A public search still requires an explicitly reviewed minimized query plan and the existing investigation approvals and budgets. Fieldwork requires permission; longitudinal results require actual observations and independent custody. Record reviewed observations through the canonical workflow and regenerate the analytical packet (or stage a successor), then ask the controller again. No automatic search, source acquisition, scheduling, evidence modification or advancement of phase authority is performed by this command.

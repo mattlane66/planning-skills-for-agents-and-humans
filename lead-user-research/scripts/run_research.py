@@ -15,6 +15,7 @@ from companion_methods import envelope, execute, load, local_checkout, LOCAL
 from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
+from transfer_followup import select as select_transfer_action
 from public_investigation import execute_public, investigation_plan
 from public_review import evidence_queue, continuation_context, run_review
 from claim_audit import run_claim_audit
@@ -345,6 +346,9 @@ def main():
         command.add_argument("--audit-count", type=int, default=2)
         command.add_argument("--seed", type=int, default=0)
     commands.add_parser("status")
+    transfer = commands.add_parser("transfer-followup", help="Preview an exact current transfer investigation proposal.")
+    transfer.add_argument("--action", required=True)
+    transfer.add_argument("--expected", required=True, help="Current action approval_digest from status")
     probe = commands.add_parser("followup", help="Preview or inspect public originals for an unresolved observability question.")
     probe.add_argument("--question", required=True, help="Decision-critical observability ID, for example O1.")
     probe.add_argument("--related-url", action="append", default=[], help="Explicit public original linked from the reviewed discussion.")
@@ -392,6 +396,10 @@ def main():
                      else {"routes": [], "attempts": [], "leads": [],
                            "stop_reason": "X_RECEIPT_ONLY", "evidentiary_role": "DISCOVERY_SIGNAL"})
             print(json.dumps(discovery_summary(args, state), indent=2))
+            return 0
+        elif args.command == "transfer-followup":
+            actions = recommend(args.workspace).get("transfer_actions", [])
+            print(json.dumps(select_transfer_action(actions, args.action, args.expected), indent=2))
             return 0
         elif args.command == "followup":
             followup(args)
