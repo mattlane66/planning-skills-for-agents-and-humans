@@ -150,3 +150,43 @@ not a generalization or efficacy estimate. This extends the existing primary tri
 altering its endpoints or scientific gates. A custodian must independently verify case
 eligibility, unseeded search, reviewer independence, timing and actual source evidence.
 No enrollment or empirical validation is implied by the software.
+
+## Prospective binary forecast comparison (secondary)
+
+For a prospective four-arm trial, a frozen outcome target may include a
+binary_event object with UTC window_start and window_end, baseline_probability
+(0–1), baseline_definition, event_rule and negative_coverage_rule. Define an
+observable event and sufficient coverage to establish non-occurrence
+before locking predictions. Freeze the baseline from information available before
+the window; the harness does not verify whether it is scientifically adequate.
+All four arms must submit one probability per such target or explicit null
+abstention (in the existing predictions array alongside claim and outcome_id).
+A prediction lock must precede the observation window. Legacy textual targets
+remain unchanged.
+
+After the window ends, the custodian supplies actual observed source snapshots via
+the existing outcomes contract. Generate a separate blinded outcome packet:
+
+~~~sh
+python evals/lead-user-comparison/compare.py forecast-packet --case case.json --lock private-lock.json --outcomes outcomes.json
+~~~
+
+Store the output privately. The packet omits forecasts, baseline probabilities,
+arm identity and effort. Two independent human reviewers each provide reviewer_id,
+reviewer_kind HUMAN, review_role PRIMARY, independence_receipt_sha256,
+packet_sha256 and judgments covering each observed outcome with outcome_id,
+verdict EVENT / NO_EVENT / UNKNOWN, reason and locator. An optional TIE_BREAKER
+may resolve disagreements only by agreeing with one original judgment. Never
+treat no report or incomplete monitoring as a NO_EVENT. A custodian must verify
+reviewer independence, actual observation dates, sources and negative coverage.
+
+~~~sh
+python evals/lead-user-comparison/compare.py score-forecasts --case case.json --lock private-lock.json --outcomes outcomes.json --packet outcome-packet.json --reviews outcome-reviews.json
+~~~
+
+The secondary analysis retains missing outcomes, unknowns, disagreement,
+abstentions, failed runs and budget deviations. It reports Brier loss and paired
+gain against the frozen baseline on each arm's actually scored roster and
+all-arm common-roster losses separately; selective coverage can bias comparisons.
+It does not establish predictive validity or replace the primary trial analysis.
+Local hashes and declared times are not independent timestamp custody.

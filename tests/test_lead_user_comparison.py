@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import importlib.util
+from unittest.mock import patch
 
 
 CLI = Path(__file__).resolve().parents[1] / "evals" / "lead-user-comparison" / "compare.py"
@@ -270,6 +272,59 @@ class LeadUserComparisonTests(unittest.TestCase):
         packet["claims"][0]["claim"]="changed"
         write_json(packet_path,packet)
         self.assertIn("differs from locked claims",score(ok=False).stderr)
+
+    def test_binary_forecasts_bound_to_blind_observed_outcomes(self):
+        self.trial_setup()
+        start = datetime.now(timezone.utc)+timedelta(days=1)
+        end = start+timedelta(days=1)
+        self.case["outcome_targets"]=[{"outcome_id":"O1","description":"Observed repeated use",
+            "binary_event":{"window_start":start.isoformat(),"window_end":end.isoformat(),
+                            "baseline_probability":.5,"baseline_definition":"Frozen comparator",
+                            "event_rule":"At least one recorded repeated use",
+                            "negative_coverage_rule":"Complete eligible exposure log"}}]
+        write_json(self.case_path,self.case)
+        self.cli("freeze","--case",self.case_path,"--logs",self.logs)
+        for arm,p in zip(self.results,(.1,.5,None,.9)):
+            arm["predictions"]=[{"claim":"Registered probability","outcome_id":"O1","probability":p}]
+        self.results[0]["predictions"][0]["probability"]=True
+        self.assertIn("invalid event probability",self.lock(ok=False).stderr)
+        self.results[0]["predictions"][0]["probability"]=.1
+        self.lock()
+        lock=read_json(self.locked/"private-lock.json")
+        spec=importlib.util.spec_from_file_location("forecast_compare_fixture",CLI)
+        mod=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        targets={"O1":self.case["outcome_targets"][0]}
+        outcome_path=self.directory/"outcomes.json"
+        row={"outcome_id":"O1","evidence_basis":"OBSERVED","citation":"Fixture outcome",
+             "observed_at":end.isoformat(),**snapshot(self.directory/"outcome.txt","Repeated use recorded.")}
+        write_json(outcome_path,[row])
+        with patch.object(mod,"now",return_value=end+timedelta(days=1)):
+            packet=mod.forecast_packet(self.case,targets,lock,outcome_path)
+            self.assertNotIn("baseline_probability",json.dumps(packet))
+            self.assertNotIn("Registered probability",json.dumps(packet))
+            def review(identifier,verdict):
+                return {"reviewer_id":identifier,"reviewer_kind":"HUMAN","review_role":"PRIMARY",
+                        "independence_receipt_sha256":hashlib.sha256(identifier.encode()).hexdigest(),
+                        "packet_sha256":packet["packet_sha256"],"judgments":[{"outcome_id":"O1",
+                        "verdict":verdict,"reason":"Fixture","locator":"Line 1"}]}
+            first,second=review("H1","EVENT"),review("H2","EVENT")
+            pending=mod.score_forecasts(self.case,targets,lock,outcome_path,packet,[first])
+            self.assertEqual(pending["resolved_n"],0)
+            report=mod.score_forecasts(self.case,targets,lock,outcome_path,packet,[first,second])
+            self.assertEqual(report["resolved_n"],1)
+            self.assertAlmostEqual(report["arms"]["D"]["brier"],.01)
+            self.assertAlmostEqual(report["arms"]["D"]["paired_gain"],.24)
+            self.assertEqual(report["arms"]["C"]["abstained"],1)
+            self.assertEqual(report["all_arm_matched_n"],0)
+            self.assertIsNone(report["common_baseline_brier"])
+            second["judgments"][0]["verdict"]="NO_EVENT"
+            self.assertEqual(mod.score_forecasts(self.case,targets,lock,outcome_path,packet,[first,second])
+                             ["outcomes"]["O1"],"UNRESOLVED")
+            row["observed_at"]=start.isoformat()
+            write_json(outcome_path,[row])
+            with self.assertRaisesRegex(ValueError,"completed observation window"):
+                mod.forecast_packet(self.case,targets,lock,outcome_path)
 
     def test_prospective_contract_rejects_mismatched_runtime_and_missing_effort(self):
         self.trial_setup()

@@ -11,6 +11,7 @@ import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import mean
 import random
 import re
 import sys
@@ -165,6 +166,24 @@ def transfer_contract(value):
     return contract
 
 
+def forecast_targets(value, targets):
+    binary = {key: row["binary_event"] for key, row in targets.items() if "binary_event" in row}
+    if binary:
+        require(trial_contract(value) is not None, "binary forecasts require prospective trial contract")
+    for event in binary.values():
+        require(isinstance(event, dict) and set(event) == {"window_start", "window_end", "baseline_probability",
+                "baseline_definition", "event_rule", "negative_coverage_rule"}, "freeze complete binary event contract")
+        require(timestamp(value["frozen_at"]) < timestamp(event["window_start"]) < timestamp(event["window_end"]),
+                "invalid forecast observation window")
+        require(probability(event["baseline_probability"]) and all(nonempty(event[key]) for key in
+                ("baseline_definition", "event_rule", "negative_coverage_rule")), "invalid binary forecast definition")
+    return binary
+
+
+def probability(value):
+    return type(value) in (int, float) and finite_nonnegative(value) and value <= 1
+
+
 def load_case(path):
     value = read_json(path)
     require(isinstance(value, dict) and valid_id(value.get("case_id")), "invalid case ID")
@@ -191,6 +210,7 @@ def load_case(path):
     targets = unique_rows(value.get("outcome_targets", []), "outcome_id")
     for row in targets.values():
         require(nonempty(row.get("description")), "outcome description required")
+    forecast_targets(value, targets)
     return value, records, targets
 
 
@@ -217,7 +237,7 @@ def public_case(value, records, targets):
             for row in records.values()
         ],
         "outcome_targets": [
-            {key: row[key] for key in ("outcome_id", "description")}
+            {key: row[key] for key in ("outcome_id", "description", "binary_event") if key in row}
             for row in targets.values()
         ],
     }
@@ -314,6 +334,7 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
         source_text(path.resolve().parent, row)
     contract = trial_contract(value)
     transfer = transfer_contract(value)
+    binary = forecast_targets(value, targets)
     by_arm = unique_rows(submissions, "arm_id")
     require(set(by_arm) == set(ARMS), "submit exactly one run for each arm A–D")
     locked_arms = {}
@@ -375,6 +396,13 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
                     require(target not in predicted_targets, "each arm can submit one prediction per outcome target")
                     predicted_targets.add(target)
                     item["outcome_id"] = target
+                    if target in binary:
+                        require("probability" in claim, "submit probability or explicit null abstention")
+                        p = claim["probability"]
+                        require(p is None or probability(p), "invalid event probability")
+                        item["probability"] = p
+                    else:
+                        require("probability" not in claim, "numeric predictions require a binary event contract")
                 else:
                     refs = claim.get("record_ids")
                     require(
@@ -387,6 +415,7 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
                         require(all(nonempty(claim.get(key)) for key in ("lu1", "lu2")), "both LU criteria required")
                         item.update(lu1=claim["lu1"], lu2=claim["lu2"])
                 packet_rows.append(item)
+        require(set(binary) <= predicted_targets, "every arm must submit each binary forecast or abstain")
     rng.shuffle(packet_rows)
     for index, item in enumerate(packet_rows, 1):
         item["claim_id"] = f"Q{index:03d}"
@@ -400,6 +429,8 @@ def lock_case(path, value, records, targets, logs, submissions, output, seed):
         "public_case": public_case(value, records, targets),
         "claims": packet_rows,
     }
+    require(all(timestamp(value_lock["locked_at"]) < timestamp(event["window_start"]) for event in binary.values()),
+            "binary forecast lock must precede every observation window")
     if contract:
         value_lock["trial_contract"] = contract
     if transfer:
@@ -648,10 +679,102 @@ def score_transfer(lock, packet, reviews):
             "primary_disagreements": disagreements, "unresolved_criteria": unresolved, "arms": arms}
 
 
+def forecast_packet(value, targets, lock, outcomes_path):
+    binary = forecast_targets(value, targets)
+    require(binary, "case has no frozen binary events")
+    revealed = reveal(value, targets, lock, outcomes_path)
+    require(all(timestamp(lock["locked_at"]) < timestamp(event["window_start"]) for event in binary.values()),
+            "forecast lock must precede every observation window")
+    observed = []
+    for row in revealed["observed_outcomes"]:
+        key = row["outcome_id"]
+        if key not in binary:
+            continue
+        require(timestamp(row["observed_at"]) >= timestamp(binary[key]["window_end"]),
+                "binary outcome assessment requires the completed observation window")
+        observed.append(row)
+    definitions = [{"outcome_id": key, **{k: event[k] for k in
+                    ("event_rule", "negative_coverage_rule", "window_start", "window_end")}}
+                   for key, event in sorted(binary.items())]
+    body = {"schema":"lur-binary-outcomes-v1", "lock_sha256": fingerprint(lock),
+            "targets": definitions, "observations": sorted(observed, key=lambda row: row["outcome_id"])}
+    return {**body, "packet_sha256": fingerprint(body)}
+
+
+def score_forecasts(value, targets, lock, outcomes_path, packet, reviews):
+    require(packet == forecast_packet(value, targets, lock, outcomes_path),
+            "outcome review packet differs from current locked sources")
+    binary = forecast_targets(value, targets)
+    observed = {row["outcome_id"] for row in packet["observations"]}
+    reviewers = unique_rows(reviews, "reviewer_id")
+    primaries, ties, attestations = [], [], set()
+    for reviewer in reviewers.values():
+        require(reviewer.get("reviewer_kind") == "HUMAN" and reviewer.get("packet_sha256") == packet["packet_sha256"],
+                "binary outcomes require human review of the exact packet")
+        attestation = reviewer.get("independence_receipt_sha256")
+        require(is_digest(attestation) and attestation not in attestations, "distinct reviewer independence receipts required")
+        attestations.add(attestation)
+        role = reviewer.get("review_role")
+        require(role in ("PRIMARY", "TIE_BREAKER"), "invalid outcome reviewer role")
+        ratings = unique_rows(reviewer["judgments"], "outcome_id")
+        require(set(ratings) == observed, "review every observed outcome")
+        for judgment in ratings.values():
+            require(judgment.get("verdict") in ("EVENT", "NO_EVENT", "UNKNOWN")
+                    and nonempty(judgment.get("reason")) and nonempty(judgment.get("locator")),
+                    "outcome review requires verdict, reason and source locator")
+        (primaries if role == "PRIMARY" else ties).append(ratings)
+    require(len(primaries) <= 2 and len(ties) <= 1 and (not ties or len(primaries) == 2),
+            "require two primary reviews before one tie-breaker")
+    outcomes = {}
+    for key in sorted(binary):
+        status = "AWAITING_OBSERVATION"
+        if key in observed:
+            status = "AWAITING_PRIMARY_REVIEWS"
+            if len(primaries) == 2:
+                a, b = (ratings[key]["verdict"] for ratings in primaries)
+                third = ties[0][key]["verdict"] if ties else None
+                status = a if a == b else third if third in (a,b) else "UNRESOLVED"
+        outcomes[key] = status
+    require(set(lock["arms"]) == set(ARMS), "locked arm roster differs")
+    groups = {run["group"]: arm for arm, run in lock["arms"].items()}
+    require(len(groups) == len(ARMS), "duplicate blind group")
+    predictions = {arm: {} for arm in lock["arms"]}
+    for claim in lock["claims"]:
+        if claim["kind"] != "predictions" or claim["outcome_id"] not in binary:
+            continue
+        arm, key = groups[claim["group"]], claim["outcome_id"]
+        p = claim["probability"]
+        require(key not in predictions[arm] and (p is None or probability(p)), "invalid locked binary prediction")
+        predictions[arm][key] = p
+    require(all(set(rows) == set(binary) for rows in predictions.values()), "incomplete locked forecast roster")
+    resolved = {key: int(status == "EVENT") for key, status in outcomes.items() if status in ("EVENT","NO_EVENT")}
+    completed = {arm for arm, run in lock["arms"].items() if run["effort"]["run_status"] == "COMPLETED"}
+    matched = [key for key in sorted(resolved) if completed == set(predictions)
+               and all(rows[key] is not None for rows in predictions.values())]
+    arms = {}
+    for arm, rows in predictions.items():
+        eligible = [key for key in sorted(resolved) if arm in completed and rows[key] is not None]
+        losses = [(rows[k]-resolved[k])**2 for k in eligible]
+        baseline = [(binary[k]["baseline_probability"]-resolved[k])**2 for k in eligible]
+        arms[arm] = {"submitted": len(rows), "abstained": sum(p is None for p in rows.values()),
+                     "run_status": lock["arms"][arm]["effort"]["run_status"],
+                     "budget_violations": lock["arms"][arm]["effort"]["budget_violations"],
+                     "scored_n": len(eligible), "brier": mean(losses) if losses else None,
+                     "matched_baseline_brier": mean(baseline) if baseline else None,
+                     "paired_gain": mean(b-a for a,b in zip(losses, baseline)) if losses else None,
+                     "common_roster_brier": mean((rows[k]-resolved[k])**2 for k in matched) if matched else None}
+    return {"status":"DESCRIPTIVE_ONLY", "scientific_acceptance":"NOT_ESTABLISHED",
+            "execution_basis":lock["trial_contract"]["execution_basis"], "lock_sha256":fingerprint(lock),
+            "outcomes":outcomes, "planned_n":len(binary), "resolved_n":len(resolved),
+            "all_arm_matched_n":len(matched), "arms":arms,
+            "common_baseline_brier":mean((binary[k]["baseline_probability"]-resolved[k])**2 for k in matched) if matched else None,
+            "limit":"No population inference or custody verification. Missing, unknown, abstained and failed runs are retained; complete-case losses may be selective. Independent source and reviewer verification required."}
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="action", required=True)
-    for action in ("catalog", "freeze", "open", "lock", "reveal"):
+    for action in ("catalog", "freeze", "open", "lock", "reveal", "forecast-packet", "score-forecasts"):
         command = subparsers.add_parser(action)
         command.add_argument("--case", type=Path, required=True)
         if action in {"freeze", "open", "lock"}:
@@ -663,9 +786,12 @@ def parse_args():
             command.add_argument("--submissions", type=Path, required=True)
             command.add_argument("--out", type=Path, required=True)
             command.add_argument("--seed", type=int)
-        if action == "reveal":
+        if action in ("reveal", "forecast-packet", "score-forecasts"):
             command.add_argument("--lock", type=Path, required=True)
             command.add_argument("--outcomes", type=Path)
+        if action == "score-forecasts":
+            command.add_argument("--packet", type=Path, required=True)
+            command.add_argument("--reviews", type=Path, required=True)
     score = subparsers.add_parser("score")
     score.add_argument("--lock", type=Path)
     score.add_argument("--packet", type=Path)
@@ -710,6 +836,11 @@ def main():
                 with guarded_logs(args.logs):
                     lock_case(args.case, value, records, targets, args.logs, read_json(args.submissions), args.out, args.seed)
                 return
+            elif args.action == "forecast-packet":
+                result = forecast_packet(value, targets, read_json(args.lock), args.outcomes)
+            elif args.action == "score-forecasts":
+                result = score_forecasts(value, targets, read_json(args.lock), args.outcomes,
+                                         read_json(args.packet), read_json(args.reviews))
             else:
                 result = reveal(value, targets, read_json(args.lock), args.outcomes)
         print(json.dumps(result, ensure_ascii=False, indent=2))
