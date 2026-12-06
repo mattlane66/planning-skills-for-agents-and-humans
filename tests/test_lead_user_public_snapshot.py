@@ -13,6 +13,8 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[1] / "lead-user-research" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 from run_research import investigate
+from next_research_move import recommend
+from study_fingerprint import evidence_fingerprint, study_fingerprint
 from public_review import run_review
 from study_fingerprint import canonical_digest
 
@@ -93,6 +95,42 @@ class PublicSnapshotTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.invoke()
             network.assert_not_called()
+
+    def test_transfer_action_executes_exact_approved_snapshot_and_does_not_promote(self):
+        registration = dict(need_key="N1", sampling_frame="eligible growers", recruitment_rule="independent",
+                            population="growers", need_definition="moisture", mainstream_measure="incidents",
+                            lead_measure="advanced incidents", period_unit="MONTH", coverage_rule="same denominator",
+                            confounders="seasonality", rejection_rule="no gain", horizon=1, first_origin=4,
+                            min_train=3, ridge=.01, threshold=.5, min_brier_gain=.01)
+        packet = dict(version=1, evidence_digest=evidence_fingerprint(self.root), registration=registration,
+                      registration_digest=canonical_digest(registration), cohorts=[], analogs=[], series=[])
+        (self.root/"transfer-propagation.json").write_text(json.dumps(packet))
+        status = recommend(self.root)
+        self.assertEqual(status["next_phase"],"B")
+        action = next(a for a in status["transfer_actions"] if a["kind"]=="DISCOVER_ANALOG_DOMAINS")
+        self.args.transfer_action = action["action_id"]
+        self.args.transfer_expected = action["approval_digest"]
+        before = study_fingerprint(self.root)
+        with patch("social_providers.request_json") as network:
+            preview = self.invoke()
+            self.assertEqual(preview["plan"]["transfer"]["action_id"],action["action_id"])
+            self.assertEqual(preview["plan"]["transfer"]["study_revision"],before)
+            self.assertNotIn("subject",preview["plan"]["transfer"])
+            self.args.preview = False
+            with self.assertRaises(ValueError):
+                self.invoke()
+            self.args.approve_plan_digest = preview["approval_digest"]
+            summary = self.invoke()
+            self.assertEqual(summary["stop_reason"],"REVIEW_ORIGINALS")
+            self.assertEqual(study_fingerprint(self.root),before)
+            self.assertEqual(json.loads((self.root/"evidence.json").read_text()),[])
+            self.assertEqual(json.loads((self.root/"public-investigation"/"plan.json").read_text())
+                             ["plan"]["transfer"]["action_id"],action["action_id"])
+            network.assert_not_called()
+            (self.root/"needs.json").write_text('[{"need_id":"N9"}]')
+            self.args.resume = True
+            with self.assertRaises(ValueError):
+                self.invoke()
 
     def test_rejects_mixed_providers_and_uncaptured_query(self):
         self.args.provider = ["github"]

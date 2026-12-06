@@ -18,6 +18,7 @@ from social_research import (
     load_checkpoint, normalize_primary_url, run_discovery,
 )
 from study_fingerprint import canonical_digest
+from transfer_followup import select as select_transfer_action
 
 
 def original_routes(queue, secrets, leads=(), snapshot=None):
@@ -73,6 +74,21 @@ def investigation_plan(args, routes, providers, secrets, continuation=None):
         plan["snapshot"] = snapshots[0].snapshot_receipt()
     if continuation is not None:
         plan["continuation"] = continuation
+    action_id = getattr(args, "transfer_action", None)
+    expected = getattr(args, "transfer_expected", None)
+    if action_id is not None or expected is not None:
+        if not action_id or not expected or not getattr(args, "plan", None):
+            raise ValueError("Transfer investigation requires both action digests and an explicit minimized search plan")
+        gate = recommend(args.workspace)
+        action = select_transfer_action(gate.get("transfer_actions", []), action_id, expected)["action"]
+        if action["route"] != "REVIEWED_SEARCH_PLAN":
+            raise ValueError("This transfer action requires permissioned observation, not public search")
+        if action["kind"] == "REFUTE_OR_MAP_ANALOG" and not any(route.purpose == "REFUTATION" for route in routes):
+            raise ValueError("Analog refutation requires an explicit refutation query")
+        # Store only binding digests, not private subjects, episode labels or evidence text.
+        plan["transfer"] = {"action_id": action_id, "approval_digest": expected,
+                            "study_revision": action["study_revision"], "kind": action["kind"],
+                            "evidence_role": "DISCOVERY_SIGNAL"}
     return plan
 
 
@@ -83,9 +99,9 @@ def execute_public(args, routes, providers, secrets, screening, continuation=Non
     if continuation is not None:
         from public_review import round_folder
         run = round_folder(args.workspace, continuation["round"], existing=False)
-    if continuation is not None or "snapshot" in plan:
+    if continuation is not None or "snapshot" in plan or "transfer" in plan:
         if getattr(args, "approve_plan_digest", None) != canonical_digest(plan):
-            raise ValueError("Approve the exact review continuation or snapshot plan digest before execution")
+            raise ValueError("Approve the exact review continuation, snapshot or transfer plan digest before execution")
     if run.is_symlink():
         raise ValueError("Public investigation must be inside the study")
     run.mkdir(mode=0o700, exist_ok=True)

@@ -201,16 +201,17 @@ def investigate(args):
     after = getattr(args, "after_review", None)
     revision = getattr(args, "revised_hypothesis", None)
     approval = getattr(args, "approve_plan_digest", None)
+    transfer_requested = getattr(args, "transfer_action", None) is not None or getattr(args, "transfer_expected", None) is not None
     continuation = None
     if number != 1:
         if not args.plan or not after:
             raise ValueError("A continuation requires an explicit semantic search plan and preceding review")
         continuation = continuation_context(args.workspace, number, after, revision, routes, args)
-    elif after is not None or revision is not None or (approval is not None and snapshot_path is None):
+    elif after is not None or revision is not None or (approval is not None and snapshot_path is None and not transfer_requested):
         raise ValueError("Continuation options require a later research round")
     if args.preview:
         result = investigation_plan(args, routes, providers, secrets, continuation)
-        if continuation is not None or snapshot_path is not None:
+        if continuation is not None or snapshot_path is not None or transfer_requested:
             result = {"plan": result, "approval_digest": canonical_digest(result)}
     else:
         if not args.allow_public_search:
@@ -335,6 +336,8 @@ def main():
     investigation.add_argument("--after-review")
     investigation.add_argument("--revised-hypothesis")
     investigation.add_argument("--approve-plan-digest")
+    investigation.add_argument("--transfer-action", help="Current reviewed-search transfer action ID")
+    investigation.add_argument("--transfer-expected", help="Current transfer action approval digest")
     ranking = commands.add_parser("rank")
     ranking.add_argument("--checkpoint", type=Path)
     ranking.add_argument("--x-receipt", type=Path, action="append", default=[])
