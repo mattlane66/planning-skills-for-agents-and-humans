@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 from companion_methods import inspect as inspect_companions
 from decision_visuals import render as render_decision_visuals
+from decision_measurements import STYLE as MEASUREMENT_STYLE, project as project_measurements
 from decision_transfer_visuals import STYLE as TRANSFER_STYLE, project_transfer
 from report_safety import identity_pattern, markdown_escape, safe_outward_url
 from study_fingerprint import STATE_FILES
@@ -403,6 +404,10 @@ def project_workspace(root, state, privacy, study_id):
             projection["transfer_graphics"] = project_transfer(packet, result, visible, privacy.clean)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
             projection["transfer_graphics"] = {"status": "INVALID_OR_STALE"}
+    if projection["scope"] == "LIVE_STUDY" and projection["decision_result"].get("status"):
+        measurements = project_measurements(root, projection["records"], privacy.clean)
+        if measurements is not None:
+            projection["measurement_graphics"] = measurements
     return projection
 
 
@@ -507,6 +512,7 @@ label{display:block;font-weight:600;margin-top:.5rem}input,select{width:100%;box
 #focus:focus{outline:2px solid #25694c;outline-offset:2px}.where{font-size:.9rem;color:#4c584e} @media(max-width:720px){.grid{grid-template-columns:1fr}#list{max-height:30vh}}
 .decision-visuals{margin:1.5rem 0}.decision-chart{margin:1.5rem 0;padding:1rem 0;border-top:1px solid #bbbfb2}.decision-chart-row{margin:1.1rem 0;overflow-wrap:anywhere}.decision-chart-series{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;margin-top:.35rem}.decision-chart-track{height:.7rem;background:#e4e4df}.decision-chart-bar{height:100%;background:#507991}.decision-chart-bar.bar-1{background:#a56b3d}.decision-chart-links{margin:.2rem 0}.decision-chart figcaption{font-size:.9rem}.decision-chart a{overflow-wrap:anywhere}.decision-matrix{overflow-x:auto}.decision-matrix table{border-collapse:collapse;width:100%}.decision-matrix th,.decision-matrix td{padding:.5rem;text-align:left;border:1px solid #d7d9d0;min-width:7rem;vertical-align:top}.decision-matrix .fit-met{background:#e5eee4}.decision-matrix .fit-not-met{background:#f8e6d9}.decision-matrix .fit-unknown{background:#efefea}
 __TRANSFER_STYLE__
+__MEASUREMENT_STYLE__
 </style></head><body>
 <header><h1>Lead User Research Frontier</h1><div id="summary"></div></header>
 __DECISION_VISUALS__
@@ -565,7 +571,7 @@ get('search').addEventListener('input',filter);get('kind').addEventListener('cha
 window.addEventListener('hashchange',()=>detail(true));filter();detail(false);
 </script></body></html>
 """
-    return template.replace("__TRANSFER_STYLE__", TRANSFER_STYLE).replace("__STUDIES__", data).replace("__DECISION_VISUALS__", render_decision_visuals(studies))
+    return template.replace("__TRANSFER_STYLE__", TRANSFER_STYLE).replace("__MEASUREMENT_STYLE__", MEASUREMENT_STYLE).replace("__STUDIES__", data).replace("__DECISION_VISUALS__", render_decision_visuals(studies))
 
 
 def main() -> int:

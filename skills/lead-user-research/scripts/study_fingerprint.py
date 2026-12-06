@@ -17,6 +17,7 @@ STATE_FILES = (
     "freeze.json",
     "decision_outcome.json",
     "transfer-propagation.json",
+    "decision-measurements.json",
     "counterfactuals.json",
     "simulation.json",
     "simulation-reviews.json",
@@ -70,7 +71,7 @@ def _normalized_state(root: Path, filenames: tuple[str, ...]) -> dict[str, Any]:
         if not path.exists():
             continue
         raw = path.read_bytes()
-        if filename in ("transfer-propagation.json", "counterfactuals.json", "simulation.json", "simulation-reviews.json", "companion-reviews.json"):
+        if filename in ("decision-measurements.json", "transfer-propagation.json", "counterfactuals.json", "simulation.json", "simulation-reviews.json", "companion-reviews.json"):
             # Optional sidecar bytes can be quarantined even when they are malformed JSON.
             state[filename] = {"bytes_sha256": hashlib.sha256(raw).hexdigest()}
             continue
@@ -126,3 +127,12 @@ def study_fingerprint(root: Path) -> str:
 def evidence_fingerprint(root: Path) -> str:
     """Fingerprint only the decision-relative evidence state frozen in Phase D."""
     return canonical_digest(_normalized_state(root, EVIDENCE_STATE_FILES))
+
+
+
+def decision_measurement_basis(root: Path) -> str:
+    """Bind observed evidence and decision inputs, not delivery bookkeeping or this sidecar."""
+    files = tuple(dict.fromkeys((*EVIDENCE_STATE_FILES, "decision_outcome.json",
+                                "findings.json", "needs.json", "principles.json",
+                                "shaping_frame.json", "fit_criteria.json", "concepts.json")))
+    return canonical_digest(_normalized_state(root, files))

@@ -110,3 +110,5 @@ For consequential transfer/propagation claims, follow [the integrated procedure]
 ## Decision graphics
 
 When rendering the existing interactive frontier, the decision graphics are derived from its privacy-screened projection. Interpret their units, limitations and links using [decision reporting and interview portfolios](../references/decision-reporting.md). Do not equate linked record counts with independent people, demand, severity or confidence. Omit unsupported graphics. Preserve canonical Markdown authority and cross-format checks; the full chart catalog remains an acceptance target.
+
+If reviewed measured comparisons are present, validate their current evidence/decision basis, render the shared Markdown/HTML projection, and explain omitted or unknown measures. See [decision reporting](../references/decision-reporting.md). Treat counts, reported quantities and observed outcomes as distinct; do not equate a before/after comparison with causal proof.

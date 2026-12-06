@@ -1,6 +1,7 @@
 """Decision graphics derived only from the outward-safe frontier projection."""
 
 from html import escape
+from decision_measurements import render_html as render_measurements, markdown_lines as measurement_lines
 from decision_transfer_visuals import render_html as render_transfer, markdown_lines as transfer_lines
 
 
@@ -61,13 +62,15 @@ def render(studies):
     for study in studies:
         charts, fits = select(study), matrices(study)
         transfer = study.get("transfer_graphics")
-        if not charts and not fits and not transfer:
+        measurements = study.get("measurement_graphics")
+        if not charts and not fits and not transfer and not measurements:
             continue
         nodes = {n["anchor"]: n for n in study["records"]}
         out.append('<section class="decision-visuals" aria-label="Decision evidence graphics">')
         out.append('<h2>Decision evidence graphics — ' + esc(study["decision"].get("domain", study["id"])) + '</h2>')
         if study.get("scope") != "LIVE_STUDY":
             out.append('<p><strong>Non-empirical or unclassified study. Do not interpret these counts as live evidence.</strong></p>')
+        out.append(render_measurements(measurements))
         for chart in charts:
             rows = chart["rows"]
             scale = max(1, max(len(series) for row in rows for series in row["series"]))
@@ -136,12 +139,14 @@ def markdown_lines(study, esc):
     """The canonical brief records the same numbers and cells as the interactive view."""
     charts, fits = select(study), matrices(study)
     transfer = study.get("transfer_graphics")
-    if not charts and not fits and not transfer:
+    measurements = study.get("measurement_graphics")
+    if not charts and not fits and not transfer and not measurements:
         return []
     nodes = {n["anchor"]: n for n in study["records"]}
     lines = ["## Decision evidence comparisons", ""]
     if study.get("scope") != "LIVE_STUDY":
         lines += ["Non-empirical or unclassified study. Do not interpret these counts as live evidence.", ""]
+    lines += measurement_lines(measurements, esc)
     for chart in charts:
         lines += ["### " + esc(chart["question"]), "", esc(chart["unit"]), "",
                   "| Record | Recorded status | " + " | ".join(esc(s) for s in chart["series"]) + " |",

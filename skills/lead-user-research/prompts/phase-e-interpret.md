@@ -154,3 +154,7 @@ Compare candidate need–solution pairings against actual baselines and alternat
 
 
 For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Compare need, principle and implementation separately; inspect stratified contrasts and record load-bearing mismatches and refuters in canonical needs. Analytical summaries do not confer evidence authority.
+
+## Decision-oriented measurements (when useful)
+
+For consequential needs with comparable measured burden, observed before/after outcomes or reviewed workaround coding, prepare the optional decision-measurements.json contract in [decision reporting](../references/decision-reporting.md). Retain explicit unknowns, source provenance and the actual roster. Bind to the completed recorded decision and its action references after Phase G; exact-packet outward reporting requires separate human review. Never invent quantitative scores or change evidence authority to make a figure.
