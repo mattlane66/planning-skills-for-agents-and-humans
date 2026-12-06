@@ -19,8 +19,8 @@ def public_phrase(value, secrets=()):
 
 def open_plan(request, secrets=()):
     """No target/analog names are required. Semantic abstraction is caller supplied."""
-    require(isinstance(request, dict) and set(request) == set(FIELDS),
-            "provide only the four functional abstraction fields")
+    require(isinstance(request, dict) and set(request) in (set(FIELDS), set(FIELDS) | {"evidence_anchors"}),
+            "provide four functional abstraction fields and optional evidence anchors")
     c, a, y, x = (public_phrase(request[k], secrets) for k in FIELDS)
     routes = [
         {"query": f"{a} {x} {y}", "path": "ADVANCED_ANALOG",
@@ -32,6 +32,22 @@ def open_plan(request, secrets=()):
         {"query": f"{x} {y}", "path": "ATTRIBUTE_SPECIFIC", "target_attribute": x,
          "purpose": "NEED_SOLUTION", "rationale": "Find more extreme exposure on the declared attribute."},
     ]
+    # Keep the same four-route ceiling. Replace two vague routes, not the
+    # open exploratory lane or the extreme-attribute lane. Anchors must be
+    # reviewed observable language, not an automatically inferred domain.
+    if "evidence_anchors" in request:
+        anchors = request["evidence_anchors"]
+        require(isinstance(anchors, dict) and set(anchors) ==
+                {"activity", "failure", "exposure", "counterexample"},
+                "provide observable activity, failure, exposure and counterexample")
+        activity, failure, exposure, counter = (public_phrase(anchors[k], secrets)
+                for k in ("activity", "failure", "exposure", "counterexample"))
+        require(failure.casefold() != counter.casefold(),
+                "counterexample must be distinct from failure")
+        routes[1] = {"query": f"{activity} {failure} {exposure} observed study", "path": "ADVANCED_ANALOG",
+                     "purpose": "NEED_SOLUTION", "rationale": "Seek observed episodes using concrete activity, failure and exposure terms."}
+        routes[2] = {"query": f"{activity} {counter} {exposure} observation", "path": "ADVANCED_ANALOG",
+                     "purpose": "REFUTATION", "rationale": "Seek a counterexample or competing mechanism under comparable exposure."}
     require(len({row["query"].casefold() for row in routes}) == len(routes),
             "functional abstraction does not yield distinct probes")
     require(all(sanitize_text(row["query"], secrets) == row["query"] for row in routes),

@@ -183,3 +183,18 @@ not a refitted prediction. Cohort comparisons now reject repeated episode keys
 and repeated qualified lead episode IDs even when different participant keys or
 evidence references are supplied. These are local duplication checks, not proof
 of independent recruitment or source lineage.
+
+## Observation-anchored open discovery (development correction)
+
+When a reviewed four-field functional abstraction produces ambiguous searches,
+the agent may add an optional evidence_anchors object with four minimized public
+phrases: activity, failure, exposure and counterexample. Use observable language
+rather than presumed solutions or known analog domains. The compiler replaces
+two vague routes with an observed-study probe and a counterexample observation
+probe; the broad mechanism and attribute-specific routes stay unchanged. The
+four-route ceiling, search review, authorization and provider limits remain
+unchanged. A concrete term is not proof of semantic correctness or independent
+domain discovery. Compare retrieval yield under equal achieved opens and
+review actual original records, retaining unrelated, unavailable and negative
+results. Do not treat an observational or laboratory result as a qualified
+lead-user episode or a target-market effect.

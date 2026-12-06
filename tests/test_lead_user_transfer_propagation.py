@@ -475,6 +475,26 @@ class TestTransferPropagation(unittest.TestCase):
         with self.assertRaises(ValueError):
             domain_review(review,{**request,"review_digest":"wrong"})
 
+    def test_observation_anchored_analog_routes_preserve_open_search_and_caps(self):
+        terms = {"condition":"repetitive operations", "action":"count items",
+                 "consequence":"lost place", "extreme_constraint":"frequent interruptions"}
+        anchors = {"activity":"manual counting","failure":"lost place",
+                   "exposure":"interruption","counterexample":"accurate final count"}
+        broad = open_plan(terms)
+        focused = open_plan({**terms,"evidence_anchors":anchors})
+        self.assertEqual(len(focused["routes"]),len(broad["routes"]))
+        self.assertEqual(focused["routes"][0],broad["routes"][0])
+        self.assertEqual(focused["routes"][3],broad["routes"][3])
+        self.assertEqual(focused["routes"][1]["query"],
+                         "manual counting lost place interruption observed study")
+        self.assertEqual(focused["routes"][2]["query"],
+                         "manual counting accurate final count interruption observation")
+        self.assertEqual(focused["routes"][2]["purpose"],"REFUTATION")
+        for bad in ({**anchors,"domain":"medicine"}, {**anchors,"counterexample":"lost place"},
+                    {**anchors,"failure":""}, {**anchors,"activity":"private-token"}):
+            with self.assertRaises(ValueError):
+                open_plan({**terms,"evidence_anchors":bad},["private-token"])
+
     def test_registered_diagnostic_arithmetic_and_missingness(self):
         cfg = dict(calibration_bins=2, drift_window=2, brier_deterioration=.1,
                    gain_deterioration=.1, bootstrap_block=2, bootstrap_draws=2000, seed=317)
