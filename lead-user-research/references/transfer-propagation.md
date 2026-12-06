@@ -157,3 +157,14 @@ before staging; the batch does not manufacture evidence or reinterpret counts.
 This supports repeatable acquisition of authorized local source exports, not a
 live external connector, unattended schedule, external timestamp custody or
 automatic promotion of the candidate.
+
+To retain the semantic mapping with its actual investigation, pass `--mapping-id AM1`
+alongside the reviewed request. The private research round stores a unique receipt
+binding the original review, query-plan digest, route types, transfer action kind,
+request and derived result. Reopen with the same `--round`, `--review-id` and
+`--mapping-id` but no request; replay revalidates the source review and result.
+Existing mapping IDs cannot be overwritten. A stale evidence basis or inconsistent
+receipt prevents replay. Retain old study revisions to inspect historical receipts.
+A receipt is local analytical provenance, not independent custody, proof of unseeded
+discovery, or authority to modify the study. Semantic interpretation is still
+supplied by the research agent or reviewer; no external model is automatically called.

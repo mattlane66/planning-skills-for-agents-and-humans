@@ -89,3 +89,43 @@ def domain_review(review, request):
             "domains": result, "next_move": next_move, "authority": "PROVISIONAL_REVIEW_ONLY",
             "grade_promotion": False, "reviewer_kind": review["reviewer_kind"],
             "limit": "Semantic judgments are reviewer attestations, not independent verification; no unseeded-discovery or transfer claim is established."}
+
+
+def run_domain_review(root, number, review_id, request_path=None, mapping_id=None):
+    """Preview, save once, or replay a source-bound semantic mapping."""
+    import re
+    from companion_methods import load
+    from public_review import round_folder, verified_review
+    from public_investigation import write_receipt
+    from social_research import _checkpoint_lock
+
+    folder = round_folder(root, number)
+    require(request_path is not None or mapping_id is not None,
+            "supply mapping input or an existing mapping ID")
+    if mapping_id is not None:
+        require(isinstance(mapping_id, str) and re.fullmatch(r"AM[1-9][0-9]{0,8}", mapping_id),
+                "use a unique AM<number> mapping ID")
+    with _checkpoint_lock(folder / "investigation"):
+        review = verified_review(root, number, review_id)
+        if mapping_id is None:
+            return domain_review(review, load(request_path))
+        path = folder / f"analog-map-{mapping_id}.json"
+        saved = load(path) if request_path is None else None
+        request = saved["request"] if saved is not None else load(request_path)
+        result = domain_review(review, request)
+        plan = load(folder / "plan.json")
+        require(canonical_digest(plan["plan"]) == plan["plan_sha256"] == review["basis"]["plan_sha256"],
+                "mapping must bind the source investigation plan")
+        body = {"schema": "lur-analog-mapping-receipt-v1", "mapping_id": mapping_id,
+                "round": number, "review_id": review_id, "review_digest": canonical_digest(review),
+                "plan_digest": plan["plan_sha256"],
+                "route_paths": sorted({r["path"] for r in plan["plan"]["queries"]}),
+                "transfer_action_kind": (plan["plan"].get("transfer") or {}).get("kind"),
+                "request": request, "result": result}
+        receipt = {**body, "receipt_digest": canonical_digest(body)}
+        if saved is not None:
+            require(receipt == saved, "saved mapping differs from current verified inputs")
+        else:
+            require(not path.exists() and not path.is_symlink(), "mapping IDs cannot overwrite existing receipts")
+            write_receipt(path, receipt)
+        return receipt

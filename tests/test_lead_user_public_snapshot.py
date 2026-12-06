@@ -160,6 +160,24 @@ class PublicSnapshotTests(unittest.TestCase):
         self.assertEqual(proc.returncode,0,proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["next_move"],"REVIEW_UNRESOLVED_DIMENSIONS")
         self.assertEqual(study_fingerprint(self.root),before)
+        command=[sys.executable,str(SCRIPTS/"run_research.py"),"--workspace",str(self.root),
+                 "analog-review","--review-id","RV1","--mapping-id","AM1"]
+        saved=subprocess.run(command+["--request",str(mapping)],capture_output=True,text=True)
+        self.assertEqual(saved.returncode,0,saved.stderr)
+        receipt=json.loads(saved.stdout)
+        self.assertEqual(receipt["result"]["next_move"],"REVIEW_UNRESOLVED_DIMENSIONS")
+        self.assertEqual(receipt["plan_digest"],basis["plan_sha256"])
+        self.assertEqual(receipt["review_digest"],canonical_digest(review))
+        replay=subprocess.run(command,capture_output=True,text=True)
+        self.assertEqual(replay.returncode,0,replay.stderr)
+        self.assertEqual(json.loads(replay.stdout),receipt)
+        self.assertNotEqual(subprocess.run(command+["--request",str(mapping)],
+                                          capture_output=True).returncode,0)
+        stored=self.root/"public-investigation"/"analog-map-AM1.json"
+        tampered=json.loads(stored.read_text())
+        tampered["result"]["next_move"]="PLAN_TARGET_BEHAVIOR_TEST"
+        stored.write_text(json.dumps(tampered))
+        self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)
         dimensions["relationship"]["status"]="SUPPORTED"
         self.assertNotEqual(call().returncode,0)
         dimensions["relationship"]["status"]="UNKNOWN"
