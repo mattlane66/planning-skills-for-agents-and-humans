@@ -132,6 +132,43 @@ class PublicSnapshotTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.invoke()
 
+    def test_analog_review_cli_binds_original_receipt(self):
+        preview = self.invoke()
+        self.args.preview = False
+        self.args.approve_plan_digest = preview["approval_digest"]
+        self.invoke()
+        basis = run_review(self.root)
+        request = self.root/"context-review-input.json"
+        request.write_text(json.dumps({"basis_sha256":basis["basis_sha256"],
+            "question":"What comparable conditions exist?", "hypothesis":"Moisture changes the constraint",
+            "reviewer_kind":"MODEL","rows":[{"source_ref":REF,"stance":"CONTEXT_ONLY",
+            "observed_episode":False,"reason":"Synthetic contextual example",
+            "content_sha256":canonical_digest(EXCERPT),"locator":LOCATOR}]}))
+        review = run_review(self.root,request,"RV1")
+        mapping = self.root/"analog-review-input.json"
+        dimensions = {key:{"status":"UNKNOWN","reason":"Fixture only","source_refs":[REF]}
+                      for key in ("relationship","constraint_intensity","incentive","access","target_fit")}
+        data = {"review_digest":canonical_digest(review),"domains":[{"domain":"grain storage",
+            "relationship":"isolate moisture", "extremity":"humidity","break_condition":"different mechanism",
+            "dimensions":dimensions}]}
+        def call():
+            mapping.write_text(json.dumps(data))
+            return subprocess.run([sys.executable,str(SCRIPTS/"run_research.py"),"--workspace",str(self.root),
+                "analog-review","--review-id","RV1","--request",str(mapping)],capture_output=True,text=True)
+        before = study_fingerprint(self.root)
+        proc = call()
+        self.assertEqual(proc.returncode,0,proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["next_move"],"REVIEW_UNRESOLVED_DIMENSIONS")
+        self.assertEqual(study_fingerprint(self.root),before)
+        dimensions["relationship"]["status"]="SUPPORTED"
+        self.assertNotEqual(call().returncode,0)
+        dimensions["relationship"]["status"]="UNKNOWN"
+        data["review_digest"]="stale"
+        self.assertNotEqual(call().returncode,0)
+        data["review_digest"]=canonical_digest(review)
+        (self.root/"evidence.json").write_text('[{"evidence_id":"E1"}]')
+        self.assertNotEqual(call().returncode,0)
+
     def test_rejects_mixed_providers_and_uncaptured_query(self):
         self.args.provider = ["github"]
         with self.assertRaises(ValueError):
