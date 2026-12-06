@@ -7,7 +7,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lead-user-research" / "scripts"))
 from transfer_propagation import analogs, forecasts, population, evaluate, dashboard, FILE, seal_prediction, score_prediction
-from study_fingerprint import canonical_digest, evidence_fingerprint
+from study_fingerprint import canonical_digest, evidence_fingerprint, study_fingerprint
+from program_propagation import monitor, render_monitor
 
 
 def reg():
@@ -136,8 +137,38 @@ class TestTransferPropagation(unittest.TestCase):
         result = population(rows,{"E0","E1","E2"},{"LU1"},["principle"])
         self.assertEqual(result["stratum_codes"]["s"]["principle"]["CURRENT_NEED"]["UNKNOWN"],1)
 
+    def test_program_monitor_revision_and_withdrawal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"evidence.json").write_text(json.dumps([
+                {"evidence_id":"E1","evidence_basis":"EVENT_LOG","source_id":"SRC1"},
+                {"evidence_id":"E2","evidence_basis":"EVENT_LOG","source_id":"SRC2"}]))
+            (root/"lu_episodes.json").write_text("[]")
+            registration = reg()
+            packet = dict(version=1, evidence_digest=evidence_fingerprint(root),
+                          registration=registration, registration_digest=canonical_digest(registration),
+                          cohorts=[], analogs=[], series=[row(i) for i in range(9)])
+            (root/FILE).write_text(json.dumps(packet))
+            study = {"current":"r1","revisions":{"r1":{
+                "study_fingerprint":study_fingerprint(root),"evidence_gate":"FIXTURE_ONLY"}}}
+            program = {"studies":{"a":study,"b":study},"withdrawals":{}}
+            report = monitor(program,[("a",root)])
+            a,b = report["studies"]
+            self.assertEqual(a["status"],"DIAGNOSTIC_ONLY")
+            self.assertEqual(a["evidence_gate"],"FIXTURE_ONLY")
+            self.assertGreater(a["forecast"]["scored"],0)
+            self.assertEqual(b["status"],"WORKSPACE_NOT_SUPPLIED")
+            self.assertIn("No pooling",render_monitor(report))
+            with self.assertRaises(ValueError):
+                monitor(program,[("a",root),("a",root)])
+            program["withdrawals"]["w"] = {"endpoint":{"study":"a"}}
+            self.assertEqual(monitor(program,[("a",root)])["studies"][0]["status"],"WITHDRAWAL_REVIEW_REQUIRED")
+            program["withdrawals"].clear()
+            (root/FILE).write_text("{}")
+            self.assertEqual(monitor(program,[("a",root)])["studies"][0]["status"],"REVISION_MISMATCH")
+
     def test_packaged_mirror(self):
-        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md"):
+        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/research_program.py","references/cumulative-research.md"):
             self.assertEqual((ROOT/"lead-user-research"/rel).read_bytes(),
                              (ROOT/"skills"/"lead-user-research"/rel).read_bytes())
 

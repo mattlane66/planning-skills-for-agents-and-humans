@@ -50,3 +50,13 @@ The approval pins the program state, exact acquisition manifest, branch directio
 The frontier uses the existing direct-file research view. It links program claims to revision-bound records and supplies reverse references. Supplying a matching workspace adds its privacy-screened evidence details. A historical workspace must match the imported snapshot. Generated or dependent live-study records are omitted under the existing projection rules.
 
 For consequential longitudinal need hypotheses, use [transfer and propagation](transfer-propagation.md). Preserve dated registrations, study revision, forecast receipts and failures across successor studies; diagnostic gains never promote structural-only imports to verified evidence. The private HTML dashboard is generated with `scripts/transfer_propagation.py STUDY --html NEW_FILE`.
+
+## Monitor transfer and propagation across studies
+
+Run from a private program using current, imported workspaces:
+
+~~~sh
+python lead-user-research/scripts/research_program.py program.json propagation --study study-a research/study-a --study study-b research/study-b --output program-propagation.html
+~~~
+
+Omit --output for JSON. All indexed studies appear, including missing workspaces, stale revisions, invalid or absent packets, and studies requiring withdrawal review. The monitor checks the current imported fingerprint before and after inspection, labels the existing evidence gate, and shows diagnostic results separately by study. It never pools rates or predictive scores across registrations or promotes evidence. Re-import successor revisions explicitly using the existing expected-revision gate. A withdrawal anywhere in a study conservatively blocks its diagnostic display pending review. This is local monitoring of supplied workspaces, not unattended data collection, independent timestamp custody, or empirical validation. Keep output private; an existing file is never overwritten.
