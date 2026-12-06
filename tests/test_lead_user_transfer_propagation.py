@@ -12,6 +12,7 @@ from study_fingerprint import canonical_digest, evidence_fingerprint, study_fing
 from program_propagation import monitor, render_monitor
 from propagation_ingest import FIELDS, parse_capture, stage
 from transfer_followup import proposals, route_actions, select
+from analog_discovery import open_plan, domain_review
 
 
 def reg():
@@ -345,8 +346,47 @@ class TestTransferPropagation(unittest.TestCase):
             (root/FILE).write_text("{}")
             self.assertEqual(json.loads(cli("status").stdout)["transfer_actions"],[])
 
+    def test_open_analog_probe_compiler_and_review_routes(self):
+        terms = {"condition":"moisture exposure", "action":"seal enclosure",
+                 "consequence":"prevent contamination", "extreme_constraint":"rapid temperature cycling"}
+        plan = open_plan(terms)
+        self.assertEqual(len(plan["routes"]),4)
+        self.assertTrue(any(r["purpose"]=="REFUTATION" for r in plan["routes"]))
+        self.assertTrue(any(r["path"]=="ATTRIBUTE_SPECIFIC" for r in plan["routes"]))
+        with self.assertRaises(ValueError):
+            open_plan({**terms,"domains":["seeded domain"]})
+        with self.assertRaises(ValueError):
+            open_plan({**terms,"action":"secret-value"},["secret-value"])
+        source="https://example.org/report"
+        review={"unreviewed_refs":[],"reviewer_kind":"MODEL",
+                "judgments":[{"source_ref":source,"origin_ref":source,"stance":"CONTEXT_ONLY",
+                              "observed_episode":False}]}
+        dimensions={d:{"status":"UNKNOWN","reason":"Needs original observations","source_refs":[source]}
+                    for d in ("relationship","constraint_intensity","incentive","access","target_fit")}
+        candidate={"domain":"candidate found in source","relationship":"hypothesized mechanism",
+                   "extremity":"higher exposure","break_condition":"different failure path","dimensions":dimensions}
+        request={"review_digest":canonical_digest(review),"domains":[candidate]}
+        result=domain_review(review,request)
+        self.assertEqual(result["next_move"],"REVIEW_UNRESOLVED_DIMENSIONS")
+        self.assertFalse(result["grade_promotion"])
+        dimensions["relationship"]["status"]="SUPPORTED"
+        with self.assertRaisesRegex(ValueError,"observed original"):
+            domain_review(review,request)
+        review["judgments"][0]["observed_episode"]=True
+        request["review_digest"]=canonical_digest(review)
+        for judgment in dimensions.values():
+            judgment["status"]="SUPPORTED"
+        self.assertEqual(domain_review(review,request)["next_move"],"PLAN_TARGET_BEHAVIOR_TEST")
+        dimensions["relationship"]["status"]="CONTRADICTED"
+        self.assertEqual(domain_review(review,request)["next_move"],"GENERATE_NEW_FUNCTIONAL_SEARCH")
+        dimensions["relationship"]["source_refs"]=["https://example.org/unopened"]
+        with self.assertRaises(ValueError):
+            domain_review(review,request)
+        with self.assertRaises(ValueError):
+            domain_review(review,{**request,"review_digest":"wrong"})
+
     def test_packaged_mirror(self):
-        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
+        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/analog_discovery.py","prompts/phase-b-discover.md","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
             self.assertEqual((ROOT/"lead-user-research"/rel).read_bytes(),
                              (ROOT/"skills"/"lead-user-research"/rel).read_bytes())
 

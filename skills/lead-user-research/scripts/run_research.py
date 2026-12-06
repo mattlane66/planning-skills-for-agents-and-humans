@@ -16,8 +16,9 @@ from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
 from transfer_followup import select as select_transfer_action
+from analog_discovery import open_plan as analog_open_plan, domain_review as analog_domain_review
 from public_investigation import execute_public, investigation_plan
-from public_review import evidence_queue, continuation_context, run_review
+from public_review import evidence_queue, continuation_context, run_review, verified_review
 from claim_audit import run_claim_audit
 from public_snapshot import PublicSnapshot
 from rank_discovery import inspection_queue, post_links
@@ -349,6 +350,12 @@ def main():
         command.add_argument("--audit-count", type=int, default=2)
         command.add_argument("--seed", type=int, default=0)
     commands.add_parser("status")
+    analog = commands.add_parser("analog-plan", help="Compile reviewed public functional terms into open analog probes.")
+    analog.add_argument("--abstraction", required=True, type=Path)
+    mapping = commands.add_parser("analog-review", help="Review candidate structural analogs against a verified original-source review.")
+    mapping.add_argument("--request", required=True, type=Path)
+    mapping.add_argument("--review-id", required=True)
+    mapping.add_argument("--round", dest="research_round", type=int, default=1)
     transfer = commands.add_parser("transfer-followup", help="Preview an exact current transfer investigation proposal.")
     transfer.add_argument("--action", required=True)
     transfer.add_argument("--expected", required=True, help="Current action approval_digest from status")
@@ -399,6 +406,14 @@ def main():
                      else {"routes": [], "attempts": [], "leads": [],
                            "stop_reason": "X_RECEIPT_ONLY", "evidentiary_role": "DISCOVERY_SIGNAL"})
             print(json.dumps(discovery_summary(args, state), indent=2))
+            return 0
+        elif args.command == "analog-plan":
+            secrets = [os.environ.get(name, "").strip() for name in CREDENTIALS]
+            print(json.dumps(analog_open_plan(read_json(args.abstraction), secrets), indent=2))
+            return 0
+        elif args.command == "analog-review":
+            review = verified_review(args.workspace, args.research_round, args.review_id)
+            print(json.dumps(analog_domain_review(review, read_json(args.request)), indent=2))
             return 0
         elif args.command == "transfer-followup":
             actions = recommend(args.workspace).get("transfer_actions", [])

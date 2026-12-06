@@ -159,7 +159,7 @@ For each high-value emerging need ask:
 
 > Where does the same functional problem occur under more extreme conditions?
 
-Record analog domains and the dimension of extremity.
+Record analog domains and the dimension of extremity. For a consequential open-domain search, derive a public-safe condition/action/consequence/extreme-constraint abstraction without supplying candidate domains, compile open and refutation probes with `run_research.py analog-plan`, and inspect actual originals before proposing candidate domains. Use `analog-review` against the verified contextual review to separate structural correspondence from unresolved dimensions and disanalogies. A fully supported provisional mapping still needs independent target behavior evidence. See [transfer and propagation](../references/transfer-propagation.md).
 
 Keep advanced-analog discovery distinct from attribute-specific discovery: an advanced analog transfers learning from a more extreme version of the underlying problem, while an attribute-specific search may deliberately cross into a domain that shares only one important property.
 
