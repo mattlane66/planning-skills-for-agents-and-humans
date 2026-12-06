@@ -19,6 +19,7 @@ from report_safety import (
 )
 from companion_methods import inspect as inspect_companions
 from counterfactuals import inspect as inspect_counterfactuals
+from transfer_propagation import inspect as inspect_transfer, summary as transfer_summary
 from simulation_handoff import inspect as inspect_simulation
 from study_fingerprint import study_fingerprint
 
@@ -237,6 +238,11 @@ def optional_analysis_lines(root: Path, hypotheses: list, needs: list, principle
         for row in companion_rows:
             sections.append(f'- {safe_token(row["run_id"])} — {safe_token(row["status"])}; '
                             f'{safe_token(row.get("operation", "UNKNOWN"))}.')
+        sections.append("")
+    transfer, transfer_errors = inspect_transfer(root)
+    if transfer is not None or transfer_errors:
+        sections += ["## Transfer and propagation diagnostics", "", "Analytical only; not population or decision evidence.", ""]
+        sections.extend([f"- {escape(line)}" for line in transfer_summary(transfer)] if transfer is not None else ["- Repair or archive the invalid or stale diagnostic packet."])
         sections.append("")
     return sections + simulation_lines(root)
 

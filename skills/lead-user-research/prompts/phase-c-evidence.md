@@ -158,6 +158,37 @@ When AI materially codes or extracts a large corpus, persist AR## with model/ver
 
 Map derivative relationships before treating examples as independent evidence.
 
+For new public original-source reviews, supply an observation object on every
+review row: kind, event, result. Classify the actual source span, not the
+publisher or document title. FIRST_PERSON_EPISODE, DIRECT_OBSERVATION,
+MEASURED_STUDY and EVENT_RECORD require a concrete reported event and recorded
+action/result; these remain reviewer attestations. GUIDANCE, HYPOTHETICAL,
+SECONDARY_REPORT, UNCLEAR and UNAVAILABLE use null event/result and cannot
+directly support or contradict a hypothesis. Follow secondary reports to their
+underlying original; when unavailable preserve the gap. A stated preference
+may be atomic statement evidence but is not an observed behavioral outcome.
+If a source mixes guidance and observation, cite the bounded empirical span.
+Review all distinct sources; inspect shared-origin or identical-excerpt groups
+as one potential lineage, retaining conflicting accounts. Distinct groups do
+not establish independence. Older Boolean-only receipts remain replayable but
+lack this structured selection audit. No review automatically qualifies a lead.
+
+Before continuing a structured public review, finish reviewing every returned
+original. In the review request supply a private investigation object with
+source_refs, gap, hypothesis, rival, observation, if_hypothesis, if_rival,
+decision_effect, route and query_sha256. State a genuinely discriminating
+observation, distinct expected results under each explanation, and how those
+results change the decision. If contradicted, revise the hypothesis and cite
+the contradiction; otherwise retain the hypothesis. Prefer the smallest
+observable test. Use PUBLIC_SEARCH only if the needed observation is publicly
+observable: separately minimize and review the query, then bind its
+canonical_digest. For PERMISSIONED_OBSERVATION set query_sha256 to null;
+the public runner will not execute it. The next search must include the
+bound query (REFUTATION when challenging or reassessing a hypothesis).
+Do not treat different prediction wording as proof of logical discrimination.
+Reviewers must check confounds and preserve inconclusive results. The
+existing plan approval, cumulative caps and canonical phase gates still apply.
+
 ## Coverage
 
 Update discoverability bias continuously.
@@ -219,3 +250,6 @@ question context and preserve UNKNOWNs.
 ## Simulation-assisted research
 
 Turn an unresolved qualification claim into paired probes for LU1 advancement and LU2 benefit, with a possible refuter for each. Use plausibility scenarios to expose confounds such as resources, policy or access. If person-level modeling is eligible, a permissioned proxy can help choose a novel behavioral probe. Record the observed human outcome through normal registration and preserve unknown chronology, intent or qualification until verified. Read [the local operating methods](../references/simulation-methods.md) and [optional worksheet](../references/simulation-discovery-worksheet.md). If no consequential unknown warrants simulation, skip it.
+
+
+For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Recruit independently defined lead, current-need and comparison episodes; use common coding, retain missing strata and audit origin independence. Do not infer prevalence from these groups.

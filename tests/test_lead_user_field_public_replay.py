@@ -17,6 +17,80 @@ from study_fingerprint import canonical_digest
 
 
 class PublicFieldReplay(unittest.TestCase):
+    def test_structured_real_source_continuation(self):
+        # Reuse previously inspected sources: operational replay, not an unseen trial.
+        case = json.loads((ROOT / "docs/reviews/field-public-source-replay-2026-12-03.json").read_text())
+        first, second = case["rounds"]
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            study = folder / "study"
+            base = [sys.executable, str(SCRIPT), "--workspace", str(study)]
+
+            def run(*args, fail=False):
+                result = subprocess.run(base + list(map(str, args)), capture_output=True, text=True)
+                if fail:
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    return result.stderr
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout) if result.stdout.strip().startswith("{") else None
+
+            run("start", "--situation", case["situation"], "--decision", case["decision"])
+            evidence = (study / "evidence.json").read_bytes()
+            def packet(stage, number):
+                capture, plan = folder / f"capture{number}.json", folder / f"plan{number}.json"
+                capture.write_text(json.dumps(stage["capture"]))
+                plan.write_text(json.dumps({"problem": case["situation"], "routes": [
+                    {"query": stage["query"], "purpose": stage["purpose"]}]}))
+                return ["investigate", "--round", number, "--plan", plan, "--public-snapshot", capture,
+                        "--max-calls", 1, "--max-results", 2, "--per-call", 2,
+                        "--inspection-budget", 2, "--audit-count", 1]
+            args = packet(first, 1)
+            preview = run(*args, "--preview")
+            run(*args, "--allow-public-search", "--approve-plan-digest", preview["approval_digest"])
+            basis = run("review-public")
+            a, b = first["capture"]["records"]
+            rows = [{"source_ref": a["source_ref"], "stance": "CONTRADICTS", "observed_episode": True,
+                     "reason": "Explicit first-person successful GPS capture without mobile data",
+                     "decision_implication": "Separate capture from subsequent synchronization",
+                     "observation": {"kind": "FIRST_PERSON_EPISODE", "event": "Recorded observations on a non-data GPS device",
+                                     "result": "Coordinates were captured correctly"}},
+                    {"source_ref": b["source_ref"], "stance": "CONTEXT_ONLY", "observed_episode": False,
+                     "reason": "Captured excerpt gives advice, not a bounded observed episode",
+                     "observation": {"kind": "GUIDANCE", "event": None, "result": None}}]
+            for row, record in zip(rows, (a, b)):
+                row.update(content_sha256=canonical_digest(record["excerpt"]), locator=record["locator"])
+            request = {"basis_sha256": basis["basis_sha256"], "reviewer_kind": "MODEL",
+                       "question": case["question"], "hypothesis": first["hypothesis"], "rows": rows}
+            path = folder / "review.json"
+            path.write_text(json.dumps(request))
+            run("review-public", "--request", path, "--review-id", "RV1")
+            args = packet(second, 2)
+            continuation = args + ["--after-review", "RV1", "--revised-hypothesis", second["hypothesis"]]
+            run(*continuation, "--preview", fail=True)
+            self.assertFalse((study / "public-investigation/round-2/plan.json").exists())
+            request["investigation"] = {
+                "source_refs": [a["source_ref"]], "gap": "Whether failures occur at upload despite working connectivity",
+                "hypothesis": second["hypothesis"], "rival": "Uploads only fail when connectivity is absent",
+                "observation": "A concrete failed upload under reported working connectivity",
+                "if_hypothesis": "A failed upload can occur with working connectivity",
+                "if_rival": "Failed upload requires absent connectivity",
+                "decision_effect": "Investigate synchronization separately, without asserting network causality",
+                "route": "PUBLIC_SEARCH", "query_sha256": canonical_digest(second["query"])}
+            path.write_text(json.dumps(request))
+            review = run("review-public", "--request", path, "--review-id", "RV2")
+            self.assertEqual(len(review["contradicting_origins"]), 1)
+            queue = run("prepare-evidence", "--review-id", "RV2")
+            self.assertEqual(len(queue["candidates"]), 1)
+            self.assertEqual(queue["investigation"], request["investigation"])
+            continuation = args + ["--after-review", "RV2", "--revised-hypothesis", second["hypothesis"]]
+            preview = run(*continuation, "--preview")
+            self.assertEqual(preview["plan"]["continuation"]["investigation_sha256"],
+                             canonical_digest(request["investigation"]))
+            run(*continuation, "--allow-public-search", "--approve-plan-digest", preview["approval_digest"])
+            second_basis = run("review-public", "--round", 2)
+            self.assertEqual(len(second_basis["originals"]), 2)
+            self.assertEqual((study / "evidence.json").read_bytes(), evidence)
+
     def test_real_source_capture_reassessment_and_followup(self):
         case = json.loads((ROOT / "docs" / "reviews" / "field-public-source-replay-2026-12-03.json").read_text())
         self.assertEqual(case["study_kind"], "UNBLINDED_PUBLIC_SOURCE_REPLAY")

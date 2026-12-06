@@ -112,3 +112,81 @@ the label basis explicit. Fixture tests establish arithmetic only.
 For the proposed independent scientific acceptance trial, see [protocol](../../docs/reviews/prospective-lead-user-scientific-acceptance-2026-12-03.md). Add a `trial_contract` to a PROSPECTIVE case with schema `lur-prospective-comparison-v1`, `protocol_sha256`, `allocation_sha256`, execution_basis (SYNTHETIC_FIXTURE or PROSPECTIVE_HUMAN_RESEARCH), and four arm objects containing arm_id, method (exact protocol label), runtime, model, revision, configuration_sha256. C and D need distinct executable commit SHAs, and B–D share runtime/model. Add budget ceilings max_operator_seconds, max_model_tokens, max_external_calls, max_cash_usd. Each allocated submission must include effort with operator_seconds, model_tokens, external_calls, cash_usd, elapsed_seconds, run_status (COMPLETED, ABSTAINED, FAILED), and receipt_sha256. Exceeding an effort cap is recorded, not silently discarded. Two HUMAN PRIMARY reviewers and an optional HUMAN TIE_BREAKER provide review_role and independence_receipt_sha256 in their review records. They review the same blinded claims; disagreement and unknown remain distinct, and missing primary reviews cannot produce accepted counts. The external custodian verifies the actual receipts and independence. The contract is not an authorization or registration. No empirical outcome is produced by a fixture.
 
 For paired prospective analysis run `python evals/lead-user-comparison/prospective_analysis.py --manifest STUDY.json --receipts RECEIPTS.json`. The manifest freezes schema lur-prospective-analysis-v1, stage FEASIBILITY or CONFIRMATORY, execution_basis, protocol_sha256, allocation_sha256, custody_receipt_sha256 and tasks (case_id, case_sha256, stratum, cluster). Confirmatory analysis additionally freezes min_effect, false_margin, bootstrap_draws, seed, min_independent_clusters under analysis. Receipts contain lock, packet and reviews. The analysis is numerical only and never asserts scientific acceptance; a separately controlled custodian must verify registration and artifacts.
+
+## Transfer and analogous-discovery secondary review
+
+A prospective four-arm case may opt into a separate blinded secondary review by freezing
+`transfer_review` with schema `lur-transfer-review-v1` and a `max_per_kind` object
+containing integer ceilings (0–10) for TRANSFER_NEED, TRANSFER_PRINCIPLE,
+ANALOG_DISCOVERY and ANALOG_REJECTION. At least one must be nonzero. Set task-specific
+ceilings before enrollment, under the same resource limits for every arm. Each arm
+must submit an explicit transfer_claims array (empty for abstention or no claims);
+each entry has kind, claim and record_ids. Include only opened original sources.
+State the distinct observed mechanism and relevant context, not generic similarity.
+The normal lock atomically binds these claims with the primary submissions and writes
+transfer-review.json separately from review.json. No arm identity or effort is included
+in the secondary packet. Never send private-lock.json to reviewers.
+
+Two independent human primary reviewers judge every criterion PASS, FAIL or UNKNOWN
+with a reason and decisive original-source locator. In analog discovery, judge whether
+the domain was unseeded relative to the frozen brief, structural correspondence,
+novelty and applicability separately. For transfer, require actual independent recruitment,
+comparable episodes and explicit boundary; principle transfer additionally requires target
+behavior evidence. For a rejected analog, judge consequential disanalogy and break condition.
+Reviewers should flag repeated mechanisms rather than reward paraphrased claims; counts
+are descriptive, not a unique-discovery endpoint. A third reviewer can resolve disagreements
+only by agreeing with one primary rating. Model ratings never resolve human disagreements.
+Review objects use reviewer_id, reviewer_kind, review_role, independence_receipt_sha256,
+lock_sha256, and judgments containing claim_id and a criteria object keyed by the rubric's
+criterion names; each value has verdict, reason and locator.
+
+~~~sh
+python evals/lead-user-comparison/compare.py score-transfer --lock private-lock.json --packet transfer-review.json --reviews transfer-ratings.json
+~~~
+
+Results retain per-criterion disagreements, unknowns, abstentions, budget deviations and
+failed runs; novelty and applicability are not conflated. All-criteria-pass is descriptive,
+not a generalization or efficacy estimate. This extends the existing primary trial without
+altering its endpoints or scientific gates. A custodian must independently verify case
+eligibility, unseeded search, reviewer independence, timing and actual source evidence.
+No enrollment or empirical validation is implied by the software.
+
+## Prospective binary forecast comparison (secondary)
+
+For a prospective four-arm trial, a frozen outcome target may include a
+binary_event object with UTC window_start and window_end, baseline_probability
+(0–1), baseline_definition, event_rule and negative_coverage_rule. Define an
+observable event and sufficient coverage to establish non-occurrence
+before locking predictions. Freeze the baseline from information available before
+the window; the harness does not verify whether it is scientifically adequate.
+All four arms must submit one probability per such target or explicit null
+abstention (in the existing predictions array alongside claim and outcome_id).
+A prediction lock must precede the observation window. Legacy textual targets
+remain unchanged.
+
+After the window ends, the custodian supplies actual observed source snapshots via
+the existing outcomes contract. Generate a separate blinded outcome packet:
+
+~~~sh
+python evals/lead-user-comparison/compare.py forecast-packet --case case.json --lock private-lock.json --outcomes outcomes.json
+~~~
+
+Store the output privately. The packet omits forecasts, baseline probabilities,
+arm identity and effort. Two independent human reviewers each provide reviewer_id,
+reviewer_kind HUMAN, review_role PRIMARY, independence_receipt_sha256,
+packet_sha256 and judgments covering each observed outcome with outcome_id,
+verdict EVENT / NO_EVENT / UNKNOWN, reason and locator. An optional TIE_BREAKER
+may resolve disagreements only by agreeing with one original judgment. Never
+treat no report or incomplete monitoring as a NO_EVENT. A custodian must verify
+reviewer independence, actual observation dates, sources and negative coverage.
+
+~~~sh
+python evals/lead-user-comparison/compare.py score-forecasts --case case.json --lock private-lock.json --outcomes outcomes.json --packet outcome-packet.json --reviews outcome-reviews.json
+~~~
+
+The secondary analysis retains missing outcomes, unknowns, disagreement,
+abstentions, failed runs and budget deviations. It reports Brier loss and paired
+gain against the frozen baseline on each arm's actually scored roster and
+all-arm common-roster losses separately; selective coverage can bias comparisons.
+It does not establish predictive validity or replace the primary trial analysis.
+Local hashes and declared times are not independent timestamp custody.

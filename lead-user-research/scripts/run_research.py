@@ -15,6 +15,8 @@ from companion_methods import envelope, execute, load, local_checkout, LOCAL
 from evidence_followup import supported_original
 from init_study import write_json
 from next_research_move import recommend
+from transfer_followup import select as select_transfer_action
+from analog_discovery import open_plan as analog_open_plan, run_domain_review
 from public_investigation import execute_public, investigation_plan
 from public_review import evidence_queue, continuation_context, run_review
 from claim_audit import run_claim_audit
@@ -200,16 +202,17 @@ def investigate(args):
     after = getattr(args, "after_review", None)
     revision = getattr(args, "revised_hypothesis", None)
     approval = getattr(args, "approve_plan_digest", None)
+    transfer_requested = getattr(args, "transfer_action", None) is not None or getattr(args, "transfer_expected", None) is not None
     continuation = None
     if number != 1:
         if not args.plan or not after:
             raise ValueError("A continuation requires an explicit semantic search plan and preceding review")
         continuation = continuation_context(args.workspace, number, after, revision, routes, args)
-    elif after is not None or revision is not None or (approval is not None and snapshot_path is None):
+    elif after is not None or revision is not None or (approval is not None and snapshot_path is None and not transfer_requested):
         raise ValueError("Continuation options require a later research round")
     if args.preview:
         result = investigation_plan(args, routes, providers, secrets, continuation)
-        if continuation is not None or snapshot_path is not None:
+        if continuation is not None or snapshot_path is not None or transfer_requested:
             result = {"plan": result, "approval_digest": canonical_digest(result)}
     else:
         if not args.allow_public_search:
@@ -334,6 +337,8 @@ def main():
     investigation.add_argument("--after-review")
     investigation.add_argument("--revised-hypothesis")
     investigation.add_argument("--approve-plan-digest")
+    investigation.add_argument("--transfer-action", help="Current reviewed-search transfer action ID")
+    investigation.add_argument("--transfer-expected", help="Current transfer action approval digest")
     ranking = commands.add_parser("rank")
     ranking.add_argument("--checkpoint", type=Path)
     ranking.add_argument("--x-receipt", type=Path, action="append", default=[])
@@ -345,6 +350,16 @@ def main():
         command.add_argument("--audit-count", type=int, default=2)
         command.add_argument("--seed", type=int, default=0)
     commands.add_parser("status")
+    analog = commands.add_parser("analog-plan", help="Compile reviewed public functional terms into open analog probes.")
+    analog.add_argument("--abstraction", required=True, type=Path)
+    mapping = commands.add_parser("analog-review", help="Review candidate structural analogs against a verified original-source review.")
+    mapping.add_argument("--request", type=Path)
+    mapping.add_argument("--mapping-id", help="Save or replay an AM<number> semantic mapping receipt")
+    mapping.add_argument("--review-id", required=True)
+    mapping.add_argument("--round", dest="research_round", type=int, default=1)
+    transfer = commands.add_parser("transfer-followup", help="Preview an exact current transfer investigation proposal.")
+    transfer.add_argument("--action", required=True)
+    transfer.add_argument("--expected", required=True, help="Current action approval_digest from status")
     probe = commands.add_parser("followup", help="Preview or inspect public originals for an unresolved observability question.")
     probe.add_argument("--question", required=True, help="Decision-critical observability ID, for example O1.")
     probe.add_argument("--related-url", action="append", default=[], help="Explicit public original linked from the reviewed discussion.")
@@ -392,6 +407,18 @@ def main():
                      else {"routes": [], "attempts": [], "leads": [],
                            "stop_reason": "X_RECEIPT_ONLY", "evidentiary_role": "DISCOVERY_SIGNAL"})
             print(json.dumps(discovery_summary(args, state), indent=2))
+            return 0
+        elif args.command == "analog-plan":
+            secrets = [os.environ.get(name, "").strip() for name in CREDENTIALS]
+            print(json.dumps(analog_open_plan(read_json(args.abstraction), secrets), indent=2))
+            return 0
+        elif args.command == "analog-review":
+            print(json.dumps(run_domain_review(args.workspace, args.research_round, args.review_id,
+                                               args.request, args.mapping_id), indent=2))
+            return 0
+        elif args.command == "transfer-followup":
+            actions = recommend(args.workspace).get("transfer_actions", [])
+            print(json.dumps(select_transfer_action(actions, args.action, args.expected), indent=2))
             return 0
         elif args.command == "followup":
             followup(args)

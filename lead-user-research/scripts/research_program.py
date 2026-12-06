@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from program_frontier import render_program
+from program_propagation import monitor, render_monitor
 from program_investigation import changes, compare_referral_policies, execute_investigation, investigation_plan, recommend, save_proposals
 from program_store import (
     RELATIONS, WITHDRAWAL_REASONS, add_link, import_study, json_document,
@@ -24,7 +26,7 @@ RECORD_COMMANDS = {
     "origin": confirmed_shared_origin, "cluster": discover, "hypothesis": review_hypothesis,
     "propose": save_proposals,
 }
-READ_COMMANDS = {"view", "frontier", "changes", "recommend", "preview", "referral-comparison"}
+READ_COMMANDS = {"view", "frontier", "changes", "recommend", "preview", "referral-comparison", "propagation"}
 
 
 def full_view(program):
@@ -73,6 +75,10 @@ def main():
             command.add_argument("capture", type=Path)
         if action == "investigate":
             command.add_argument("--approve", required=True)
+    propagation = sub.add_parser("propagation")
+    propagation.add_argument("--study", nargs=2, metavar=("ID", "WORKSPACE"), action="append", default=[])
+    propagation.add_argument("--revision", nargs=3, metavar=("ID", "REVISION", "WORKSPACE"), action="append", default=[])
+    propagation.add_argument("--output", type=Path)
     frontier = sub.add_parser("frontier")
     frontier.add_argument("--study", nargs=2, metavar=("ID", "WORKSPACE"), action="append", default=[])
     frontier.add_argument("--proposals", type=Path)
@@ -113,6 +119,20 @@ def read_action(program, args, path):
         return full_view(program)
     if action == "changes":
         return changes(program, args.study, args.older, args.newer)
+    if action == "propagation":
+        workspaces = [(identifier, Path(location).resolve()) for identifier, location in args.study]
+        historical = [(identifier, revision, Path(location).resolve()) for identifier, revision, location in args.revision]
+        report = monitor(program, workspaces, historical)
+        if args.output:
+            output = args.output.resolve()
+            roots = [root for _, root in workspaces] + [root for _, _, root in historical]
+            if output == path or any(output.is_relative_to(root) for root in roots):
+                raise ValueError("monitor must be outside the program file and study workspaces")
+            fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as file:
+                file.write(render_monitor(report))
+            return None
+        return report
     if action == "frontier":
         workspaces = [(identifier, Path(location).resolve()) for identifier, location in args.study]
         proposals = recommend(program, json_document(args.proposals)) if args.proposals else None

@@ -146,7 +146,7 @@ check_file_exists .github/ISSUE_TEMPLATE/bug.yml
 check_file_exists .github/ISSUE_TEMPLATE/improvement.yml
 
 echo "Checking uploadable Claude skills..."
-if python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/build_claude_skills.py; then
+if python3 -m unittest discover -s tests -p 'test_*.py' -v && python3 scripts/build_claude_skills.py; then
   pass "Claude upload packager tests and package validation passed"
 else
   fail "Claude upload packager tests or package validation failed"

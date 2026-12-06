@@ -639,6 +639,8 @@ A study may explicitly accept an unresolved unknown when the decision can safely
 
 ## Mainstream projection
 
+For consequential transfer or leading-indicator claims, use the [integrated transfer and propagation procedure](references/transfer-propagation.md): independent current-need and comparison cohorts, explicit structural analog comparison, and dated mainstream-only versus lead-augmented forecasts. Document any proportionate omission. Analytical diagnostics never replace the existing gates.
+
 For each important need, also make a **transferability assessment** before concept shaping. Ask whether the underlying need/principle plausibly survives the move from extreme users to the intended target market, explicitly checking differences in cost tolerance, expertise, maintenance burden, safety, regulation, infrastructure, workflow disruption, and other consequential constraints. Classify transferability as `SUPPORTED | PLAUSIBLE | LEAD_USER_BOUND | UNKNOWN`.
 
 Transferability is not prevalence. A need can transfer in principle without being common, and broad prevalence still requires separate evidence.

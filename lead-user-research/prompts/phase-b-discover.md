@@ -159,7 +159,7 @@ For each high-value emerging need ask:
 
 > Where does the same functional problem occur under more extreme conditions?
 
-Record analog domains and the dimension of extremity.
+Record analog domains and the dimension of extremity. For a consequential open-domain search, derive a public-safe condition/action/consequence/extreme-constraint abstraction without supplying candidate domains, compile open and refutation probes with `run_research.py analog-plan` (if ambiguous, use its optional reviewed observation anchors while retaining open routes and a counterexample), and inspect actual originals before proposing candidate domains. Use `analog-review` against the verified contextual review to separate structural correspondence from unresolved dimensions and disanalogies. Classify every reviewed source span with the structured observation kinds in Phase C; follow derivative reports to their originals, exclude guidance and hypothetical examples from direct observed support, and inspect shared-origin or identical-excerpt groups before claiming corroboration. A fully supported provisional mapping still needs independent target behavior evidence. See [transfer and propagation](../references/transfer-propagation.md).
 
 Keep advanced-analog discovery distinct from attribute-specific discovery: an advanced analog transfers learning from a more extreme version of the underlying problem, while an attribute-specific search may deliberately cross into a domain that shares only one important property.
 
@@ -246,3 +246,6 @@ Use the breadth and frontier procedures to identify missing circumstances, analo
 ## Structured need–solution discovery
 
 For OPEN studies investigate NEED_LED, SOLUTION_LED and PAIR_LED as proportionate alternatives. Persist actual Q records with pair_discovery and assess each direction in coverage.need_solution_routes (SEARCHED with matching Q refs or DEFERRED with reason). A capability-only lead is a HYPOTHESIS; look for actual use, previously unrecognized activities, positive outcomes, abandoned changes and substitute activities. Record baseline, competing formulations, relative viability, costs and next empirical test according to the state contract. Zero candidates is valid. Do not fabricate performed searches. Route missing high-value branches through sufficiency repair.
+
+
+For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Generate near/far domains from the functional relation, compare registered criteria, preserve rejected analogs and independent referral routes.
