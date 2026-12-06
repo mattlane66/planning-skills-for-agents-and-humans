@@ -227,3 +227,7 @@ worksheet. Do not add companion IDs to decisive evidence refs or edit generated
 Markdown to compensate for missing state.
 
 For candidate need–solution pairs, compare both need formulation and mechanism against the current arrangement and meaningful alternatives; test net benefit, costs, operating conditions and externalities. Record the real observation that could overturn the pairing. Do not treat simulated responses or popularity as adoption or commercial viability.
+
+## Make next actions visually comparable
+
+When the decision depends on resolving uncertainties, use the existing A## test_design.observability_refs and hypothesis_refs to explicitly link each proposed action to the question it could resolve, the discriminating observation and refuter, and different decisions for positive, negative or ambiguous results. The decision report derives an action–uncertainty matrix from these links. Do not fabricate links or numeric importance/confidence scores to populate the figure. See [decision reporting](../references/decision-reporting.md).

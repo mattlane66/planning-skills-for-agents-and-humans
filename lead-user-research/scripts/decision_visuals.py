@@ -1,6 +1,7 @@
 """Decision graphics derived only from the outward-safe frontier projection."""
 
 from html import escape
+from decision_actions import render_html as render_actions, markdown_lines as action_lines
 from decision_measurements import render_html as render_measurements, markdown_lines as measurement_lines
 from decision_transfer_visuals import render_html as render_transfer, markdown_lines as transfer_lines
 
@@ -63,13 +64,15 @@ def render(studies):
         charts, fits = select(study), matrices(study)
         transfer = study.get("transfer_graphics")
         measurements = study.get("measurement_graphics")
-        if not charts and not fits and not transfer and not measurements:
+        actions = study.get("action_graphics")
+        if not charts and not fits and not transfer and not measurements and not actions:
             continue
         nodes = {n["anchor"]: n for n in study["records"]}
         out.append('<section class="decision-visuals" aria-label="Decision evidence graphics">')
         out.append('<h2>Decision evidence graphics — ' + esc(study["decision"].get("domain", study["id"])) + '</h2>')
         if study.get("scope") != "LIVE_STUDY":
             out.append('<p><strong>Non-empirical or unclassified study. Do not interpret these counts as live evidence.</strong></p>')
+        out.append(render_actions(actions))
         out.append(render_measurements(measurements))
         for chart in charts:
             rows = chart["rows"]
@@ -140,12 +143,14 @@ def markdown_lines(study, esc):
     charts, fits = select(study), matrices(study)
     transfer = study.get("transfer_graphics")
     measurements = study.get("measurement_graphics")
-    if not charts and not fits and not transfer and not measurements:
+    actions = study.get("action_graphics")
+    if not charts and not fits and not transfer and not measurements and not actions:
         return []
     nodes = {n["anchor"]: n for n in study["records"]}
     lines = ["## Decision evidence comparisons", ""]
     if study.get("scope") != "LIVE_STUDY":
         lines += ["Non-empirical or unclassified study. Do not interpret these counts as live evidence.", ""]
+    lines += action_lines(actions, esc)
     lines += measurement_lines(measurements, esc)
     for chart in charts:
         lines += ["### " + esc(chart["question"]), "", esc(chart["unit"]), "",
