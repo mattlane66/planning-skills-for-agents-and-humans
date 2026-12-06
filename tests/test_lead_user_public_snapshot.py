@@ -187,6 +187,84 @@ class PublicSnapshotTests(unittest.TestCase):
         (self.root/"evidence.json").write_text('[{"evidence_id":"E1"}]')
         self.assertNotEqual(call().returncode,0)
 
+    def test_public_connection_research_development_replay(self):
+        # Original public reports inspected 2026-12-06; this is curated,
+        # model-reviewed desk development, NOT a prospective unseen trial.
+        from analog_discovery import run_domain_review
+        from public_review import evidence_queue
+        from social_research import normalize_primary_url
+        self.root = self.root.with_name("connection-study")
+        subprocess.run([sys.executable,str(SCRIPTS/"run_research.py"),"--workspace",str(self.root),
+                        "start","--situation","Small workshops reconnect interchangeable fluid hoses during maintenance.",
+                        "--decision","Which connection error mechanisms warrant target research?"],check=True,capture_output=True)
+        self.args.workspace = self.root
+        q1 = "wrong connection identical fittings prevent misconnections field incident physical keying incompatible connectors"
+        q2 = "wrong hose connection incident interchangeable coupling failure report wrong line"
+        specs = [
+            ("https://patientsafety.pa.gov/ADVISORIES/Pages/201006_41.aspx",
+             "Tubing Misconnections","The physician was notified and discovered that the tube feeding was connected to the sump instead of the jejunal feeding tube",
+             "Reported sump-drain incident before Prevention Methods","SUPPORTS"),
+            ("https://s3.eu-west-1.amazonaws.com/assets.stepchangeinsafety.net/Alerts-and-Moments/762-Safety-Alert.pdf",
+             "Cross Connection of Air/Hydraulic Hoses","the fittings on the different lines were no longer compatible and hence physically impossible to cross connect in future.",
+             "PDF page 20, incident 181, Description","SUPPORTS"),
+            ("https://www.imca-int.com/resources/safety/safety-flashes/0423-electrolytic-corrosion-failure-of-fire-hose-couplings/",
+             "Electrolytic corrosion: Failure of fire hose couplings","But due to corrosion, the floating part was tightly seized on the hose barb shaft.",
+             "What went wrong?","CONTRADICTS"),
+        ]
+        records = [{"source_ref":normalize_primary_url(url),"origin_ref":normalize_primary_url(url),
+                    "title":title,"excerpt":excerpt,"locator":locator}
+                   for url,title,excerpt,locator,stance in specs]
+        refs = [r["source_ref"] for r in records]
+        self.plan.write_text(json.dumps({"problem":"Incorrect hose connection",
+            "routes":[{"query":q1,"path":"ADVANCED_ANALOG"},{"query":q2,"path":"ADVANCED_ANALOG","purpose":"REFUTATION"}]}))
+        self.snapshot.write_text(json.dumps({"contract":"lur-public-snapshot-v1","acquisition_basis":"PUBLIC_SOURCE_CAPTURE",
+            "captured_at":"2026-12-06T00:00:00Z","records":records,
+            "routes":[{"query":q1,"source_refs":refs[:2]},{"query":q2,"source_refs":[refs[1],refs[2]]}]}))
+        self.args.inspection_budget=4
+        self.args.max_calls=4
+        before=study_fingerprint(self.root)
+        with patch("social_providers.request_json") as network:
+            preview=self.invoke()
+            self.args.preview=False
+            self.args.approve_plan_digest=preview["approval_digest"]
+            self.invoke()
+            basis=run_review(self.root)
+            self.assertEqual({r["source_ref"] for r in basis["originals"]},set(refs))
+            judgments=[]
+            reasons=["Wrong destination documented; source is a case report, not a recruited target user.",
+                     "Reported implemented prevention after cross connection; no recurrence denominator.",
+                     "Material degradation is a distinct failure mechanism, not wrong destination."]
+            for record,spec,reason in zip(records,specs,reasons):
+                judgments.append({"source_ref":record["source_ref"],"stance":spec[-1],"observed_episode":True,
+                    "reason":reason,"decision_implication":reason,
+                    "locator":record["locator"],"content_sha256":canonical_digest(record["excerpt"])})
+            request=self.root/"review-input.json"
+            request.write_text(json.dumps({"basis_sha256":basis["basis_sha256"],
+                "question":"Does physical connection ambiguity explain all relevant coupling failures?",
+                "hypothesis":"Wrong destination or compatibility explains the selected failures",
+                "reviewer_kind":"MODEL","rows":judgments}))
+            review=run_review(self.root,request,"RV1")
+            self.assertEqual(review["next_move"],"REASSESS_HYPOTHESIS")
+            def candidate(name,ref,relation,reason):
+                dimensions={key:{"status":"UNKNOWN","reason":"Independent target evidence absent","source_refs":[ref]}
+                            for key in ("relationship","constraint_intensity","incentive","access","target_fit")}
+                dimensions["relationship"]={"status":relation,"reason":reason,"source_refs":[ref]}
+                return {"domain":name,"relationship":reason,"extremity":"Potential severe operational consequence",
+                        "break_condition":"A mechanism other than destination ambiguity","dimensions":dimensions}
+            mapping=self.root/"mapping-input.json"
+            mapping.write_text(json.dumps({"review_digest":canonical_digest(review),"domains":[
+                candidate("Clinical tubing",refs[0],"SUPPORTED",reasons[0]),
+                candidate("Offshore fluid transfer",refs[1],"SUPPORTED",reasons[1]),
+                candidate("Fire hose corrosion",refs[2],"CONTRADICTED",reasons[2])]}))
+            result=run_domain_review(self.root,1,"RV1",mapping,"AM1")["result"]
+            self.assertEqual([r["disposition"] for r in result["domains"]],
+                             ["INVESTIGATE_UNRESOLVED","INVESTIGATE_UNRESOLVED","REJECT_PROVISIONALLY"])
+            self.assertFalse(result["grade_promotion"])
+            self.assertFalse(evidence_queue(self.root,1,"RV1")["grade_promotion"])
+            self.assertEqual(study_fingerprint(self.root),before)
+            self.assertEqual(json.loads((self.root/"evidence.json").read_text()),[])
+            network.assert_not_called()
+
     def test_rejects_mixed_providers_and_uncaptured_query(self):
         self.args.provider = ["github"]
         with self.assertRaises(ValueError):
