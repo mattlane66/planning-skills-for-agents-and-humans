@@ -91,7 +91,7 @@ def recommend(root: Path) -> dict[str, Any]:
     if gate["next_phase"] in ("B", "C", "E", "G", "H") or gate["state"] == "COMPLETE":
         proposal = research_intelligence_advisory(root)
         if proposal is not None:
-            gate["research_intelligence"] = proposal
+            gate["research_intelligence"] = {**proposal, "semantic_review": "Prepare and compile decision_review.py with inspected original-span judgments; review resulting draft packets before use."}
     if gate["state"] == "READY":
         try:
             gate["research_method"] = select_method(

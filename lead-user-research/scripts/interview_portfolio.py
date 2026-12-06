@@ -169,6 +169,13 @@ def plan(root, packet):
             mapping[qref] = {"question_ref": qref, "question": questions[qref].get("question", "UNKNOWN"),
                              "evidence_refs": sorted(refs),
                              "rationale": item["rationale"], "probe": item["probe"]}
+            guide = item.get("guide")
+            if guide is not None:
+                fields = ("episode_anchor", "participant_role", "observable_gap", "attribution_rationale",
+                          "probe", "contrast_probe", "artifact_probe", "refuter", "privacy_note")
+                require(isinstance(guide, dict) and all(isinstance(guide.get(k), str) and guide[k].strip() for k in fields)
+                        and guide["probe"] == item["probe"], "Invalid reviewed source-specific guide")
+                mapping[qref]["guide"] = {k: guide[k] for k in fields}
             coverage.add(slot)
         require(mapping, "Candidate must address an eligible question")
         if row["access"] != "POSSIBLE":
@@ -229,6 +236,15 @@ def render_private_html(result):
             out.append("<h3>" + e(item["question_ref"]) + "</h3><dl><dt>Why this person?</dt><dd>" +
                        e(item["rationale"]) + "</dd><dt>Research question</dt><dd>" + e(item["question"]) + "</dd><dt>Evidence</dt><dd>" + e(", ".join(item["evidence_refs"])) +
                        "</dd><dt>Neutral probe</dt><dd>" + e(item["probe"]) + "</dd></dl>")
+            if item.get("guide"):
+                guide = item["guide"]
+                out.append("<h4>Private interviewer preparation</h4><dl>")
+                for key, label in (("episode_anchor", "Episode to reconstruct"), ("participant_role", "Role to verify"),
+                                   ("observable_gap", "Missing observation"), ("attribution_rationale", "Attribution check"),
+                                   ("contrast_probe", "Contrast probe"), ("artifact_probe", "Permitted artifact check"),
+                                   ("refuter", "What would challenge the interpretation"), ("privacy_note", "Privacy / neutrality check")):
+                    out.append("<dt>" + label + "</dt><dd>" + e(guide[key]) + "</dd>")
+                out.append("</dl>")
         out.append("</article>")
     out.append("<h2>Still to learn</h2><ul>")
     out.extend("<li>" + e(row["question_ref"] + " · " + row["role"]) + "</li>" for row in result["uncovered_slots"])
