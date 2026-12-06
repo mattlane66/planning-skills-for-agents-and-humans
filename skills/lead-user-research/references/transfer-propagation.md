@@ -93,3 +93,41 @@ python lead-user-research/scripts/run_research.py --workspace STUDY analog-revie
 ~~~
 
 Keep its output private as provisional reviewer-attested analysis. Contradicted mappings are provisionally rejected; unresolved ones need further investigation; a fully supported mapping still requires independent target behavior tests. All candidates rejected or no candidates routes new open functional search. The output never writes canonical records, supplies LU evidence or asserts novelty/transfer. Review the actual original and its locator before promoting any observation through canonical Phase C. Use the existing public review continuation for new searches, with its prior-review and budget requirements. This is an agent-guided semantic operation with deterministic route compilation and validation, not autonomous model inference or empirical proof of open-domain discovery.
+
+## Calibration, coverage and temporal deterioration
+
+Each rolling-origin report contains reliability tables for mainstream-only,
+lead-augmented and climatology forecasts: fixed probability bins, observed
+frequency, mean prediction, sample counts, signed prediction error and
+count-weighted absolute bin error. Empty bins retain null statistics; a low
+bin error is not proof of calibration. A separate calendar-coverage count
+distinguishes skipped origins, completely missing origin periods, missing
+historical outcomes and targets beyond the last observed period. Never count
+missing outcomes as negative outcomes.
+
+Optionally freeze the following diagnostic policy in the registration before
+evaluation (example values are illustrative, not universal acceptance criteria):
+
+~~~json
+{"diagnostics":{"calibration_bins":5,"drift_window":12,"brier_deterioration":0.05,"gain_deterioration":0.05,"bootstrap_block":4,"bootstrap_draws":2000,"seed":317}}
+~~~
+
+The window diagnostic compares two complete adjacent calendar windows ending
+at the latest scored origin. It reports baseline-relative gain deterioration,
+augmented Brier deterioration and change in observed event frequency. Missing
+periods prevent the comparison. The registered thresholds trigger investigation,
+not statistical significance or automatic retuning. The block length and window
+must be at least the forecast horizon; choose them based on domain dependence.
+The seeded paired moving-block bootstrap resamples adjacent loss differences
+with replacement and reports a descriptive 2.5–97.5 percentile sensitivity
+range, only with a contiguous scored run of at least eight block lengths,
+nondegenerate gain and bounded computational effort. It conditions on realized
+rolling-origin forecasts and does not refit models, establish stationarity,
+account for model-selection uncertainty or prove confidence-interval coverage.
+No interval is emitted for missing coverage, constant/degenerate gains or
+excessive resampling cost. Actual inferential uncertainty requires a defensible
+registered dependence model and independent prospective data; report the
+selection, missingness, clustering and stability assumptions. The controller
+routes observed deterioration to investigation and retains existing registrations.
+Neither the dashboard nor this diagnostic changes forecast predictions,
+receipt scoring, canonical evidence, or scientific acceptance.

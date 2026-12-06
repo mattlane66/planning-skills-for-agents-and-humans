@@ -52,6 +52,7 @@ def monitor(program, workspaces):
                             "brier_gain": forecast["brier_gain"],
                             "false_positives": forecast["false_positives"],
                             "false_negatives": forecast["false_negatives"],
+                            "diagnostics": forecast["diagnostics"],
                         }
             except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
                 row["status"] = "WORKSPACE_UNREADABLE"

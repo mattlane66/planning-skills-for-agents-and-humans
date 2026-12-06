@@ -80,6 +80,11 @@ def proposals(packet, result):
         add("REPAIR_FORECAST_COVERAGE", "H", {"skip_reasons": reasons},
             "Inspect source coverage, reporting delays and missing eligible observations; retain omitted origins without imputation.",
             "Required observation windows or denominators are not comparable or available.", "REVIEWED_DATA_EXPORT")
+    diagnostics = forecast.get("diagnostics", {})
+    if diagnostics.get("drift", {}).get("status") == "REVIEW_DETERIORATION":
+        add("INVESTIGATE_FORECAST_DETERIORATION", "H", {"flags": diagnostics["drift"]["flags"]},
+            "Check source changes, exposure mix and rival explanations for recent loss or gain deterioration; keep the prior registration intact.",
+            "The apparent deterioration is sampling variation, changed measurement, or disappears under a separate prospective comparison.", "REGISTERED_LONGITUDINAL")
     if forecast["scored"]:
         add("CHALLENGE_PROPAGATION", "H", {"status": forecast["status"],
                                          "false_positives": forecast["false_positives"],

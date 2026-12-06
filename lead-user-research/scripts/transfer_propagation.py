@@ -11,6 +11,7 @@ from statistics import mean
 
 from study_fingerprint import canonical_digest, evidence_fingerprint
 from research_refinements import claim_can_support_decision
+from forecast_diagnostics import policy as diagnostic_policy, diagnose
 
 FILE = "transfer-propagation.json"
 GROUPS = ("LEAD", "CURRENT_NEED", "COMPARISON")
@@ -154,6 +155,7 @@ def forecasts(reg, rows, known):
     block_size = reg.get("evaluation_block_size")
     require(block_size is None or (integer(block_size) and block_size >= h),
             "invalid registered evaluation block size")
+    diagnostic_policy(reg)
     data = {}
     source_keys = {}
     for row in rows:
@@ -251,6 +253,7 @@ def forecasts(reg, rows, known):
             block["complete"] = block["scored"] == block_size
     return {"scored": scored, "pending": pending, "skipped": skipped, "brier_gain": gain,
             "history_lags": lags, "evaluation_block_size": block_size,
+            "diagnostics": diagnose(reg, data, scored, pending, skipped),
             "evaluation_blocks": [blocks[k] for k in sorted(blocks)],
             "climatology_brier": mean(r["climatology_loss"] for r in scored) if scored else None,
             "baseline_brier": mean(r["baseline_loss"] for r in scored) if scored else None,
@@ -382,6 +385,9 @@ def summary(result):
         f"Persistence Brier: {forecast['persistence_brier']}; seasonal paired N: {forecast['seasonal_paired_n']}",
         f"Climatology Brier: {forecast['climatology_brier']}; registered mainstream lags: {forecast['history_lags']}",
         f"Descriptive evaluation blocks: {len(forecast['evaluation_blocks'])}; complete: {sum(b['complete'] for b in forecast['evaluation_blocks'])}",
+        f"Calibration (sample only): augmented binned absolute error {forecast['diagnostics']['calibration']['augmented']['binned_absolute_error']}",
+        f"Forecast coverage: missing origin periods {forecast['diagnostics']['coverage']['missing_origin_periods']}; missing historical targets {forecast['diagnostics']['coverage']['missing_historical_targets']}",
+        f"Window deterioration: {forecast['diagnostics']['drift']['status']}; dependence sensitivity: {forecast['diagnostics']['dependence']['status']}",
         *result["next_moves"],
     ]
 

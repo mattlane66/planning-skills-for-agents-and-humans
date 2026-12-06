@@ -13,6 +13,7 @@ from program_propagation import monitor, render_monitor
 from propagation_ingest import FIELDS, parse_capture, stage
 from transfer_followup import proposals, route_actions, select
 from analog_discovery import open_plan, domain_review
+from forecast_diagnostics import calibration, drift, dependence_sensitivity
 
 
 def reg():
@@ -385,8 +386,51 @@ class TestTransferPropagation(unittest.TestCase):
         with self.assertRaises(ValueError):
             domain_review(review,{**request,"review_digest":"wrong"})
 
+    def test_registered_diagnostic_arithmetic_and_missingness(self):
+        cfg = dict(calibration_bins=2, drift_window=2, brier_deterioration=.1,
+                   gain_deterioration=.1, bootstrap_block=2, bootstrap_draws=2000, seed=317)
+        def sample(i,p,y,baseline=.5):
+            return dict(origin=i, outcome=y, augmented=p, baseline=baseline,
+                        augmented_loss=(p-y)**2, baseline_loss=(baseline-y)**2)
+        rows = [sample(0,0,0),sample(1,.5,1),sample(2,1,0),sample(3,.5,0)]
+        cal = calibration(rows,"augmented",2)
+        self.assertEqual([b["n"] for b in cal["bins"]],[1,3])
+        self.assertAlmostEqual(cal["binned_absolute_error"],.25)
+        self.assertAlmostEqual(cal["signed_error"],.25)
+        self.assertEqual(calibration([],"augmented",2)["binned_absolute_error"],None)
+        report=drift(rows,cfg)
+        self.assertEqual(report["status"],"REVIEW_DETERIORATION")
+        self.assertAlmostEqual(report["brier_change"],.5)
+        self.assertAlmostEqual(report["gain_change"],-.5)
+        rows[-1]["origin"]=5
+        self.assertEqual(drift(rows,cfg)["status"],"INCOMPLETE_CALENDAR_WINDOWS")
+        self.assertIsNone(dependence_sensitivity(rows,cfg)["interval"])
+        dense=[sample(i, .1 if i%3 else .9, i%2) for i in range(32)]
+        out=dependence_sensitivity(dense,cfg)
+        self.assertEqual(out["status"],"DESCRIPTIVE_INTERVAL")
+        self.assertEqual(out,dependence_sensitivity(dense,cfg))
+        self.assertLess(out["interval"][0],out["interval"][1])
+        self.assertEqual(dependence_sensitivity(dense[1:],cfg)["n"],31)
+        self.assertEqual(dependence_sensitivity(dense[:15]+dense[16:],cfg)["status"],
+                         "NONCONTIGUOUS_SCORED_ORIGINS")
+        self.assertEqual(dependence_sensitivity([sample(i,.5,i%2) for i in range(32)],cfg)["status"],
+                         "DEGENERATE_GAIN")
+        series=[row(i) for i in range(40) if i!=15]
+        r={**reg(),"diagnostics":cfg}
+        result=forecasts(r,series,{"E1","E2"})
+        plain=forecasts(reg(),series,{"E1","E2"})
+        self.assertEqual(result["scored"],plain["scored"])
+        cov=result["diagnostics"]["coverage"]
+        self.assertEqual(cov["missing_origin_periods"],1)
+        self.assertEqual(cov["missing_historical_targets"],1)
+        self.assertEqual(cov["future_targets"],1)
+        self.assertEqual(result["diagnostics"]["dependence"]["status"],"NONCONTIGUOUS_SCORED_ORIGINS")
+        for bad in ({"bootstrap_draws":1},{"drift_window":True},{"seed":-1},{"calibration_bins":21}):
+            with self.assertRaises(ValueError):
+                forecasts({**r,"diagnostics":{**cfg,**bad}},[],{"E1","E2"})
+
     def test_packaged_mirror(self):
-        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/analog_discovery.py","prompts/phase-b-discover.md","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
+        for rel in ("scripts/transfer_propagation.py","references/transfer-propagation.md","scripts/program_propagation.py","scripts/propagation_ingest.py","scripts/transfer_followup.py","scripts/forecast_diagnostics.py","scripts/analog_discovery.py","prompts/phase-b-discover.md","scripts/next_research_move.py","scripts/run_research.py","scripts/research_program.py","references/cumulative-research.md"):
             self.assertEqual((ROOT/"lead-user-research"/rel).read_bytes(),
                              (ROOT/"skills"/"lead-user-research"/rel).read_bytes())
 
