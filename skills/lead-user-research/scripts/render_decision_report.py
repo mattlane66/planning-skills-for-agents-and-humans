@@ -66,6 +66,68 @@ dt{font-weight:600}dd{margin:0 0 .45rem}svg{max-width:100%;height:auto}
 .action-comparison th,.action-comparison td{min-width:0} }
 """
 
+STYLE += """
+/* HTML-first decision report: reading path, then evidence on demand. */
+:root{background:#f6f5f1;color:#202a25}
+body{max-width:1060px;padding:0 clamp(1rem,4vw,3rem) 3rem}
+header{padding:2rem 0 1rem;margin:0;border-bottom:0}
+header h1{font:600 clamp(1.4rem,3vw,2rem)/1.15 system-ui,sans-serif}
+nav.report-nav{position:sticky;top:0;z-index:2;background:#f6f5f1;border-top:1px solid #c8ccc3;border-bottom:1px solid #c8ccc3;padding:.7rem 0;gap:.5rem 1.4rem}
+nav.report-nav a{font-weight:600;text-decoration:none}
+section[id],article[id],span[id],h3[id]{scroll-margin-top:5.5rem}
+section.report-panel{padding:clamp(1rem,3vw,1.7rem);margin:1.2rem 0;background:#fff;border:1px solid #d6dbd2;border-radius:9px;min-width:0}
+.report-panel>h2{margin:0 0 1rem;border:0;font-size:1.6rem}
+.report-panel h3{font-size:1.1rem}
+.kicker{font-size:.77rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#46534b;margin:0 0 .45rem}
+.decision-question{color:#46534b;font-size:1rem;margin:0 0 1rem}
+.recommendation{border-left:4px solid #38634f;padding:0 0 0 1rem;margin:1rem 0 1.4rem}
+.recommendation h2{margin:0 0 .5rem;font-size:1rem;border:0;color:#365947}
+.recommendation p{font:600 clamp(1.35rem,3.4vw,2.1rem)/1.28 Georgia,serif;margin:0}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+.report-grid>div{min-width:0}
+.report-grid h2,.report-panel .brief-part h2{font-size:1.08rem;margin:1rem 0 .5rem;border:0;padding:0}
+.next-preview{border-top:1px solid #c8ccc3;padding-top:1rem;margin-top:1rem}
+.next-preview p{margin:.4rem 0}
+.scope-note{font-size:.85rem;color:#46534b;margin:.6rem 0 0}
+.insight-list{padding:0;list-style:none}
+.insight-list>li{border-top:1px solid #d6dbd2;padding:.8rem 0;margin:0}
+.insight-list p{margin:.3rem 0}
+.evidence-link{font-size:.82rem}
+.episode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem;margin:1rem 0}
+.episode-card{border:1px solid #d6dbd2;border-radius:6px;padding:1rem;min-width:0}
+.episode-card h4{margin:0 0 .45rem}
+.episode-card dl{font-size:.9rem;margin:.65rem 0}
+.episode-card dt{color:#46534b;font-size:.8rem}
+.frame-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.frame-flow>div{background:#f2f3ef;padding:.8rem;border-radius:5px;min-width:0}
+.frame-flow>div:nth-child(2){background:#f5ece1}
+.frame-flow p{margin:.45rem 0;font-size:.92rem}
+figure{margin-left:0;margin-right:0}
+.decision-chart,.measure-chart,.transfer-chart,.action-comparison{border:1px solid #d6dbd2;border-radius:6px;padding:1rem;margin:1rem 0;background:#fff;min-width:0}
+.decision-chart h3,.measure-chart h3,.transfer-chart h3,.action-comparison h3{margin-top:0}
+figcaption{color:#46534b;border-top:1px solid #e2e5de;padding-top:.65rem;margin-top:.85rem}
+details{border-top:1px solid #d6dbd2;padding:.6rem 0;margin:.5rem 0}
+summary{cursor:pointer;font-weight:600;color:#195840}
+summary:focus-visible{outline:2px solid #195840;outline-offset:3px}
+.record-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.8rem;margin:1rem 0;font-size:.88rem}
+.record-directory p{margin:.3rem 0;line-height:1.7}
+.record-directory a{display:inline-block;margin-right:.5rem}
+.record:target,span:target+.record{outline:2px solid #a56b3d;outline-offset:4px}
+@media(max-width:650px){.report-grid,.frame-flow{grid-template-columns:1fr}nav.report-nav{font-size:.8rem;gap:.45rem .9rem}}
+@media print{
+ body{padding:0}header{padding:0}nav.report-nav{display:none}
+ section.report-panel{padding:0;border:0;margin:1rem 0;background:transparent}
+ .report-grid{display:block}.recommendation p{font-size:18pt}
+ .episode-grid{display:block}.episode-card{break-inside:avoid;margin:.5rem 0}
+ .frame-flow>div{break-inside:avoid}
+ .record-directory{display:none}
+ #visual-evidence{break-before:auto}#record-index{break-before:auto}
+ #evidence-appendix{break-before:page}
+ details{border:0}summary{color:#222}
+ .decision-chart,.measure-chart,.transfer-chart,.action-comparison{border:0;padding:.4rem 0}
+}
+"""
+
 # Parse only the canonical renderer's small Markdown subset. Raw HTML is never trusted.
 TOKEN = re.compile(r"\\([\\\x60*_{}\[\]()<>#!|~])|\[([^\]\n]+)\]\(([^)\n]+)\)|\*\*([^*\n]+)\*\*")
 SEP = re.compile(r"^:?-{3,}:?$")
@@ -106,9 +168,10 @@ def heading_id(text):
     return text.lower() if re.fullmatch(r"[A-Z]+[0-9]+", text) else None
 
 
-def brief_html(markdown):
+def brief_html(markdown, anchors=None):
     lines = markdown.splitlines()
-    out, anchors, i = [], set(), 0
+    anchors = set() if anchors is None else anchors
+    out, i = [], 0
     while i < len(lines):
         line = lines[i]
         if not line.strip():
@@ -181,29 +244,200 @@ def record_index(projection, existing):
     return "".join(out)
 
 
-def render(root):
+def split_brief(markdown):
+    """Separate only renderer-owned H2 headings; retain every section and its order."""
+    parts = []
+    preamble = []
+    current = None
+    for line in markdown.splitlines():
+        if line.startswith("## "):
+            current = [line[3:], []]
+            parts.append(current)
+        elif current is not None:
+            current[1].append(line)
+        elif not line.startswith("# "):
+            preamble.append(line)
+    return "\n".join(preamble), [(title, "\n".join(lines)) for title, lines in parts]
+
+
+def outward_value(value):
+    if isinstance(value, list):
+        return "; ".join(str(item) for item in value) or "Not recorded"
+    return str(value) if value is not None and value != "" else "Not recorded"
+
+
+def node_link(node):
+    return '<a href="#' + escape(node["anchor"], quote=True) + '">' + escape(node["id"]) + '</a>'
+
+
+def related_links(node, records, fields):
+    targets = dict.fromkeys(ref for field in fields for ref in node["refs"].get(field, []) if ref in records)
+    return ", ".join(node_link(records[ref]) for ref in targets)
+
+
+def qualitative_views(projection):
+    """Use visible recorded relationships, never infer a measurement or rank a person."""
+    records = {node["anchor"]: node for node in projection["records"]}
+    out = []
+    # Only explicitly decisive episodes are elevated; all other episodes remain in the index.
+    episodes = [records[ref] for ref in projection["decisive_refs"]
+                if ref in records and records[ref]["kind"] == "Episode"]
+    if episodes:
+        out.append('<h3>What advanced users are doing differently</h3>'
+                   '<p class="where">Recorded decisive episodes; advancement and own-use benefit are separate judgments, not comparable scores or independent market demand.</p><div class="episode-grid">')
+        for node in episodes:
+            f = node["fields"]
+            out.append('<article class="episode-card"><p class="kicker">' + node_link(node) + " · " +
+                       escape(outward_value(f.get("status"))) + '</p><h4>' +
+                       escape(outward_value(f.get("public_label"))) + '</h4><dl>')
+            for key, label in (("need_statement", "Need"), ("baseline", "Current approach"),
+                               ("advancement_indicator", "What they changed"), ("benefit_signal", "Why it matters"),
+                               ("observed_result", "Recorded result"), ("qualification_caveats", "Limitations")):
+                if f.get(key):
+                    out.append('<dt>' + label + '</dt><dd>' + escape(outward_value(f[key])) + '</dd>')
+            out.append('</dl>')
+            links = related_links(node, records, ("lu1_evidence", "lu2_evidence"))
+            if links:
+                out.append('<p class="evidence-link">Evidence: ' + links + '</p>')
+            out.append('</article>')
+        out.append('</div>')
+    frames = [node for node in records.values() if node["kind"] == "Research frame"]
+    for node in frames:
+        f = node["fields"]
+        out.append('<figure class="decision-chart"><h3>What must change? — ' + node_link(node) +
+                   '</h3><p class="where">Recorded research frame · ' + escape(outward_value(f.get("status"))) +
+                   '</p><div class="frame-flow">')
+        for label, keys in (("Current situation", ("x.trigger_or_context", "x.current_approach", "x.current_result")),
+                            ("Breakdown / gap", ("x.breakdowns", "gap")),
+                            ("Desired outcome", ("y.desired_outcome",))):
+            out.append('<div><h4>' + label + '</h4>')
+            for key in keys:
+                if f.get(key):
+                    out.append('<p>' + escape(outward_value(f[key])) + '</p>')
+            if not any(f.get(key) for key in keys):
+                out.append('<p>Not recorded</p>')
+            out.append('</div>')
+        out.append('</div><figcaption>Recorded qualitative comparison, not measured effect or solution validation.')
+        links = related_links(node, records, ("need_id", "evidence_refs"))
+        if links:
+            out.append(' Linked records: ' + links + '.')
+        out.append('</figcaption></figure>')
+    return "".join(out)
+
+
+def record_directory(projection):
+    groups = {}
+    for node in projection["records"]:
+        groups.setdefault(node["kind"], []).append(node)
+    out = ['<div class="record-directory" aria-label="Record directory">']
+    for kind, nodes in groups.items():
+        out.append('<div><strong>' + escape(kind) + '</strong><p>' +
+                   " ".join(node_link(node) for node in nodes) + '</p></div>')
+    out.append('</div>')
+    return "".join(out)
+
+
+def render(root, *, print_mode=False):
     before = study_fingerprint(root)
     markdown = render_brief(root)
     state = read_state(root)
     projection = project_workspace(root, state, OutwardText([state]), "study-1")
-    body, anchors = brief_html(markdown)
-    graphics = render_charts([projection]).replace("<details>", "<details open>")
-    index = record_index(projection, anchors)
-    if study_fingerprint(root) != before:
-        raise ValueError("Study changed during report generation")
+    preamble, parts = split_brief(markdown)
+    used = set()
+    anchors = set()
+
+    def take(*titles, heading=True):
+        out = []
+        for i, (title, body) in enumerate(parts):
+            if i in used or not any(title == t or (t.endswith(" —") and title.startswith(t + " ")) for t in titles):
+                continue
+            used.add(i)
+            text = ("## " + title + "\n\n" if heading else "") + body
+            out.append(brief_html(text, anchors)[0])
+        return "".join(out)
+
+    def panel(id_, number, title, content):
+        return ('<section class="report-panel" id="' + id_ + '"><p class="kicker">' + number +
+                '</p><h2>' + title + '</h2>' + content + '</section>')
+
+    def details(label, body):
+        return '<details><summary>' + label + '</summary>' + body + '</details>' if body else ""
+
+    def chart(*families):
+        return render_charts([projection], families=set(families))
+
     title = "Lead User Research — Decision Brief"
     domain = escape(str(projection["decision"].get("domain", "")))
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    scope = projection["scope"]
+    study = projection["study_state"]
+    status = " · ".join(escape(outward_value(study.get(key))) for key in
+                        ("study_execution_level", "interpretive_status", "human_review"))
+    caution = brief_html(preamble, anchors)[0]
+    if scope == "UNKNOWN":
+        caution += '<p>Study provenance is unknown; do not treat it as empirical evidence.</p>'
+    summary = ('<div class="decision-question">' + take("Decision", heading=False) + '</div>'
+               '<div class="recommendation">' + take("Recommendation —") + '</div>'
+               '<div class="report-grid"><div>' + take("Why") + '</div><div>' +
+               take("Critical uncertainty") + '</div></div>')
+    # Use the recorded action heading, not a generated or newly ranked recommendation.
+    action_body = next((body for heading, body in parts if heading == "Action now"), "")
+    action_titles = [line[4:] for line in action_body.splitlines() if line.startswith("### ")]
+    summary += ('<div class="next-preview"><p class="kicker">Next action</p>' +
+                ("".join("<p>" + inline(action) + "</p>" for action in action_titles[:1])
+                 if action_titles else "<p>No operational action recorded.</p>") +
+                '<a href="#next-actions">See action plan and decision conditions' +
+                (" · " + str(len(action_titles)) + " recorded actions" if len(action_titles) > 1 else "") +
+                '</a></div><p class="scope-note">' + status + '</p>')
+    summary = panel("brief", "01 · Decision summary", "Decision at a glance", caution + summary)
+
+    findings = take("Decisive evidence") + take("What the evidence supports", "What the evidence does not support")
+    findings += qualitative_views(projection)
+    measured = chart("measurements")
+    transfer = chart("transfer")
+    if not measured:
+        measured = ('<p class="where">No eligible reviewed comparable burden, outcome or workaround measures are available in this report. '
+                    'Do not infer opportunity size from evidence counts. Collect or review comparable observations if magnitude would change the decision.</p>')
+    if not transfer:
+        transfer = ('<p class="where">No eligible reviewed cohort or longitudinal comparisons are available in this report. '
+                    'Generalization and change over time remain unquantified.</p>')
+    opportunity = take("Opportunity shaping") + measured + chart("fit") + transfer
+    # Record-count plots are audit views, adjacent to the hypothesis and evidence limitations.
+    uncertainty = take("What could make us wrong", "Hypothesis challenge") + chart("hypothesis_evidence", "need_evidence")
+    uncertainty += take("Observability / fieldwork gate")
+    actions = take("Action now") + chart("actions") + take("What would change this decision", "Recommended next evidence", "Priority human review")
+    synthesis = ('<section id="visual-evidence" aria-label="Research synthesis">' +
+                 panel("findings", "02 · Research synthesis", "What the research found", findings) +
+                 panel("opportunity", "02 · Research synthesis", "Where value might be created", opportunity) +
+                 panel("uncertainty", "02 · Research synthesis", "What could make us wrong", uncertainty) +
+                 panel("next-actions", "02 · Research synthesis", "What to do next", actions) +
+                 '</section>')
+
+    # Canonical tables and all additional current or future brief sections are preserved.
+    remainder = take("Discovery coverage", "Study execution", "Verification state")
+    remainder += "".join(brief_html("## " + title + "\n\n" + body, anchors)[0]
+                         for i, (title, body) in enumerate(parts) if i not in used and title not in
+                         ("Decision evidence comparisons", "Evidence drill-down"))
+    comparison = take("Decision evidence comparisons")
+    drill = take("Evidence drill-down")
+    index = record_index(projection, anchors)
+    appendix = panel("evidence-appendix", "03 · Evidence and methodology", "Inspect the research",
+                     details("Study coverage, methods and verification", remainder) +
+                     details("Canonical comparison tables and recorded values", comparison) +
+                     details("Canonical evidence drill-down", drill) +
+                     record_directory(projection) + details("Full linked record index", index))
+    if study_fingerprint(root) != before:
+        raise ValueError("Study changed during report generation")
+    html = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>' + title + '</title><style>' + STYLE + '</style></head><body>'
-            '<header><p class="report-meta">Decision report · ' + escape(projection["scope"]) + '</p>'
-            '<h1>' + title + '</h1><p>' + domain + '</p>'
-            '<nav aria-label="Report sections"><a href="#brief">Decision brief</a>'
-            '<a href="#visual-evidence">Visual evidence</a><a href="#record-index">Record index</a></nav></header>'
-            '<main><section id="brief">' + body + '</section><section id="visual-evidence"><h2>Visual evidence</h2>' +
-            (graphics or '<p>No eligible decision graphics are recorded for this study.</p>') +
-            '</section>' + index + '</main></body></html>')
-
+            '<header><p class="kicker">Lead User Research · ' + escape(scope) + '</p>'
+            '<h1>' + title + '</h1><p>' + domain + '</p></header>'
+            '<nav class="report-nav" aria-label="Report sections"><a href="#brief">Decision</a>'
+            '<a href="#findings">Findings</a><a href="#opportunity">Opportunity</a>'
+            '<a href="#uncertainty">Uncertainty</a><a href="#next-actions">Next actions</a>'
+            '<a href="#evidence-appendix">Evidence</a></nav>'
+            '<main>' + summary + synthesis + appendix + '</main></body></html>')
+    return html.replace("<details>", "<details open>") if print_mode else html
 
 def write_exclusive(output, data):
     fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -251,7 +485,7 @@ def main():
                                 str(root), "--state-only"], capture_output=True, text=True)
         if check.returncode:
             raise ValueError("Canonical study must pass state-only validation")
-        html = render(root)
+        html = render(root, print_mode=args.format == "pdf")
         data = make_pdf(html, args.chrome) if args.format == "pdf" else html.encode("utf-8")
         if study_fingerprint(root) != before:
             raise ValueError("Study changed during export")

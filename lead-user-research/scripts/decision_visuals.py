@@ -37,6 +37,7 @@ def select(study):
     charts = []
     if needs:
         charts.append({
+            "family": "need_evidence",
             "question": "Which needs have support, and where are there contradictions?",
             "unit": "Distinct linked finding records per need",
             "series": ["Verified or inferred supporting findings", "Recorded contradictory findings"],
@@ -46,6 +47,7 @@ def select(study):
         })
     if hypotheses:
         charts.append({
+            "family": "hypothesis_evidence",
             "question": "Which hypotheses have been challenged?",
             "unit": "Distinct linked evidence records per hypothesis",
             "series": ["Evidence for", "Evidence against"],
@@ -56,7 +58,7 @@ def select(study):
     return charts
 
 
-def render(studies):
+def render(studies, *, families=None):
     """Use the existing record anchors for evidence drill-down; no raw state or scripts."""
     out = []
     esc = lambda v: escape(str(v), quote=True)
@@ -65,11 +67,18 @@ def render(studies):
         transfer = study.get("transfer_graphics")
         measurements = study.get("measurement_graphics")
         actions = study.get("action_graphics")
+        if families is not None:
+            charts = [chart for chart in charts if chart["family"] in families]
+            fits = fits if "fit" in families else []
+            transfer = transfer if "transfer" in families else None
+            measurements = measurements if "measurements" in families else None
+            actions = actions if "actions" in families else None
         if not charts and not fits and not transfer and not measurements and not actions:
             continue
         nodes = {n["anchor"]: n for n in study["records"]}
         out.append('<section class="decision-visuals" aria-label="Decision evidence graphics">')
-        out.append('<h2>Decision evidence graphics — ' + esc(study["decision"].get("domain", study["id"])) + '</h2>')
+        if families is None:
+            out.append('<h2>Decision evidence graphics — ' + esc(study["decision"].get("domain", study["id"])) + '</h2>')
         if study.get("scope") != "LIVE_STUDY":
             out.append('<p><strong>Non-empirical or unclassified study. Do not interpret these counts as live evidence.</strong></p>')
         out.append(render_actions(actions))

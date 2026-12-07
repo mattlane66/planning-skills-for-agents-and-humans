@@ -602,6 +602,12 @@ async function main() {
     assert.equal(reportCheck.duplicate, false);
     assert.deepEqual(reportCheck.missing, []);
     assert.equal(reportCheck.scripts, 0);
+    assert.ok(await evaluate('document.querySelector("#brief").getBoundingClientRect().top < document.querySelector("#visual-evidence").getBoundingClientRect().top'));
+    assert.ok(await evaluate('document.querySelector("#record-index").closest("details").open === false'));
+    const evidenceHash = await evaluate('document.querySelector("#record-index article[id]").id');
+    await evaluate('location.hash = ' + JSON.stringify(evidenceHash));
+    await waitFor(() => evaluate('document.querySelector("#record-index").closest("details").open'), 'native evidence fragment opens disclosure');
+    assert.ok(await evaluate('document.getElementById(' + JSON.stringify(evidenceHash) + ').getBoundingClientRect().height > 0'));
     assert.ok(reportCheck.bars.every(n=>Number.isFinite(n)&&n>=0&&n<=100));
     assert.ok(reportCheck.bars.includes(100));
     assert.ok(reportCheck.countText.includes('Recorded contradictory findings'));

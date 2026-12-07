@@ -27,9 +27,11 @@ class ReportHTML(HTMLParser):
 
 class DecisionReportTests(unittest.TestCase):
     def test_static_reference_and_live_reports(self):
-        for name in ("reference-study", "buildmap-coordination"):
+        for name in ("reference-study", "buildmap-coordination", "jupyter-notebook-continuity"):
             with self.subTest(name=name):
                 root = LEAD / "examples" / name
+                if (root / "study" / "manifest.json").is_file():
+                    root = root / "study"
                 before = study_fingerprint(root)
                 html = render(root)
                 parsed = ReportHTML(html)
@@ -38,7 +40,15 @@ class DecisionReportTests(unittest.TestCase):
                 self.assertFalse(set(parsed.links) - set(parsed.ids))
                 self.assertNotIn("script", parsed.tags)
                 self.assertIn("Decision Brief", html)
-                self.assertIn("Visual evidence", html)
+                self.assertIn("Decision at a glance", html)
+                self.assertIn("Where value might be created", html)
+                self.assertIn("What to do next", html)
+                self.assertLess(html.index('id="brief"'), html.index('id="visual-evidence"'))
+                self.assertLess(html.index('id="next-actions"'), html.index('id="evidence-appendix"'))
+                self.assertIn("<details><summary>Full linked record index", html)
+                self.assertNotIn("<details open>", html)
+                printed = render(root, print_mode=True)
+                self.assertIn("<details open><summary>Full linked record index", printed)
                 self.assertIn("Evidence and record index", html)
                 self.assertIn(before, html)
                 if name == "reference-study":
