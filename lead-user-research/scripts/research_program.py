@@ -170,7 +170,8 @@ def read_action(program, args, path):
                 raise ValueError("frontier must be outside the program file and the study workspaces")
             # Refuse to replace an already existing file, including canonical
             # state belonging to a study that was not passed to this command.
-            with output.open("x", encoding="utf-8") as file:
+            fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as file:
                 file.write(html)
         else:
             print(html)

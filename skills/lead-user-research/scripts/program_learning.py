@@ -195,6 +195,7 @@ def render_synthesis(data, anchor, record_anchor):
                    e(study["evidence_gate"]) + '</p>')
         if not study["transitions"]:
             out.append("<p>No successor revision imported; change is unknown.</p>")
+        scale = max([1, *(count for transition in study["transitions"] for count in transition["counts"].values())])
         for transition in study["transitions"]:
             newer = transition["newer"]
             out.append('<h4><a href="#' + e(anchor(study["study"], newer)) + '">' +
@@ -203,7 +204,6 @@ def render_synthesis(data, anchor, record_anchor):
                 out.append("<p>Unavailable: legacy snapshot.</p>")
                 continue
             counts = transition["counts"]
-            scale = max([1, *counts.values()])
             for status, count in sorted(counts.items()):
                 out.append('<div class="decision-chart-series"><span>' + e(status.replace("_", " ")) +
                            '</span><strong>' + str(count) + '</strong></div><div class="decision-chart-track" aria-hidden="true">'

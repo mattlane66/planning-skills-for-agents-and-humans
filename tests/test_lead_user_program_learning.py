@@ -102,5 +102,48 @@ class ProgramLearningTests(unittest.TestCase):
         self.assertNotIn("Delay reported", html)
 
 
+    def test_current_cross_study_stances_and_stale_suppression(self):
+        # This is a constructed structural receipt, not a real reviewed hypothesis.
+        other = self.old.parent / "other"
+        shutil.copytree(self.old, other)
+        (other / "manifest.json").write_text(json.dumps({"fixture_type": "NONE", "study_id": "b"*32}))
+        rev = import_study(self.program, "two", other)
+        ref1 = {"study": "one", "revision": self.r2, "record": "E1"}
+        ref2 = {"study": "two", "revision": rev, "record": "E1"}
+        data = {"fixture_scope": "LIVE_STUDY", "claim": "Provisional comparison",
+                "assessment": "PROVISIONAL", "opposition_assessment": "RECORDED",
+                "components": [], "discovery": None, "supersedes": None,
+                "observations": [{"ref": ref1, "stance": "SUPPORTS"},
+                                 {"ref": ref2, "stance": "CONTRADICTS"}]}
+        entry = {"kind": "HYPOTHESIS", "data": data}
+        self.program["entries"][canonical_digest(entry)] = entry
+        h, = synthesis(self.program)["hypotheses"]
+        self.assertEqual("CURRENT", h["status"])
+        self.assertEqual([ref1], h["studies"]["one"]["SUPPORTS"])
+        self.assertEqual([ref2], h["studies"]["two"]["CONTRADICTS"])
+        self.assertEqual(2, h["origin_components"])
+        self.assertEqual(0, h["possible_shared_components"])
+        (other / "decision.json").write_text('{"decision":"Changed"}')
+        import_study(self.program, "two", other, rev)
+        h, = synthesis(self.program)["hypotheses"]
+        self.assertEqual("STALE", h["status"])
+        self.assertEqual({}, h["studies"])
+        self.assertIsNone(h["claim"])
+
+    def test_reobserved_copy_cannot_count_as_new_learning(self):
+        next_root = self.old.parent / "copy-observation"
+        shutil.copytree(self.old, next_root)
+        rows = json.loads((next_root / "evidence.json").read_text())
+        rows.append({**rows[0], "evidence_id": "E2"})
+        (next_root / "evidence.json").write_text(json.dumps(rows))
+        program = new_program()
+        older = import_study(program, "one", self.old)
+        newer = import_study(program, "one", next_root, older)
+        self.packet.update(previous_revision=older, new_revision=newer)
+        with self.assertRaisesRegex(ValueError, "new, available"):
+            feedback(program, "one", self.old, next_root, self.packet)
+        self.assertEqual(1, synthesis(program)["studies"][0]["transitions"][0]["counts"]["REOBSERVED"])
+
+
 if __name__ == "__main__":
     unittest.main()
