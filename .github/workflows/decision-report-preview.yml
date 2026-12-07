@@ -1,0 +1,35 @@
+name: Decision report preview
+on:
+  push:
+    branches: [preview/decision-report-ae2d2236]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ae2d2236b50d8ef76a0e179e2cca84d5bc0685b7
+          persist-credentials: false
+      - name: Render exact candidate reports
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/report-preview"
+          script=lead-user-research/scripts/render_decision_report.py
+          for name in reference-study buildmap-coordination jupyter-notebook-continuity; do
+            root="lead-user-research/examples/$name"
+            if [ -f "$root/study/manifest.json" ]; then root="$root/study"; fi
+            python3 "$script" "$root" "$RUNNER_TEMP/report-preview/$name.html"
+            python3 "$script" "$root" "$RUNNER_TEMP/report-preview/$name.pdf" --format pdf --chrome "$(command -v google-chrome)"
+          done
+          git rev-parse HEAD > "$RUNNER_TEMP/report-preview/source-commit.txt"
+      - name: Upload preview files
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: decision-report-preview
+          path: ${{ runner.temp }}/report-preview
+          if-no-files-found: error
+          retention-days: 7
