@@ -181,8 +181,14 @@ jobs:
         working-directory: site
         run: npm ci --ignore-scripts
 
-      - name: Verify Chrome is available
-        run: google-chrome --version
+      - name: Verify Chrome and PDF extraction are available
+        run: |
+          google-chrome --version
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
 
       - name: Run direct-file real-browser smoke
         working-directory: site
