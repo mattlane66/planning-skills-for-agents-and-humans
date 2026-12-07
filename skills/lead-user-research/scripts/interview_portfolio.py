@@ -1,7 +1,9 @@
 """Private, reviewed interview-portfolio recommendation. No recruitment or evidence promotion."""
 
 import argparse
+from datetime import date
 from html import escape
+from urllib.parse import urlsplit
 from itertools import combinations
 import json
 import os
@@ -11,6 +13,7 @@ import sys
 
 from study_fingerprint import study_fingerprint
 from research_refinements import claim_can_support_decision
+from report_safety import safe_outward_url
 
 HUMAN_BASES = {"REAL_HUMAN_TRACE", "REAL_HUMAN_STATEMENT", "REAL_HUMAN_ARTIFACT",
                "INDEPENDENT_OBSERVATION", "EVENT_LOG"}
@@ -103,6 +106,48 @@ def prepare(root):
             "candidates": roster}
 
 
+def reviewed_profile(profile, sources):
+    """Compile explicitly reviewed public professional routes, not guessed identities."""
+    require(isinstance(profile, dict), "Invalid private candidate profile")
+    fields = ("name", "professional_context", "attribution_rationale", "checked_on")
+    require(all(isinstance(profile.get(k), str) and profile[k].strip() for k in fields),
+            "Profile name, professional context, attribution rationale and check date required")
+    require(date.fromisoformat(profile["checked_on"]).isoformat() == profile["checked_on"],
+            "Profile check date must use ISO date")
+    refs = profile.get("profile_source_refs")
+    require(isinstance(refs, list) and refs and all(isinstance(x, str) for x in refs)
+            and len(refs) == len(set(refs)), "Profile requires distinct reviewed source refs")
+    def public_source(ref):
+        source = sources.get(ref, {})
+        require(source.get("coverage") in {"FULL", "PARTIAL"}
+                and source.get("outward_citation_allowed") is True,
+                "Professional profile or route requires an accessible public source")
+        url = safe_outward_url(source.get("url"))
+        require(url is not None, "Professional source requires a safe HTTP(S) URL")
+        parsed = urlsplit(url)
+        require(parsed.hostname and parsed.username is None and parsed.password is None
+                and not parsed.query and not parsed.fragment,
+                "Use a public professional page without credentials, query or fragment")
+        return url
+    urls = [{"source_ref": ref, "url": public_source(ref)} for ref in refs]
+    routes = profile.get("contact_routes", [])
+    require(isinstance(routes, list), "Contact routes must be a list")
+    seen = set()
+    compiled = []
+    for route in routes:
+        require(isinstance(route, dict) and route.get("kind") in
+                {"PROFESSIONAL_PROFILE", "PUBLIC_CONTACT_PAGE", "ORGANIZATION_CONTACT_PAGE"}
+                and isinstance(route.get("source_ref"), str)
+                and isinstance(route.get("rationale"), str) and route["rationale"].strip(),
+                "Contact route requires a reviewed professional channel and rationale")
+        key = (route["kind"], route["source_ref"])
+        require(key not in seen, "Duplicate professional contact route")
+        seen.add(key)
+        compiled.append({"kind": route["kind"], "source_ref": route["source_ref"],
+                         "url": public_source(route["source_ref"]), "rationale": route["rationale"]})
+    return {k: profile[k] for k in fields} | {"profile_sources": urls, "contact_routes": compiled}
+
+
 def plan(root, packet):
     revision = study_fingerprint(root)
     require(packet.get("study_fingerprint") == revision, "Stale study revision")
@@ -138,12 +183,17 @@ def plan(root, packet):
         slots_by_question[ref] = set(slots)
     require(weights, "At least one fieldwork question required")
     eligible, excluded, seen = [], [], set()
+    profiles = {}
+    include_profiles = packet.get("include_private_candidate_profiles") is True
     roster = packet["candidates"]
     require(len(roster) <= 16, "Bounded exact portfolio supports at most 16 reviewed candidates")
     for row in roster:
         ref = row["candidate_id"]
         require(ref in candidates and ref not in seen, "Unknown or repeated candidate")
         seen.add(ref)
+        if "professional_profile" in row:
+            require(include_profiles, "Private professional profiles require explicit opt-in")
+            profiles[ref] = reviewed_profile(row["professional_profile"], sources)
         require(isinstance(row.get("person_key"), str) and row["person_key"].strip(),
                 "Reviewed same-person grouping is required")
         role = row.get("role")
@@ -203,6 +253,11 @@ def plan(root, packet):
     if packet.get("include_private_candidate_ref") is True:
         for row in selected:
             row["private_candidate_ref"] = candidates[row["candidate_id"]]["candidate_ref"]
+    if include_profiles:
+        for row in selected:
+            row["access"] = "POSSIBLE"
+            if row["candidate_id"] in profiles:
+                row["professional_profile"] = profiles[row["candidate_id"]]
     require(study_fingerprint(root) == revision, "Study changed during planning")
     full = {q for q, slots in slots_by_question.items() if slots <= covered}
     return {"study_fingerprint": revision, "authority": "RECOMMENDATION_ONLY",
@@ -232,6 +287,24 @@ def render_private_html(result):
                    e(row["qualification"]) + " · " + str(row["cost_minutes"]) + " min</p>")
         if "private_candidate_ref" in row:
             out.append("<p>Private candidate reference: " + e(row["private_candidate_ref"]) + "</p>")
+        profile = row.get("professional_profile")
+        if profile:
+            out.append("<h3>Reviewed professional profile</h3><dl><dt>Name</dt><dd>" +
+                       e(profile["name"]) + "</dd><dt>Professional context</dt><dd>" +
+                       e(profile["professional_context"]) + "</dd><dt>Attribution rationale</dt><dd>" +
+                       e(profile["attribution_rationale"]) + "</dd><dt>Recorded review date</dt><dd>" +
+                       e(profile["checked_on"]) + "</dd><dt>Profile sources</dt><dd>")
+            for source in profile["profile_sources"]:
+                out.append('<p><a href="' + e(source["url"]) + '">' + e(source["source_ref"]) + '</a></p>')
+            out.append("</dd></dl><h3>Public professional contact routes</h3>")
+            for route in profile["contact_routes"]:
+                out.append('<p><a href="' + e(route["url"]) + '">' + e(route["kind"]) + '</a> · ' +
+                           e(route["source_ref"]) + ' · ' + e(route["rationale"]) + '</p>')
+            if not profile["contact_routes"]:
+                out.append("<p>No reviewed public professional contact route recorded.</p>")
+            out.append("<p>Reviewed attribution and access possibility, not independently verified identity, consent or permission to contact.</p>")
+        else:
+            out.append("<p>No reviewed professional profile or contact route included.</p>")
         for item in row["questions"]:
             out.append("<h3>" + e(item["question_ref"]) + "</h3><dl><dt>Why this person?</dt><dd>" +
                        e(item["rationale"]) + "</dd><dt>Research question</dt><dd>" + e(item["question"]) + "</dd><dt>Evidence</dt><dd>" + e(", ".join(item["evidence_refs"])) +

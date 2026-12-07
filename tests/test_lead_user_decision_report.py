@@ -53,6 +53,8 @@ class DecisionReportTests(unittest.TestCase):
                 self.assertIn("Recorded execution and review statuses", html)
                 self.assertIn("Where value might be created", html)
                 self.assertIn("What to do next", html)
+                self.assertIn("Who should we learn from next?", html)
+                self.assertNotIn("Reviewed professional profile", html)
                 self.assertLess(html.index('id="brief"'), html.index('id="visual-evidence"'))
                 self.assertLess(html.index('id="next-actions"'), html.index('id="evidence-appendix"'))
                 self.assertIn("<details><summary>Full linked record index", html)

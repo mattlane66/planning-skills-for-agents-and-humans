@@ -119,3 +119,5 @@ For optional static HTML or PDF delivery, generate the revision-bound report usi
 
 
 For HTML delivery, prioritize the decision-first standalone report. Ensure the recorded recommendation, why, uncertainty and next action are clear without opening the evidence appendix. Review eligible qualitative and quantitative comparisons for consequential insight and explicit data limitations. Do not create measures, human approvals, or candidate identities to fill missing charts. Inspect evidence links and mobile layout; retain the full evidence audit in expandable sections. PDF is secondary archival delivery.
+
+When fieldwork is indicated, prepare the private interview portfolio separately. For selected people, include professional profiles and public professional contact routes only when explicitly reviewed and sourced under the private reporting contract. Do not guess contact details or expose them in the main report. Unknown access or missing channels remain explicit; selection is not permission to contact.

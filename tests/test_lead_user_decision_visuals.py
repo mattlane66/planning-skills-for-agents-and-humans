@@ -98,6 +98,32 @@ class PortfolioTests(unittest.TestCase):
             self.assertEqual(60, result["selected_minutes"])
             self.assertEqual([], result["uncovered_questions"])
             self.assertNotIn("person_key", json.dumps(result))
+            # Profile/contact data are private, optional, reviewed and source-linked.
+            state["sources"][0].update({"url": "https://example.org/professional-profile",
+                                         "outward_citation_allowed": True})
+            (root / "sources.json").write_text(json.dumps(state["sources"]))
+            packet["study_fingerprint"] = study_fingerprint(root)
+            profile = {"name": "Fixture Person", "professional_context": "Fixture role",
+                       "attribution_rationale": "Reviewed original", "checked_on": "2026-12-07",
+                       "profile_source_refs": ["SRC1"],
+                       "contact_routes": [{"kind": "PROFESSIONAL_PROFILE", "source_ref": "SRC1",
+                                           "rationale": "Public professional route"}]}
+            packet["candidates"][0]["professional_profile"] = profile
+            with self.assertRaisesRegex(ValueError, "opt-in"):
+                plan(root, packet)
+            packet["include_private_candidate_profiles"] = True
+            result = plan(root, packet)
+            self.assertEqual(12, result["covered_weight"])
+            self.assertEqual("Fixture Person", result["selected"][0]["professional_profile"]["name"])
+            html = render_private_html(result)
+            self.assertIn('href="https://example.org/professional-profile"', html)
+            self.assertIn("not independently verified identity", html)
+            self.assertNotIn("person_key", html)
+            profile["contact_routes"][0]["source_ref"] = "SRC999"
+            with self.assertRaisesRegex(ValueError, "accessible public source"):
+                plan(root, packet)
+            del packet["candidates"][0]["professional_profile"]
+            del packet["include_private_candidate_profiles"]
             packet["candidates"][2]["person_key"] = "p1"
             result = plan(root, packet)
             self.assertEqual(["C3"], [r["candidate_id"] for r in result["selected"]])

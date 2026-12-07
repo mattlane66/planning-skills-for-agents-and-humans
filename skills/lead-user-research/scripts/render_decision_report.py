@@ -471,6 +471,21 @@ def render(root, *, print_mode=False):
     uncertainty += take("Observability / fieldwork gate", "Behavioral Simulation status", "AI analysis validation")
     actions = take("Action now") + chart("actions") + take("What would change this decision", "Recommended next evidence", "Priority human review")
     uncertainty += '<div id="next-actions"><h3>What to do next</h3>' + actions + '</div>'
+    uncertainty += '<h3>Who should we learn from next?</h3>'
+    if scope == "LIVE_STUDY":
+        uncertainty += ('<p>Use the private reviewed interview portfolio to select a complementary mix of qualified lead users, '
+                        'candidate lead users, current-need users and contrasting or analogous cases as applicable. '
+                        'The main report does not establish a reviewed shortlist or permission to contact anyone. '
+                        'The private artifact can include explicitly reviewed public professional profiles and contact routes '
+                        'with source provenance. Missing contact details remain unknown.</p>')
+        uncertainty += record_summaries(
+            projection, "Discovery candidate", "Recorded discovery candidates — not an interview shortlist",
+            (("discovery_path", "Discovery path"), ("disposition", "Disposition"),
+             ("target_attribute", "Target attribute"), ("discovery_basis", "Discovery basis")),
+            (("candidate_ref", "Linked record"),),
+            "No outward-safe candidate record is available; further discovery may be needed.")
+    else:
+        uncertainty += '<p class="where">This report does not establish a live recruitment roster.</p>'
     synthesis = ('<section id="visual-evidence" aria-label="Research synthesis">' +
                  panel("trends", "02 · Research synthesis", "Trends and emerging needs", trends) +
                  panel("findings", "03 · Research synthesis", "Lead users and user innovations", episodes) +
