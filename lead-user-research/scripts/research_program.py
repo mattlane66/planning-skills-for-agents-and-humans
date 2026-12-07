@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 from program_frontier import render_program
+from program_learning import feedback, synthesis
 from program_propagation import monitor, render_monitor
 from program_investigation import changes, compare_referral_policies, execute_investigation, investigation_plan, recommend, save_proposals
 from program_store import (
@@ -26,7 +27,7 @@ RECORD_COMMANDS = {
     "origin": confirmed_shared_origin, "cluster": discover, "hypothesis": review_hypothesis,
     "propose": save_proposals,
 }
-READ_COMMANDS = {"view", "frontier", "changes", "recommend", "preview", "referral-comparison", "propagation"}
+READ_COMMANDS = {"view", "frontier", "changes", "recommend", "preview", "referral-comparison", "propagation", "learning", "interview-feedback"}
 
 
 def full_view(program):
@@ -79,6 +80,13 @@ def main():
     propagation.add_argument("--study", nargs=2, metavar=("ID", "WORKSPACE"), action="append", default=[])
     propagation.add_argument("--revision", nargs=3, metavar=("ID", "REVISION", "WORKSPACE"), action="append", default=[])
     propagation.add_argument("--output", type=Path)
+    sub.add_parser("learning", help="Compare current reviewed cross-study judgments and revision changes")
+    feedback_cmd = sub.add_parser("interview-feedback", help="Reconcile a reviewed portfolio against a successor study revision")
+    feedback_cmd.add_argument("study")
+    feedback_cmd.add_argument("previous", type=Path)
+    feedback_cmd.add_argument("current", type=Path)
+    feedback_cmd.add_argument("packet", type=Path)
+    feedback_cmd.add_argument("--output", type=Path, required=True)
     frontier = sub.add_parser("frontier")
     frontier.add_argument("--study", nargs=2, metavar=("ID", "WORKSPACE"), action="append", default=[])
     frontier.add_argument("--proposals", type=Path)
@@ -119,6 +127,25 @@ def read_action(program, args, path):
         return full_view(program)
     if action == "changes":
         return changes(program, args.study, args.older, args.newer)
+    if action == "learning":
+        return synthesis(program)
+    if action == "interview-feedback":
+        previous, current, output = args.previous.resolve(), args.current.resolve(), args.output.resolve()
+        if output == path or output.is_relative_to(previous) or output.is_relative_to(current):
+            raise ValueError("Feedback output must be outside the program file and study workspaces")
+        import subprocess
+        import sys
+        for root in (previous, current):
+            check = subprocess.run([sys.executable, str(Path(__file__).with_name("validate_study.py")),
+                                    str(root), "--state-only"], capture_output=True, text=True)
+            if check.returncode != 0:
+                raise ValueError("Both study workspaces must pass state-only validation")
+        result = feedback(program, args.study, previous, current, json_document(args.packet))
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(result, file, ensure_ascii=False, indent=2, allow_nan=False)
+            file.write("\n")
+        return {"status": "PRIVATE_FEEDBACK_CREATED", "next_step": result["next_step"]}
     if action == "propagation":
         workspaces = [(identifier, Path(location).resolve()) for identifier, location in args.study]
         historical = [(identifier, revision, Path(location).resolve()) for identifier, revision, location in args.revision]

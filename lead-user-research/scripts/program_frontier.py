@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 from program_store import revision_status, snapshot, view
+from program_learning import synthesis, render_synthesis
 from program_synthesis import entry_refs, entry_status
 from research_frontier import OutwardText, project, render_html
 from study_fingerprint import canonical_digest
@@ -152,4 +153,5 @@ def program_data(program, workspaces=(), proposals=None):
 
 
 def render_program(program, workspaces=(), proposals=None):
-    return render_html(program_data(program, workspaces, proposals))
+    return render_html(program_data(program, workspaces, proposals),
+                       program_graphics=render_synthesis(synthesis(program), anchor, record_anchor))

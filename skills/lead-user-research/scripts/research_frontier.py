@@ -502,7 +502,7 @@ def render_markdown(studies: list[dict]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_html(studies: list[dict]) -> str:
+def render_html(studies: list[dict], *, program_graphics: str = "") -> str:
     data = json.dumps({"studies": studies}, ensure_ascii=True).replace("<", "\\u003c")
     template = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -520,6 +520,7 @@ __MEASUREMENT_STYLE__
 __ACTION_STYLE__
 </style></head><body>
 <header><h1>Lead User Research Frontier</h1><div id="summary"></div></header>
+__PROGRAM_GRAPHICS__
 __DECISION_VISUALS__
 <main class="grid"><nav class="panel" aria-label="Records"><label for="kind">Record type</label><select id="kind"><option value="">All records</option></select>
 <label for="search">Filter by text or ID</label><input id="search" type="search"><p id="count" class="where" role="status"></p><ul id="list"></ul></nav>
@@ -576,7 +577,10 @@ get('search').addEventListener('input',filter);get('kind').addEventListener('cha
 window.addEventListener('hashchange',()=>detail(true));filter();detail(false);
 </script></body></html>
 """
-    return template.replace("__TRANSFER_STYLE__", TRANSFER_STYLE).replace("__MEASUREMENT_STYLE__", MEASUREMENT_STYLE).replace("__ACTION_STYLE__", ACTION_STYLE).replace("__STUDIES__", data).replace("__DECISION_VISUALS__", render_decision_visuals(studies))
+    replacements = {"__TRANSFER_STYLE__": TRANSFER_STYLE, "__MEASUREMENT_STYLE__": MEASUREMENT_STYLE,
+                    "__ACTION_STYLE__": ACTION_STYLE, "__STUDIES__": data,
+                    "__PROGRAM_GRAPHICS__": program_graphics, "__DECISION_VISUALS__": render_decision_visuals(studies)}
+    return re.sub("|".join(re.escape(key) for key in replacements), lambda match: replacements[match.group()], template)
 
 
 def main() -> int:
