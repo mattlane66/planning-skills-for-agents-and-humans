@@ -74,7 +74,7 @@ header{padding:2rem 0 1rem;margin:0;border-bottom:0}
 header h1{font:600 clamp(1.4rem,3vw,2rem)/1.15 system-ui,sans-serif}
 nav.report-nav{position:sticky;top:0;z-index:2;background:#f6f5f1;border-top:1px solid #c8ccc3;border-bottom:1px solid #c8ccc3;padding:.7rem 0;gap:.5rem 1.4rem}
 nav.report-nav a{font-weight:600;text-decoration:none}
-section[id],article[id],span[id],h3[id]{scroll-margin-top:5.5rem}
+section[id],article[id],span[id],h3[id],div[id]{scroll-margin-top:8rem}
 section.report-panel{padding:clamp(1rem,3vw,1.7rem);margin:1.2rem 0;background:#fff;border:1px solid #d6dbd2;border-radius:9px;min-width:0}
 .report-panel>h2{margin:0 0 1rem;border:0;font-size:1.6rem}
 .report-panel h3{font-size:1.1rem}
@@ -275,33 +275,46 @@ def related_links(node, records, fields):
     return ", ".join(node_link(records[ref]) for ref in targets)
 
 
-def qualitative_views(projection):
+def qualitative_views(projection, family):
     """Use visible recorded relationships, never infer a measurement or rank a person."""
     records = {node["anchor"]: node for node in projection["records"]}
     out = []
-    # Only explicitly decisive episodes are elevated; all other episodes remain in the index.
-    episodes = [records[ref] for ref in projection["decisive_refs"]
+    # Every outward-safe episode remains accessible; decisive cases lead the reading path.
+    decisive = [records[ref] for ref in projection["decisive_refs"]
                 if ref in records and records[ref]["kind"] == "Episode"]
-    if episodes:
-        out.append('<h3>What advanced users are doing differently</h3>'
-                   '<p class="where">Recorded decisive episodes; advancement and own-use benefit are separate judgments, not comparable scores or independent market demand.</p><div class="episode-grid">')
+    additional = [node for node in records.values() if node["kind"] == "Episode" and node not in decisive]
+    groups = (("Decisive cases", decisive), ("Other recorded cases and contrasts", additional))
+    for label, episodes in groups if family == "episodes" else ():
+        if not episodes:
+            continue
+        if label != "Decisive cases" and decisive:
+            out.append('<details><summary>Other recorded cases and contrasts</summary>')
+        else:
+            out.append('<h3>' + label + '</h3>')
+        out.append('<p class="where">Recorded episodes; qualification status, advancement and expected own-use benefit are separate judgments. Candidate and rejected cases are not qualified lead users. These are not comparable scores or market demand.</p><div class="episode-grid">')
         for node in episodes:
             f = node["fields"]
             out.append('<article class="episode-card"><p class="kicker">' + node_link(node) + " · " +
                        escape(outward_value(f.get("status"))) + '</p><h4>' +
                        escape(outward_value(f.get("public_label"))) + '</h4><dl>')
             for key, label in (("need_statement", "Need"), ("baseline", "Current approach"),
-                               ("advancement_indicator", "What they changed"), ("benefit_signal", "Why it matters"),
-                               ("observed_result", "Recorded result"), ("qualification_caveats", "Limitations")):
+                               ("advancement_indicator", "LU1 · Advancement on trend"), ("lu1_rationale", "LU1 · Qualification rationale"),
+                               ("benefit_signal", "LU2 · Expected own-use benefit"), ("lu2_rationale", "LU2 · Qualification rationale"),
+                               ("observed_result", "Recorded result"), ("qualification_caveats", "Limitations"),
+                               ("unknowns", "Unknowns")):
                 if f.get(key):
                     out.append('<dt>' + label + '</dt><dd>' + escape(outward_value(f[key])) + '</dd>')
             out.append('</dl>')
-            links = related_links(node, records, ("lu1_evidence", "lu2_evidence"))
-            if links:
-                out.append('<p class="evidence-link">Evidence: ' + links + '</p>')
+            for label, key in (("Trend", "trend_id"), ("LU1 evidence", "lu1_evidence"),
+                               ("LU2 evidence", "lu2_evidence"), ("Recorded trace", "sequence")):
+                links = related_links(node, records, (key,))
+                if links:
+                    out.append('<p class="evidence-link">' + label + ': ' + links + '</p>')
             out.append('</article>')
         out.append('</div>')
-    frames = [node for node in records.values() if node["kind"] == "Research frame"]
+        if label != "Decisive cases" and decisive:
+            out.append('</details>')
+    frames = [node for node in records.values() if node["kind"] == "Research frame"] if family == "frames" else []
     for node in frames:
         f = node["fields"]
         out.append('<figure class="decision-chart"><h3>What must change? — ' + node_link(node) +
@@ -322,6 +335,28 @@ def qualitative_views(projection):
         if links:
             out.append(' Linked records: ' + links + '.')
         out.append('</figcaption></figure>')
+    return "".join(out)
+
+
+def record_summaries(projection, kind, title, fields, refs, missing):
+    """Surface only recorded outward-safe fields and explicit links, without inferring maturity."""
+    records = {node["anchor"]: node for node in projection["records"]}
+    nodes = [node for node in records.values() if node["kind"] == kind]
+    if not nodes:
+        return '<p class="where">' + escape(missing) + '</p>'
+    out = ['<h3>' + escape(title) + '</h3><ul class="insight-list">']
+    for node in nodes:
+        out.append('<li><p><strong>' + node_link(node) + '</strong></p>')
+        for key, label in fields:
+            if node["fields"].get(key):
+                out.append('<p><strong>' + escape(label) + ':</strong> ' +
+                           escape(outward_value(node["fields"][key])) + '</p>')
+        for key, label in refs:
+            links = related_links(node, records, (key,))
+            if links:
+                out.append('<p class="evidence-link">' + escape(label) + ': ' + links + '</p>')
+        out.append('</li>')
+    out.append('</ul>')
     return "".join(out)
 
 
@@ -390,37 +425,70 @@ def render(root, *, print_mode=False):
                 '</a></div><p class="scope-note">' + status + '</p>')
     summary = panel("brief", "01 · Decision summary", "Decision at a glance", caution + summary)
 
-    findings = take("Decisive evidence") + take("What the evidence supports", "What the evidence does not support")
-    findings += qualitative_views(projection)
-    measured = chart("measurements")
+    trends = record_summaries(projection, "Trend", "Recorded trends",
+                              (("statement", "Trend"), ("status", "Evidence status"),
+                               ("direction", "Direction"), ("importance", "Why it matters")),
+                              (("evidence_refs", "Evidence"),), "No outward-safe trend record is available.")
+    trends += take("Transfer and propagation diagnostics")
     transfer = chart("transfer")
-    if not measured:
-        measured = ('<p class="where">No eligible reviewed comparable burden, outcome or workaround measures are available in this report. '
-                    'Do not infer opportunity size from evidence counts. Collect or review comparable observations if magnitude would change the decision.</p>')
     if not transfer:
         transfer = ('<p class="where">No eligible reviewed cohort or longitudinal comparisons are available in this report. '
                     'Generalization and change over time remain unquantified.</p>')
-    opportunity = take("Opportunity shaping") + measured + chart("fit") + transfer
+    trends += transfer
+    episodes = qualitative_views(projection, "episodes") or '<p class="where">No outward-safe user episode is available.</p>'
+    episodes += take("Decisive evidence")
+    findings = take("What the evidence supports", "What the evidence does not support")
+    opportunity = findings + record_summaries(
+        projection, "Need", "Recorded unmet needs",
+        (("statement", "Need"), ("concept_gate_status", "Concept gate"),
+         ("concept_gate_rationale", "Gate rationale"), ("propagation_status", "Propagation"),
+         ("transferability_assessment.rationale", "Transfer limits")),
+        (("finding_ids", "Findings"), ("relevant_trends", "Trends"), ("trace_refs", "User traces"),
+         ("contradictions", "Contradictory findings"), ("transferability_assessment.evidence_refs", "Transfer evidence")),
+        "No outward-safe synthesized need is recorded; do not infer a qualified invention opportunity.")
+    opportunity += qualitative_views(projection, "frames")
+    opportunity += record_summaries(
+        projection, "Solution principle", "Principles derived from research",
+        (("principle", "Principle"), ("status", "Recorded status")),
+        (("need_id", "Need"), ("evidence_refs", "Evidence")),
+        "No outward-safe solution principle is recorded.")
+    opportunity += take("Transfer assumptions")
+    measured = chart("measurements")
+    if not measured:
+        measured = ('<p class="where">No eligible reviewed comparable burden, outcome or workaround measures are available in this report. '
+                    'Do not infer opportunity size from evidence counts. Collect or review comparable observations if magnitude would change the decision.</p>')
+    opportunity += measured
+    concepts = record_summaries(
+        projection, "Research mechanism", "Research-local candidate mechanisms",
+        (("mechanism", "Mechanism"), ("selection_status", "Selection status"),
+         ("assumptions", "Assumptions"), ("risks", "Risks"), ("evidence_needed_next", "Evidence needed")),
+        (("need_id", "Need"), ("requirement_ids", "Requirements")),
+        "No outward-safe research-local candidate mechanism is recorded. Do not infer concept validation.")
+    concepts += chart("fit") + take("Opportunity shaping", "Intervention comparisons")
     # Record-count plots are audit views, adjacent to the hypothesis and evidence limitations.
-    uncertainty = take("What could make us wrong", "Hypothesis challenge") + chart("hypothesis_evidence", "need_evidence")
-    uncertainty += take("Observability / fieldwork gate")
+    uncertainty = take("What could make us wrong", "Hypothesis challenge", "Working inferences and rivals")
+    uncertainty += chart("hypothesis_evidence", "need_evidence")
+    uncertainty += take("Observability / fieldwork gate", "Behavioral Simulation status", "AI analysis validation")
     actions = take("Action now") + chart("actions") + take("What would change this decision", "Recommended next evidence", "Priority human review")
+    uncertainty += '<div id="next-actions"><h3>What to do next</h3>' + actions + '</div>'
     synthesis = ('<section id="visual-evidence" aria-label="Research synthesis">' +
-                 panel("findings", "02 · Research synthesis", "What the research found", findings) +
-                 panel("opportunity", "02 · Research synthesis", "Where value might be created", opportunity) +
-                 panel("uncertainty", "02 · Research synthesis", "What could make us wrong", uncertainty) +
-                 panel("next-actions", "02 · Research synthesis", "What to do next", actions) +
+                 panel("trends", "02 · Research synthesis", "Trends and emerging needs", trends) +
+                 panel("findings", "03 · Research synthesis", "Lead users and user innovations", episodes) +
+                 panel("opportunity", "04 · Research synthesis", "Opportunity synthesis", '<p class="decision-question">Where value might be created</p>' + opportunity) +
+                 panel("concepts", "05 · Research synthesis", "Concepts and evaluation", concepts) +
+                 panel("uncertainty", "06 · Research synthesis", "Uncertainty and next research", uncertainty) +
                  '</section>')
 
     # Canonical tables and all additional current or future brief sections are preserved.
-    remainder = take("Discovery coverage", "Study execution", "Verification state")
+    remainder = take("Study execution", "Verification state", "Discovery coverage", "Companion method execution")
+    remainder = ('<p class="where">Recorded execution and review statuses describe this study, not completion of every applicable lead-user methodology activity. Missing or unverified work must not be inferred from an artifact.</p>' + remainder)
     remainder += "".join(brief_html("## " + title + "\n\n" + body, anchors)[0]
                          for i, (title, body) in enumerate(parts) if i not in used and title not in
                          ("Decision evidence comparisons", "Evidence drill-down"))
     comparison = take("Decision evidence comparisons")
     drill = take("Evidence drill-down")
     index = record_index(projection, anchors)
-    appendix = panel("evidence-appendix", "03 · Evidence and methodology", "Inspect the research",
+    appendix = panel("evidence-appendix", "07 · Evidence and methodology", "Evidence, methodology and research coverage",
                      details("Study coverage, methods and verification", remainder) +
                      details("Canonical comparison tables and recorded values", comparison) +
                      details("Canonical evidence drill-down", drill) +
@@ -433,8 +501,8 @@ def render(root, *, print_mode=False):
             '<header><p class="kicker">Lead User Research · ' + escape(scope) + '</p>'
             '<h1>' + title + '</h1><p>' + domain + '</p></header>'
             '<nav class="report-nav" aria-label="Report sections"><a href="#brief">Decision</a>'
-            '<a href="#findings">Findings</a><a href="#opportunity">Opportunity</a>'
-            '<a href="#uncertainty">Uncertainty</a><a href="#next-actions">Next actions</a>'
+            '<a href="#trends">Trends</a><a href="#findings">Lead users</a><a href="#opportunity">Opportunity</a>'
+            '<a href="#concepts">Concepts</a><a href="#uncertainty">Next research</a>'
             '<a href="#evidence-appendix">Evidence</a></nav>'
             '<main>' + summary + synthesis + appendix + '</main></body></html>')
     return html.replace("<details>", "<details open>") if print_mode else html

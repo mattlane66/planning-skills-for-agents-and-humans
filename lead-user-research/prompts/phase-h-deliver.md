@@ -6,7 +6,7 @@ Reopen the complete structured state before rendering.
 
 ## Canonical source
 
-The structured research state is the authoritative analytical record. The Markdown Decision Brief is the canonical human-facing report.
+The structured research state is the authoritative analytical record. The Markdown Decision Brief is the canonical portable representation; the standalone HTML report is the primary human-facing reading artifact.
 
 When file tools are available, regenerate the Decision Brief from `decision_outcome.json` with `scripts/render_decision_brief.py` before producing derived views.
 
@@ -30,7 +30,7 @@ the extra PDF/HTML formats.
 Run the final validation and canonical Markdown delivery. Structured state and
 Markdown are the default.
 
-Generate PDF/HTML only when requested or clearly useful.
+Generate standalone HTML as the primary human-facing report when local rendering is available. PDF is secondary; explain any unavailable export capability.
 
 ## FULL
 

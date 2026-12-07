@@ -41,6 +41,16 @@ class DecisionReportTests(unittest.TestCase):
                 self.assertNotIn("script", parsed.tags)
                 self.assertIn("Decision Brief", html)
                 self.assertIn("Decision at a glance", html)
+                expected_sections = ("brief", "trends", "findings", "opportunity",
+                                     "concepts", "uncertainty", "evidence-appendix")
+                self.assertEqual(sorted(expected_sections, key=lambda ident: html.index('id="' + ident + '"')),
+                                 list(expected_sections))
+                self.assertIn("LU1 · Advancement on trend", html)
+                self.assertIn("LU2 · Expected own-use benefit", html)
+                self.assertIn("LU1 evidence", html)
+                self.assertIn("LU2 evidence", html)
+                self.assertIn("Recorded trends", html)
+                self.assertIn("Recorded execution and review statuses", html)
                 self.assertIn("Where value might be created", html)
                 self.assertIn("What to do next", html)
                 self.assertLess(html.index('id="brief"'), html.index('id="visual-evidence"'))
