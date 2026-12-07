@@ -177,6 +177,47 @@ In this fictional scenario, run a bounded three-week prototype validation focuse
 - Model checklist: COMPLETED
 - State fingerprint: sha256:17359d196d135aff8c3817929951963eb4710195d617dd54bd9bcfe1c3daf45e
 
+## Decision evidence comparisons
+
+Non-empirical or unclassified study. Do not interpret these counts as live evidence.
+
+### Which needs have support, and where are there contradictions?
+
+Distinct linked finding records per need
+
+| Record | Recorded status | Verified or inferred supporting findings | Recorded contradictory findings |
+| --- | --- | --- | --- |
+| N1 — Preserve current decisions, constraints, and open questions across AI-workspace handoffs with materially less total effort than manual reconstruction or ledger upkeep. | PASS | 3 (F2, F3, F4) | 1 (F4) |
+
+A larger bar means more linked finding records, not greater need intensity, prevalence or market demand. Findings may share original evidence; a record can occur on both sides. Zero means none recorded in the visible links.
+
+**Decision use:** Compare the gate status and underlying findings before deciding which need merits concept work or further evidence.
+
+### Which hypotheses have been challenged?
+
+Distinct linked evidence records per hypothesis
+
+| Record | Recorded status | Evidence for | Evidence against |
+| --- | --- | --- | --- |
+| H1 — Advanced multi-agent operators receive unusually high benefit from preserving decision context across handoffs | WEAKENED | 2 (E2, E3) | 1 (E5) |
+
+Counts show recorded references, not independent observations, causal strength, likelihood or confidence. A record may occur on both sides. Zero means none recorded in the visible links.
+
+**Decision use:** Inspect contrary evidence and the recorded hypothesis status before choosing the next discriminating test.
+
+### Which mechanisms meet the recorded requirements?
+
+Preserve current decisions, constraints, and open questions across AI-workspace handoffs with materially less total effort than manual reconstruction or ledger upkeep.
+
+| Requirement | M1 — Generate a bounded handoff packet from the current workspace that lists active decisions, constraints, rejected options, open questions, and evidence links for confirmation before transfer. \(SELECTED\) | M2 — Maintain a shared decision ledger that automatically shows changes since the receiving workspace last synchronized. \(CANDIDATE\) |
+| --- | --- | --- |
+| R1 — A handoff must preserve consequential decisions, constraints, and open questions without reinstating rejected choices. | MET | MET |
+| R2 — Preparing and recovering a handoff must require materially less total effort than reconstructing the state manually. | MET | MET |
+
+Cells are recorded research-local fit judgments, not measured product performance. Unknown or conflicting links remain UNKNOWN. Do not sum cells or select a mechanism automatically.
+
+**Decision use:** Compare unmet requirements, assumptions and evidence before human mechanism selection or a discriminating test.
+
 ## Evidence drill-down
 
 ### F2

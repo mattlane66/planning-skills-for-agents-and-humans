@@ -77,6 +77,8 @@ class ClassroomScoutReplay(unittest.TestCase):
             write("sources.json", sources)
             write("evidence.json", evidence)
             hypotheses[0].update(status="WEAKENED", evidence_for=["E3"], evidence_against=["E2", "E5"],
+                                 contrastive_cases=[{"case_type": "EXPOSED_NO_OUTCOME", "evidence_refs": ["E2"],
+                                                     "interpretation": "The monitored pilot found no clear operation–particle association under its conditions; this challenges sufficiency, not the existence of filtration benefit."}],
                                  update_rationale="Incremental filtration benefit does not establish operation alone as sufficient; exposure and HVAC remain consequential.",
                                  boundary_conditions=["Study conditions differ; null association is not proof of absence"])
             write("hypotheses.json", hypotheses)

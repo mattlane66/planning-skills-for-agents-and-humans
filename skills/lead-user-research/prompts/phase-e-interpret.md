@@ -154,3 +154,11 @@ Compare candidate need–solution pairings against actual baselines and alternat
 
 
 For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Compare need, principle and implementation separately; inspect stratified contrasts and record load-bearing mismatches and refuters in canonical needs. Analytical summaries do not confer evidence authority.
+
+## Decision-oriented measurements (when useful)
+
+For consequential needs with comparable measured burden, observed before/after outcomes or reviewed workaround coding, prepare the optional decision-measurements.json contract in [decision reporting](../references/decision-reporting.md). Retain explicit unknowns, source provenance and the actual roster. Bind to the completed recorded decision and its action references after Phase G; exact-packet outward reporting requires separate human review. Never invent quantitative scores or change evidence authority to make a figure.
+
+Use the private decision-conditioned dossier to propose measurements only for unresolved consequential questions. Select a family by semantic relevance after inspecting original evidence; the lexical cues are leads only. Leave measures, units and denominators unknown until established. See [decision reporting](../references/decision-reporting.md).
+
+Disposition every consequential unresolved question using the semantic review compiler: RENDER, COLLECT, NO_CHART or DEFER. Explicitly compare how different outcomes would change the decision. A new relevant comparison may be proposed even when the deterministic dossier missed it. Review original source spans, not inferred numeric values. See [decision reporting](../references/decision-reporting.md).

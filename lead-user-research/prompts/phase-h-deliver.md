@@ -6,7 +6,7 @@ Reopen the complete structured state before rendering.
 
 ## Canonical source
 
-The structured research state is the authoritative analytical record. The Markdown Decision Brief is the canonical human-facing report.
+The structured research state is the authoritative analytical record. The Markdown Decision Brief is the canonical portable representation; the standalone HTML report is the primary human-facing reading artifact.
 
 When file tools are available, regenerate the Decision Brief from `decision_outcome.json` with `scripts/render_decision_brief.py` before producing derived views.
 
@@ -30,7 +30,7 @@ the extra PDF/HTML formats.
 Run the final validation and canonical Markdown delivery. Structured state and
 Markdown are the default.
 
-Generate PDF/HTML only when requested or clearly useful.
+Generate standalone HTML as the primary human-facing report when local rendering is available. PDF is secondary; explain any unavailable export capability.
 
 ## FULL
 
@@ -106,3 +106,18 @@ and state fingerprint for file-backed delivery.
 
 
 For consequential transfer/propagation claims, follow [the integrated procedure](../references/transfer-propagation.md). Preserve dated forecast registrations and unresolved predictions outside the study, score against successor observations without refitting, and carry negative results into the cumulative program. Do not wait for propagation if the decision does not depend on it.
+
+## Decision graphics
+
+When rendering the existing interactive frontier, the decision graphics are derived from its privacy-screened projection. Interpret their units, limitations and links using [decision reporting and interview portfolios](../references/decision-reporting.md). Do not equate linked record counts with independent people, demand, severity or confidence. Omit unsupported graphics. Preserve canonical Markdown authority and cross-format checks; the full chart catalog remains an acceptance target.
+
+If reviewed measured comparisons are present, validate their current evidence/decision basis, render the shared Markdown/HTML projection, and explain omitted or unknown measures. See [decision reporting](../references/decision-reporting.md). Treat counts, reported quantities and observed outcomes as distinct; do not equate a before/after comparison with causal proof.
+
+For a persistent program, import the successor canonical study after recording actual permissioned fieldwork. Reconcile the exact prior shortlist and outcomes using the private program interview-feedback command, review the new dossier, and regenerate the program learning frontier. See [decision reporting](../references/decision-reporting.md). Do not treat an interview judgment as a canonical resolution.
+
+For optional static HTML or PDF delivery, generate the revision-bound report using render_decision_report.py after canonical state validation. Check the actual printed pages, chart values, evidence links, missing data and privacy before delivery; see [decision reporting](../references/decision-reporting.md). Do not substitute the PDF for the authoritative Markdown brief.
+
+
+For HTML delivery, prioritize the decision-first standalone report. Ensure the recorded recommendation, why, uncertainty and next action are clear without opening the evidence appendix. Review eligible qualitative and quantitative comparisons for consequential insight and explicit data limitations. Do not create measures, human approvals, or candidate identities to fill missing charts. Inspect evidence links and mobile layout; retain the full evidence audit in expandable sections. PDF is secondary archival delivery.
+
+When fieldwork is indicated, prepare the private interview portfolio separately. For selected people, include professional profiles and public professional contact routes only when explicitly reviewed and sourced under the private reporting contract. Do not guess contact details or expose them in the main report. Unknown access or missing channels remain explicit; selection is not permission to contact.

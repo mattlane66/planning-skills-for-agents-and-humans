@@ -14,6 +14,10 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from companion_methods import inspect as inspect_companions
+from decision_visuals import render as render_decision_visuals
+from decision_actions import STYLE as ACTION_STYLE, project as project_actions
+from decision_measurements import STYLE as MEASUREMENT_STYLE, project as project_measurements
+from decision_transfer_visuals import STYLE as TRANSFER_STYLE, project_transfer
 from report_safety import identity_pattern, markdown_escape, safe_outward_url
 from study_fingerprint import STATE_FILES
 from validation_schema import ID_PATTERNS, REGISTRY_CONTAINERS
@@ -389,6 +393,28 @@ def project(state: dict, privacy: OutwardText, study_id: str) -> dict:
     }
 
 
+def project_workspace(root, state, privacy, study_id):
+    projection = project(state, privacy, study_id)
+    packet_path = root / "transfer-propagation.json"
+    if projection["scope"] == "LIVE_STUDY" and projection["decision_result"].get("status") and packet_path.is_file():
+        from transfer_propagation import evaluate
+        try:
+            packet = json.loads(packet_path.read_text(encoding="utf-8"))
+            result = evaluate(root, packet)
+            visible = {row["id"]: row["anchor"] for row in projection["records"] if row["kind"] == "Evidence"}
+            projection["transfer_graphics"] = project_transfer(packet, result, visible, privacy.clean)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+            projection["transfer_graphics"] = {"status": "INVALID_OR_STALE"}
+    if projection["scope"] == "LIVE_STUDY" and projection["decision_result"].get("status"):
+        measurements = project_measurements(root, projection["records"], privacy.clean)
+        if measurements is not None:
+            projection["measurement_graphics"] = measurements
+    action_graphics = project_actions(state, projection, privacy.clean)
+    if action_graphics is not None:
+        projection["action_graphics"] = action_graphics
+    return projection
+
+
 def render_markdown(studies: list[dict]) -> str:
     def cell(value: Any) -> str:
         items = string_values(value)
@@ -476,7 +502,7 @@ def render_markdown(studies: list[dict]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_html(studies: list[dict]) -> str:
+def render_html(studies: list[dict], *, program_graphics: str = "") -> str:
     data = json.dumps({"studies": studies}, ensure_ascii=True).replace("<", "\\u003c")
     template = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -488,8 +514,14 @@ header{padding-bottom:1rem;border-bottom:1px solid #bbbfb2} a{color:#195840} a:f
 .grid{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:1.4rem;margin-top:1rem}.panel{background:white;border:1px solid #d7d9d0;border-radius:6px;padding:1rem;min-width:0}
 label{display:block;font-weight:600;margin-top:.5rem}input,select{width:100%;box-sizing:border-box;padding:.55rem;background:white;color:#222820;border:1px solid #888d80;border-radius:3px;font:inherit}ul{padding-left:1.3rem}#list{max-height:60vh;overflow:auto;margin-bottom:0}li{margin:.25rem 0;overflow-wrap:anywhere}dt{font-weight:650}dd{margin:0 0 .6rem;overflow-wrap:anywhere}
 #focus:focus{outline:2px solid #25694c;outline-offset:2px}.where{font-size:.9rem;color:#4c584e} @media(max-width:720px){.grid{grid-template-columns:1fr}#list{max-height:30vh}}
+.decision-visuals{margin:1.5rem 0}.decision-chart{margin:1.5rem 0;padding:1rem 0;border-top:1px solid #bbbfb2}.decision-chart-row{margin:1.1rem 0;overflow-wrap:anywhere}.decision-chart-series{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;margin-top:.35rem}.decision-chart-track{height:.7rem;background:#e4e4df}.decision-chart-bar{height:100%;background:#507991}.decision-chart-bar.bar-1{background:#a56b3d}.decision-chart-links{margin:.2rem 0}.decision-chart figcaption{font-size:.9rem}.decision-chart a{overflow-wrap:anywhere}.decision-matrix{overflow-x:auto}.decision-matrix table{border-collapse:collapse;width:100%}.decision-matrix th,.decision-matrix td{padding:.5rem;text-align:left;border:1px solid #d7d9d0;min-width:7rem;vertical-align:top}.decision-matrix .fit-met{background:#e5eee4}.decision-matrix .fit-not-met{background:#f8e6d9}.decision-matrix .fit-unknown{background:#efefea}
+__TRANSFER_STYLE__
+__MEASUREMENT_STYLE__
+__ACTION_STYLE__
 </style></head><body>
 <header><h1>Lead User Research Frontier</h1><div id="summary"></div></header>
+__PROGRAM_GRAPHICS__
+__DECISION_VISUALS__
 <main class="grid"><nav class="panel" aria-label="Records"><label for="kind">Record type</label><select id="kind"><option value="">All records</option></select>
 <label for="search">Filter by text or ID</label><input id="search" type="search"><p id="count" class="where" role="status"></p><ul id="list"></ul></nav>
 <article id="focus" class="panel" tabindex="-1" aria-labelledby="record-title"><h2 id="record-title">Select a record</h2><div id="record"></div></article></main>
@@ -545,7 +577,10 @@ get('search').addEventListener('input',filter);get('kind').addEventListener('cha
 window.addEventListener('hashchange',()=>detail(true));filter();detail(false);
 </script></body></html>
 """
-    return template.replace("__STUDIES__", data)
+    replacements = {"__TRANSFER_STYLE__": TRANSFER_STYLE, "__MEASUREMENT_STYLE__": MEASUREMENT_STYLE,
+                    "__ACTION_STYLE__": ACTION_STYLE, "__STUDIES__": data,
+                    "__PROGRAM_GRAPHICS__": program_graphics, "__DECISION_VISUALS__": render_decision_visuals(studies)}
+    return re.sub("|".join(re.escape(key) for key in replacements), lambda match: replacements[match.group()], template)
 
 
 def main() -> int:
@@ -564,7 +599,8 @@ def main() -> int:
     try:
         raw_studies = [read_state(workspace) for workspace in workspaces]
         privacy = OutwardText(raw_studies)
-        studies = [project(state, privacy, f"study-{i}") for i, state in enumerate(raw_studies, 1)]
+        studies = [project_workspace(workspace, state, privacy, f"study-{i}")
+                   for i, (workspace, state) in enumerate(zip(workspaces, raw_studies), 1)]
         if args.format == "json":
             view = json.dumps({"studies": studies}, indent=2, ensure_ascii=False) + "\n"
         else:

@@ -168,6 +168,27 @@ async function main() {
     '--out', path.join(publisherDir, 'comparative.json'), '--frontier', programFrontier,
   ], { encoding: 'utf8' });
   assert.equal(programRun.status, 0, 'Cumulative frontier generation failed: ' + (programRun.stderr || programRun.stdout));
+
+  const staticReport = path.join(publisherDir, 'decision-report.html');
+  const reportPdf = path.join(publisherDir, 'decision-report.pdf');
+  const reportScript = path.join(repositoryRoot, 'lead-user-research', 'scripts', 'render_decision_report.py');
+  const reportStudy = path.join(repositoryRoot, 'lead-user-research', 'examples', 'reference-study');
+  const reportRun = spawnSync('python3', [reportScript, reportStudy, staticReport], { encoding: 'utf8' });
+  assert.equal(reportRun.status, 0, 'Static decision report generation failed: ' + (reportRun.stderr || reportRun.stdout));
+  const pdfRun = spawnSync('python3', [reportScript, reportStudy, reportPdf, '--format', 'pdf', '--chrome', chrome.executable],
+    { encoding: 'utf8', timeout: 120000 });
+  assert.equal(pdfRun.status, 0, 'Decision PDF generation failed: ' + (pdfRun.stderr || pdfRun.stdout || pdfRun.error));
+  const pdfBytes = await readFile(reportPdf);
+  assert.equal(pdfBytes.subarray(0, 5).toString(), '%PDF-');
+  assert.ok(pdfBytes.length > 10000, 'PDF unexpectedly small');
+  const extracted = spawnSync('pdftotext', [reportPdf, '-'], { encoding: 'utf8' });
+  assert.equal(extracted.status, 0, 'PDF text extraction failed: ' + (extracted.stderr || extracted.error));
+  const pdfText = extracted.stdout.replace(/\s+/g, ' ');
+  for (const phrase of ['Synthetic reference fixture', 'Recommendation', 'Distinct linked finding records per need',
+      'Recorded contradictory findings', '3 (F2, F3, F4)', 'Evidence and record index']) {
+    assert.ok(pdfText.includes(phrase), 'Printed PDF omitted ' + phrase);
+  }
+
   const groceryUrl = pathToFileURL(groceryHtml).href;
   const publisherUrl = pathToFileURL(publisherHtml).href;
   const targetUrl = process.env.PORTAL_SMOKE_URL || pathToFileURL(htmlPath).href;
@@ -565,6 +586,41 @@ async function main() {
     assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),
       'Cumulative frontier has document-level overflow on phone');
     await client.call('Emulation.clearDeviceMetricsOverride');
+
+
+    await client.call('Page.navigate', { url: pathToFileURL(staticReport).href });
+    await waitFor(() => evaluate('document.querySelector("#record-index") !== null'), 'static decision report');
+    assert.ok(await evaluate('document.querySelector("#visual-evidence .decision-chart") !== null'), 'Missing visual evidence');
+    const reportCheck = await evaluate(`(() => {
+      const ids = [...document.querySelectorAll('[id]')].map(e=>e.id);
+      return {duplicate: ids.length !== new Set(ids).size,
+        missing: [...document.querySelectorAll('a[href^="#"]')].filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash),
+        scripts: document.scripts.length,
+        bars: [...document.querySelectorAll('#visual-evidence .decision-chart-bar')].map(b=>parseFloat(b.style.width)),
+        countText: document.querySelector('#visual-evidence').textContent};
+    })()`);
+    assert.equal(reportCheck.duplicate, false);
+    assert.deepEqual(reportCheck.missing, []);
+    assert.equal(reportCheck.scripts, 0);
+    assert.ok(await evaluate('document.querySelector("#brief").getBoundingClientRect().top < document.querySelector("#visual-evidence").getBoundingClientRect().top'));
+    assert.ok(await evaluate('document.querySelector("#record-index").closest("details").open === false'));
+    const evidenceHash = await evaluate('document.querySelector("#record-index article[id]").id');
+    await evaluate('location.hash = ' + JSON.stringify(evidenceHash));
+    await waitFor(() => evaluate('document.querySelector("#record-index").closest("details").open'), 'native evidence fragment opens disclosure');
+    assert.ok(await evaluate('document.getElementById(' + JSON.stringify(evidenceHash) + ').getBoundingClientRect().height > 0'));
+    assert.ok(reportCheck.bars.every(n=>Number.isFinite(n)&&n>=0&&n<=100));
+    assert.ok(reportCheck.bars.includes(100));
+    assert.ok(reportCheck.countText.includes('Recorded contradictory findings'));
+    await client.call('Emulation.setDeviceMetricsOverride', {
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+    });
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), 'Decision report has phone overflow');
+    await client.call('Emulation.clearDeviceMetricsOverride');
+    await client.call('Emulation.setEmulatedMedia', { media: 'print' });
+    assert.ok(await evaluate('getComputedStyle(document.querySelector("nav")).display === "none"'));
+    assert.ok(await evaluate('getComputedStyle(document.querySelector(".report-table")).overflowX === "visible"'));
+    await client.call('Emulation.setEmulatedMedia', { media: '' });
+    console.log('PASS static decision report, resolved links, mobile layout, print CSS and extracted PDF content');
 
     assert.deepEqual(runtimeErrors, [], `Real browser reported runtime errors:\n${runtimeErrors.join('\n')}`);
     console.log(`PASS real-browser smoke: ${chrome.version}`);

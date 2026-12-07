@@ -6,6 +6,7 @@ import argparse
 import html
 import json
 import math
+import os
 from pathlib import Path
 from statistics import mean
 
@@ -427,16 +428,18 @@ def summary(result):
     ]
 
 
-def dashboard(result):
+def dashboard(result, packet=None):
+    from decision_transfer_visuals import STYLE, project_transfer, render_html
+    graphics = render_html(project_transfer(packet, result)) if packet is not None else ""
     lines = "".join("<li>"+html.escape(s)+"</li>" for s in summary(result))
     rows = "".join("<tr>"+"".join("<td>"+html.escape(str(r[k]))+"</td>" for k in
                                    ("origin", "target", "baseline", "augmented", "outcome"))+"</tr>"
                    for r in result["forecast"]["scored"])
     return ("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
             "<title>Transfer and propagation diagnostics</title><style>body{font:16px system-ui;max-width:60rem;margin:2rem auto;padding:1rem}"
-            "td,th{padding:.4rem;text-align:left;border-bottom:1px solid #bbb}table{border-collapse:collapse}</style>"
+            "td,th{padding:.4rem;text-align:left;border-bottom:1px solid #bbb}table{border-collapse:collapse}" + STYLE + "</style>"
             "<h1>Transfer and propagation diagnostics</h1><p>Analytical only; not population or decision evidence.</p><ul>"+lines+
-            "</ul><table><thead><tr><th>Origin</th><th>Target</th><th>Baseline</th><th>Augmented</th><th>Outcome</th>"
+            "</ul>" + graphics + "<table><thead><tr><th>Origin</th><th>Target</th><th>Baseline</th><th>Augmented</th><th>Outcome</th>"
             "</tr></thead><tbody>"+rows+"</tbody></table></html>")
 
 
@@ -470,8 +473,11 @@ def main():
     elif args.html:
         out = args.html.resolve()
         require(not out.is_relative_to(args.workspace.resolve()), "dashboard must be outside the study")
-        with out.open("x", encoding="utf-8") as f:
-            f.write(dashboard(result))
+        packet = load(args.workspace, FILE)
+        result = evaluate(args.workspace, packet)
+        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(dashboard(result, packet))
     else:
         print(json.dumps(result, indent=2, allow_nan=False))
 

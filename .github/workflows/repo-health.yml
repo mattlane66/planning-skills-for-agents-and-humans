@@ -181,14 +181,39 @@ jobs:
         working-directory: site
         run: npm ci --ignore-scripts
 
-      - name: Verify Chrome is available
-        run: google-chrome --version
+      - name: Verify Chrome and PDF extraction are available
+        run: |
+          google-chrome --version
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
 
       - name: Run direct-file real-browser smoke
         working-directory: site
         env:
           CHROME_BIN: google-chrome
         run: npm run test:browser
+
+      - name: Generate HTML review reports from checked-in studies
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/decision-report-review"
+          for name in reference-study buildmap-coordination jupyter-notebook-continuity; do
+            root="lead-user-research/examples/$name"
+            if [ -f "$root/study/manifest.json" ]; then root="$root/study"; fi
+            python3 lead-user-research/scripts/render_decision_report.py "$root" "$RUNNER_TEMP/decision-report-review/$name.html"
+          done
+          git rev-parse HEAD > "$RUNNER_TEMP/decision-report-review/source-commit.txt"
+
+      - name: Upload HTML review reports
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: decision-report-review
+          path: ${{ runner.temp }}/decision-report-review
+          if-no-files-found: error
+          retention-days: 7
 
   companion-integration:
     name: Pinned companion integration
