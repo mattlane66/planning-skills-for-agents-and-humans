@@ -376,7 +376,7 @@ Then include:
 
 Represent `action_now` as structured A## actions with owner/role, timebox, deliverable, evidence to collect, success condition, stop condition, and decision at end. The Decision Brief must link decisive refs to privacy-safe evidence drill-down, never fall back to internal identity, distinguish PASS from provisional or failed research criteria, and show the research concept-evaluation frame plus each mechanism's actual research-local state and human-selection provenance.
 
-When file tools are available, render `outputs/decision-brief.md` with `scripts/render_decision_brief.py`.
+When file tools are available, run `scripts/run_research.py --workspace STUDY export` to deliver the canonical Decision Brief, Research Frontier and [scientific synthesis](references/scientific-synthesis-report.md). The same export can show a partial study with its current status.
 
 Use [prompts/phase-g-decide.md](prompts/phase-g-decide.md).
 

@@ -10,7 +10,7 @@ Use **[PORTABLE_PROMPT.md](PORTABLE_PROMPT.md)** when you want a single prompt y
 
 ### Run with an agent and files
 
-Start with the [two-sentence workflow](references/two-sentence-workflow.md) for public discovery, companion execution and frontier export.
+Start with the [two-sentence workflow](references/two-sentence-workflow.md) for public discovery, companion execution and export. The [scientific synthesis report](references/scientific-synthesis-report.md) explains recorded decisions, evidence and uncertainty.
 
 Use **[QUICKSTART.md](QUICKSTART.md)** and **[SKILL.md](SKILL.md)** when the AI can read/write files, run scripts, or work in a repository. This is the most robust execution path because research state is persisted and structurally validated.
 

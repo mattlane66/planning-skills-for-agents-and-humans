@@ -8,11 +8,11 @@ Reopen the complete structured state before rendering.
 
 The structured research state is the authoritative analytical record. The Markdown Decision Brief is the canonical human-facing report.
 
-When file tools are available, regenerate the Decision Brief from `decision_outcome.json` with `scripts/render_decision_brief.py` before producing derived views.
+When file tools are available, run `python scripts/run_research.py --workspace STUDY export`. The command validates structured state and generates the Decision Brief, Research Frontier and [scientific synthesis](../references/scientific-synthesis-report.md) from it.
 
 After delivery checks pass, explicitly record `manifest.deterministic_validation` as
 `PASSED`, set `manifest.phase` to `H`, `manifest.study_status` to `COMPLETE`, and
-`manifest.model_check` to `COMPLETED`. Regenerate the brief after final state changes
+`manifest.model_check` to `COMPLETED`. Regenerate the deliverables after final state changes
 and run deterministic validation again so its completion markers are current. The
 validator is read-only; if this last check fails, explicitly return validation status
 to `FAILED` before repair. COMPLETE does not imply human review; keep `human_review`
@@ -22,15 +22,14 @@ PDF and HTML are derived from the same research state and must not introduce new
 
 ## SCOUT
 
-Run the final validation and canonical Decision Brief delivery. Usually skip only
-the extra PDF/HTML formats.
+Run the final validation and canonical Decision Brief delivery. Export the default HTML and index when file tools allow. PDF remains optional.
 
 ## STANDARD
 
 Run the final validation and canonical Markdown delivery. Structured state and
 Markdown are the default.
 
-Generate PDF/HTML only when requested or clearly useful.
+Export the default HTML and index when file tools allow. Generate additional formats when useful.
 
 ## FULL
 

@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from study_fingerprint import canonical_digest
+
 
 EMPTY_LIST_FILES = [
     "trends.json",
@@ -57,10 +59,36 @@ def main() -> int:
     parser.add_argument("--candidate-profile", action="append", default=[], help="Optional user or situation profile to investigate as a discovery hypothesis; may be supplied more than once")
     parser.add_argument("--search-constraint", action="append", default=[], help="Optional hard discovery boundary; may be supplied more than once")
     parser.add_argument("--need-solution-mode", choices=["OPEN", "FOCUSED"], default=None)
+    parser.add_argument("--request-file", type=Path, help="Optional original request, kept private")
     parser.add_argument("--workspace", default="research/lead-user-study")
     args = parser.parse_args()
     if not args.domain and not args.understand:
         parser.error("specify what to understand with --understand or supply --domain")
+
+    original = {
+        "contract": "lur-original-input-v1",
+        "source": "STUDY_INITIALIZATION",
+        "fields": {
+            name: value for name, value in {
+                "domain": args.domain,
+                "target_market": args.target_market,
+                "what_to_understand": args.understand,
+                "decision": args.decision,
+                "innovation_altitude": args.innovation_altitude,
+            }.items() if value is not None
+        },
+        "starting_hypotheses": args.hypothesis,
+        "discovery_seeds": args.discovery_seed,
+        "candidate_profile_hypotheses": args.candidate_profile,
+        "search_constraints": args.search_constraint,
+        "options": {
+            name: value for name, value in {
+                "mode": args.mode, "investigation": args.need_solution_mode,
+            }.items() if value is not None
+        },
+    }
+    if args.request_file is not None:
+        original["request_text"] = args.request_file.read_bytes().decode("utf-8")
 
     root = Path(args.workspace)
     if root.is_symlink():
@@ -74,6 +102,10 @@ def main() -> int:
     root.mkdir(parents=True, exist_ok=True)
     (root / "outputs").mkdir(exist_ok=True)
 
+    original_path = root / "original-input.json"
+    original_path.touch(mode=0o600, exist_ok=False)
+    write_json(original_path, original)
+
     now = datetime.now(timezone.utc).isoformat()
     mode = args.mode.upper()
 
@@ -81,6 +113,7 @@ def main() -> int:
         root / "manifest.json",
         {
             "protocol_version": "1.7",
+            "original_input_sha256": canonical_digest(original),
             "study_id": uuid4().hex,
             "fixture_type": "NONE",
             "mode": mode,

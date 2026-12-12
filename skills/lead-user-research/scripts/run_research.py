@@ -19,6 +19,8 @@ from public_investigation import execute_public, investigation_plan
 from public_review import evidence_queue, continuation_context, run_review
 from claim_audit import run_claim_audit
 from public_snapshot import PublicSnapshot
+from render_research_synthesis import write_output
+from research_synthesis import INDEX, REPORT
 from rank_discovery import inspection_queue, post_links
 from run_social_discovery import CREDENTIALS, read_json, read_plan
 from screen_discovery import validate_input
@@ -78,10 +80,18 @@ def start(args):
         if not isinstance(text, str) or not text.strip() or len(text) > 800:
             raise ValueError("Supply two brief fields, each 1–800 characters")
     root = args.workspace
+    supplied = []
+    for option in ("target_market", "understand", "innovation_altitude", "request_file"):
+        value = getattr(args, option, None)
+        if value is not None:
+            supplied.extend(("--" + option.replace("_", "-"), value))
+    for option in ("hypothesis", "discovery_seed", "candidate_profile", "search_constraint"):
+        for value in getattr(args, option, []):
+            supplied.extend(("--" + option.replace("_", "-"), value))
     call_script(
         "init_study.py", "--workspace", root, "--mode", args.mode,
         "--domain", args.situation, "--decision", args.decision,
-        "--need-solution-mode", args.investigation,
+        "--need-solution-mode", args.investigation, *supplied,
     )
     path = root / "decision.json"
     decision = json.loads(path.read_text(encoding="utf-8"))
@@ -90,6 +100,7 @@ def start(args):
         "what_to_understand": "Which documented needs, workarounds and exceptions matter to the stated decision",
         "innovation_altitude": "Need or workflow",
     }
+    provisional = {key: value for key, value in provisional.items() if decision[key] is None}
     decision.update(provisional)
     decision["brief_field_status"].update(dict.fromkeys(provisional, "PROVISIONAL"))
     write_json(path, decision)
@@ -257,9 +268,9 @@ def followup(args):
     print(json.dumps(output, indent=2))
 
 
-def export(root):
+def export(root, *, include_original=False):
     outputs = root / "outputs"
-    names = ("research-frontier.html", "decision-brief.md")
+    names = ("research-frontier.html", "decision-brief.md", REPORT, INDEX)
     if outputs.is_symlink() or any((outputs / name).is_symlink() for name in names):
         raise ValueError("Deliverables must be regular files inside the study outputs directory")
     call_script("validate_study.py", root, "--state-only")
@@ -268,6 +279,7 @@ def export(root):
         call_script("render_decision_brief.py", root)
     call_script("research_frontier.py", root, "--format", "html",
                 "--output", outputs / "research-frontier.html")
+    write_output(root, include_original=include_original)
     print(json.dumps(gate, indent=2))
 
 
@@ -313,6 +325,12 @@ def main():
     setup.add_argument("--decision", required=True)
     setup.add_argument("--investigation", choices=("OPEN", "FOCUSED"), default="OPEN")
     setup.add_argument("--mode", choices=("scout", "standard", "full"), default="standard")
+    setup.add_argument("--target-market")
+    setup.add_argument("--understand")
+    setup.add_argument("--innovation-altitude")
+    setup.add_argument("--request-file", type=Path)
+    for option in ("hypothesis", "discovery-seed", "candidate-profile", "search-constraint"):
+        setup.add_argument("--" + option, action="append", default=[])
     search = commands.add_parser("discover")
     investigation = commands.add_parser("investigate", help="Discover and retrieve bounded public originals.")
     for command in (search, investigation):
@@ -362,7 +380,9 @@ def main():
     audit.add_argument("--reviews", type=Path)
     audit.add_argument("--audit-id")
     audit.add_argument("--round", dest="research_round", type=int, default=1)
-    commands.add_parser("export")
+    delivery = commands.add_parser("export")
+    delivery.add_argument("--include-original-input", action="store_true",
+                          help="Include the original brief in the outward report after reviewing it for sharing")
     tool = commands.add_parser("companion")
     tool.add_argument("--request", required=True, type=Path)
     tool.add_argument("--run-id", required=True)
@@ -406,7 +426,7 @@ def main():
             print(json.dumps(run_claim_audit(args.workspace, args.packet, args.reviews, args.audit_id, args.research_round), indent=2))
             return 0
         elif args.command == "export":
-            export(args.workspace)
+            export(args.workspace, include_original=args.include_original_input)
             return 0
         elif args.command == "companion":
             companion(args)
